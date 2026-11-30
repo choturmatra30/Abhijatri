@@ -33,10 +33,9 @@ const CARD = 'tonal-card [--card-radius:0.75rem] shadow-[0_6px_20px_rgb(0_0_0/0.
  *
  *   [ heading card                                              ]
  *   [ main card: ratings, seven category rings, when to go       ]
- *   [ places to see: slideshow, search, good to know              ]
- *   [ reviews                         ] [ map (placeholder)     ]
- *   [                                 ] [ advisories & limits   ]
- *   [                                 ] [ emergency contacts    ]
+ *   [ places to see: slideshow,       ] [ map (placeholder)     ]
+ *   [   search, good to know          ] [ advisories & limits   ]
+ *   [ reviews                         ] [ emergency contacts    ]
  *
  * Saving for offline is under Offline packs, not here.
  */
@@ -148,12 +147,13 @@ export const DestinationDetailPage: React.FC = () => {
             )}
           </section>
 
-          <PlacesCard items={destination.guide_items} className={`${CARD} p-5 sm:p-6`} />
-
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-            {/* Reviews in their own card beside the map, advisories and contacts (owner, 1 Dec 2026). */}
-            <div className={`${CARD} p-5 sm:p-6 min-w-0`}>
-              <ReviewFeedSection destinationId={destination.id} />
+            {/* Left column: Places to see, then reviews, beside the map, advisories and contacts (owner, 1 Dec 2026). */}
+            <div className="flex flex-col gap-6 min-w-0">
+              <PlacesCard items={destination.guide_items} className={`${CARD} p-5 sm:p-6 min-w-0`} />
+              <div className={`${CARD} p-5 sm:p-6`}>
+                <ReviewFeedSection destinationId={destination.id} />
+              </div>
             </div>
 
             <aside className="flex flex-col gap-6">

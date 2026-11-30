@@ -641,6 +641,7 @@ Owner request, with the owner's choices: an honest title ("Places to see", not "
 - **"Good to know"** in the same card: "Getting there" and local practices with their text and source.
 - The old Travel guide section (`GuideSections.tsx`) is removed.
 - **Reviews** are in their own card, on the left beside the map, advisories and contacts.
+- **Revised the same day (owner):** "Places to see" is no longer full width: it sits in the left column above the reviews, beside the map, advisories and contacts. Checked at 1440 px: the narrower row still glides and pauses under the pointer; 390 px without sideways scrolling.
 - Backend request: a licensed photo per guide entry (Handoff-Phase1-Updates).
 
 Files: `components/destination/PlacesCard.tsx` (new), `pages/DestinationDetailPage.tsx`, `types/index.ts` (`GuideItem.image_url`, optional), `global.css` (slideshow motion); `components/destination/GuideSections.tsx` deleted.
