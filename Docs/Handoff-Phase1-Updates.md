@@ -294,3 +294,7 @@ For the testers (`Docs/QA-Phase1-Manual-Test-Cases.md`); the frontend did not ed
 ## Backend: a photo for each guide entry (1 Dec 2026)
 
 **Owner:** backend team and content. The destination page's "Places to see" slideshow shows each place, food or stay entry of the guide as a slide filled with its photo. Guide entries have no photo field, so slides show a category colour for now. Needed: an optional photo per guide entry, licensed like the destination photos (author, licence with link, source, "resized"), self-hosted (no hotlinking), with Bangla and English alt text. The frontend already reads an optional `image_url` on each guide item (`frontend/src/types/index.ts`) and lazy-loads it; please agree the final field names (including the credit fields) with the frontend before adding them to `API.md` and `openapi-v1.json`. A rating per place (P1) would later allow a real "Top rated" order.
+
+## Backend: re-run the destination seed (1 Dec 2026)
+
+**Owner:** whoever runs the databases (Shahriar / Muhtasim). `backend/scripts/destination_seed_content.py` now has one guide entry per place (15 entries instead of 6 combined ones; Decisions 2026-12-01). The databases still hold the combined entries until `uv run python scripts/seed_destinations.py` is run (local and staging as they are; production needs `--force` and the usual care). The script replaces each destination's guide items, advisories and contacts and keeps destinations, reviews and rating rows. Offline packs pick the change up on their next build.

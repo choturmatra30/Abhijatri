@@ -612,3 +612,9 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Title | "Places to see", not "Top rated". | Guide entries have no ratings; every rating claim must be real. Owner choice. |
 | Slide images | Category colour and icon until the API sends a licensed photo per entry. | No photos exist; owner choice. Backend asked (handoff). |
 | Reviews | In their own card beside the map, advisories and contacts. | Owner request. |
+
+## 2026-12-01 (One place per guide entry)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Guide entries | Each place is its own entry: the six combined entries (Laboni, Sugandha and Kolatoli; Marine Drive, Himchari and Inani; Ruilui and Konglak Para; Kotka, Kochikhali and Hiron Point; Nilgiri and Nilachal; Boga Lake and Keokradong) are split into 15, using only what the original texts said, each with the original source. | Owner (1 Dec 2026): a slide per place, not one slide for several. |
