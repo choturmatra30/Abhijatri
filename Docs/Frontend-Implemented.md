@@ -595,6 +595,12 @@ Owner request: the destination list loaded again (with a spinner) every time a p
 
 Evidence (30 Nov 2026): types clean, 251 tests pass, build clean. Headless Chrome with a local stand-in API: the first Overview load made 1 list request and 3 background advisory requests; then Destinations, Overview, Destinations, Overview by the sidebar made no further request and showed no loading state; an advisory card opened after coming back showed its two advisories without a request.
 
+## 5z.7 Hand-over screen on signing in and out (30 November 2026)
+
+Owner request: after the password check succeeds the dashboard should not appear abruptly. Now the screen fades to the page colour (0.25 s), "Loading… hang tight" / "লোড হচ্ছে… একটু অপেক্ষা করুন" fades in while the app switches to the dashboard underneath and loads the destination list, then the dashboard fades in (0.35 s). The words stay at least 0.6 s and the wait is capped at about 3 s; no padding beyond that. The same step runs for a guest's Continue, for Sign out ("Signing out… Hang tight") and for a guest's Exit ("Leaving… Hang tight"); on signing out it starts after any unsent-drafts question is answered, and the front page fades in once the server has confirmed. With reduced motion there is no curtain. Files: `components/common/HandoffCurtain.tsx` (new, mounted once in `App.tsx`), `pages/SignInPage.tsx`, `pages/GuestEntryPage.tsx`, `components/reviews/useGuardedSignOut.tsx`.
+
+Evidence (30 Nov 2026): types clean, 251 tests pass, build clean. Headless Chrome with a local stand-in API: sign-in answered after 2 s; the fade started at 2.12 s, the page was `/overview` under the curtain by 2.3 s with the words shown, and the dashboard was fully in by 3.25 s; guest Continue finished in about 1.3 s; with reduced motion the dashboard showed directly; Sign out (server 0.5 s) showed "Signing out… Hang tight" and ended on `/` signed out at about 1.2 s; guest Exit showed "Leaving… Hang tight" and ended on `/`.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { playHandoff } from '../components/common/HandoffCurtain';
+import { sharedDestinationList } from '../hooks/useDestinationCatalog';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowRight, LogOut, UserRound } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -40,8 +42,11 @@ export const GuestEntryPage: React.FC = () => {
       return;
     }
     setError(null);
-    setGuestName(name);
-    navigate('/overview', { replace: true });
+    // Same hand-over as signing in: fade out, "Loading… hang tight", then the dashboard fades in.
+    void playHandoff(() => {
+      setGuestName(name);
+      navigate('/overview', { replace: true });
+    }, sharedDestinationList());
   };
 
   const tagBadge = guestTag && (

@@ -7,6 +7,7 @@ import { UpdatePrompt } from './components/common/UpdatePrompt';
 import { useReconnectPackCheck } from './hooks/useOfflinePacks';
 import { AppLayout } from './components/layout/AppLayout';
 import { StaffOnly } from './components/common/StaffOnly';
+import { HandoffCurtain } from './components/common/HandoffCurtain';
 import { EntryLayout } from './components/layout/EntryLayout';
 import { GuestEntryPage } from './pages/GuestEntryPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -122,6 +123,8 @@ export const App: React.FC = () => {
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            {/* "Loading… hang tight" between signing in (or a guest's Continue) and the dashboard. */}
+            <HandoffCurtain />
           </BrowserRouter>
         </SessionProvider>
       </LanguageProvider>

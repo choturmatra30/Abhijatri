@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { useSession } from '../../context/SessionContext';
 import { deleteMemberDrafts, isMembersUnsent, listDrafts } from '../../offline/draftStore';
+import { playHandoff } from '../common/HandoffCurtain';
 
 const SignOutDraftsDialog = lazy(() => import('./SignOutDraftsDialog'));
 
@@ -14,9 +15,28 @@ export function useGuardedSignOut() {
   const [asking, setAsking] = useState<{ count: number; userId: string; after?: () => void } | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Signing out (or a guest's Exit) fades out, shows "Signing out… hang tight" while it happens and
+  // the page changes underneath, then fades in (owner, 30 Nov 2026; the same step as signing in).
   const finish = async (after?: () => void) => {
-    await signOut();
-    after?.();
+    let finished!: () => void;
+    const signedOut = new Promise<void>((resolve) => {
+      finished = resolve;
+    });
+    const label: [string, string] =
+      session.kind === 'member' ? ['সাইন আউট হচ্ছে… একটু অপেক্ষা করুন', 'Signing out… Hang tight'] : ['বের হচ্ছেন… একটু অপেক্ষা করুন', 'Leaving… Hang tight'];
+    await playHandoff(
+      () => {
+        void signOut()
+          .catch(() => undefined)
+          .finally(() => {
+            after?.();
+            finished();
+          });
+      },
+      signedOut,
+      label,
+    );
+    await signedOut;
   };
 
   const request = async (after?: () => void) => {

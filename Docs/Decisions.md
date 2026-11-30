@@ -575,3 +575,9 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 |---|---|---|
 | Destination list | Fetched once per browser tab and shared by every page; asked again only after five minutes (quietly), on "Try again" or when the connection changes. Offline unchanged (saved destinations only). | Owner (30 Nov 2026): it reloaded every time a page opened. |
 | Advisory cards | What the overview loaded is kept for the tab, refreshed after five minutes in the background. | Same request. |
+
+## 2026-11-30 (Hand-over screen)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Signing in, guest Continue, Sign out, guest Exit | Fade to the page colour, a short line ("Loading… hang tight", "Signing out… Hang tight", "Leaving… Hang tight"), then the next page fades in. Only as long as the loading takes: at least 0.6 s of text, at most about 3 s. None under reduced motion. | Owner request (30 Nov 2026): the dashboard appeared abruptly after the 2 to 3 s password check. |
