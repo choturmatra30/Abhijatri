@@ -11,7 +11,7 @@ import { AdvisoryCard } from '../components/destination/AdvisoryCard';
 import { ProvenanceNote } from '../components/destination/ProvenanceNote';
 import { RatingSummary } from '../components/destination/RatingSummary';
 import { CategoryRings, CategoryRingsLegend } from '../components/destination/CategoryRings';
-import { GuideSections } from '../components/destination/GuideSections';
+import { PlacesCard } from '../components/destination/PlacesCard';
 import { DestinationBanner } from '../components/destination/DestinationBanner';
 import { PhotoCredits } from '../components/destination/CardBits';
 import { ReviewFeedSection } from '../components/reviews/ReviewFeedSection';
@@ -33,10 +33,10 @@ const CARD = 'tonal-card [--card-radius:0.75rem] shadow-[0_6px_20px_rgb(0_0_0/0.
  *
  *   [ heading card                                              ]
  *   [ main card: ratings, seven category rings, when to go       ]
- *   [ travel guide                    ] [ map (placeholder)     ]
+ *   [ places to see: slideshow, search, good to know              ]
+ *   [ reviews                         ] [ map (placeholder)     ]
  *   [                                 ] [ advisories & limits   ]
  *   [                                 ] [ emergency contacts    ]
- *   [ reviews                                                    ]
  *
  * Saving for offline is under Offline packs, not here.
  */
@@ -148,8 +148,13 @@ export const DestinationDetailPage: React.FC = () => {
             )}
           </section>
 
+          <PlacesCard items={destination.guide_items} className={`${CARD} p-5 sm:p-6`} />
+
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-            <GuideSections items={destination.guide_items} />
+            {/* Reviews in their own card beside the map, advisories and contacts (owner, 1 Dec 2026). */}
+            <div className={`${CARD} p-5 sm:p-6 min-w-0`}>
+              <ReviewFeedSection destinationId={destination.id} />
+            </div>
 
             <aside className="flex flex-col gap-6">
               <section aria-labelledby="map-heading" className={`${CARD} p-5 flex flex-col gap-3`}>
@@ -182,7 +187,7 @@ export const DestinationDetailPage: React.FC = () => {
               <section aria-labelledby="advisories-heading" className={`${CARD} p-5 flex flex-col gap-3`}>
                 <h2 id="advisories-heading" className="flex items-center gap-2 text-sm font-bold font-title text-amber-800 dark:text-amber-300">
                   <AlertTriangle size={16} aria-hidden="true" />
-                  {t('সতর্কতা ও বিধিনিষেধ', 'Advisories & restrictions')}
+                  {t('সতর্কতা ও বিধিনিষেধ', 'Advisories & Restrictions')}
                 </h2>
                 {destination.advisories.length === 0 ? (
                   <p className="text-sm text-muted-foreground">{t('এই মুহূর্তে কোনো কার্যকর সতর্কতা নেই।', 'No advisories are in effect right now.')}</p>
@@ -242,7 +247,6 @@ export const DestinationDetailPage: React.FC = () => {
             </aside>
           </div>
 
-          <ReviewFeedSection destinationId={destination.id} />
           <PhotoCredits destinations={[destination]} />
         </div>
       )}

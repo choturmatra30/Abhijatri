@@ -603,3 +603,12 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 **Revised (owner, 1 Dec 2026), destination page:** ratings by category are rings in one wide card (outer 5 px Community Rating in green, inner 5 px Guest Feedback in blue, values written under each ring, legend top right). The heading card is the same size on the list and the destination page so the hand-over does not resize it.
 
 **Revised (owner, 1 Dec 2026), Google Maps link:** a destination's link searches Google Maps by "English name, English region, Bangladesh" instead of the coordinates (coordinates only as a fallback); emergency contacts keep their coordinates.
+
+## 2026-12-01 (Places to see)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Travel guide | Replaced by "Places to see": a slideshow of places, food and stays (guide order), search at the top right showing full matching entries with sources, and "Good to know" for getting there and local practices. | Owner request (1 Dec 2026): the guide looked messy. |
+| Title | "Places to see", not "Top rated". | Guide entries have no ratings; every rating claim must be real. Owner choice. |
+| Slide images | Category colour and icon until the API sends a licensed photo per entry. | No photos exist; owner choice. Backend asked (handoff). |
+| Reviews | In their own card beside the map, advisories and contacts. | Owner request. |

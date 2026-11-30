@@ -228,3 +228,23 @@ html.page-morph::view-transition-old(root),
 html.page-morph::view-transition-new(root) {
   animation-duration: 300ms;
 }
+
+/* "Places to see" slideshow (PlacesCard): the row glides left in a seamless loop (two copies, moved by
+   half), only when it is wider than the card; it pauses under the pointer or keyboard focus and stands
+   still with reduced motion (owner, 1 Dec 2026). */
+@keyframes places-glide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.places-moving .places-track {
+  animation: places-glide var(--places-duration, 30s) linear infinite;
+}
+.places-moving:hover .places-track,
+.places-moving:focus-within .places-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .places-moving .places-track {
+    animation: none;
+  }
+}

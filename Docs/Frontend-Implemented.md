@@ -633,6 +633,20 @@ Evidence (1 Dec 2026): types clean, 251 tests pass, build clean. Headless Chrome
 
 Owner request: the destination's "Open in Google Maps" now searches by name instead of opening a bare pin at the coordinates: `query=<English name>, <English region>, Bangladesh` (URL-encoded), so Maps opens its own page for the place. Without a name it falls back to the coordinates; without either there is no link. Emergency contacts keep their exact point, because names such as "Tourist Police" exist in many places. Individual spots (for example Ratargul, Shada Pathor) are to be told apart in the Travel guide later (owner). Files: `utils/destinationSort.ts` (`googleMapsPlaceUrl`, 3 new tests), `pages/DestinationDetailPage.tsx`. Evidence: 254 tests pass, build clean.
 
+## 5z.12 Destination page: "Places to see" replaces the Travel guide; reviews in a card (1 December 2026)
+
+Owner request, with the owner's choices: an honest title ("Places to see", not "top rated": guide entries have no ratings), category-coloured slides until entries have photos, and the full text kept through search and "Good to know".
+- **"Places to see"** card, full width under the ratings card: a slideshow of the guide's places, food and stays in the content team's order. Slides are not links: category top left (Place, Food, Stay), name bottom left, a shadow rising from the bottom; the entry's photo over the whole slide once the API sends one (`image_url`, lazy-loaded), until then a calm category colour with its icon. The row glides left in a seamless loop only when it is wider than the card, pauses under the pointer or keyboard focus, and stands still (scrollable) with reduced motion.
+- **Search** at the card's top right finds any guide entry in Bangla or English and lists the matches with their full text and source under the slideshow.
+- **"Good to know"** in the same card: "Getting there" and local practices with their text and source.
+- The old Travel guide section (`GuideSections.tsx`) is removed.
+- **Reviews** are in their own card, on the left beside the map, advisories and contacts.
+- Backend request: a licensed photo per guide entry (Handoff-Phase1-Updates).
+
+Files: `components/destination/PlacesCard.tsx` (new), `pages/DestinationDetailPage.tsx`, `types/index.ts` (`GuideItem.image_url`, optional), `global.css` (slideshow motion); `components/destination/GuideSections.tsx` deleted.
+
+Evidence (1 Dec 2026): types clean, 254 tests pass, build clean. Headless Chrome with a local stand-in API (six place/food/stay entries, two practical ones): the row glided (about 47 px/s) and stood still under the pointer; with reduced motion it stood still; search "swim" found "Sea bathing safety"; no Travel guide section; reviews inside a card; 390 px without sideways scrolling.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |
