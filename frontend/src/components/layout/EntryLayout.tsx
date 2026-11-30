@@ -350,8 +350,9 @@ export const EntryLayout: React.FC = () => {
                     {t(`আপনি ${session.displayName} হিসেবে সাইন ইন আছেন; অতিথি হতে আগে সাইন আউট করতে হবে।`, `You are signed in as ${session.displayName}; guest mode needs you to sign out first.`)}
                   </p>
                 )}
+                {/* A guest who already gave a name goes straight to the app (owner, 30 Nov 2026). */}
                 <Link
-                  to="/guest"
+                  to={session.kind === 'guest' && session.displayName ? '/overview' : '/guest'}
                   aria-current={choice === 'guest' ? 'page' : undefined}
                   className={buttonVariants({ size: 'lg', className: 'rounded-xl' })}
                 >

@@ -537,6 +537,12 @@ Files: `components/layout/UserMenu.tsx` (new), `Navbar.tsx`, `Sidebar.tsx`.
 
 Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome with a local stand-in API at 1440 x 900: the member card shows the full name on one line, "Member" with the badge, five links; the guest card shows "Abdullah", "Guest", "Guest ID: ..."; after a click outside the lines faded bottom first (all gone by 0.33 s), then the card (gone by 0.6 s); Escape closed it and focus was on the button. Header buttons at 360, 380 and 390 px do not overlap; no sideways scrolling. **Not checked:** a real phone, a screen reader.
 
+## 5x. Guest entry goes straight to the app (30 November 2026)
+
+Owner request: after a guest enters a name, the account side showed a welcome panel ("Welcome, name!", the guest tag, Write a review / Explore destinations, Change name, Exit, Start as a new guest) and a "What a review includes" guide instead of the app. That panel and the guide are removed: entering a name opens `/overview`; `/guest` for a guest who already has a name redirects to `/overview`; the front page's "Continue as guest" links straight to `/overview` for such a guest. The name and guest ID show in the header's user card (5w); Exit stays in the sidebar. "Change name" and "Start as a new guest" had no other place in the interface and are gone with the panel (Exit, then entering a name again, still changes the name). Files: `pages/GuestEntryPage.tsx`, `components/layout/EntryLayout.tsx`.
+
+Evidence (30 Nov 2026): types clean, 241 tests pass. Headless Chrome with a local stand-in API (no member session): front page, Continue as guest, name "Abdullah", Continue opened `/overview` with the sidebar; opening `/guest` again went to `/overview`; the front page's guest link pointed to `/overview`.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

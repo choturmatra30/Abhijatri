@@ -541,3 +541,5 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Where | A user button after the theme switch opens a card with who you are and your account links; the sidebar keeps only Sign in, Exit and Sign out. | Owner request (30 Nov 2026). |
 | Content | Name large; under it "Member" (with a verified badge for a Verified Member) or "Guest"; then the member's five account links, or the guest's Guest ID. | Owner choice (30 Nov 2026), replacing "Welcome, name · Guest XXXXX" and the sidebar's link list. |
 | Motion | Opens by growing out of the button, then the lines appear one by one; closing plays it backwards (lines first, then the card). None under reduced motion. | Owner choice (30 Nov 2026). |
+
+**Revised (owner, 30 Nov 2026), guest entry:** entering a guest name opens the app (`/overview`) directly. The welcome panel and review guide on `/guest` are removed, and with them "Change name" and "Start as a new guest"; a guest who already has a name never sees `/guest` again (Exit in the sidebar forgets the name).

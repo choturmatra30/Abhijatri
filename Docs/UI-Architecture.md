@@ -45,7 +45,7 @@ The rules every screen follows. Section 8 lists where the current build does not
 ```text
 Public shell (PublicLayout: brand, language and theme switches, footer with 999)
 ├── /                 Landing: Continue as guest | Sign in; quick links to destinations
-├── /guest            Guest entry: name kept on this device, welcome with the guest tag, 30-day name session, "Start as a new guest", review guide
+├── /guest            Guest entry: name kept on this device (30-day name session), then straight to /overview; a guest with a name is sent to /overview (30 Nov 2026)
 └── /login            Sign in (disabled until R04)
 
 App shell (AppLayout: sidebar, top bar, session card)
@@ -91,7 +91,7 @@ Each flow is complete in either language and survives a language switch at any s
 
 | Flow | Steps | Bangla-default behaviour |
 |---|---|---|
-| F1 First visit | `/` → Continue as guest → `/guest` → name → welcome → Write a review or Explore destinations (`/overview`) | Renders in Bangla; the name stays on the device; nothing to accept or sign |
+| F1 First visit | `/` → Continue as guest → `/guest` → name → `/overview` (name and guest ID in the header's user card) | Renders in Bangla; the name stays on the device; nothing to accept or sign |
 | F2 Shared link | `/destinations/:id` opened directly | No landing gate; prerendered Bangla, then the stored language (section 2.3) |
 | F3 Plan a visit | Overview or Destinations → profile → advisories → contacts (`tel:`) | Advisories before attractions; stale advisories shown distinctly with their verified date; dates in Dhaka time |
 | F4 Guest review | Profile → Write a review (destination preselected) → form → notice and consent → submit → receipt shown once → done | Review language detected from the text; note sent verbatim; notice in the interface language with a link to the full text; receipt is Latin and copyable |
