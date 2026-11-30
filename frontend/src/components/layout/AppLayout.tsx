@@ -24,7 +24,7 @@ export const AppLayout: React.FC = () => {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col lg:pl-72 min-w-0">
+      <div className="flex-1 flex flex-col lg:pl-[263px] min-w-0">
         <Navbar 
           onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
           isSidebarOpen={isSidebarOpen}

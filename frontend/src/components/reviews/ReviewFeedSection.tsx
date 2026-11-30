@@ -4,13 +4,13 @@ import { CloudOff, ImageOff, Loader2, MessageSquarePlus, Star } from 'lucide-rea
 import { useLanguage } from '../../context/LanguageContext';
 import { ApiError, SAVED_COPY } from '../../api/client';
 import { detectReviewLanguage, getReviewFeed } from '../../api/reviews';
-import type { CategoryAverage, PackMedia, PublicReview } from '../../types';
+import type { PackMedia, PublicReview } from '../../types';
 import { formatNumber, formatTimestamp } from '../../utils/format';
 import { DEFAULT_FILTERS, applyReviewFilters, filtersActive, type ReviewFilters } from '../../utils/reviewAuthor';
 import { describeError, EmptyState, ErrorState, LoadingState, failureKind } from '../common/StatusViews';
 import { readPack } from '../../offline/packStore';
 import { packReviewToPublic } from '../../offline/packAdapter';
-import { CategoryAverages, CategoryChips } from '../destination/CategoryAverages';
+import { CategoryChips } from '../destination/CategoryAverages';
 import { ReportReview } from './ReportReview';
 import { ReviewMediaGallery } from './ReviewMediaGallery';
 
@@ -30,8 +30,6 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
   const { language, t } = useLanguage();
   const [items, setItems] = useState<PublicReview[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
-  const [guest, setGuest] = useState<{ average: number | null; count: number }>({ average: null, count: 0 });
-  const [guestCategories, setGuestCategories] = useState<CategoryAverage[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -54,8 +52,6 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
       const { pack } = read.value;
       setItems(pack.reviews.items.map(packReviewToPublic));
       setCursor(null);
-      setGuest({ average: pack.destination.guest_feedback.average, count: pack.destination.guest_feedback.count });
-      setGuestCategories(pack.destination.guest_feedback.category_averages ?? []);
       setSnapshot({ generatedAt: pack.generated_at, media: Object.fromEntries(pack.reviews.items.map((r) => [r.id, r.media])) });
       return true;
     };
@@ -71,8 +67,6 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
         const feed = await getReviewFeed(destinationId, { limit: PAGE_SIZE, signal: controller.signal, refuseSavedCopy: hasPack });
         setItems(feed.items);
         setCursor(feed.next_cursor);
-        setGuest({ average: feed.guest_rating_average, count: feed.guest_rating_count });
-        setGuestCategories(feed.guest_category_averages ?? []);
       } catch (err: unknown) {
         if (controller.signal.aborted) return;
         const kind = failureKind(err);
@@ -113,16 +107,11 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
           <h2 id="reviews-heading" className="text-xl font-bold font-title text-on-surface dark:text-on-dark">
             {t('ভ্রমণকারীদের রিভিউ', 'Traveller reviews')}
           </h2>
-          {!loading && !error && (
-            <p className="text-xs text-on-surface-variant dark:text-on-dark-muted">
-              {guest.count > 0 && guest.average !== null
-                ? t(
-                    `অতিথি মতামত: ${formatNumber(guest.average, language, 1)} / ৫ (${formatNumber(guest.count, language)}টি রিভিউ)`,
-                    `Guest Feedback: ${formatNumber(guest.average, language, 1)} / 5 from ${guest.count} review${guest.count === 1 ? '' : 's'}`,
-                  )
-                : t('মডারেশনের পর প্রকাশিত রিভিউ এখানে দেখা যাবে।', 'Reviews appear here after moderation.')}
-            </p>
-          )}
+          {/* The Guest Feedback summary and its categories are in the ratings card at the top of the page
+              (owner, 1 Dec 2026: not repeated here). */}
+          <p className="text-xs text-on-surface-variant dark:text-on-dark-muted">
+            {t('মডারেশনের পর প্রকাশিত রিভিউ এখানে দেখা যাবে।', 'Reviews appear here after moderation.')}
+          </p>
           {snapshot && (
             <p role="status" className="mt-1 inline-flex items-start gap-1.5 text-xs text-amber-800 dark:text-amber-300">
               <CloudOff size={13} className="shrink-0 mt-0.5" aria-hidden="true" />
@@ -141,13 +130,6 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
           {t('রিভিউ লিখুন', 'Write a review')}
         </Link>
       </div>
-
-      {!loading && !error && (
-        <CategoryAverages
-          averages={guestCategories}
-          title={t('অতিথি মতামত: বিষয়ভিত্তিক', 'Guest Feedback by category')}
-        />
-      )}
 
       {!loading && !error && !snapshot && items.length > 0 && (
         <form role="search" aria-label={t('রিভিউ ফিল্টার', 'Review filters')} className="flex flex-col gap-3 p-3 rounded-xl bg-surface-sage/40 dark:bg-dark-surface-2" onSubmit={(e) => e.preventDefault()}>

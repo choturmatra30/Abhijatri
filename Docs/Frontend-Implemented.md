@@ -648,6 +648,10 @@ Files: `components/destination/PlacesCard.tsx` (new), `pages/DestinationDetailPa
 
 Evidence (1 Dec 2026): types clean, 254 tests pass, build clean. Headless Chrome with a local stand-in API (six place/food/stay entries, two practical ones): the row glided (about 47 px/s) and stood still under the pointer; with reduced motion it stood still; search "swim" found "Sea bathing safety"; no Travel guide section; reviews inside a card; 390 px without sideways scrolling.
 
+## 5z.13 Reviews card without the repeated Guest Feedback; narrower sidebar (1 December 2026)
+
+Owner request: the reviews card repeated the Guest Feedback summary ("Guest Feedback: 3.0 / 5 from 1 review") and its categories, both already in the ratings card at the top of the destination page. Both are removed from the reviews card; its subtitle is "Reviews appear here after moderation." The old bar list of category averages (`CategoryAverages`) is no longer used anywhere and is deleted; the per-review chips stay. The app's left sidebar is 25 px narrower (263 px instead of 288 px; owner), and the content area starts 25 px further left. Files: `components/reviews/ReviewFeedSection.tsx`, `components/destination/CategoryAverages.tsx`, `components/layout/Sidebar.tsx`, `components/layout/AppLayout.tsx`. Evidence: types clean, 254 tests pass, build clean.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |
