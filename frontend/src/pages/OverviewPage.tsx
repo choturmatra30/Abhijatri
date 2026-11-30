@@ -6,6 +6,7 @@ import { useDestinationCatalog } from '../hooks/useDestinationCatalog';
 import { EmptyState, ErrorState, OfflineEmptyState, OfflineSavedNotice, SlowNetworkHint } from '../components/common/StatusViews';
 import { communityScore } from '../components/destination/RatingSummary';
 import { ImageCredit } from '../components/common/ImageCredit';
+import { AdvisoriesPanel } from '../components/destination/AdvisoriesPanel';
 import { destinationImage } from '../data/destinationImages';
 import { buttonVariants } from '@/components/ui/button';
 import { formatNumber, pick } from '../utils/format';
@@ -24,7 +25,6 @@ export const OverviewPage: React.FC = () => {
   const destinations = catalog?.items ?? [];
   const advisoryTotal = destinations.reduce((sum, d) => sum + d.active_advisory_count, 0);
   const guestReviewTotal = destinations.reduce((sum, d) => sum + d.guest_feedback.count, 0);
-  const withAdvisories = destinations.filter((d) => d.active_advisory_count > 0);
 
   const figures = [
     { value: destinations.length, label: t('প্রকাশিত গন্তব্য', 'published destinations') },
@@ -72,35 +72,10 @@ export const OverviewPage: React.FC = () => {
 
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
             {/* First in reading order (and above the cards on a phone): check before you go. */}
-            <aside aria-labelledby="safety-heading" className="tonal-card [--card-radius:0.75rem] shadow-[0_6px_20px_rgb(0_0_0/0.08)] dark:shadow-[0_6px_20px_rgb(0_0_0/0.45)] p-4 flex flex-col gap-3 lg:order-2 lg:sticky lg:top-20">
-              <h2 id="safety-heading" className="text-base font-bold font-title text-amber-800 dark:text-amber-300">
-                {t('যাওয়ার আগে সতর্কতা দেখুন', 'Check advisories before you go')}
-              </h2>
-              {withAdvisories.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t('এখন কোনো সতর্কতা কার্যকর নেই।', 'No advisories in effect right now.')}</p>
-              ) : (
-                <ul className="flex flex-col divide-y divide-border">
-                  {withAdvisories.map((d) => (
-                    <li key={d.id}>
-                      <Link
-                        to={`/destinations/${d.id}`}
-                        className="flex items-center justify-between gap-3 min-h-11 py-1.5 text-sm group"
-                      >
-                        <span className="font-semibold text-foreground group-hover:text-primary group-hover:underline underline-offset-4">
-                          {pick(language, d.name_bn, d.name_en)}
-                        </span>
-                        <span className="shrink-0 text-xs font-semibold text-amber-800 dark:text-amber-300">
-                          {t(
-                            `${formatNumber(d.active_advisory_count, 'bn')}টি সতর্কতা`,
-                            `${d.active_advisory_count} ${d.active_advisory_count === 1 ? 'advisory' : 'advisories'}`,
-                          )}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </aside>
+            <AdvisoriesPanel
+              destinations={destinations}
+              className="tonal-card [--card-radius:0.75rem] shadow-[0_6px_20px_rgb(0_0_0/0.08)] dark:shadow-[0_6px_20px_rgb(0_0_0/0.45)] p-4 lg:order-2 lg:sticky lg:top-20"
+            />
 
             <section aria-labelledby="destinations-heading" className="flex flex-col gap-4 lg:order-1 min-w-0">
               <div className="flex items-center justify-between gap-3">

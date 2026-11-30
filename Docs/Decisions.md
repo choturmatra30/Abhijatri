@@ -553,3 +553,5 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Layout | No buttons at the top; figures line; destination cards with the front page photos, and an advisories panel on the right (first on a phone). | Owner request with a reference image (30 Nov 2026). |
 | Card | Photo with credit, Community Rating on the photo when there is one, name, region, Guest Feedback with its count, "Read about". Soft shadow and 12 px corners on these cards and the panel. | Owner's reference; ratings stay separate (Review.md 6.1); the shadow is the owner's exception to the 2026-11-30 checks. |
 | Not added | No destination type badge (no API field); no search or sort on the overview. | Owner choice. |
+
+**Revised (owner, 30 Nov 2026), advisories panel:** headed "Advisories"; names open a card (same motion as the user card) with that destination's advisories, loaded in the background after the names show, instead of going to the destination page.
