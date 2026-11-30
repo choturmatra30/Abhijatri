@@ -513,6 +513,22 @@ Owner request; Decisions 2026-11-30. Pressing the theme switch no longer swaps t
 
 Evidence (30 Nov 2026): types clean, 241 tests pass. Headless Chrome over the DevTools protocol at 1440 x 900 on the front page: 0.2 s after the press the dark theme showed as a circle from the top-right corner over the light page; the reveal had finished by 1 s; pressing again went back to light the same way; with reduced motion the theme changed at once with no animation. **Not checked:** a real phone, Firefox and Safari (both fall back to the instant switch if they lack view transitions).
 
+## 5v. Signed-in dashboard made plainer (30 November 2026)
+
+Owner request: check the dashboard against the owner's 30 "AI-made look" checks and remove what it had (Decisions 2026-11-30). Owner's choices: decorative icons off the dashboard, sidebar and header only (other pages later); Inter stays; off-white page with white cards; no terms of service page for now.
+
+| Item | Files |
+|---|---|
+| Light page background is a warm paper white (#F7F6F2), cards stay white; neutral greys warmed to match. Browser theme colour updated. Applies to every page, the front page included | `global.css`, `index.html`, `vite.config.ts` |
+| Cards have no shadow and no hover lift; a card that is a link darkens its border. Outline buttons have no shadow and a card-white fill | `global.css`, `components/ui/button.tsx` |
+| Inside the app shell cards use a 6 px corner (`--card-radius`); the account pages keep the softer corner | `global.css`, `components/layout/AppLayout.tsx` |
+| Overview: the three icon cards became one line of figures; destinations are rows in one panel instead of a card grid; buttons without icons; advisory links are neutral with the count in amber; a skeleton of the page shows while loading instead of a spinner | `pages/OverviewPage.tsx` |
+| Sidebar: text-only menu, square-ish items, no shadows, solid background; unsent-draft counts are dark tags; "Verified Member ✓" link reads "Verification status"; new "Privacy" link at the bottom (nothing in the app linked to `/privacy` since the front page footer was removed) | `components/layout/Sidebar.tsx` |
+| Header: solid background; server status is a still dot and a word (no pulsing ring, no icon); language button without icon; bell panel without shadow | `components/layout/Navbar.tsx`, `PreferenceToggles.tsx`, `NotificationBell.tsx` |
+| Rating tags without the shield and people icons, small corners, neutral fills (also on the Destinations pages) | `components/destination/RatingSummary.tsx` |
+
+Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome with a local stand-in API (signed-in Verified Member, five destinations) on `/overview`: at 1440 x 900 in light and dark, 0 elements with a shadow (12 before) and 10 Lucide icons (38 before: what remains is the logo, bell, theme switch, the Reviews arrow and the rating stars); the skeleton showed while the destinations took 6 s to answer; at 390 px in Bangla no sideways scrolling. **Not checked:** a real phone, a screen reader, other pages after the background change beyond the front page tokens.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

@@ -522,3 +522,14 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Decision | Choice | Reason |
 |---|---|---|
 | Theme change | Pressing the theme switch grows the new theme over the old one as a circle from the top-right corner (0.65 s), using the browser's view transitions. No animation under reduced motion or in browsers without view transitions: the theme changes at once. | Owner request (30 Nov 2026): a gradual circular change instead of an instant swap. |
+
+## 2026-11-30 (Signed-in dashboard: owner's UI checks)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Checks | The owner's 30 checks for an "AI-made" look are kept as a local, git-ignored file (`ui-slop-checklist.md` at the repository root) with the results of each run. The first run, on `/overview` with the sidebar and header, found 13 of them. | Owner request (30 Nov 2026): check, remove, test again later. |
+| Icons | Decorative Lucide icons removed from the dashboard, sidebar and header; icons that are the control itself (menu, close, bell, theme) and the rating star stay. Other pages later. | Owner choice. |
+| Font | Inter stays. | Owner choice. |
+| Background | Light page #F7F6F2 (warm paper white), cards #FFFFFF; this replaces the pure white page of the 2026-11-22 palette, everywhere. | Owner choice: no pure white page; cards separate from the page without shadows. |
+| Shape and depth | No card shadows or hover lifts; 6 px card corners inside the app (account pages unchanged); counts as one line of figures instead of three cards; skeleton while loading. | Owner's checks 5, 6, 19, 21, 28. |
+| Terms of service | Not added for now. The privacy notice is linked from the sidebar. | Owner choice; check 27 (the notice had no link in the app). |

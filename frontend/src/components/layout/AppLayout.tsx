@@ -13,8 +13,9 @@ export const AppLayout: React.FC = () => {
   // Unsent review drafts on this device (R15): the sidebar count and the reconnect banner.
   const { unsent } = useDrafts();
 
+  // Cards inside the app use a tighter corner than the account pages (owner's UI checks, 30 Nov 2026).
   return (
-    <div className="min-h-screen text-on-surface dark:text-on-dark flex">
+    <div className="min-h-screen text-on-surface dark:text-on-dark flex [--card-radius:0.375rem]">
       {/* Sidebar Navigation */}
       <Sidebar 
         isOpen={isSidebarOpen} 

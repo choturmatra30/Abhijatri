@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, WifiOff } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { getNotifications, markAllRead, markRead, subscribeToNotifications } from '../../api/account';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSession } from '../../context/SessionContext';
@@ -88,7 +88,7 @@ export const NotificationBell: React.FC = () => {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={t(`বিজ্ঞপ্তি, ${unread} টি অপঠিত`, `Notifications, ${unread} unread`)}
-        className="relative p-2 rounded-xl text-on-surface dark:text-on-dark hover:bg-surface-sage dark:hover:bg-dark-surface-1"
+        className="relative min-w-11 min-h-11 flex items-center justify-center rounded-md text-on-surface dark:text-on-dark hover:bg-surface-sage dark:hover:bg-dark-surface-1"
       >
         <Bell size={18} aria-hidden="true" />
         {unread > 0 && (
@@ -99,14 +99,14 @@ export const NotificationBell: React.FC = () => {
       </button>
 
       {flash && !open && (
-        <div role="status" className="absolute right-0 top-12 w-72 p-3 rounded-xl shadow-lg bg-white dark:bg-dark-surface-1 border border-surface-muted/40 dark:border-dark-surface-2 text-xs z-40">
+        <div role="status" className="absolute right-0 top-12 w-72 p-3 rounded-md bg-card border border-surface-muted text-xs z-40">
           <p className="font-bold text-on-surface dark:text-on-dark">{flash.title[lang]}</p>
           <p className="text-on-surface-variant dark:text-on-dark-muted">{flash.body[lang]}</p>
         </div>
       )}
 
       {open && (
-        <div className="absolute right-0 top-12 w-80 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-auto rounded-xl shadow-lg bg-white dark:bg-dark-surface-1 border border-surface-muted/40 dark:border-dark-surface-2 z-40">
+        <div className="absolute right-0 top-12 w-80 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-auto rounded-md bg-card border border-surface-muted z-40">
           <div className="flex items-center justify-between px-4 py-3 border-b border-surface-muted/30 dark:border-dark-surface-2">
             <span className="text-sm font-bold font-title text-on-surface dark:text-on-dark">{t('বিজ্ঞপ্তি', 'Notifications')}</span>
             {unread > 0 && (
@@ -120,8 +120,7 @@ export const NotificationBell: React.FC = () => {
             )}
           </div>
           {offline && (
-            <p role="status" className="flex items-center gap-2 px-4 py-2 text-[11px] bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-              <WifiOff size={12} aria-hidden="true" />
+            <p role="status" className="px-4 py-2 text-[11px] bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
               {t('লাইভ সংযোগ নেই; আবার সংযোগের চেষ্টা চলছে। তালিকা পুরোনো হতে পারে।', 'Live updates paused; reconnecting. The list may be out of date.')}
             </p>
           )}
