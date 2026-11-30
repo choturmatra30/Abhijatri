@@ -585,6 +585,10 @@ Evidence (30 Nov 2026): types clean, 241 tests pass, build clean; no file of the
 
 Owner request: the sidebar logo led to the front page, out of the app; no logo should lead anywhere. The brand in the sidebar, on the front page hero and at the top of the account pages is now plain (not a link). On the account pages "Back" remains the way to the front page. Files: `components/layout/Sidebar.tsx`, `components/layout/EntryLayout.tsx`. Evidence (30 Nov 2026): 246 tests pass, build clean; in Chrome, clicking the sidebar logo stayed on `/overview` and the sign-in page's brand stayed on `/login`; the only links to `/` left are the two "Back" links.
 
+## 5z.5 Copyright line (30 November 2026)
+
+Owner request: "© 2026 Team ChoturMatra" under the sidebar's Privacy link, the same in both languages. File: `components/layout/Sidebar.tsx`.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

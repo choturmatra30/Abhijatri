@@ -239,6 +239,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
         <Link to="/privacy" onClick={onClose} className="px-1 text-xs text-muted-foreground hover:text-foreground hover:underline underline-offset-4 self-start">
           {t('গোপনীয়তা', 'Privacy')}
         </Link>
+        {/* Copyright line under Privacy (owner, 30 Nov 2026); the team name is the same in both languages. */}
+        <p className="-mt-2 px-1 text-[11px] text-muted-foreground" lang="en">© 2026 Team ChoturMatra</p>
         </div>
       </aside>
       {guardedSignOut.dialog}
