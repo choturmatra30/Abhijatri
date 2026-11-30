@@ -599,3 +599,5 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Layout | Heading card; main card (ratings, by category, when to go); Travel guide left; Map (placeholder), Advisories & restrictions (merged), Emergency contacts right; reviews below. | Owner's sketch (1 Dec 2026). |
 | Map | A placeholder box in the Map card until the backend team provides the map; "Open in Google Maps" stays. | Owner: the backend fills the map in. |
 | Offline | No "Save for offline" on the destination page; packs are saved from Offline packs. | Owner request. |
+
+**Revised (owner, 1 Dec 2026), destination page:** ratings by category are rings in one wide card (outer 5 px Community Rating in green, inner 5 px Guest Feedback in blue, values written under each ring, legend top right). The heading card is the same size on the list and the destination page so the hand-over does not resize it.

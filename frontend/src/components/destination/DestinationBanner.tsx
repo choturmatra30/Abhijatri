@@ -71,16 +71,17 @@ export const DestinationBanner: React.FC<{
       )}
 
       <div
-        className={`relative flex flex-col gap-2 p-5 sm:pr-0 sm:min-h-44 sm:max-w-[60%] ${listed ? 'pb-16 sm:pb-5' : ''} ${image ? 'pt-36 sm:pt-5' : ''}`}
+        className={`relative flex flex-col gap-2 p-5 pb-16 sm:pb-5 sm:pr-0 sm:min-h-44 sm:max-w-[60%] ${image ? 'pt-36 sm:pt-5' : ''}`}
       >
-        <Heading className={`${listed ? 'text-xl' : 'text-2xl sm:text-3xl'} font-bold font-title text-foreground leading-tight`}>{name}</Heading>
+        {/* Same size and text on both pages, so the card does not change while it glides (owner, 1 Dec 2026). */}
+        <Heading className="text-xl font-bold font-title text-foreground leading-tight">{name}</Heading>
         {region && (
           <p className="flex items-start gap-1 text-xs text-muted-foreground">
             <MapPin size={13} className="shrink-0 mt-px text-primary" aria-hidden="true" />
             {region}
           </p>
         )}
-        {summary && <p className={`text-sm text-muted-foreground font-body leading-relaxed ${listed ? 'line-clamp-2' : ''}`}>{summary}</p>}
+        {summary && <p className="text-sm text-muted-foreground font-body leading-relaxed">{summary}</p>}
         <div className="mt-auto pt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
           <CommunityRatingLine community={d.community_rating} />
           <GuestFeedbackLine guest={d.guest_feedback} />

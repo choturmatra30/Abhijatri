@@ -621,6 +621,14 @@ Files: `pages/DestinationDetailPage.tsx`, `pages/DestinationsPage.tsx`, `compone
 
 Evidence (1 Dec 2026): types clean, 251 tests pass, build clean. Headless Chrome with a local stand-in API: clicking View on Sylhet ran a view transition with the card's own group (old and new card snapshots), the card moving from 568 px to the top (164 px) while the list cross-faded; no advisory box or View button on the destination page's card; map placeholder present, no offline button; content 1088 of 1152 px wide (the rest is page padding); Back returned to the list scrolled where it was (259 px). 390 px in Bangla: one column, no sideways scrolling. Found and fixed during the check: React Router applies the page change as a deferred update and the browser pauses frames during the hand-over, so the wait for the new card polls on a timer.
 
+## 5z.10 Ratings by category as rings; same card on both pages (1 December 2026)
+
+Owner request. On the destination page the ratings are one wide card: "Ratings by category" with the legend at the top right (Community Rating, Guest Feedback), the two rating tags, then the seven categories as rings in one row (two or four per row on narrower screens), and "When to go" with the verified date at the bottom. Each ring is 10 px wide: the outer 5 px is the Community Rating and the inner 5 px Guest Feedback, each filled by its average out of 5; under each ring the category and both values with their counts ("● 2.0 (7) ● 2.5 (12)"), and the full sentence on hover and for screen readers. The two ratings are never merged (Review.md 6.1). Colours: green #3F7A2B / blue #257DE0 (dark: #6FAF4F / #338CED), checked with the dataviz palette validator on the card surfaces in both themes (all checks pass; dark tritan separation is in the floor band, so the values are always written out). New tokens `--chart-community`, `--chart-guest`; component `components/destination/CategoryRings.tsx`.
+
+The heading card is now identical on the list and the destination page (same name size, full summary, same padding), so it does not resize while it glides (owner).
+
+Evidence (1 Dec 2026): types clean, 251 tests pass, build clean. Headless Chrome with a local stand-in API: card 1088 x 178 px with a 20 px name on both pages at 1440 px, 358 x 341 px on both at 390 px; rings card checked in light and dark at 1440 px and at 390 px.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

@@ -38,6 +38,10 @@
   --border: #e5e5e5;
   --input: #e5e5e5;
   --ring: #3f7a2b;
+  /* Ratings-by-category rings (CategoryRings): Community Rating and Guest Feedback; both themes
+     passed the dataviz palette check (contrast, colour-blind separation) on the card surface. */
+  --chart-community: #3f7a2b;
+  --chart-guest: #257de0;
 
   /* App surfaces between card and border, used by the older colour names below. */
   --surface: #f0efea;
@@ -65,6 +69,8 @@
   --border: rgb(255 255 255 / 10%);
   --input: rgb(255 255 255 / 15%);
   --ring: #6faf4f;
+  --chart-community: #6faf4f;
+  --chart-guest: #338ced;
 
   --surface: #191919;
   --surface-strong: #262626;

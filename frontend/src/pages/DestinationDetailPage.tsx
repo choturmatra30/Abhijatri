@@ -10,7 +10,7 @@ import { EmptyState, ErrorState } from '../components/common/StatusViews';
 import { AdvisoryCard } from '../components/destination/AdvisoryCard';
 import { ProvenanceNote } from '../components/destination/ProvenanceNote';
 import { RatingSummary } from '../components/destination/RatingSummary';
-import { CategoryAverages } from '../components/destination/CategoryAverages';
+import { CategoryRings, CategoryRingsLegend } from '../components/destination/CategoryRings';
 import { GuideSections } from '../components/destination/GuideSections';
 import { DestinationBanner } from '../components/destination/DestinationBanner';
 import { PhotoCredits } from '../components/destination/CardBits';
@@ -32,7 +32,7 @@ const CARD = 'tonal-card [--card-radius:0.75rem] shadow-[0_6px_20px_rgb(0_0_0/0.
  * (utils/pageMorph); a short loading line follows and the details fade in when they arrive:
  *
  *   [ heading card                                              ]
- *   [ main card: ratings, by category, when to go, verified on  ]
+ *   [ main card: ratings, seven category rings, when to go       ]
  *   [ travel guide                    ] [ map (placeholder)     ]
  *   [                                 ] [ advisories & limits   ]
  *   [                                 ] [ emergency contacts    ]
@@ -114,16 +114,18 @@ export const DestinationDetailPage: React.FC = () => {
 
       {!loading && destination && (
         <div className="flex flex-col gap-6 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-500">
-          {/* Main card: both ratings with their categories, when to go, and when the content was verified. */}
-          <section aria-label={t('রেটিং ও ভ্রমণের সময়', 'Ratings and when to go')} className={`${CARD} p-5 sm:p-6 flex flex-col gap-5`}>
+          {/* Main card: both ratings, the seven categories as rings (legend top right), when to go, verified on. */}
+          <section aria-labelledby="ratings-heading" className={`${CARD} p-5 sm:p-6 flex flex-col gap-5`}>
+            <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+              <h2 id="ratings-heading" className="text-base font-bold font-title text-foreground">
+                {t('বিষয়ভিত্তিক রেটিং', 'Ratings by category')}
+              </h2>
+              <CategoryRingsLegend />
+            </div>
             <RatingSummary community={destination.community_rating} guest={destination.guest_feedback} />
-            <CategoryAverages
-              averages={destination.community_rating.category_averages}
-              title={t('কমিউনিটি রেটিং: বিষয়ভিত্তিক', 'Community Rating by category')}
-            />
-            <CategoryAverages
-              averages={destination.guest_feedback.category_averages}
-              title={t('অতিথি মতামত: বিষয়ভিত্তিক', 'Guest Feedback by category')}
+            <CategoryRings
+              community={destination.community_rating.category_averages}
+              guest={destination.guest_feedback.category_averages}
             />
             {(destination.seasonality_bn || destination.seasonality_en) && (
               <div className="flex flex-col gap-1.5 border-t border-border pt-4">
