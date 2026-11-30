@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { getDestination } from '../../api/destinations';
@@ -11,15 +11,78 @@ import type { Advisory, DestinationSummary } from '../../types';
 const countLabel = (count: number, t: (bn: string, en: string) => string) =>
   t(`${formatNumber(count, 'bn')}টি সতর্কতা`, `${count} ${count === 1 ? 'advisory' : 'advisories'}`);
 
+type Entry = { status: 'loading' } | { status: 'done'; advisories: Advisory[] } | { status: 'error'; error: unknown };
+
+/** The browser reports data saving or a 2G connection: then nothing loads until a name is pointed at or clicked. */
+function savingData(): boolean {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return Boolean(connection?.saveData) || /2g/.test(connection?.effectiveType ?? '');
+}
+
+/** Runs `fn` when the browser is idle (at the latest after `timeout` ms). */
+function whenIdle(fn: () => void, timeout: number): () => void {
+  if (window.requestIdleCallback) {
+    const handle = window.requestIdleCallback(fn, { timeout });
+    return () => window.cancelIdleCallback(handle);
+  }
+  const handle = window.setTimeout(fn, 300);
+  return () => window.clearTimeout(handle);
+}
+
 /**
  * The overview's "Advisories" panel (owner, 30 Nov 2026): the destinations with advisories in effect.
- * Once the names show, each destination's advisories (`GET /destinations/{id}`) load in the
- * background, so clicking a name opens a card like the header's user card with them already there,
- * instead of going to the destination page. A click before they arrive shows a short loading state.
+ * Clicking a name opens a card like the header's user card with that destination's advisories
+ * (`GET /destinations/{id}`), instead of going to the destination page.
+ *
+ * Loading is lazy so the page never feels slow at first (owner): nothing is fetched until the page and
+ * its photos have loaded and the browser is idle; then the destinations load one at a time, each
+ * after another idle moment. Pointing at or focusing a name loads that one at once, ahead of the
+ * rest. With data saving or a 2G connection only pointing or clicking loads. A click before the
+ * advisories arrive shows a short loading state.
  */
 export const AdvisoriesPanel: React.FC<{ destinations: DestinationSummary[]; className?: string }> = ({ destinations, className = '' }) => {
   const { t } = useLanguage();
   const withAdvisories = destinations.filter((d) => d.active_advisory_count > 0);
+  const [entries, setEntries] = useState<Record<string, Entry>>({});
+  const requests = useRef(new Map<string, Promise<void>>());
+
+  const load = useCallback((id: string): Promise<void> => {
+    const pending = requests.current.get(id);
+    if (pending) return pending;
+    setEntries((current) => ({ ...current, [id]: { status: 'loading' } }));
+    const request = getDestination(id)
+      .then((profile) => setEntries((current) => ({ ...current, [id]: { status: 'done', advisories: profile.advisories } })))
+      .catch((error: unknown) => {
+        requests.current.delete(id); // "Try again" may ask again
+        setEntries((current) => ({ ...current, [id]: { status: 'error', error } }));
+      });
+    requests.current.set(id, request);
+    return request;
+  }, []);
+
+  const ids = withAdvisories.map((d) => d.id).join(',');
+  useEffect(() => {
+    if (!ids || savingData()) return undefined;
+    let cancelled = false;
+    let cancelIdle = () => {};
+    const next = (queue: string[]) => {
+      cancelIdle = whenIdle(() => {
+        const [id, ...rest] = queue;
+        if (cancelled || !id) return;
+        void load(id).then(() => {
+          if (!cancelled) next(rest);
+        });
+      }, 3000);
+    };
+    const start = () => next(ids.split(','));
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+    return () => {
+      cancelled = true;
+      cancelIdle();
+      window.removeEventListener('load', start);
+    };
+  }, [ids, load]);
 
   return (
     // `relative z-10` keeps an open card above the destination cards beside the panel.
@@ -32,7 +95,7 @@ export const AdvisoriesPanel: React.FC<{ destinations: DestinationSummary[]; cla
       ) : (
         <ul className="flex flex-col divide-y divide-border">
           {withAdvisories.map((d) => (
-            <AdvisoryRow key={d.id} destination={d} />
+            <AdvisoryRow key={d.id} destination={d} entry={entries[d.id]} load={() => void load(d.id)} />
           ))}
         </ul>
       )}
@@ -40,38 +103,12 @@ export const AdvisoriesPanel: React.FC<{ destinations: DestinationSummary[]; cla
   );
 };
 
-const AdvisoryRow: React.FC<{ destination: DestinationSummary }> = ({ destination: d }) => {
+const AdvisoryRow: React.FC<{ destination: DestinationSummary; entry: Entry | undefined; load: () => void }> = ({ destination: d, entry, load }) => {
   const { language, t } = useLanguage();
   const name = pick(language, d.name_bn, d.name_en);
   const panelId = useId();
-  const [advisories, setAdvisories] = useState<Advisory[] | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [failure, setFailure] = useState<unknown>(null);
-
-  const started = useRef(false);
-  const load = () => {
-    if (advisories || loading) return;
-    started.current = true;
-    setLoading(true);
-    setFailure(null);
-    getDestination(d.id)
-      .then((profile) => setAdvisories(profile.advisories))
-      .catch((error: unknown) => setFailure(error))
-      .finally(() => setLoading(false));
-  };
-
-  // Fetch in the background when the browser is idle after the names render.
-  useEffect(() => {
-    if (started.current) return undefined;
-    const idle = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 200));
-    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
-    const handle = idle(() => {
-      if (!started.current) load();
-    });
-    return () => cancel(handle);
-    // Runs once per destination row; `load` guards against a second fetch.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const advisories = entry?.status === 'done' ? entry.advisories : null;
+  const failure = entry?.status === 'error' ? entry.error : null;
 
   // Rows: the heading, each advisory (or one loading / error row), the link to the destination.
   const rows = 2 + (advisories ? Math.max(advisories.length, 1) : 1);
@@ -85,6 +122,9 @@ const AdvisoryRow: React.FC<{ destination: DestinationSummary }> = ({ destinatio
         type="button"
         aria-expanded={card.open}
         aria-controls={panelId}
+        // Pointing at or focusing a name loads it ahead of the background queue.
+        onPointerEnter={load}
+        onFocus={load}
         onClick={() => {
           if (!card.open) load();
           card.toggle();
