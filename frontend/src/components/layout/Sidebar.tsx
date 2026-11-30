@@ -16,7 +16,7 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts = 0 }) => {
   const { language, t } = useLanguage();
-  const { session, isVerifiedMember, status } = useSession();
+  const { session, status } = useSession();
   // Warns first when a member has unsent review drafts on this device (guideline 6.7).
   const guardedSignOut = useGuardedSignOut();
   const navigate = useNavigate();
@@ -111,7 +111,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
                 অভিযাত্রী
               </span>
               <span className="text-[11px] font-semibold text-on-surface-variant dark:text-on-dark-muted">
-                {t('ভ্রমণ সঙ্গী', 'Travel companion')}
+                {t('ভ্রমণ সঙ্গী', 'Travel Companion')}
               </span>
             </div>
           </Link>
@@ -212,25 +212,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
         </div>
 
         {/* Offline status card returns with the PWA and IndexedDB work (R12, R13); no claim until then. */}
-        {/* Session card: every visitor is a guest until member accounts exist (R04, R05). */}
+        {/* Session buttons only: the name, guest ID and account links moved to the user card in the
+            header (UserMenu, owner 30 Nov 2026). */}
         <div className="flex flex-col gap-3">
-        <div className="p-3.5 rounded-md border border-border bg-card flex flex-col gap-2.5">
-          <div className="flex items-center gap-2 text-sm font-semibold text-on-surface dark:text-on-dark">
-            <span className="min-w-0 wrap-break-word">
-              {status === 'unreachable'
-                ? t('সংযোগ নেই: সাইন-ইন যাচাই করা যাচ্ছে না', 'No connection: sign-in cannot be checked')
-                : session.kind === 'member'
-                ? `${session.displayName}${isVerifiedMember ? t(' · যাচাইকৃত সদস্য', ' · Verified Member') : ''}`
-                : session.displayName
-                  ? t(
-                      `স্বাগতম, ${session.displayName}${session.guestTag ? ` · অতিথি ${session.guestTag}` : ''}`,
-                      `Welcome, ${session.displayName}${session.guestTag ? ` · Guest ${session.guestTag}` : ''}`,
-                    )
-                  : session.guestTag
-                    ? t(`অতিথি ${session.guestTag}`, `Guest ${session.guestTag}`)
-                    : t('অতিথি হিসেবে দেখছেন', 'Browsing as a guest')}
-            </span>
-          </div>
           {status !== 'unreachable' && session.kind === 'guest' && (
           <Link
             to="/login"
@@ -239,25 +223,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
           >
             {t('সাইন ইন', 'Sign in')}
           </Link>
-          )}
-          {session.kind === 'member' && (
-            <div className="flex flex-col gap-1 text-xs">
-              <Link to="/verify" onClick={onClose} className="font-bold text-forest-primary dark:text-neon-lime hover:underline">
-                {isVerifiedMember ? t('যাচাইয়ের অবস্থা', 'Verification status') : t('যাচাইকৃত সদস্য হোন', 'Become a Verified Member')}
-              </Link>
-              <Link to="/account/reviews" onClick={onClose} className="font-bold text-forest-primary dark:text-neon-lime hover:underline">
-                {t('আমার রিভিউ', 'My reviews')}
-              </Link>
-              <Link to="/account/reports" onClick={onClose} className="font-bold text-forest-primary dark:text-neon-lime hover:underline">
-                {t('আমার রিপোর্ট', 'My reports')}
-              </Link>
-              <Link to="/account/appeals" onClick={onClose} className="font-bold text-forest-primary dark:text-neon-lime hover:underline">
-                {t('আপিল', 'Appeals')}
-              </Link>
-              <Link to="/account/notifications" onClick={onClose} className="font-bold text-forest-primary dark:text-neon-lime hover:underline">
-                {t('বিজ্ঞপ্তি ও ইমেইল', 'Notifications and email')}
-              </Link>
-            </div>
           )}
           {/* A member signs out of an account. A named guest has no account, so the same control is
               labelled "Exit" (it forgets the name). An anonymous guest has nothing to leave. */}
@@ -270,7 +235,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
             {session.kind === 'member' ? t('সাইন আউট', 'Sign out') : t('বের হোন', 'Exit')}
           </button>
           )}
-        </div>
         {/* The privacy notice had no link inside the app once the front page footer went (owner's UI checks, 30 Nov 2026). */}
         <Link to="/privacy" onClick={onClose} className="px-1 text-xs text-muted-foreground hover:text-foreground hover:underline underline-offset-4 self-start">
           {t('গোপনীয়তা', 'Privacy')}

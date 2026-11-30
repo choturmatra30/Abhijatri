@@ -533,3 +533,11 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Background | Light page #F7F6F2 (warm paper white), cards #FFFFFF; this replaces the pure white page of the 2026-11-22 palette, everywhere. | Owner choice: no pure white page; cards separate from the page without shadows. |
 | Shape and depth | No card shadows or hover lifts; 6 px card corners inside the app (account pages unchanged); counts as one line of figures instead of three cards; skeleton while loading. | Owner's checks 5, 6, 19, 21, 28. |
 | Terms of service | Not added for now. The privacy notice is linked from the sidebar. | Owner choice; check 27 (the notice had no link in the app). |
+
+## 2026-11-30 (User card in the header)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Where | A user button after the theme switch opens a card with who you are and your account links; the sidebar keeps only Sign in, Exit and Sign out. | Owner request (30 Nov 2026). |
+| Content | Name large; under it "Member" (with a verified badge for a Verified Member) or "Guest"; then the member's five account links, or the guest's Guest ID. | Owner choice (30 Nov 2026), replacing "Welcome, name · Guest XXXXX" and the sidebar's link list. |
+| Motion | Opens by growing out of the button, then the lines appear one by one; closing plays it backwards (lines first, then the card). None under reduced motion. | Owner choice (30 Nov 2026). |

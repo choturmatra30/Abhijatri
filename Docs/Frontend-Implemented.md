@@ -529,6 +529,14 @@ Owner request: check the dashboard against the owner's 30 "AI-made look" checks 
 
 Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome with a local stand-in API (signed-in Verified Member, five destinations) on `/overview`: at 1440 x 900 in light and dark, 0 elements with a shadow (12 before) and 10 Lucide icons (38 before: what remains is the logo, bell, theme switch, the Reviews arrow and the rating stars); the skeleton showed while the destinations took 6 s to answer; at 390 px in Bangla no sideways scrolling. **Not checked:** a real phone, a screen reader, other pages after the background change beyond the front page tokens.
 
+## 5w. User button and card in the header (30 November 2026)
+
+Owner request; Decisions 2026-11-30 ("User card"). A user button after the theme switch opens a card: the name large with a user icon, under it "Member" (with a green verified badge for a Verified Member; screen readers hear "Verified Member") or "Guest", then after a gap the member's links (Become a Verified Member or Verification status, My reviews, My reports, Appeals, Notifications and email) or the guest's "Guest ID". The card is as wide as the name (at most 28 rem or the screen). Opening: the card grows out of the button (0.2 s), then its lines appear one after another (60 ms apart). Closing by a click outside, Escape or the button plays it backwards: the lines fade from the bottom up, then the card shrinks. Opening a link or changing page closes it at once; reduced motion shows and hides it without animation. Escape returns focus to the button. The sidebar keeps only Sign in, Exit and Sign out (and the Privacy link). On screens under 380 px the header's small compass logo is hidden to make room.
+
+Files: `components/layout/UserMenu.tsx` (new), `Navbar.tsx`, `Sidebar.tsx`.
+
+Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome with a local stand-in API at 1440 x 900: the member card shows the full name on one line, "Member" with the badge, five links; the guest card shows "Abdullah", "Guest", "Guest ID: ..."; after a click outside the lines faded bottom first (all gone by 0.33 s), then the card (gone by 0.6 s); Escape closed it and focus was on the button. Header buttons at 360, 380 and 390 px do not overlap; no sideways scrolling. **Not checked:** a real phone, a screen reader.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |
