@@ -86,8 +86,9 @@ export const PlacesCard: React.FC<{ items: GuideItem[]; className?: string }> = 
         <div className="flex flex-col gap-3 border-t border-border pt-4">
           <h3 className="text-sm font-bold font-title text-foreground">{t('জেনে রাখুন', 'Good to know')}</h3>
           <div className="grid gap-x-8 gap-y-4 md:grid-cols-2">
+            {/* Bold titles only: a category line here repeated the title ("Getting there"; owner, 1 Dec 2026). */}
             {practical.map((item) => (
-              <Entry key={item.id} item={item} showCategory />
+              <Entry key={item.id} item={item} />
             ))}
           </div>
         </div>
@@ -96,13 +97,20 @@ export const PlacesCard: React.FC<{ items: GuideItem[]; className?: string }> = 
   );
 };
 
-/** One guide entry in full: title, text and where it comes from. */
+/**
+ * One guide entry in full: title, text and where it comes from. Search results add the category, except
+ * when it would only repeat the title.
+ */
 const Entry: React.FC<{ item: GuideItem; showCategory?: boolean }> = ({ item, showCategory }) => {
   const { language, t } = useLanguage();
+  const title = pick(language, item.title_bn, item.title_en);
+  const category = t(...CATEGORY_NAME[item.category]);
   return (
     <article className="flex flex-col gap-1">
-      {showCategory && <span className="text-[11px] font-semibold text-muted-foreground">{t(...CATEGORY_NAME[item.category])}</span>}
-      <h4 className="text-sm font-bold font-title text-foreground">{pick(language, item.title_bn, item.title_en)}</h4>
+      {showCategory && category.toLocaleLowerCase() !== title.toLocaleLowerCase() && (
+        <span className="text-[11px] font-semibold text-muted-foreground">{category}</span>
+      )}
+      <h4 className="text-sm font-bold font-title text-foreground">{title}</h4>
       <p className="text-sm font-body leading-relaxed text-muted-foreground">{pick(language, item.body_bn, item.body_en)}</p>
       <ProvenanceNote provenance={item.provenance} />
     </article>
