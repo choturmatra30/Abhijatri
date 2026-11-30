@@ -559,3 +559,12 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 **Revised (owner, 30 Nov 2026), advisories loading:** lazy, so the first view is never slowed: after the page and photos load and the browser is idle, one destination at a time; pointing at or focusing a name loads it first; nothing in the background with data saving or 2G.
 
 **Revised (owner, 30 Nov 2026), destination cards:** the photo fades into the card with the name and region on it; pin, speech and arrow icons on the cards; photo credits moved from each card to one "Photo credits" list under the cards (the CC BY-SA attribution stays one click away).
+
+## 2026-11-30 (Server check page)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| `/health` | Only in development builds; not in production, where the address falls through to the front page. | Owner (30 Nov 2026): it was given for testing and must not be open to everyone. Staff have the monitoring dashboard. |
+| Header pill | Shows the server state only; no link. | Owner (30 Nov 2026). |
+
+**Revised (owner, 30 Nov 2026), `/health`:** in development it opens only for a signed-in moderator or superadmin; guests and other members are sent to `/overview`. Production builds still do not contain it.

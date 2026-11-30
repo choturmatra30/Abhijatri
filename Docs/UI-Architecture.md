@@ -58,7 +58,7 @@ App shell (AppLayout: sidebar, top bar, session card)
 ├── /planner                      Prototype (E08)
 ├── /offline-packs                Offline packs: saved packs, states, update, delete, storage status (R13)
 ├── /trips                        Prototype (E09)
-└── /health                       System status (diagnostic)
+└── /health                       System status (diagnostic; development builds only since 30 Nov 2026)
 
 Staff build (separate, admin.<owned-domain>; not in this app; Gate A item)
 ```

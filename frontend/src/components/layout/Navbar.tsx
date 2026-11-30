@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { Menu, X, Compass } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { checkBackendHealth } from '../../api/health';
@@ -57,16 +57,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarOpen }
 
         {/* Right: Actions */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-          {/* Backend API Health Pill */}
-          <Link
-            to="/health"
-            className="flex items-center gap-2 px-3 min-h-[44px] rounded-md text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+          {/* Server state only: not a link any more, the check page is for development (owner, 30 Nov 2026). */}
+          <span
+            role="status"
+            className="flex items-center gap-2 px-3 min-h-[44px] text-xs text-muted-foreground"
             aria-label={
               apiOnline === true
-                ? t('সার্ভার চালু আছে: সিস্টেম স্ট্যাটাস দেখুন', 'Server online: open system status')
+                ? t('সার্ভার চালু আছে', 'Server online')
                 : apiOnline === false
-                  ? t('সার্ভারে সংযোগ নেই: সিস্টেম স্ট্যাটাস দেখুন', 'Server unreachable: open system status')
-                  : t('সার্ভার যাচাই হচ্ছে: সিস্টেম স্ট্যাটাস দেখুন', 'Checking the server: open system status')
+                  ? t('সার্ভারে সংযোগ নেই', 'Server unreachable')
+                  : t('সার্ভার যাচাই হচ্ছে', 'Checking the server')
             }
           >
             {/* A still dot: the pulsing ring and the icon were decoration (owner's UI checks, 30 Nov 2026). */}
@@ -82,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarOpen }
                   ? t('সংযোগ নেই', 'Offline')
                   : t('যাচাই হচ্ছে', 'Checking')}
             </span>
-          </Link>
+          </span>
 
           <NotificationBell />
           <PreferenceToggles />

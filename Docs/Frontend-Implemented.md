@@ -573,6 +573,14 @@ Owner request with a second reference image. The photo now fades into the card a
 
 Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome, stand-in API: rating and button on one row on all five cards at 390, 1024, 1100, 1280, 1366, 1440, 1536, 1600 and 1920 px, in English and Bangla; three cards per row at 1440 and 1920; light and dark screenshots checked.
 
+## 5z.3 Server check page for development only (30 November 2026)
+
+Owner request: `/health` (the System status page, a testing aid; 5g) must not be open to everyone, and the header's "Online" pill must not lead there. The page and its route now exist only in development (`npm run dev`, `import.meta.env.DEV`); a production build does not contain the page at all, and `/health` there falls through to the front page like any unknown address. The header pill still shows the server state (a dot and Online / Offline / Checking, `role="status"`, read as "Server online" and so on) but is plain text, not a link. Staff watch the servers in the separate monitoring dashboard. Files: `App.tsx`, `components/layout/Navbar.tsx`.
+
+Evidence (30 Nov 2026): types clean, 241 tests pass, build clean; no file of the production build contains the page's text. Headless Chrome: production build (`vite preview`) showed "Online", clicking it stayed on `/overview`, and opening `/health` ended on `/`; the development server still opened the page at `/health`.
+
+**Revised the same day (owner):** in development the page was still open to anyone, including guests. `/health` now also requires a signed-in staff member (moderator or superadmin) in development: anyone else is sent to `/overview`, and nothing shows while the session is still being checked (`components/common/StaffOnly.tsx`, `staffPageAccess`, 5 new tests). Evidence: 246 tests pass, build clean; on the development server a named guest and a member without a staff role were sent from `/health` to `/overview`, a superadmin saw the page.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

@@ -6,6 +6,7 @@ import { SessionProvider } from './context/SessionContext';
 import { UpdatePrompt } from './components/common/UpdatePrompt';
 import { useReconnectPackCheck } from './hooks/useOfflinePacks';
 import { AppLayout } from './components/layout/AppLayout';
+import { StaffOnly } from './components/common/StaffOnly';
 import { EntryLayout } from './components/layout/EntryLayout';
 import { GuestEntryPage } from './pages/GuestEntryPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -44,7 +45,10 @@ const NotificationsPage = page(() => import('./pages/NotificationsPage'), 'Notif
 const PlannerPage = page(() => import('./pages/PlannerPage'), 'PlannerPage');
 const OfflinePacksPage = page(() => import('./pages/OfflinePacksPage'), 'OfflinePacksPage');
 const SavedTripsPage = page(() => import('./pages/SavedTripsPage'), 'SavedTripsPage');
-const HealthCheckPage = page(() => import('./pages/HealthCheckPage'), 'HealthCheckPage');
+// The server check page is a development aid for staff only (owner, 30 Nov 2026): it is not part of a
+// production build (`/health` there falls through to the front page), and in development it opens only
+// for a signed-in moderator or superadmin (StaffOnly).
+const HealthCheckPage = import.meta.env.DEV ? page(() => import('./pages/HealthCheckPage'), 'HealthCheckPage') : null;
 const WriteReviewPage = page(() => import('./pages/ReviewsPage'), 'WriteReviewPage');
 const ReviewReceiptPage = page(() => import('./pages/ReviewsPage'), 'ReviewReceiptPage');
 
@@ -93,7 +97,7 @@ export const App: React.FC = () => {
                 <Route path="reviews" element={<ReviewsRedirect />} />
                 <Route path="reviews/write" element={<WriteReviewPage />} />
                 <Route path="reviews/receipt" element={<ReviewReceiptPage />} />
-                <Route path="health" element={<HealthCheckPage />} />
+                {HealthCheckPage && <Route path="health" element={<StaffOnly><HealthCheckPage /></StaffOnly>} />}
                 <Route path="verify" element={<VerificationPage />} />
                 <Route path="verify/status" element={<VerificationPage />} />
                 <Route path="account/verification" element={<Navigate to="/verify" replace />} />
