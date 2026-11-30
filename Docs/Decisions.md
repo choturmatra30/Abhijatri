@@ -568,3 +568,10 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Header pill | Shows the server state only; no link. | Owner (30 Nov 2026). |
 
 **Revised (owner, 30 Nov 2026), `/health`:** in development it opens only for a signed-in moderator or superadmin; guests and other members are sent to `/overview`. Production builds still do not contain it.
+
+## 2026-11-30 (Destination list loaded once)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Destination list | Fetched once per browser tab and shared by every page; asked again only after five minutes (quietly), on "Try again" or when the connection changes. Offline unchanged (saved destinations only). | Owner (30 Nov 2026): it reloaded every time a page opened. |
+| Advisory cards | What the overview loaded is kept for the tab, refreshed after five minutes in the background. | Same request. |

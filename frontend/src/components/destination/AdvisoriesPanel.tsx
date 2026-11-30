@@ -13,6 +13,17 @@ const countLabel = (count: number, t: (bn: string, en: string) => string) =>
 
 type Entry = { status: 'loading' } | { status: 'done'; advisories: Advisory[] } | { status: 'error'; error: unknown };
 
+/**
+ * Advisories already loaded in this tab, kept when the overview is left so coming back does not load
+ * them again (owner, 30 Nov 2026); after five minutes a copy is fetched again in the background.
+ */
+const ADVISORIES_FRESH_MS = 5 * 60_000;
+const loaded = new Map<string, { advisories: Advisory[]; at: number }>();
+const freshCopy = (id: string) => {
+  const copy = loaded.get(id);
+  return copy && Date.now() - copy.at < ADVISORIES_FRESH_MS ? copy : undefined;
+};
+
 /** The browser reports data saving or a 2G connection: then nothing loads until a name is pointed at or clicked. */
 function savingData(): boolean {
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
@@ -34,6 +45,8 @@ function whenIdle(fn: () => void, timeout: number): () => void {
  * Clicking a name opens a card like the header's user card with that destination's advisories
  * (`GET /destinations/{id}`), instead of going to the destination page.
  *
+ * Loaded advisories are kept for the tab, so returning to the overview does not fetch them again.
+ *
  * Loading is lazy so the page never feels slow at first (owner): nothing is fetched until the page and
  * its photos have loaded and the browser is idle; then the destinations load one at a time, each
  * after another idle moment. Pointing at or focusing a name loads that one at once, ahead of the
@@ -43,18 +56,30 @@ function whenIdle(fn: () => void, timeout: number): () => void {
 export const AdvisoriesPanel: React.FC<{ destinations: DestinationSummary[]; className?: string }> = ({ destinations, className = '' }) => {
   const { t } = useLanguage();
   const withAdvisories = destinations.filter((d) => d.active_advisory_count > 0);
-  const [entries, setEntries] = useState<Record<string, Entry>>({});
+  // Start from what this tab already loaded (even an older copy shows at once while it is refreshed).
+  const [entries, setEntries] = useState<Record<string, Entry>>(() =>
+    Object.fromEntries([...loaded].map(([id, copy]) => [id, { status: 'done', advisories: copy.advisories } as Entry])),
+  );
   const requests = useRef(new Map<string, Promise<void>>());
 
   const load = useCallback((id: string): Promise<void> => {
+    if (freshCopy(id)) return Promise.resolve();
     const pending = requests.current.get(id);
     if (pending) return pending;
-    setEntries((current) => ({ ...current, [id]: { status: 'loading' } }));
+    // Keep an older copy on screen while it is refreshed; show "loading" only when there is none.
+    if (!loaded.has(id)) setEntries((current) => ({ ...current, [id]: { status: 'loading' } }));
     const request = getDestination(id)
-      .then((profile) => setEntries((current) => ({ ...current, [id]: { status: 'done', advisories: profile.advisories } })))
+      .then((profile) => {
+        loaded.set(id, { advisories: profile.advisories, at: Date.now() });
+        setEntries((current) => ({ ...current, [id]: { status: 'done', advisories: profile.advisories } }));
+      })
       .catch((error: unknown) => {
         requests.current.delete(id); // "Try again" may ask again
-        setEntries((current) => ({ ...current, [id]: { status: 'error', error } }));
+        // A failed refresh keeps the older copy; with none, the card shows the error.
+        if (!loaded.has(id)) setEntries((current) => ({ ...current, [id]: { status: 'error', error } }));
+      })
+      .finally(() => {
+        if (loaded.has(id)) requests.current.delete(id); // a later refresh after five minutes may ask again
       });
     requests.current.set(id, request);
     return request;

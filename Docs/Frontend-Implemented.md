@@ -589,6 +589,12 @@ Owner request: the sidebar logo led to the front page, out of the app; no logo s
 
 Owner request: "© 2026 Team ChoturMatra" under the sidebar's Privacy link, the same in both languages. File: `components/layout/Sidebar.tsx`.
 
+## 5z.6 Destination list loaded once per tab (30 November 2026)
+
+Owner request: the destination list loaded again (with a spinner) every time a page that shows it was opened, and should not load multiple times. The live list is now fetched once and shared by Overview, Destinations, Write a review, My reviews (filter) and Create a tour (`sharedDestinationList` in `hooks/useDestinationCatalog.ts`): pages asking at the same moment share one request; a page opened later shows the list at once with no loading state; the server is asked again only when the copy is older than five minutes (then quietly, keeping the list on screen; a failed quiet refresh keeps it), on "Try again", or when the connection changes. Offline nothing changes: only destinations saved on this device are listed (5i). The overview's advisory cards keep what they loaded for the tab too, refreshed after five minutes in the background. 5 new tests.
+
+Evidence (30 Nov 2026): types clean, 251 tests pass, build clean. Headless Chrome with a local stand-in API: the first Overview load made 1 list request and 3 background advisory requests; then Destinations, Overview, Destinations, Overview by the sidebar made no further request and showed no loading state; an advisory card opened after coming back showed its two advisories without a request.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

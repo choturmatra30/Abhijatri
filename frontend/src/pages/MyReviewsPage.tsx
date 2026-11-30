@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FilePenLine, Flag, Loader2, PenSquare, Search, Undo2, WifiOff } from 'lucide-react';
 import { ApiError, NETWORK_ERROR } from '../api/client';
-import { listAllDestinations } from '../api/destinations';
+import { sharedDestinationList } from '../hooks/useDestinationCatalog';
 import { getGuestReviews, getMyReviews, withdrawMemberReview } from '../api/reviews';
 import { useIdempotencyKeys } from '../hooks/useIdempotencyKeys';
 import { Notice, linkClass } from '../components/auth/AccountUi';
@@ -61,10 +61,17 @@ export const MyReviewsPage: React.FC = () => {
     };
   }, []);
 
+  // The shared list (fetched once per tab, useDestinationCatalog), for the destination filter.
   useEffect(() => {
-    const controller = new AbortController();
-    listAllDestinations(controller.signal).then(setDestinations).catch(() => undefined);
-    return () => controller.abort();
+    let active = true;
+    sharedDestinationList()
+      .then((items) => {
+        if (active) setDestinations(items);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
   }, []);
 
   // A new filter starts again from the newest page: the old cursor belongs to the old listing.
