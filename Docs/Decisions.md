@@ -545,3 +545,11 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 **Revised (owner, 30 Nov 2026), guest entry:** entering a guest name opens the app (`/overview`) directly. The welcome panel and review guide on `/guest` are removed, and with them "Change name" and "Start as a new guest"; a guest who already has a name never sees `/guest` again (Exit in the sidebar forgets the name).
 
 **Revised (owner, 30 Nov 2026), privacy notice:** `/privacy` opens inside the app shell with the sidebar and header instead of a separate public page; the public page shell (`PublicLayout`) is removed.
+
+## 2026-11-30 (Overview: destination cards and advisories panel)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Layout | No buttons at the top; figures line; destination cards with the front page photos, and an advisories panel on the right (first on a phone). | Owner request with a reference image (30 Nov 2026). |
+| Card | Photo with credit, Community Rating on the photo when there is one, name, region, Guest Feedback with its count, "Read about". Soft shadow and 12 px corners on these cards and the panel. | Owner's reference; ratings stay separate (Review.md 6.1); the shadow is the owner's exception to the 2026-11-30 checks. |
+| Not added | No destination type badge (no API field); no search or sort on the overview. | Owner choice. |

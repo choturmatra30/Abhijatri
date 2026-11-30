@@ -549,6 +549,16 @@ Owner request: `/privacy` opened a separate page without the sidebar and header,
 
 Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome: the sidebar's Privacy link opened `/privacy` with the sidebar, header and user button present and one `main` element; the sidebar's Destinations link then went back into the app; opening `/privacy` directly showed the same.
 
+## 5z. Overview: destination cards and an advisories panel (30 November 2026)
+
+Owner request, after a reference image. The "Browse destinations" and "Write a review" buttons are removed from the top. Under the figures line the page has two parts: destination cards on the left and, on the right, a panel "Check advisories before you go" listing each destination with advisories in effect and how many ("1 advisory", "2 advisories"; "No advisories in effect right now." when none). On a phone the panel comes first, above the cards; on a computer it stays in view while the page scrolls.
+
+Each card: the destination's licensed photo from the front page (`data/destinationImages.ts`) with its credit at the bottom of the card; the Community Rating on the photo when the destination has one (never merged with Guest Feedback, Review.md 6.1); name and region; "Guest ★ 4.1 (12)" (screen readers hear "Guest Feedback 4.1, 12 reviews") or "No guest reviews"; and a "Read about" button to the destination page. Cards are smaller than before (three in a row at 1440 px with the panel), with a soft shadow and 12 px corners: the owner's choice for these cards and the panel, an exception to the no-shadow rule of 5v. Owner's choices: no type badge (the API has no destination type); no search or sort on the overview ("View all" goes to the Destinations page, which has them). The full rating tags (including "Seeded Destination Selection") stay on the Destinations pages.
+
+Files: `pages/OverviewPage.tsx`, `components/destination/RatingSummary.tsx` (`communityScore` shared; tags wrap their count as one piece).
+
+Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome with a local stand-in API (five destinations named as in the photo list): at 1440 x 900 three cards per row beside the panel, button rows aligned; at 1920 x 1080 three per row; at 390 px in Bangla the panel above the cards and no sideways scrolling; light and dark. **Not checked:** a real phone, a screen reader.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

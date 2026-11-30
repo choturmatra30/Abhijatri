@@ -1,16 +1,20 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { Star } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useDestinationCatalog } from '../hooks/useDestinationCatalog';
 import { EmptyState, ErrorState, OfflineEmptyState, OfflineSavedNotice, SlowNetworkHint } from '../components/common/StatusViews';
-import { RatingSummary } from '../components/destination/RatingSummary';
+import { communityScore } from '../components/destination/RatingSummary';
+import { ImageCredit } from '../components/common/ImageCredit';
+import { destinationImage } from '../data/destinationImages';
 import { buttonVariants } from '@/components/ui/button';
 import { formatNumber, pick } from '../utils/format';
+import type { DestinationSummary } from '../types';
 
 /**
- * The member and guest home. Plain on purpose (owner's UI checks, 30 Nov 2026): the counts are one
- * line of figures, not three icon cards; destinations are a list in one panel; no decorative icons,
- * shadows or hover lifts. While loading, the page's own shape is shown instead of a spinner.
+ * The member and guest home (owner, 30 Nov 2026): one line of figures; then destination cards with the
+ * front page's licensed photos, and beside them a panel of the destinations with advisories in effect
+ * (above the cards on a phone). No decorative icons, shadows or hover lifts; a skeleton while loading.
  */
 export const OverviewPage: React.FC = () => {
   const { language, t } = useLanguage();
@@ -30,26 +34,16 @@ export const OverviewPage: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-8 pb-12">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-title text-foreground tracking-tight">
-            {t('স্বাগতম অভিযাত্রীতে', 'Welcome to Abhijatri')}
-          </h1>
-          <p className="text-sm sm:text-base text-muted-foreground font-body mt-1 max-w-2xl">
-            {t(
-              'বাংলাদেশ ভ্রমণের জন্য সূত্র ও তারিখসহ গাইড, নিরাপত্তা সতর্কতা আর মডারেশন করা ভ্রমণকারীর রিভিউ।',
-              'Source-dated guides, safety advisories and moderated traveller reviews for travel in Bangladesh.',
-            )}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link to="/destinations" className={buttonVariants()}>
-            {t('গন্তব্য দেখুন', 'Browse destinations')}
-          </Link>
-          <Link to="/reviews/write" className={buttonVariants({ variant: 'outline' })}>
-            {t('রিভিউ লিখুন', 'Write a review')}
-          </Link>
-        </div>
+      <div>
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-title text-foreground tracking-tight">
+          {t('স্বাগতম অভিযাত্রীতে', 'Welcome to Abhijatri')}
+        </h1>
+        <p className="text-sm sm:text-base text-muted-foreground font-body mt-1 max-w-2xl">
+          {t(
+            'বাংলাদেশ ভ্রমণের জন্য সূত্র ও তারিখসহ গাইড, নিরাপত্তা সতর্কতা আর মডারেশন করা ভ্রমণকারীর রিভিউ।',
+            'Source-dated guides, safety advisories and moderated traveller reviews for travel in Bangladesh.',
+          )}
+        </p>
       </div>
 
       {loading && <OverviewSkeleton />}
@@ -76,68 +70,142 @@ export const OverviewPage: React.FC = () => {
             </dl>
           )}
 
-          {withAdvisories.length > 0 && (
-            <section aria-labelledby="safety-heading" className="flex flex-col gap-3">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
+            {/* First in reading order (and above the cards on a phone): check before you go. */}
+            <aside aria-labelledby="safety-heading" className="tonal-card [--card-radius:0.75rem] shadow-[0_6px_20px_rgb(0_0_0/0.08)] dark:shadow-[0_6px_20px_rgb(0_0_0/0.45)] p-4 flex flex-col gap-3 lg:order-2 lg:sticky lg:top-20">
               <h2 id="safety-heading" className="text-base font-bold font-title text-amber-800 dark:text-amber-300">
                 {t('যাওয়ার আগে সতর্কতা দেখুন', 'Check advisories before you go')}
               </h2>
-              <ul className="flex flex-wrap gap-2">
-                {withAdvisories.map((d) => (
-                  <li key={d.id}>
-                    <Link
-                      to={`/destinations/${d.id}`}
-                      className="inline-flex items-center gap-2 min-h-11 px-3.5 rounded-md border border-border bg-card text-sm font-semibold text-foreground hover:border-surface-muted transition-colors"
-                    >
-                      {pick(language, d.name_bn, d.name_en)}
-                      <span className="text-amber-800 dark:text-amber-300">
-                        {formatNumber(d.active_advisory_count, language)}
-                        <span className="sr-only">{t('টি সতর্কতা', ' advisories')}</span>
-                      </span>
-                    </Link>
+              {withAdvisories.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t('এখন কোনো সতর্কতা কার্যকর নেই।', 'No advisories in effect right now.')}</p>
+              ) : (
+                <ul className="flex flex-col divide-y divide-border">
+                  {withAdvisories.map((d) => (
+                    <li key={d.id}>
+                      <Link
+                        to={`/destinations/${d.id}`}
+                        className="flex items-center justify-between gap-3 min-h-11 py-1.5 text-sm group"
+                      >
+                        <span className="font-semibold text-foreground group-hover:text-primary group-hover:underline underline-offset-4">
+                          {pick(language, d.name_bn, d.name_en)}
+                        </span>
+                        <span className="shrink-0 text-xs font-semibold text-amber-800 dark:text-amber-300">
+                          {t(
+                            `${formatNumber(d.active_advisory_count, 'bn')}টি সতর্কতা`,
+                            `${d.active_advisory_count} ${d.active_advisory_count === 1 ? 'advisory' : 'advisories'}`,
+                          )}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </aside>
+
+            <section aria-labelledby="destinations-heading" className="flex flex-col gap-4 lg:order-1 min-w-0">
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="destinations-heading" className="text-xl sm:text-2xl font-bold font-title text-foreground">
+                  {t('গন্তব্যসমূহ', 'Destinations')}
+                </h2>
+                <Link to="/destinations" className="inline-flex items-center min-h-11 text-sm font-semibold text-primary hover:underline underline-offset-4">
+                  {t('সব দেখুন', 'View all')}
+                </Link>
+              </div>
+              <ul className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]">
+                {destinations.slice(0, 6).map((dest) => (
+                  <li key={dest.id} className="flex">
+                    <DestinationCard destination={dest} />
                   </li>
                 ))}
               </ul>
             </section>
-          )}
-
-          <section aria-labelledby="destinations-heading" className="flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <h2 id="destinations-heading" className="text-xl sm:text-2xl font-bold font-title text-foreground">
-                {t('গন্তব্যসমূহ', 'Destinations')}
-              </h2>
-              <Link to="/destinations" className="inline-flex items-center min-h-11 text-sm font-semibold text-primary hover:underline underline-offset-4">
-                {t('সব দেখুন', 'View all')}
-              </Link>
-            </div>
-            <ul className="tonal-card divide-y divide-border overflow-hidden">
-              {destinations.slice(0, 6).map((dest) => (
-                <li key={dest.id}>
-                  <Link
-                    to={`/destinations/${dest.id}`}
-                    className="group grid gap-x-6 gap-y-1.5 px-5 py-4 md:grid-cols-[minmax(10rem,14rem)_1fr_auto] md:items-center hover:bg-muted/60 transition-colors"
-                  >
-                    <span className="flex flex-col">
-                      <span className="text-base font-bold font-title text-foreground group-hover:text-primary">
-                        {pick(language, dest.name_bn, dest.name_en)}
-                      </span>
-                      <span className="text-xs text-muted-foreground">{pick(language, dest.region_bn, dest.region_en)}</span>
-                    </span>
-                    <span className="text-sm text-muted-foreground font-body line-clamp-2">{pick(language, dest.summary_bn, dest.summary_en)}</span>
-                    <span className="md:justify-self-end">
-                      <RatingSummary community={dest.community_rating} guest={dest.guest_feedback} compact />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+          </div>
         </>
       )}
     </div>
   );
 };
 
-/** The figures line and five destination rows as grey blocks, so the page does not jump when data arrives. */
+/**
+ * A compact destination card after the owner's reference image (30 Nov 2026): licensed photo with the
+ * credit CC BY-SA requires, the Community Rating on the photo when it has one (never merged with Guest
+ * Feedback), name and region, then Guest Feedback with its count beside a "Read about" button. Soft
+ * shadow and rounder corners here by the owner's choice; the full ratings are on the destination page.
+ */
+const DestinationCard: React.FC<{ destination: DestinationSummary }> = ({ destination: d }) => {
+  const { language, t } = useLanguage();
+  const name = pick(language, d.name_bn, d.name_en);
+  const image = destinationImage(d.name_en);
+  const score = communityScore(d.community_rating);
+  const guest = d.guest_feedback;
+
+  return (
+    <article className="tonal-card [--card-radius:0.75rem] shadow-[0_6px_20px_rgb(0_0_0/0.08)] dark:shadow-[0_6px_20px_rgb(0_0_0/0.45)] overflow-hidden flex flex-col w-full">
+      {image && (
+        <div className="relative">
+          <img
+            src={image.srcSmall}
+            srcSet={`${image.srcSmall} 480w, ${image.src} 1024w`}
+            sizes="(min-width: 1024px) 20rem, 100vw"
+            width={image.width}
+            height={image.height}
+            alt={image.alt[language]}
+            loading="lazy"
+            decoding="async"
+            className="w-full aspect-[2/1] object-cover bg-muted"
+          />
+          {score !== null && (
+            <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-card text-foreground text-xs font-bold">
+              <Star size={12} className="fill-foreground" aria-hidden="true" />
+              <span className="sr-only">{t('কমিউনিটি রেটিং', 'Community Rating')} </span>
+              {formatNumber(score, language, 1)}
+            </span>
+          )}
+        </div>
+      )}
+      <div className="flex flex-1 flex-col gap-3 p-3">
+        <div>
+          <h3 className="text-base font-bold font-title text-foreground leading-tight">{name}</h3>
+          <p className="text-xs text-muted-foreground">{pick(language, d.region_bn, d.region_en)}</p>
+        </div>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+          {/* Short on screen ("Guest ★ 4.1 (12)"); screen readers hear "Guest Feedback 4.1, 12 reviews". */}
+          <span className="text-xs text-muted-foreground">
+            {guest.average !== null && guest.count > 0 ? (
+              <>
+                <span aria-hidden="true">
+                  {t('অতিথি', 'Guest')}{' '}
+                  <Star size={12} className="inline -mt-0.5 fill-foreground text-foreground" />{' '}
+                  <span className="font-semibold text-foreground">{formatNumber(guest.average, language, 1)}</span>{' '}
+                  ({formatNumber(guest.count, language)})
+                </span>
+                <span className="sr-only">
+                  {t(
+                    `অতিথি মতামত ${formatNumber(guest.average, language, 1)}, ${formatNumber(guest.count, language)}টি রিভিউ`,
+                    `Guest Feedback ${formatNumber(guest.average, language, 1)}, ${guest.count} review${guest.count === 1 ? '' : 's'}`,
+                  )}
+                </span>
+              </>
+            ) : (
+              t('অতিথি রিভিউ নেই', 'No guest reviews')
+            )}
+          </span>
+          <Link to={`/destinations/${d.id}`} className={buttonVariants({ size: 'sm', className: 'min-h-9 px-3' })}>
+            {t('বিস্তারিত পড়ুন', 'Read about')}
+            <span className="sr-only"> {name}</span>
+          </Link>
+        </div>
+      </div>
+      {image && (
+        <p className="px-3 pb-2.5 -mt-1 min-h-[calc(2.75em+0.625rem)] text-[10px] leading-snug text-muted-foreground [&_a:hover]:text-foreground">
+          <ImageCredit credit={image.credit} />
+        </p>
+      )}
+    </article>
+  );
+};
+
+/** The figures line, the advisories panel and destination cards as grey blocks, so the page does not jump when data arrives. */
 const OverviewSkeleton: React.FC = () => {
   const { t } = useLanguage();
   const block = 'rounded bg-muted';
@@ -152,19 +220,30 @@ const OverviewSkeleton: React.FC = () => {
           </span>
         ))}
       </div>
-      <div aria-hidden="true" className="flex flex-col gap-3">
-        <span className={`${block} h-7 w-40`} />
-        <div className="tonal-card divide-y divide-border">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} className="grid gap-x-6 gap-y-2 px-5 py-4 md:grid-cols-[minmax(10rem,14rem)_1fr_auto] md:items-center">
-              <span className="flex flex-col gap-1.5">
-                <span className={`${block} h-5 w-32`} />
-                <span className={`${block} h-3 w-20`} />
-              </span>
-              <span className={`${block} h-4 w-full max-w-md`} />
-              <span className={`${block} h-5 w-44`} />
-            </div>
+      <div aria-hidden="true" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
+        <div className="tonal-card [--card-radius:0.75rem] p-4 flex flex-col gap-3 lg:order-2">
+          <span className={`${block} h-5 w-48`} />
+          {[0, 1, 2].map((i) => (
+            <span key={i} className={`${block} h-4 w-full`} />
           ))}
+        </div>
+        <div className="flex flex-col gap-4 lg:order-1">
+          <span className={`${block} h-7 w-40`} />
+          <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="tonal-card [--card-radius:0.75rem] overflow-hidden">
+                <span className="block w-full aspect-[2/1] bg-muted" />
+                <div className="p-3 flex flex-col gap-2">
+                  <span className={`${block} h-5 w-32`} />
+                  <span className={`${block} h-3 w-20`} />
+                  <span className="flex items-center justify-between mt-1">
+                    <span className={`${block} h-3 w-24`} />
+                    <span className={`${block} h-9 w-24`} />
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
       <SlowNetworkHint active />
