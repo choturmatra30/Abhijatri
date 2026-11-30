@@ -203,3 +203,11 @@ a.tonal-card:hover {
   background: var(--surface-border);
   border-radius: 9999px;
 }
+
+/* Theme switch: ThemeContext grows the new theme over the old one as a circle from the top-right
+   corner, so the browser's own cross-fade is turned off. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

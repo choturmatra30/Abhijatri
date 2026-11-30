@@ -516,3 +516,9 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 **Revised (owner, 22 Nov 2026):** the account screens fit one screen again on a computer. The "No account yet? Create one" line is removed from the member option (the sign-in form links to account creation); the choice's spacing follows the screen height; the account pages' own top and bottom margins are smaller inside the form side. Measured with nothing overflowing for `/`, `/guest`, `/login`, `/register` and `/forgot-password`, in Bangla and English, at 1440 x 900, 1366 x 768, 1280 x 720 and 1024 x 700.
 
 **Revised (owner, 22 Nov 2026):** moving between account pages (for example Sign in to the guest page) fades the form side out for about 0.2 s and the new page in; arriving from the front page only fades in while it slides. No fade under reduced motion. The sign-in page no longer has its own "Continue as guest" link; the choice on the left offers it.
+
+## 2026-11-30 (Theme switch: circular reveal)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Theme change | Pressing the theme switch grows the new theme over the old one as a circle from the top-right corner (0.65 s), using the browser's view transitions. No animation under reduced motion or in browsers without view transitions: the theme changes at once. | Owner request (30 Nov 2026): a gradual circular change instead of an instant swap. |

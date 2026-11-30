@@ -507,6 +507,12 @@ Owner request; Decisions 2026-11-22 ("Account pages slide in"). `pages/LandingPa
 
 Evidence (22 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome over the DevTools protocol, measured positions of the three sides: at 1440 x 900, front page hero at 0 and choice at 835 px; after Sign in the hero at -835, choice at 0, form at 605 and `/login` with the form's heading; Back returned to the start positions; Continue as guest then reached `/guest` at the same positions; `/register` opened directly in dark mode at 1366 x 768; on a 390 px phone the switch, Sign in and Back moved hero, choice and form one screen at a time. The side not on screen was `inert` each time; nothing scrolled. Found and fixed during the check: the guest name field focuses itself, which scrolled the row sideways while it slid in (the row now uses `overflow: clip`). **Not checked:** a real phone, a screen reader, signing in or entering a guest name for real (the live API is down).
 
+## 5u. Theme switch reveals the new theme in a circle (30 November 2026)
+
+Owner request; Decisions 2026-11-30. Pressing the theme switch no longer swaps the colours at once: the new theme grows over the old one as a circle from the top-right corner in 0.65 s. It uses the browser's view transitions (`document.startViewTransition`): the old page stays underneath as a still picture and the new one is revealed live. Browsers without view transitions, and reduced motion, switch at once as before. Files: `context/ThemeContext.tsx`, `global.css` (turns off the browser's own cross-fade for the page).
+
+Evidence (30 Nov 2026): types clean, 241 tests pass. Headless Chrome over the DevTools protocol at 1440 x 900 on the front page: 0.2 s after the press the dark theme showed as a circle from the top-right corner over the light page; the reveal had finished by 1 s; pressing again went back to light the same way; with reduced motion the theme changed at once with no animation. **Not checked:** a real phone, Firefox and Safari (both fall back to the instant switch if they lack view transitions).
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |
