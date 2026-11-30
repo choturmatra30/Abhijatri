@@ -47,23 +47,23 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
     {
       to: '/destinations',
       labelBn: 'গন্তব্য ও গাইড',
-      labelEn: 'Destinations',
+      labelEn: 'Destinations & Guides',
     },
     {
       to: '/planner',
       labelBn: 'খরচ পরিকল্পনা',
-      labelEn: 'Cost planner',
+      labelEn: 'Cost Planner',
       soon: true,
     },
     {
       to: '/offline-packs',
       labelBn: 'অফলাইন প্যাক',
-      labelEn: 'Offline packs',
+      labelEn: 'Offline Packs',
     },
     {
       to: '/trips',
       labelBn: 'সংরক্ষিত ভ্রমণ',
-      labelEn: 'Saved trips',
+      labelEn: 'Saved Trips',
       soon: true,
     },
     {

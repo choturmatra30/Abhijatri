@@ -1,11 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MapPin, MessageSquare, Star } from 'lucide-react';
+import { ArrowRight, MapPin, Star } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useDestinationCatalog } from '../hooks/useDestinationCatalog';
 import { EmptyState, ErrorState, OfflineEmptyState, OfflineSavedNotice, SlowNetworkHint } from '../components/common/StatusViews';
 import { communityScore } from '../components/destination/RatingSummary';
-import { ImageCredit } from '../components/common/ImageCredit';
+import { GuestFeedbackLine, PhotoCredits } from '../components/destination/CardBits';
 import { AdvisoriesPanel } from '../components/destination/AdvisoriesPanel';
 import { destinationImage } from '../data/destinationImages';
 import { buttonVariants } from '@/components/ui/button';
@@ -159,28 +159,7 @@ const DestinationCard: React.FC<{ destination: DestinationSummary }> = ({ destin
         <div className="px-3 pt-3">{title}</div>
       )}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-1.5 p-3 pt-2">
-        {/* Short on screen ("Guest ★ 4.1 (12)"); screen readers hear "Guest Feedback 4.1, 12 reviews". */}
-        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-          <MessageSquare size={13} className="shrink-0 text-primary" aria-hidden="true" />
-          {guest.average !== null && guest.count > 0 ? (
-            <>
-              <span aria-hidden="true">
-                {t('অতিথি', 'Guest')}{' '}
-                <Star size={12} className="inline -mt-0.5 fill-foreground text-foreground" />{' '}
-                <span className="font-semibold text-foreground">{formatNumber(guest.average, language, 1)}</span>{' '}
-                ({formatNumber(guest.count, language)})
-              </span>
-              <span className="sr-only">
-                {t(
-                  `অতিথি মতামত ${formatNumber(guest.average, language, 1)}, ${formatNumber(guest.count, language)}টি রিভিউ`,
-                  `Guest Feedback ${formatNumber(guest.average, language, 1)}, ${guest.count} review${guest.count === 1 ? '' : 's'}`,
-                )}
-              </span>
-            </>
-          ) : (
-            t('অতিথি রিভিউ নেই', 'No guest reviews')
-          )}
-        </span>
+        <GuestFeedbackLine guest={guest} />
         <Link to={`/destinations/${d.id}`} className={buttonVariants({ size: 'sm', className: 'min-h-9 px-2.5 gap-1 text-xs' })}>
           {t('বিস্তারিত পড়ুন', 'Read about')}
           <span className="sr-only"> {name}</span>
@@ -188,30 +167,6 @@ const DestinationCard: React.FC<{ destination: DestinationSummary }> = ({ destin
         </Link>
       </div>
     </article>
-  );
-};
-
-/**
- * The CC BY-SA photos need their credits (author, licence, source, change); one list under the cards
- * keeps the cards clean (owner, 30 Nov 2026).
- */
-const PhotoCredits: React.FC<{ destinations: DestinationSummary[] }> = ({ destinations }) => {
-  const { language, t } = useLanguage();
-  const shown = destinations
-    .map((d) => ({ name: pick(language, d.name_bn, d.name_en), image: destinationImage(d.name_en) }))
-    .filter((entry): entry is { name: string; image: NonNullable<typeof entry.image> } => entry.image !== undefined);
-  if (shown.length === 0) return null;
-  return (
-    <details className="text-xs text-muted-foreground [&_a:hover]:text-foreground">
-      <summary className="w-fit cursor-pointer hover:text-foreground">{t('ছবির কৃতিত্ব', 'Photo credits')}</summary>
-      <ul className="mt-2 flex flex-col gap-1">
-        {shown.map(({ name, image }) => (
-          <li key={name}>
-            <span className="font-semibold text-foreground">{name}</span>: <ImageCredit credit={image.credit} />
-          </li>
-        ))}
-      </ul>
-    </details>
   );
 };
 

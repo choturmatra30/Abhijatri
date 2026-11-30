@@ -601,6 +601,14 @@ Owner request: after the password check succeeds the dashboard should not appear
 
 Evidence (30 Nov 2026): types clean, 251 tests pass, build clean. Headless Chrome with a local stand-in API: sign-in answered after 2 s; the fade started at 2.12 s, the page was `/overview` under the curtain by 2.3 s with the words shown, and the dashboard was fully in by 3.25 s; guest Continue finished in about 1.3 s; with reduced motion the dashboard showed directly; Sign out (server 0.5 s) showed "Signing out… Hang tight" and ended on `/` signed out at about 1.2 s; guest Exit showed "Leaving… Hang tight" and ended on `/`.
 
+## 5z.8 Destinations page: full-width cards with photos (1 December 2026)
+
+Owner request. The Destinations & Guides list is now one full-width card per destination. The destination's licensed photo sits on the right and fades sideways into the card (on a phone it sits on top and fades downwards); on the left: the name, the region with a pin, a two-line summary, the Community Rating when the destination has one and the Guest Feedback ("Guest ★ 4.1 (12)", as on the overview). The number of advisories is in a box at the top right, and a short "View" button at the bottom right opens the destination. The "Seeded Destination Selection" tag is not on these cards (the owner left it optional; the destination page keeps the full rating tags). No photo credit on the cards: one "Photo credits" list under them, as on the overview. The Guest Feedback line, the Community Rating line and the credits list are shared by both pages (`components/destination/CardBits.tsx`).
+
+Files: `pages/DestinationsPage.tsx`, `pages/OverviewPage.tsx`, `components/destination/CardBits.tsx` (new).
+
+Evidence (1 Dec 2026): types clean, 251 tests pass, build clean. Headless Chrome with a local stand-in API: 1440 x 900 light and dark, the advisory box top right on Cox's Bazar and Sylhet only, Community Rating only on Cox's Bazar; 390 px in Bangla, photo on top, no sideways scrolling.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

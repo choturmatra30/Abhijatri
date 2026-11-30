@@ -581,3 +581,11 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Decision | Choice | Reason |
 |---|---|---|
 | Signing in, guest Continue, Sign out, guest Exit | Fade to the page colour, a short line ("Loading… hang tight", "Signing out… Hang tight", "Leaving… Hang tight"), then the next page fades in. Only as long as the loading takes: at least 0.6 s of text, at most about 3 s. None under reduced motion. | Owner request (30 Nov 2026): the dashboard appeared abruptly after the 2 to 3 s password check. |
+
+## 2026-12-01 (Destinations page cards)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Card | One full-width card per destination: photo on the right fading sideways into the card (on top and fading down on a phone), name, region, summary, Community Rating when present, Guest Feedback; advisories boxed top right; "View" bottom right. | Owner request (1 Dec 2026). |
+| Seeded label | "Seeded Destination Selection" is not shown on these cards; the destination page keeps it. | Owner: optional on the card. |
+| Photo credits | One list under the cards, not on each card. | Same as the overview (CC BY-SA attribution kept). |
