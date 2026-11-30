@@ -567,6 +567,12 @@ Files: `components/destination/AdvisoriesPanel.tsx` (new), `components/common/us
 
 Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome with a local stand-in API (0.9 s per destination answer, cache off): the card photos finished at 0.35 s and the first advisory request started after them (0.36 s); the three requests ran one after another, each starting when the previous one finished; with data saving reported, no request in 5 s, and pointing at Sylhet started its request at once; clicking Sylhet opened its card with both advisories, made no new request and stayed on `/overview`; the card is drawn above the destination cards; a click outside closed it; at 390 px in Bangla and dark mode the card fits the panel with no sideways scrolling. The user card still closed lines first and then the box (gone by 0.6 s) and Escape returned focus to its button.
 
+## 5z.2 Destination cards: photo fade, icons, credits list (30 November 2026)
+
+Owner request with a second reference image. The photo now fades into the card at its bottom (a gradient from the card colour), with the name and the region on the fade; small icons are back on the cards: a pin before the region, a speech bubble before the Guest Feedback line, an arrow on "Read about". Stars stay in the text colour (the palette keeps amber for alerts). The photo credits left the cards: one "Photo credits" line under the cards opens the list (author, licence, source, "resized"), which keeps the CC BY-SA attribution. More space between name and region. The advisories panel is 15 rem wide (was 17) and the cards at least 15 rem, so the Guest Feedback line and the button share one row at every tested width.
+
+Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome, stand-in API: rating and button on one row on all five cards at 390, 1024, 1100, 1280, 1366, 1440, 1536, 1600 and 1920 px, in English and Bangla; three cards per row at 1440 and 1920; light and dark screenshots checked.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

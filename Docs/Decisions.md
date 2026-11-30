@@ -557,3 +557,5 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 **Revised (owner, 30 Nov 2026), advisories panel:** headed "Advisories"; names open a card (same motion as the user card) with that destination's advisories, loaded in the background after the names show, instead of going to the destination page.
 
 **Revised (owner, 30 Nov 2026), advisories loading:** lazy, so the first view is never slowed: after the page and photos load and the browser is idle, one destination at a time; pointing at or focusing a name loads it first; nothing in the background with data saving or 2G.
+
+**Revised (owner, 30 Nov 2026), destination cards:** the photo fades into the card with the name and region on it; pin, speech and arrow icons on the cards; photo credits moved from each card to one "Photo credits" list under the cards (the CC BY-SA attribution stays one click away).

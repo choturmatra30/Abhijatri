@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Star } from 'lucide-react';
+import { ArrowRight, MapPin, MessageSquare, Star } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useDestinationCatalog } from '../hooks/useDestinationCatalog';
 import { EmptyState, ErrorState, OfflineEmptyState, OfflineSavedNotice, SlowNetworkHint } from '../components/common/StatusViews';
@@ -70,7 +70,7 @@ export const OverviewPage: React.FC = () => {
             </dl>
           )}
 
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start">
             {/* First in reading order (and above the cards on a phone): check before you go. */}
             <AdvisoriesPanel
               destinations={destinations}
@@ -86,13 +86,14 @@ export const OverviewPage: React.FC = () => {
                   {t('সব দেখুন', 'View all')}
                 </Link>
               </div>
-              <ul className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]">
+              <ul className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
                 {destinations.slice(0, 6).map((dest) => (
                   <li key={dest.id} className="flex">
                     <DestinationCard destination={dest} />
                   </li>
                 ))}
               </ul>
+              <PhotoCredits destinations={destinations.slice(0, 6)} />
             </section>
           </div>
         </>
@@ -102,21 +103,35 @@ export const OverviewPage: React.FC = () => {
 };
 
 /**
- * A compact destination card after the owner's reference image (30 Nov 2026): licensed photo with the
- * credit CC BY-SA requires, the Community Rating on the photo when it has one (never merged with Guest
- * Feedback), name and region, then Guest Feedback with its count beside a "Read about" button. Soft
- * shadow and rounder corners here by the owner's choice; the full ratings are on the destination page.
+ * A compact destination card after the owner's reference images (30 Nov 2026): the licensed photo fades
+ * into the card at its bottom, with the name and region (pin icon) on the fade; the Community Rating on
+ * the photo when it has one (never merged with Guest Feedback); then Guest Feedback with its count
+ * (speech icon) beside "Read about →". The photo credits are listed once under the cards. Soft shadow and
+ * rounder corners by the owner's choice; the full ratings are on the destination page.
  */
 const DestinationCard: React.FC<{ destination: DestinationSummary }> = ({ destination: d }) => {
   const { language, t } = useLanguage();
   const name = pick(language, d.name_bn, d.name_en);
+  const region = pick(language, d.region_bn, d.region_en);
   const image = destinationImage(d.name_en);
   const score = communityScore(d.community_rating);
   const guest = d.guest_feedback;
 
+  const title = (
+    <div>
+      <h3 className="text-base font-bold font-title text-foreground leading-tight">{name}</h3>
+      {region && (
+        <p className="mt-1.5 flex items-start gap-1 text-xs leading-snug text-muted-foreground">
+          <MapPin size={12} className="shrink-0 mt-px text-primary" aria-hidden="true" />
+          {region}
+        </p>
+      )}
+    </div>
+  );
+
   return (
     <article className="tonal-card [--card-radius:0.75rem] shadow-[0_6px_20px_rgb(0_0_0/0.08)] dark:shadow-[0_6px_20px_rgb(0_0_0/0.45)] overflow-hidden flex flex-col w-full">
-      {image && (
+      {image ? (
         <div className="relative">
           <img
             src={image.srcSmall}
@@ -127,8 +142,11 @@ const DestinationCard: React.FC<{ destination: DestinationSummary }> = ({ destin
             alt={image.alt[language]}
             loading="lazy"
             decoding="async"
-            className="w-full aspect-[2/1] object-cover bg-muted"
+            className="w-full aspect-[16/10] object-cover bg-muted"
           />
+          {/* The photo fades into the card, and the name sits on the fade (owner's reference). */}
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-card from-25% via-card/80 via-55% to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 px-3 pb-1.5">{title}</div>
           {score !== null && (
             <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-card text-foreground text-xs font-bold">
               <Star size={12} className="fill-foreground" aria-hidden="true" />
@@ -137,46 +155,63 @@ const DestinationCard: React.FC<{ destination: DestinationSummary }> = ({ destin
             </span>
           )}
         </div>
+      ) : (
+        <div className="px-3 pt-3">{title}</div>
       )}
-      <div className="flex flex-1 flex-col gap-3 p-3">
-        <div>
-          <h3 className="text-base font-bold font-title text-foreground leading-tight">{name}</h3>
-          <p className="text-xs text-muted-foreground">{pick(language, d.region_bn, d.region_en)}</p>
-        </div>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
-          {/* Short on screen ("Guest ★ 4.1 (12)"); screen readers hear "Guest Feedback 4.1, 12 reviews". */}
-          <span className="text-xs text-muted-foreground">
-            {guest.average !== null && guest.count > 0 ? (
-              <>
-                <span aria-hidden="true">
-                  {t('অতিথি', 'Guest')}{' '}
-                  <Star size={12} className="inline -mt-0.5 fill-foreground text-foreground" />{' '}
-                  <span className="font-semibold text-foreground">{formatNumber(guest.average, language, 1)}</span>{' '}
-                  ({formatNumber(guest.count, language)})
-                </span>
-                <span className="sr-only">
-                  {t(
-                    `অতিথি মতামত ${formatNumber(guest.average, language, 1)}, ${formatNumber(guest.count, language)}টি রিভিউ`,
-                    `Guest Feedback ${formatNumber(guest.average, language, 1)}, ${guest.count} review${guest.count === 1 ? '' : 's'}`,
-                  )}
-                </span>
-              </>
-            ) : (
-              t('অতিথি রিভিউ নেই', 'No guest reviews')
-            )}
-          </span>
-          <Link to={`/destinations/${d.id}`} className={buttonVariants({ size: 'sm', className: 'min-h-9 px-3' })}>
-            {t('বিস্তারিত পড়ুন', 'Read about')}
-            <span className="sr-only"> {name}</span>
-          </Link>
-        </div>
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-1.5 p-3 pt-2">
+        {/* Short on screen ("Guest ★ 4.1 (12)"); screen readers hear "Guest Feedback 4.1, 12 reviews". */}
+        <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <MessageSquare size={13} className="shrink-0 text-primary" aria-hidden="true" />
+          {guest.average !== null && guest.count > 0 ? (
+            <>
+              <span aria-hidden="true">
+                {t('অতিথি', 'Guest')}{' '}
+                <Star size={12} className="inline -mt-0.5 fill-foreground text-foreground" />{' '}
+                <span className="font-semibold text-foreground">{formatNumber(guest.average, language, 1)}</span>{' '}
+                ({formatNumber(guest.count, language)})
+              </span>
+              <span className="sr-only">
+                {t(
+                  `অতিথি মতামত ${formatNumber(guest.average, language, 1)}, ${formatNumber(guest.count, language)}টি রিভিউ`,
+                  `Guest Feedback ${formatNumber(guest.average, language, 1)}, ${guest.count} review${guest.count === 1 ? '' : 's'}`,
+                )}
+              </span>
+            </>
+          ) : (
+            t('অতিথি রিভিউ নেই', 'No guest reviews')
+          )}
+        </span>
+        <Link to={`/destinations/${d.id}`} className={buttonVariants({ size: 'sm', className: 'min-h-9 px-2.5 gap-1 text-xs' })}>
+          {t('বিস্তারিত পড়ুন', 'Read about')}
+          <span className="sr-only"> {name}</span>
+          <ArrowRight size={14} aria-hidden="true" />
+        </Link>
       </div>
-      {image && (
-        <p className="px-3 pb-2.5 -mt-1 min-h-[calc(2.75em+0.625rem)] text-[10px] leading-snug text-muted-foreground [&_a:hover]:text-foreground">
-          <ImageCredit credit={image.credit} />
-        </p>
-      )}
     </article>
+  );
+};
+
+/**
+ * The CC BY-SA photos need their credits (author, licence, source, change); one list under the cards
+ * keeps the cards clean (owner, 30 Nov 2026).
+ */
+const PhotoCredits: React.FC<{ destinations: DestinationSummary[] }> = ({ destinations }) => {
+  const { language, t } = useLanguage();
+  const shown = destinations
+    .map((d) => ({ name: pick(language, d.name_bn, d.name_en), image: destinationImage(d.name_en) }))
+    .filter((entry): entry is { name: string; image: NonNullable<typeof entry.image> } => entry.image !== undefined);
+  if (shown.length === 0) return null;
+  return (
+    <details className="text-xs text-muted-foreground [&_a:hover]:text-foreground">
+      <summary className="w-fit cursor-pointer hover:text-foreground">{t('ছবির কৃতিত্ব', 'Photo credits')}</summary>
+      <ul className="mt-2 flex flex-col gap-1">
+        {shown.map(({ name, image }) => (
+          <li key={name}>
+            <span className="font-semibold text-foreground">{name}</span>: <ImageCredit credit={image.credit} />
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 };
 
@@ -195,7 +230,7 @@ const OverviewSkeleton: React.FC = () => {
           </span>
         ))}
       </div>
-      <div aria-hidden="true" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
+      <div aria-hidden="true" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start">
         <div className="tonal-card [--card-radius:0.75rem] p-4 flex flex-col gap-3 lg:order-2">
           <span className={`${block} h-5 w-48`} />
           {[0, 1, 2].map((i) => (
@@ -204,10 +239,10 @@ const OverviewSkeleton: React.FC = () => {
         </div>
         <div className="flex flex-col gap-4 lg:order-1">
           <span className={`${block} h-7 w-40`} />
-          <div className="grid gap-4 grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]">
+          <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
             {[0, 1, 2].map((i) => (
               <div key={i} className="tonal-card [--card-radius:0.75rem] overflow-hidden">
-                <span className="block w-full aspect-[2/1] bg-muted" />
+                <span className="block w-full aspect-[16/10] bg-muted" />
                 <div className="p-3 flex flex-col gap-2">
                   <span className={`${block} h-5 w-32`} />
                   <span className={`${block} h-3 w-20`} />
