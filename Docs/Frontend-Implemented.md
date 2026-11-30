@@ -609,6 +609,18 @@ Files: `pages/DestinationsPage.tsx`, `pages/OverviewPage.tsx`, `components/desti
 
 Evidence (1 Dec 2026): types clean, 251 tests pass, build clean. Headless Chrome with a local stand-in API: 1440 x 900 light and dark, the advisory box top right on Cox's Bazar and Sylhet only, Community Rating only on Cox's Bazar; 390 px in Bangla, photo on top, no sideways scrolling.
 
+## 5z.9 Destination page: full width, card hand-over, new layout (1 December 2026)
+
+Owner request.
+- **Full width:** the page no longer stops at 1024 px (`max-w-5xl` removed); it uses the app's content width like every other page.
+- **Hand-over from the list:** "View" on a Destinations card glides that card to the top of the destination page while the rest cross-fades (0.45 s); its advisory box and View button fade away on the way. A short "Loading the details…" line shows under it and the details fade in when they arrive. "Back to all destinations" plays it in reverse and returns to where the list was scrolled. Built on the browser's view transitions (`utils/pageMorph.ts`): the card carries a `view-transition-name` only during the hand-over, so the theme switch's circular reveal is unaffected (the theme's "no cross-fade" rule is now scoped to the theme switch, `html.theme-reveal`). The heading card shows at once from the list this tab already has (5z.6). Not covered: the browser's own Back button (the app's routing gives no hook before that page change), which changes page without the glide; reduced motion and browsers without view transitions change page directly.
+- **Layout:** heading card (the list card without its advisory box and button; `components/destination/DestinationBanner.tsx`, shared with the list); a main card with both ratings, ratings by category, "When to go" and the content-verified date; then Travel guide on the left and, on the right, a Map card (placeholder box for the backend team's map, with "Open in Google Maps"), Advisories & restrictions in one card, and Emergency contacts; reviews below; one "Photo credits" line at the end. On a phone everything stacks in that order.
+- **Removed:** the "Save for offline" button; packs are saved from Offline packs.
+
+Files: `pages/DestinationDetailPage.tsx`, `pages/DestinationsPage.tsx`, `components/destination/DestinationBanner.tsx` (new), `components/destination/CardBits.tsx`, `utils/pageMorph.ts` (new), `context/ThemeContext.tsx`, `global.css`.
+
+Evidence (1 Dec 2026): types clean, 251 tests pass, build clean. Headless Chrome with a local stand-in API: clicking View on Sylhet ran a view transition with the card's own group (old and new card snapshots), the card moving from 568 px to the top (164 px) while the list cross-faded; no advisory box or View button on the destination page's card; map placeholder present, no offline button; content 1088 of 1152 px wide (the rest is page padding); Back returned to the list scrolled where it was (259 px). 390 px in Bangla: one column, no sideways scrolling. Found and fixed during the check: React Router applies the page change as a deferred update and the browser pauses frames during the hand-over, so the wait for the new card polls on a timer.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

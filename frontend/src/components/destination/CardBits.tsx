@@ -68,7 +68,7 @@ export const CommunityRatingLine: React.FC<{ community: RatingSummary }> = ({ co
  * The CC BY-SA photos need their credits (author, licence, source, change); one list under the cards
  * keeps the cards clean (owner, 30 Nov 2026).
  */
-export const PhotoCredits: React.FC<{ destinations: DestinationSummary[] }> = ({ destinations }) => {
+export const PhotoCredits: React.FC<{ destinations: Pick<DestinationSummary, 'name_bn' | 'name_en'>[] }> = ({ destinations }) => {
   const { language, t } = useLanguage();
   const shown = destinations
     .map((d) => ({ name: pick(language, d.name_bn, d.name_en), image: destinationImage(d.name_en) }))

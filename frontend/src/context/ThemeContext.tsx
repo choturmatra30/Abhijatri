@@ -47,10 +47,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setThemeState(next);
       return;
     }
+    // `theme-reveal` turns off the browser's cross-fade for this transition only (global.css).
+    document.documentElement.classList.add('theme-reveal');
     const transition = document.startViewTransition(() => {
       flushSync(() => setThemeState(next));
       applyThemeClass(next);
     });
+    void transition.finished.finally(() => document.documentElement.classList.remove('theme-reveal'));
     const corner = `${window.innerWidth}px 0px`;
     const radius = Math.hypot(window.innerWidth, window.innerHeight);
     transition.ready

@@ -286,3 +286,7 @@ For the testers (`Docs/QA-Phase1-Manual-Test-Cases.md`); the frontend did not ed
 | T3.2 | `/guest` again shows "Change name", "Exit", "Start as a new guest" | `/guest` as a guest with a name opens `/overview`. "Change name" and "Start as a new guest" no longer exist; Exit is in the sidebar |
 | T4.48 | `/guest` welcome text has no 20-character rule | The welcome text is gone; check the same on the review form instead |
 | Member links | Sidebar card links (Verified Member, My reviews, My reports, Appeals, Notifications) | The same links are in the user card in the header |
+
+## Backend: the map on the destination page (1 Dec 2026)
+
+**Owner:** backend team (Shahriar / Muhtasim). The destination page has a Map card with a placeholder box (`data-map-placeholder` in `frontend/src/pages/DestinationDetailPage.tsx`), sized 4:3, above "Open in Google Maps". The owner decided the backend side provides the map there. Needed: what the map shows (the destination point only, or also contacts and guide places), where its data comes from (the profile already has `latitude`, `longitude` for the destination and each contact), and which map service or tiles are allowed (licence, API key, Content-Security-Policy). Tell the frontend which element or route to render; the placeholder is replaced in one place.

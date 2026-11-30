@@ -205,9 +205,20 @@ a.tonal-card:hover {
 }
 
 /* Theme switch: ThemeContext grows the new theme over the old one as a circle from the top-right
-   corner, so the browser's own cross-fade is turned off. */
-::view-transition-old(root),
-::view-transition-new(root) {
+   corner, so the browser's own cross-fade is turned off, for the theme switch only (`theme-reveal`). */
+html.theme-reveal::view-transition-old(root),
+html.theme-reveal::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* Destination card hand-over (`page-morph`, utils/pageMorph.ts): the page cross-fades while the
+   clicked card glides to its place on the next page (owner, 1 Dec 2026). */
+html.page-morph::view-transition-group(*) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html.page-morph::view-transition-old(root),
+html.page-morph::view-transition-new(root) {
+  animation-duration: 300ms;
 }

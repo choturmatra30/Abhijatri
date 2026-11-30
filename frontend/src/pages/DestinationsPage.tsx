@@ -1,15 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ArrowUpDown, MapPin, Search } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { ArrowUpDown, Search } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useDestinationCatalog } from '../hooks/useDestinationCatalog';
 import { EmptyState, ErrorState, LoadingState, OfflineEmptyState, OfflineSavedNotice } from '../components/common/StatusViews';
-import { CommunityRatingLine, GuestFeedbackLine, PhotoCredits } from '../components/destination/CardBits';
-import { destinationImage } from '../data/destinationImages';
-import { buttonVariants } from '@/components/ui/button';
-import type { DestinationSummary } from '../types';
+import { PhotoCredits } from '../components/destination/CardBits';
+import { DestinationBanner } from '../components/destination/DestinationBanner';
 import { sortDestinations, type DestinationSort } from '../utils/destinationSort';
-import { formatNumber, pick } from '../utils/format';
 
 export const DestinationsPage: React.FC = () => {
   const { t } = useLanguage();
@@ -109,7 +106,7 @@ export const DestinationsPage: React.FC = () => {
           <ul className="flex flex-col gap-4">
             {visible.map((dest) => (
               <li key={dest.id}>
-                <DestinationRow destination={dest} />
+                <DestinationBanner destination={dest} listed={{ advisoryCount: dest.active_advisory_count }} />
               </li>
             ))}
           </ul>
@@ -119,79 +116,3 @@ export const DestinationsPage: React.FC = () => {
     </div>
   );
 };
-
-/**
- * A full-width destination card (owner, 30 Nov 2026): the destination's photo on the right fades
- * sideways into the card, with the text on the left: name, region,
- * a short summary, the Community Rating when there is one and the Guest Feedback. The advisories
- * sit in a box at the top right and "View" at the bottom right. On a phone the photo sits on top and fades downwards. No photo credit on the card:
- * the credits are listed once under the cards.
- */
-const DestinationRow: React.FC<{ destination: DestinationSummary }> = ({ destination: d }) => {
-  const { language, t } = useLanguage();
-  const name = pick(language, d.name_bn, d.name_en);
-  const region = pick(language, d.region_bn, d.region_en);
-  const image = destinationImage(d.name_en);
-
-  return (
-    <article className="relative overflow-hidden tonal-card [--card-radius:0.75rem] shadow-[0_6px_20px_rgb(0_0_0/0.08)] dark:shadow-[0_6px_20px_rgb(0_0_0/0.45)]">
-      {image && (
-        <>
-          <img
-            src={image.srcSmall}
-            srcSet={`${image.srcSmall} 480w, ${image.src} 1024w`}
-            sizes="(min-width: 640px) 40rem, 100vw"
-            width={image.width}
-            height={image.height}
-            alt={image.alt[language]}
-            loading="lazy"
-            decoding="async"
-            className="absolute top-0 inset-x-0 h-44 w-full object-cover bg-muted sm:inset-y-0 sm:left-auto sm:h-full sm:w-[62%]"
-          />
-          {/* The photo fades into the card: downwards on a phone, sideways from the text on wider screens. */}
-          <div
-            aria-hidden="true"
-            className="absolute top-0 inset-x-0 h-44 bg-linear-to-t from-card from-5% via-card/70 via-40% to-transparent sm:inset-y-0 sm:left-auto sm:h-full sm:w-[62%] sm:bg-linear-to-r sm:from-0% sm:via-card/80 sm:via-30% sm:to-70%"
-          />
-        </>
-      )}
-
-      <div className={`relative flex flex-col gap-2 p-5 pb-16 sm:pb-5 sm:pr-0 sm:min-h-44 sm:max-w-[60%] ${image ? 'pt-36 sm:pt-5' : ''}`}>
-        <h2 className="text-xl font-bold font-title text-foreground leading-tight">{name}</h2>
-        {region && (
-          <p className="flex items-start gap-1 text-xs text-muted-foreground">
-            <MapPin size={13} className="shrink-0 mt-px text-primary" aria-hidden="true" />
-            {region}
-          </p>
-        )}
-        {(d.summary_bn || d.summary_en) && (
-          <p className="text-sm text-muted-foreground font-body leading-relaxed line-clamp-2">{pick(language, d.summary_bn, d.summary_en)}</p>
-        )}
-        <div className="mt-auto pt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <CommunityRatingLine community={d.community_rating} />
-          <GuestFeedbackLine guest={d.guest_feedback} />
-        </div>
-      </div>
-
-      {/* Advisories in a box at the top right (owner, 30 Nov 2026); a solid fill keeps it readable on the photo. */}
-      {d.active_advisory_count > 0 && (
-        <span className="absolute top-4 right-4 inline-flex items-center px-2 py-0.5 rounded-md border border-amber-400 bg-card text-xs font-semibold text-amber-800 dark:border-amber-700 dark:text-amber-300">
-          {t(
-            `${formatNumber(d.active_advisory_count, 'bn')}টি সতর্কতা`,
-            `${d.active_advisory_count} ${d.active_advisory_count === 1 ? 'advisory' : 'advisories'}`,
-          )}
-        </span>
-      )}
-
-      <Link
-        to={`/destinations/${d.id}`}
-        className={buttonVariants({ size: 'sm', className: 'absolute bottom-4 right-4 min-h-9 px-3 gap-1 text-xs' })}
-      >
-        {t('দেখুন', 'View')}
-        <span className="sr-only"> {name}</span>
-        <ArrowRight size={14} aria-hidden="true" />
-      </Link>
-    </article>
-  );
-};
-
