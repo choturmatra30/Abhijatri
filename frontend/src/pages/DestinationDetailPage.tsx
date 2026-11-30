@@ -17,7 +17,7 @@ import { PhotoCredits } from '../components/destination/CardBits';
 import { ReviewFeedSection } from '../components/reviews/ReviewFeedSection';
 import { PackBanner } from '../components/offline/PackBanner';
 import { buttonVariants } from '@/components/ui/button';
-import { googleMapsUrl } from '../utils/destinationSort';
+import { googleMapsPlaceUrl, googleMapsUrl } from '../utils/destinationSort';
 import { backToDestinations, isPlainClick } from '../utils/pageMorph';
 import { formatCalendarDate, formatNumber, pick } from '../utils/format';
 
@@ -71,6 +71,8 @@ export const DestinationDetailPage: React.FC = () => {
   );
 
   const notFound = error instanceof ApiError && error.code === 'NOT_FOUND';
+  // Maps searches for the destination by its English name and region (owner, 1 Dec 2026); contacts keep their exact point.
+  const mapsLink = destination ? googleMapsPlaceUrl({ name: destination.name_en, region: destination.region_en }, destination) : null;
 
   return (
     <div className="flex flex-col gap-6 pb-12">
@@ -162,9 +164,9 @@ export const DestinationDetailPage: React.FC = () => {
                 >
                   {t('মানচিত্র শীঘ্রই এখানে দেখা যাবে', 'The map will appear here soon')}
                 </div>
-                {destination.latitude !== null && destination.longitude !== null && (
+                {mapsLink && (
                   <a
-                    href={googleMapsUrl(destination.latitude, destination.longitude)}
+                    href={mapsLink}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={buttonVariants({ variant: 'outline', size: 'sm', className: 'w-full' })}

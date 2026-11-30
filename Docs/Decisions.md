@@ -601,3 +601,5 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Offline | No "Save for offline" on the destination page; packs are saved from Offline packs. | Owner request. |
 
 **Revised (owner, 1 Dec 2026), destination page:** ratings by category are rings in one wide card (outer 5 px Community Rating in green, inner 5 px Guest Feedback in blue, values written under each ring, legend top right). The heading card is the same size on the list and the destination page so the hand-over does not resize it.
+
+**Revised (owner, 1 Dec 2026), Google Maps link:** a destination's link searches Google Maps by "English name, English region, Bangladesh" instead of the coordinates (coordinates only as a fallback); emergency contacts keep their coordinates.

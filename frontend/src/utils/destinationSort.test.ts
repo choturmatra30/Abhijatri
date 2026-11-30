@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DestinationSummary, GuideItem } from '../types';
-import { filterGuideItems, googleMapsUrl, sortDestinations } from './destinationSort';
+import { filterGuideItems, googleMapsPlaceUrl, googleMapsUrl, sortDestinations } from './destinationSort';
 
 const destination = (
   name: string,
@@ -97,5 +97,24 @@ describe('filterGuideItems', () => {
 describe('googleMapsUrl', () => {
   it('builds the documented search link for a point', () => {
     expect(googleMapsUrl(21.4272, 92.0058)).toBe('https://www.google.com/maps/search/?api=1&query=21.4272,92.0058');
+  });
+});
+
+describe('googleMapsPlaceUrl', () => {
+  it('searches by name, region and country, encoded', () => {
+    expect(googleMapsPlaceUrl({ name: "Cox's Bazar", region: "Cox's Bazar District, Chattogram Division" })).toBe(
+      'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent("Cox's Bazar, Cox's Bazar District, Chattogram Division, Bangladesh"),
+    );
+  });
+
+  it('leaves out a missing region', () => {
+    expect(googleMapsPlaceUrl({ name: 'Sajek Valley', region: null })).toBe(
+      'https://www.google.com/maps/search/?api=1&query=Sajek%20Valley%2C%20Bangladesh',
+    );
+  });
+
+  it('falls back to the point without a name, and gives no link without either', () => {
+    expect(googleMapsPlaceUrl({ name: ' ' }, { latitude: 24.9, longitude: 91.87 })).toBe('https://www.google.com/maps/search/?api=1&query=24.9,91.87');
+    expect(googleMapsPlaceUrl({ name: null }, { latitude: null, longitude: null })).toBeNull();
   });
 });

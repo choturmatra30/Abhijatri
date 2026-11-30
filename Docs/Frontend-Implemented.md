@@ -629,6 +629,10 @@ The heading card is now identical on the list and the destination page (same nam
 
 Evidence (1 Dec 2026): types clean, 251 tests pass, build clean. Headless Chrome with a local stand-in API: card 1088 x 178 px with a 20 px name on both pages at 1440 px, 358 x 341 px on both at 390 px; rings card checked in light and dark at 1440 px and at 390 px.
 
+## 5z.11 Google Maps searches the destination by name (1 December 2026)
+
+Owner request: the destination's "Open in Google Maps" now searches by name instead of opening a bare pin at the coordinates: `query=<English name>, <English region>, Bangladesh` (URL-encoded), so Maps opens its own page for the place. Without a name it falls back to the coordinates; without either there is no link. Emergency contacts keep their exact point, because names such as "Tourist Police" exist in many places. Individual spots (for example Ratargul, Shada Pathor) are to be told apart in the Travel guide later (owner). Files: `utils/destinationSort.ts` (`googleMapsPlaceUrl`, 3 new tests), `pages/DestinationDetailPage.tsx`. Evidence: 254 tests pass, build clean.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |
