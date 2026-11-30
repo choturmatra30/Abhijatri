@@ -77,7 +77,7 @@ Planned public routes, added when their backend or text exists:
 
 | Place | Contents | Bilingual notes |
 |---|---|---|
-| Sidebar (desktop fixed, mobile drawer) | Overview, Destinations, Cost planner, Offline packs, Saved trips, Reviews, System status; brand links to `/`; session card (guest name and guest tag, Sign in, Sign out) | Labels in the title font; both language forms name the same thing |
+| Sidebar (desktop fixed, mobile drawer) | Overview, Destinations, Cost planner, Offline packs, Saved trips, Reviews, System status; brand is not a link (30 Nov 2026); session card (guest name and guest tag, Sign in, Sign out) | Labels in the title font; both language forms name the same thing |
 | Top bar | Destination search (planned, hidden until it works), API status pill, language switch, theme switch | The language button shows the *target* language ("English" / "বাংলা") and carries that `lang`; its accessible name is that visible word |
 | Public top bar | Brand, language switch, theme switch | Same switch component (`PreferenceToggles`) |
 

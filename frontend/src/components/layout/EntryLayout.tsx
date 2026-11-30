@@ -282,12 +282,13 @@ export const EntryLayout: React.FC = () => {
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black/45 to-transparent" />
 
             <div className="flex-1 min-h-0 flex flex-col gap-6 px-7 pt-7 pb-24 sm:px-10 sm:pt-10 lg:p-[clamp(1.75rem,5.5vh,3.5rem)] lg:gap-[clamp(1rem,3vh,2rem)]">
-              <Link to="/" className="self-start inline-flex items-center gap-3 min-h-11" aria-label={t('অভিযাত্রী হোম', 'Abhijatri home')}>
+              {/* Brand only, not a link (owner, 30 Nov 2026: no logo leads anywhere). */}
+              <div className="self-start inline-flex items-center gap-3 min-h-11">
                 <span className="w-10 h-10 rounded-full border-2 border-white/90 flex items-center justify-center">
                   <Compass size={20} aria-hidden="true" />
                 </span>
                 <span className="font-title text-xl font-bold">অভিযাত্রী</span>
-              </Link>
+              </div>
 
               <div className="mt-auto flex flex-col gap-4 lg:gap-[clamp(0.75rem,2.2vh,1.25rem)] max-w-xl">
                 <h1 id="landing-title" className="text-4xl sm:text-5xl lg:text-[clamp(2.25rem,6.4vh,3.75rem)] font-bold font-title leading-[1.08] text-balance">
@@ -405,12 +406,13 @@ export const EntryLayout: React.FC = () => {
                       <ArrowLeft size={16} aria-hidden="true" />
                       {t('ফিরে যান', 'Back')}
                     </Link>
-                    <Link to="/" aria-label={t('অভিযাত্রী হোম', 'Abhijatri home')} className="hidden lg:inline-flex items-center gap-2.5 min-h-11">
+                    {/* Brand only, not a link; "Back" is the way to the front page. */}
+                    <div className="hidden lg:inline-flex items-center gap-2.5 min-h-11">
                       <span className="w-9 h-9 rounded-full border-2 border-foreground flex items-center justify-center">
                         <Compass size={18} aria-hidden="true" />
                       </span>
                       <span className="font-title text-lg font-bold">অভিযাত্রী</span>
-                    </Link>
+                    </div>
                     <PreferenceToggles />
                   </div>
                   <div

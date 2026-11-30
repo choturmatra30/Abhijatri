@@ -101,8 +101,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
         }`}
       >
         <div className="flex flex-col gap-6">
-          {/* Logo Brand Header */}
-          <Link to="/" onClick={onClose} className="flex items-center gap-3 px-3 py-1 rounded-xl" aria-label={t('অভিযাত্রী হোম', 'Abhijatri home')}>
+          {/* Brand only, not a link: it used to lead to the front page, out of the app (owner, 30 Nov 2026). */}
+          <div className="flex items-center gap-3 px-3 py-1">
             <div className="w-10 h-10 rounded-md bg-forest-primary dark:bg-neon-lime flex items-center justify-center text-white dark:text-dark-bg-base">
               <Compass size={24} aria-hidden="true" />
             </div>
@@ -114,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
                 {t('ভ্রমণ সঙ্গী', 'Travel Companion')}
               </span>
             </div>
-          </Link>
+          </div>
 
           {/* Navigation Menu */}
           <nav className="flex flex-col gap-1.5">

@@ -581,6 +581,10 @@ Evidence (30 Nov 2026): types clean, 241 tests pass, build clean; no file of the
 
 **Revised the same day (owner):** in development the page was still open to anyone, including guests. `/health` now also requires a signed-in staff member (moderator or superadmin) in development: anyone else is sent to `/overview`, and nothing shows while the session is still being checked (`components/common/StaffOnly.tsx`, `staffPageAccess`, 5 new tests). Evidence: 246 tests pass, build clean; on the development server a named guest and a member without a staff role were sent from `/health` to `/overview`, a superadmin saw the page.
 
+## 5z.4 Logos are not links (30 November 2026)
+
+Owner request: the sidebar logo led to the front page, out of the app; no logo should lead anywhere. The brand in the sidebar, on the front page hero and at the top of the account pages is now plain (not a link). On the account pages "Back" remains the way to the front page. Files: `components/layout/Sidebar.tsx`, `components/layout/EntryLayout.tsx`. Evidence (30 Nov 2026): 246 tests pass, build clean; in Chrome, clicking the sidebar logo stayed on `/overview` and the sign-in page's brand stayed on `/login`; the only links to `/` left are the two "Back" links.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |
