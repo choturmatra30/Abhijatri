@@ -6,7 +6,6 @@ import { SessionProvider } from './context/SessionContext';
 import { UpdatePrompt } from './components/common/UpdatePrompt';
 import { useReconnectPackCheck } from './hooks/useOfflinePacks';
 import { AppLayout } from './components/layout/AppLayout';
-import { PublicLayout } from './components/layout/PublicLayout';
 import { EntryLayout } from './components/layout/EntryLayout';
 import { GuestEntryPage } from './pages/GuestEntryPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -82,12 +81,10 @@ export const App: React.FC = () => {
                 <Route path="forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="reset-password" element={<ResetPasswordPage />} />
               </Route>
-              <Route element={<PublicLayout />}>
-                <Route path="privacy" element={<PrivacyPage />} />
-              </Route>
-
               <Route element={<AppLayout />}>
                 <Route path="overview" element={<OverviewPage />} />
+                {/* In the app shell so the sidebar and header stay (owner, 30 Nov 2026). */}
+                <Route path="privacy" element={<PrivacyPage />} />
                 <Route path="destinations" element={<DestinationsPage />} />
                 <Route path="destinations/:id" element={<DestinationDetailPage />} />
                 <Route path="planner" element={<PlannerPage />} />

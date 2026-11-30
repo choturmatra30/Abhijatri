@@ -543,6 +543,12 @@ Owner request: after a guest enters a name, the account side showed a welcome pa
 
 Evidence (30 Nov 2026): types clean, 241 tests pass. Headless Chrome with a local stand-in API (no member session): front page, Continue as guest, name "Abdullah", Continue opened `/overview` with the sidebar; opening `/guest` again went to `/overview`; the front page's guest link pointed to `/overview`.
 
+## 5y. Privacy notice inside the app (30 November 2026)
+
+Owner request: `/privacy` opened a separate page without the sidebar and header, so there was no way back into the app from it. The route now sits in the app shell (`AppLayout`) like every other app page, open to guests and members; the notice follows the language switch and uses the app's heading and text styles. `PublicLayout`, which served only this page, is deleted (it was the last user of the old footer with 999). Files: `App.tsx`, `pages/PrivacyPage.tsx`, `components/layout/PublicLayout.tsx` (deleted).
+
+Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome: the sidebar's Privacy link opened `/privacy` with the sidebar, header and user button present and one `main` element; the sidebar's Destinations link then went back into the app; opening `/privacy` directly showed the same.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

@@ -543,3 +543,5 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Motion | Opens by growing out of the button, then the lines appear one by one; closing plays it backwards (lines first, then the card). None under reduced motion. | Owner choice (30 Nov 2026). |
 
 **Revised (owner, 30 Nov 2026), guest entry:** entering a guest name opens the app (`/overview`) directly. The welcome panel and review guide on `/guest` are removed, and with them "Change name" and "Start as a new guest"; a guest who already has a name never sees `/guest` again (Exit in the sidebar forgets the name).
+
+**Revised (owner, 30 Nov 2026), privacy notice:** `/privacy` opens inside the app shell with the sidebar and header instead of a separate public page; the public page shell (`PublicLayout`) is removed.
