@@ -38,7 +38,7 @@ export const OverviewPage: React.FC = () => {
         <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-title text-foreground tracking-tight">
           {t('স্বাগতম অভিযাত্রীতে', 'Welcome to Abhijatri')}
         </h1>
-        <p className="text-sm sm:text-base text-muted-foreground font-body mt-1 max-w-2xl">
+        <p className="text-sm sm:text-base text-muted-foreground font-body mt-1">
           {t(
             'বাংলাদেশ ভ্রমণের জন্য সূত্র ও তারিখসহ গাইড, নিরাপত্তা সতর্কতা আর মডারেশন করা ভ্রমণকারীর রিভিউ।',
             'Source-dated guides, safety advisories and moderated traveller reviews for travel in Bangladesh.',
