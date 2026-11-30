@@ -210,6 +210,11 @@ export const EntryLayout: React.FC = () => {
   const visible = (side: 'hero' | 'choice' | 'form') =>
     wide ? (home ? side !== 'form' : side !== 'hero') : home ? (phoneView === 'hero' ? side === 'hero' : side === 'choice') : side === 'form';
   const away = (side: 'hero' | 'choice' | 'form') => (visible(side) ? {} : ({ inert: '', 'aria-hidden': true } as object));
+  // A side slid off screen is also hidden once its 700 ms slide has ended: its position is a fraction of the
+  // screen width, and rounding could otherwise leave a hairline of it at the edge (owner, 30 Nov 2026).
+  // A side coming back is shown at once, so the slide still plays.
+  const hide = (side: 'hero' | 'choice' | 'form') =>
+    visible(side) ? 'visible [transition:visibility_0s]' : 'invisible [transition:visibility_0s_linear_700ms]';
 
   const phoneShift = !home ? '-translate-x-2/3' : phoneView === 'start' ? '-translate-x-1/3' : 'translate-x-0';
   const wideShift = home ? 'lg:translate-x-0' : 'lg:-translate-x-[36.709%]';
@@ -251,7 +256,7 @@ export const EntryLayout: React.FC = () => {
             id="entry-hero"
             aria-labelledby="landing-title"
             {...away('hero')}
-            className="relative isolate overflow-hidden w-1/3 lg:w-[36.709%] h-full shrink-0 rounded-b-[2rem] lg:rounded-bl-none lg:rounded-r-[4.5rem] bg-foreground text-white flex flex-col"
+            className={`relative isolate overflow-hidden w-1/3 lg:w-[36.709%] h-full shrink-0 rounded-b-[2rem] lg:rounded-bl-none lg:rounded-r-[4.5rem] bg-foreground text-white flex flex-col ${hide('hero')}`}
           >
             {SLIDES.map(([nameEn, s], i) => {
               // Keep the previous, current and next photo in the page: the next one loads before it fades in.
@@ -321,7 +326,7 @@ export const EntryLayout: React.FC = () => {
             id="entry-choice"
             aria-label={t('কীভাবে শুরু করবেন', 'How to start')}
             {...away('choice')}
-            className="w-1/3 lg:w-[26.582%] h-full shrink-0 min-w-0 overflow-y-auto flex flex-col gap-6 px-5 pt-6 pb-24 sm:px-9 sm:pt-8 lg:px-[clamp(1.5rem,3vw,3rem)] lg:py-[clamp(1rem,3vh,2.5rem)] lg:gap-[clamp(0.75rem,2.6vh,2rem)]"
+            className={`w-1/3 lg:w-[26.582%] h-full shrink-0 min-w-0 overflow-y-auto flex flex-col gap-6 px-5 pt-6 pb-24 sm:px-9 sm:pt-8 lg:px-[clamp(1.5rem,3vw,3rem)] lg:py-[clamp(1rem,3vh,2.5rem)] lg:gap-[clamp(0.75rem,2.6vh,2rem)] ${hide('choice')}`}
           >
             {/* Front page: the switches. An account page: Back (the brand and switches move to the form side). */}
             <div className="flex items-center justify-between gap-3 min-h-11">
@@ -388,7 +393,7 @@ export const EntryLayout: React.FC = () => {
             id="entry-form"
             aria-label={t('অ্যাকাউন্ট', 'Account')}
             {...away('form')}
-            className="w-1/3 lg:w-[36.709%] h-full shrink-0 lg:rounded-l-[4.5rem] overflow-hidden lg:shadow-[-12px_0_40px_rgb(0_0_0/0.06)]"
+            className={`w-1/3 lg:w-[36.709%] h-full shrink-0 lg:rounded-l-[4.5rem] overflow-hidden lg:shadow-[-12px_0_40px_rgb(0_0_0/0.06)] ${hide('form')}`}
           >
             <Velaris bg={green.bg} colors={green.colors} speed={3.5} grain={0.04} animate={!STILL && !home} className="h-full">
               <div ref={formPanel} tabIndex={-1} className="h-full overflow-y-auto outline-none">
