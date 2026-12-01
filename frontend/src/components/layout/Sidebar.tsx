@@ -150,8 +150,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
                         className={`${!reviewsOpen && unsentDrafts > 0 ? 'ml-1' : 'ml-auto'} shrink-0 motion-safe:transition-transform ${reviewsOpen ? 'rotate-180' : ''}`}
                       />
                     </button>
-                    {reviewsOpen && (
-                      <ul id={groupId} className="ml-5 pl-3 border-l border-border flex flex-col gap-1">
+                    {/* The submenu fades and slides open and closed instead of appearing in one frame (owner,
+                        1 Dec 2026); closed it stays in the page but is out of reach (inert). */}
+                    <div
+                      className={`grid motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200 ${reviewsOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+                      {...(reviewsOpen ? {} : ({ inert: '' } as object))}
+                    >
+                      <ul id={groupId} className="min-h-0 overflow-hidden ml-5 pl-3 border-l border-border flex flex-col gap-1">
                         {item.children.map((child) => {
                           return (
                             <li key={child.to}>
@@ -180,7 +185,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
                           );
                         })}
                       </ul>
-                    )}
+                    </div>
                   </div>
                 );
               }

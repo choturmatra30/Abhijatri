@@ -652,6 +652,12 @@ Evidence (1 Dec 2026): types clean, 254 tests pass, build clean. Headless Chrome
 
 Owner request: the reviews card repeated the Guest Feedback summary ("Guest Feedback: 3.0 / 5 from 1 review") and its categories, both already in the ratings card at the top of the destination page. Both are removed from the reviews card; its subtitle is "Reviews appear here after moderation." The old bar list of category averages (`CategoryAverages`) is no longer used anywhere and is deleted; the per-review chips stay. The app's left sidebar is 25 px narrower (263 px instead of 288 px; owner), and the content area starts 25 px further left. Files: `components/reviews/ReviewFeedSection.tsx`, `components/destination/CategoryAverages.tsx`, `components/layout/Sidebar.tsx`, `components/layout/AppLayout.tsx`. Evidence: types clean, 254 tests pass, build clean.
 
+## 5z.14 Fades between pages and on the Reviews submenu (1 December 2026)
+
+Owner request: no page should appear in one frame. Moving to another page inside the app (any sidebar item, submenu link or tab, i.e. a new path) fades the old page out (0.15 s) and the new one in (0.2 s); a page that loads on demand stays fully visible until its code has arrived, then fades. A filter change in the query does not fade. The fade steps aside while a destination card glides (5z.9), and there is none with reduced motion. The sidebar's Reviews submenu slides and fades open and closed (0.2 s) instead of appearing at once; closed, it is out of keyboard and screen-reader reach (`inert`). Files: `components/layout/AppLayout.tsx`, `components/layout/Sidebar.tsx`.
+
+Evidence (1 Dec 2026): types clean, 254 tests pass, build clean. Headless Chrome: Overview to Destinations, the old page went from 0.70 to 0.07 opacity in about 0.15 s and the new page was fully in by 0.34 s; Destinations to Offline packs the same after its code loaded; the submenu opened from 0 to 92 px high over 0.26 s and closed back to 0; during a card glide the page stayed at full opacity and the card's own transition ran.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |
