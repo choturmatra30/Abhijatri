@@ -229,24 +229,21 @@ html.page-morph::view-transition-new(root) {
   animation-duration: 300ms;
 }
 
-/* "Places to see" slideshow (PlacesCard): the row glides left in a seamless loop (two copies, moved by
-   half), only when it is wider than the card; it pauses under the pointer or keyboard focus and stands
-   still with reduced motion (owner, 1 Dec 2026). */
-@keyframes places-glide {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+/* "Places to see" slideshow (PlacesCard): a sideways-scrolling strip the page glides itself (no pause
+   under the pointer; drag or swipe to move it; owner, 1 Dec 2026). The scrollbar is hidden: dragging,
+   swiping, Shift+wheel and the arrow keys move it. */
+.places-frame {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
-.places-moving .places-track {
-  animation: places-glide var(--places-duration, 30s) linear infinite;
+.places-frame::-webkit-scrollbar {
+  display: none;
 }
-.places-moving:hover .places-track,
-.places-moving:focus-within .places-track {
-  animation-play-state: paused;
+.places-moving {
+  cursor: grab;
 }
-@media (prefers-reduced-motion: reduce) {
-  .places-moving .places-track {
-    animation: none;
-  }
+.places-moving[data-dragging] {
+  cursor: grabbing;
 }
 
 /* ---------------------------------------------------------------------------------------------

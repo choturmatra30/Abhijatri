@@ -622,19 +622,21 @@ Severity: Blocker | High | Medium | Low
 
 ## 13. Production deployment and end-to-end checks (added 1 December 2026)
 
-**Why this section exists:** on 1 December 2026 the API moved to a new Railway project. The address did not change: `https://abhijatri-backend.up.railway.app` now points at the new service. Run this section after **every** deploy of the API, the member app or the staff app, and before each demo or release. The "Auto (1 Dec)" column shows what the read-only smoke run of 1 December already checked (13.12). "Smoke ✔" means it passed over real HTTPS against production.
+**Why this section exists:** on 1 December 2026 the API moved to a new Railway project. The address did not change: `<API>` now points at the new service. Run this section after **every** deploy of the API, the member app or the staff app, and before each demo or release. The "Auto (1 Dec)" column shows what the read-only smoke run of 1 December already checked (13.12). "Smoke ✔" means it passed over real HTTPS against production.
 
 **Rules for production:** use your own test accounts only. Every review, report, tour or verification you create on production must be withdrawn, cancelled or deleted again; note its ID in the test log. Never run the destructive staff cases (suspend, role change, hide, bulk actions) on production: run them on the local stack (0.1).
 
 ### 13.0 What is deployed where
 
+Addresses are written as placeholders: `<API>` is the API's public Railway address and `<OPS>` is the ops dashboard. Ask the deploy owner (Shahriar) or see section 0.1 for the real values; do not paste them into tickets or chats.
+
 | Part | Where | Address | Deploys from |
 |---|---|---|---|
-| Member app (frontend) | Vercel, project `abhijatri` (account `choturmatra30`), root directory `frontend` | `https://abhijatri.vercel.app` | GitHub `choturmatra30/Abhijatri` (a fork of `shahriar6130/Abhijatri`), branch `main` |
-| API (FastAPI, Docker) | Railway, project `reasonable-peace`, service `abhijatri-api`, environment `production`, region Singapore | `https://abhijatri-backend.up.railway.app/api/v1` | GitHub `shahriar6130/Abhijatri`, branch `main`, root directory `./backend`, `backend/Dockerfile` |
-| Staff (moderation) app | Bundled into the API | `https://abhijatri-backend.up.railway.app/staff/` | Same as the API |
-| Ops (monitoring) dashboard | Vercel, project `abhijatri-ops-44afee` (another account), deployed from `ops/` with the Vercel CLI | `https://abhijatri-ops-44afee.vercel.app` | Manual `vercel deploy --prod` |
-| Database, Auth, Storage | Supabase project `sgoxsghtkmcikzyxoqgj` (Postgres 17, region ap-southeast-1, pooled connection) | Supabase dashboard | Alembic migrations, run by the API container at start-up |
+| Member app (frontend) | Vercel, project `abhijatri`, root directory `frontend` | `https://abhijatri.vercel.app` | GitHub, the team fork of `shahriar6130/Abhijatri`, branch `main` |
+| API (FastAPI, Docker) | Railway, the production project, service `abhijatri-api`, environment `production`, region Singapore | `<API>/api/v1` | GitHub `shahriar6130/Abhijatri`, branch `main`, root directory `./backend`, `backend/Dockerfile` |
+| Staff (moderation) app | Bundled into the API | `<API>/staff/` | Same as the API |
+| Ops (monitoring) dashboard | Vercel (separate project), deployed from `ops/` with the Vercel CLI | `<OPS>` | Manual `vercel deploy --prod` |
+| Database, Auth, Storage | The production Supabase project (Postgres 17, pooled connection) | Supabase dashboard | Alembic migrations, run by the API container at start-up |
 | Cache and rate limits | Upstash Redis | — | — |
 | Email | Gmail API (`EMAIL_PROVIDER=gmail`), sent by the API (`AUTH_EMAIL_DELIVERY=app`) | — | — |
 | Bot check | Cloudflare Turnstile, enabled in production, hostname `abhijatri.vercel.app` | — | — |
@@ -645,31 +647,31 @@ The member app calls the API through its own `/api/...` path: Vercel forwards `/
 
 | ID | Steps | Expected | Auto (1 Dec) | Result | Notes |
 |---|---|---|---|---|---|
-| D1 | Railway → project `reasonable-peace` → `abhijatri-api` → Deployments. | The newest deployment is **Active / Success** and built the commit at the top of `main`. | Smoke ✔ (`1723133f…`, commit `10aec0c`) | | |
+| D1 | Railway → the production project → `abhijatri-api` → Deployments. | The newest deployment is **Active / Success** and built the commit at the top of `main`. | Smoke ✔ | | |
 | D2 | Open its build logs. | The build used the Dockerfile (`python:3.12-slim`, `uv sync --frozen`). No red errors. | | | |
 | D3 | Open its deploy logs from the start. | `alembic upgrade head` runs, then "Uvicorn running on http://0.0.0.0:8080" and "Application startup complete". One early "healthcheck failed… connection refused" while the app boots is normal; it must end with "healthcheck succeeded". | ✔ (read in the logs) | | |
 | D4 | Railway → service → Settings. | Source `shahriar6130/Abhijatri`, branch `main`, root directory `./backend`, builder Dockerfile, health check path `/api/v1/health`, region Asia (Singapore), 1 replica. | ✔ | | |
-| D5 | Railway → service → Settings → Networking. | One public domain: `abhijatri-backend.up.railway.app`. | ✔ | | |
+| D5 | Railway → service → Settings → Networking. | One public Railway domain; it is the host of `<API>`. | ✔ | | |
 | D6 | Railway → service → Variables. | 30 variables, including `APP_ENV=production`, `DOCS_ENABLED=false`, `TURNSTILE_ENABLED=true`, `CORS_ALLOWED_ORIGINS` (member app and ops dashboard), `FRONTEND_BASE_URL=https://abhijatri.vercel.app`. **Do not copy any value into a ticket or chat.** | ✔ (names only) | | |
 | D7 | Merge a harmless change to `main` (for example a README line) and watch Railway. | A new deployment starts by itself, succeeds, and the old one is removed. The API answers during the switch (no long outage). | | | |
-| D8 | Vercel → project `abhijatri` → Deployments. | The production deployment is **Ready** and is marked "Current". Its source is a `main` commit from GitHub. | Smoke ✔ (`dpl_8nk6Fmh…`, `main` `10aec0c`) | | |
-| D9 | Vercel → project → Settings → Git. | Connected to `choturmatra30/Abhijatri`, production branch `main`. Settings → General: root directory `frontend`, framework Vite. | ✔ | | |
-| D10 | Vercel → Settings → Environment Variables (Production). | `VITE_ALLOWED_BACKEND_HOSTS=abhijatri-backend.up.railway.app`; `VITE_API_BASE_URL`, `VITE_TURNSTILE_SITE_KEY`, `VITE_DEFAULT_TIMEZONE`, `VITE_DEFAULT_LOCALE`, `VITE_SESSION_TIMEOUT_MINUTES`, `VITE_REVIEW_CATEGORY_RATINGS`, `VITE_APP_ENV` are present. | ✔ | | |
-| D11 | Sync the fork `choturmatra30/Abhijatri` with `shahriar6130/Abhijatri` on GitHub ("Sync fork"). | Vercel starts a production build from the new `main` commit and it becomes Ready. **Then rerun 13.3 and 13.5.** | | | |
+| D8 | Vercel → project `abhijatri` → Deployments. | The production deployment is **Ready** and is marked "Current". Its source is a `main` commit from GitHub. | Smoke ✔ | | |
+| D9 | Vercel → project → Settings → Git. | Connected to the team fork of `shahriar6130/Abhijatri`, production branch `main`. Settings → General: root directory `frontend`, framework Vite. | ✔ | | |
+| D10 | Vercel → Settings → Environment Variables (Production). | `VITE_ALLOWED_BACKEND_HOSTS` = the host part of `<API>`; `VITE_API_BASE_URL`, `VITE_TURNSTILE_SITE_KEY`, `VITE_DEFAULT_TIMEZONE`, `VITE_DEFAULT_LOCALE`, `VITE_SESSION_TIMEOUT_MINUTES`, `VITE_REVIEW_CATEGORY_RATINGS`, `VITE_APP_ENV` are present. | ✔ | | |
+| D11 | Sync the team fork with `shahriar6130/Abhijatri` on GitHub ("Sync fork"). | Vercel starts a production build from the new `main` commit and it becomes Ready. **Then rerun 13.3 and 13.5.** | | | |
 | D12 | Vercel → a production deployment → "Instant Rollback" to the one before, then roll forward again. | The site switches within seconds both ways; no build is needed. | | | |
-| D13 | Supabase → project `sgoxsghtkmcikzyxoqgj` → Database → Migrations, or run `SELECT version_num FROM alembic_version`. | The value equals the newest file in `backend/migrations/versions` (today `0024_tours_core`). | Smoke ✔ (match) | | |
+| D13 | Supabase → the production project → Database → Migrations, or run `SELECT version_num FROM alembic_version`. | The value equals the newest file in `backend/migrations/versions` (today `0024_tours_core`). | Smoke ✔ (match) | | |
 | D14 | Supabase → Project Settings → Infrastructure, and Reports. | The project is healthy (not paused); CPU, memory and connection counts are not at their limits. | | | |
 | D15 | Upstash console → the Redis database. | Status active; commands per day under the plan limit. | Smoke ✔ (`PING` → true) | | |
-| D16 | Open the old Railway project `sincere-warmth`. | It no longer has a public domain. Nothing points at it. It can be deleted once the team agrees. | ✔ | | |
+| D16 | Open the old (pre-December) Railway project. | It no longer has a public domain. Nothing points at it. It can be deleted once the team agrees. | ✔ | | |
 
 ### 13.2 Supabase (database, Auth, Storage)
 
 | ID | Steps | Expected | Auto (1 Dec) | Result | Notes |
 |---|---|---|---|---|---|
 | SB1 | `GET https://abhijatri.vercel.app/api/v1/health/ready`. | `200 {"status":"ok"}`: the API reached the database. | Smoke ✔ | | |
-| SB2 | Supabase → Table editor → `public` schema. | 77 tables. Every table shows **RLS enabled**. | Smoke ✔ (77 tables, 0 without RLS) | | |
-| SB3 | Supabase → Table editor → `destinations`. | 5 rows: Bandarban, Cox's Bazar, Sajek Valley, Sundarbans, Sylhet. The same 5 appear in the app (U8). | Smoke ✔ (5 rows; API returns 5) | | |
-| SB4 | Supabase → Authentication → Users. Compare with `public.users`. | Every member who confirmed an email appears in both. Unconfirmed sign-ups may exist only in Auth (on 1 Dec: 17 in Auth, 12 in `users`). Record the numbers. | Smoke ✔ (counted) | | |
+| SB2 | Supabase → Table editor → `public` schema. | Every table shows **RLS enabled**. | Smoke ✔ | | |
+| SB3 | Supabase → Table editor → `destinations`. | 5 rows: Bandarban, Cox's Bazar, Sajek Valley, Sundarbans, Sylhet. The same 5 appear in the app (U8). | Smoke ✔ | | |
+| SB4 | Supabase → Authentication → Users. Compare with `public.users`. | Every member who confirmed an email appears in both. Unconfirmed sign-ups may exist only in Auth. Record both numbers. | Smoke ✔ (counted) | | |
 | SB5 | Supabase → Authentication → Sign In / Providers. | Email sign-in on; sign-up allowed. | Smoke ✔ (`/auth/v1/settings`) | | |
 | SB6 | Supabase → Authentication → URL Configuration. | Site URL `https://abhijatri.vercel.app`; the redirect list contains the production app (needed for the email links). | | | |
 | SB7 | Open `SUPABASE_JWKS_URL` (`…/auth/v1/.well-known/jwks.json`). | `200` with at least one key. The API uses these keys to check sign-in tokens. | Smoke ✔ | | |
@@ -709,7 +711,7 @@ The member app calls the API through its own `/api/...` path: Vercel forwards `/
 | R8 | `GET /api/v1/admin/queue` signed out. | `401`. As a member who is not staff: `403`. | Smoke ✔ (401) | | |
 | R9 | Signed out: `GET /api/v1/reviews/mine`, `/notifications/unread-count`, `/me/tours`, `/auth/csrf`. | `401` each. | Smoke ✔ | | |
 | R10 | CORS preflight (`OPTIONS /api/v1/health`) with `Origin: https://abhijatri.vercel.app`, then with the ops dashboard origin, then with `https://evil.example`. | The first two get `Access-Control-Allow-Origin` equal to their origin; the third is refused (`400`, no allow header). | Smoke ✔ | | |
-| R11 | `http://abhijatri-backend.up.railway.app/api/v1/health` (plain HTTP). | Redirected to HTTPS (`301`). | Smoke ✔ | | |
+| R11 | `<API>/api/v1/health` with `http://` instead of `https://`. | Redirected to HTTPS (`301`). | Smoke ✔ | | |
 | R12 | Send `POST /api/v1/review-receipts/status` with a made-up receipt ten times quickly. | After the limit, `429` with a `Retry-After` header (rate limits live in Redis). | | | |
 | R13 | Railway → Metrics during 13.5. | Memory stays flat; CPU spikes only during requests; no restarts. | | | |
 | R14 | Any API error during the run. | The JSON has `error.code`, `error.message` and `error.request_id`; the same `request_id` can be found in the Railway logs. | ✔ (seen on R5) | | |
@@ -733,11 +735,11 @@ Run in English, then repeat J1 to J6 in Bangla. Use the accounts from 0.2, creat
 | J11 | A moderator publishes Member A's review (staff app, 13.5 S-rows below). | The review appears on the destination page; the Guest Feedback or Community Rating changes by the calculated overall (T2.12); Member A gets a notification (N1). | | | |
 | J12 | Clean up: withdraw the guest review (receipt) and Member A's review (My reviews). | Both show Withdrawn and leave the public feed. | | | |
 | J13 | Save a destination for offline use, then turn on airplane mode and open it. | The destination opens offline from the pack (U13, X8). | | | |
-| S1 | Staff app `https://abhijatri-backend.up.railway.app/staff/` → sign in as the moderator with the authenticator code. | The dashboard opens on Queue (6.1). | Smoke ✔ (page loads) | | |
+| S1 | Staff app `<API>/staff/` → sign in as the moderator with the authenticator code. | The dashboard opens on Queue (6.1). | Smoke ✔ (page loads) | | |
 | S2 | Queue → claim the review from J9 → Publish. | "Done: PUBLISHED" (Q6). | | | |
 | S3 | Audit. | `task.claimed` and `review.publish` are listed with your staff name and time (A1). | | | |
 | S4 | Monitoring. | The tiles load with today's numbers (MO1). | | | |
-| O1 | Ops dashboard `https://abhijatri-ops-44afee.vercel.app` → enter the ops token. | The overview and panels load from the production API. A wrong token is refused. | Smoke ✔ (page loads, `noindex`) | | |
+| O1 | Ops dashboard `<OPS>` → enter the ops token. | The overview and panels load from the production API. A wrong token is refused. | Smoke ✔ (page loads, `noindex`) | | |
 
 ### 13.6 Tours and TourMates (in detail)
 
@@ -817,7 +819,7 @@ Needs two Verified Members (A and B) on the local stack, or on production with c
 ### 13.11 Known limits on production (not bugs)
 
 - Railway shows one "healthcheck failed… connection refused" at the start of every deploy while the app boots; only a deploy that never reaches "healthcheck succeeded" is a failure.
-- The Vercel project builds from the fork `choturmatra30/Abhijatri`. A change merged into `shahriar6130/Abhijatri` reaches the member app only after the fork is synced (D11).
+- The Vercel project builds from the team fork. A change merged into `shahriar6130/Abhijatri` reaches the member app only after the fork is synced (D11).
 - The ops dashboard is deployed by hand from `ops/`; it does not update when `main` changes.
 - Cost planner and Saved trips are placeholders ("Soon"), as in U12 and U14.
 - The first visit with no network shows no offline shell (F4 in `Handoff-Backend.md`).
@@ -834,8 +836,8 @@ Read-only checks over HTTPS against production, plus read-only database queries.
 | API direct on Railway | health, ready, destinations, profile, review feed, unknown id `404`, docs and OpenAPI `404`, ops `401`, admin `401`, staff app page, CORS (allowed ×2, refused ×1), HTTP → HTTPS | 15/15 pass |
 | Ops dashboard | Page loads, `X-Robots-Tag: noindex` | 1/1 pass |
 | Supabase | Auth health, Auth settings, JWKS keys, 4 private buckets, anon cannot list buckets | 5/5 pass |
-| Database | Alembic `0024_tours_core` in the DB = head in the code; Postgres 17.11, UTC; 77 tables, all with RLS; 5 destinations, 25 reviews, 12 users (17 Auth users), 0 tours, 35 moderation tasks, 129 audit events, 59 notifications | pass |
+| Database | Alembic version in the DB = head in the code; Postgres 17, UTC; every public table has RLS; the 5 seeded destinations present | pass |
 | Redis | Upstash `PING` | pass |
-| Deployments | Railway `abhijatri-api` Success (commit `10aec0c`); Vercel production Ready (`main` `10aec0c`) | pass |
+| Deployments | Railway `abhijatri-api` Success; Vercel production Ready; both on the same `main` commit | pass |
 
 **Not covered by the automated run (do these by hand):** everything that needs a browser or a signed-in account: rendering and layout, Bangla text, dark mode, phone width, Turnstile, email delivery (J3, J4, J6, N4), sign-in, review writing, staff actions, Tours, Verification, offline mode, and Lighthouse.
