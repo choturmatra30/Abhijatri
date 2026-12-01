@@ -658,6 +658,12 @@ Owner request: no page should appear in one frame. Moving to another page inside
 
 Evidence (1 Dec 2026): types clean, 254 tests pass, build clean. Headless Chrome: Overview to Destinations, the old page went from 0.70 to 0.07 opacity in about 0.15 s and the new page was fully in by 0.34 s; Destinations to Offline packs the same after its code loaded; the submenu opened from 0 to 92 px high over 0.26 s and closed back to 0; during a card glide the page stayed at full opacity and the card's own transition ran.
 
+## 5z.15 Drop-downs styled in CSS everywhere (1 December 2026)
+
+Owner request: the drop-downs showed each browser's own unstyled box. All 22 `<select>` elements in the app (destination sort, review filters, My reviews filters, review and report forms, tour and verification forms) now share one look defined once in `global.css`, outside a layer so it overrides the older per-select classes: card fill, thin border, 6 px corners and a CSS chevron in every browser. In browsers with customizable selects (Chrome and Edge 135+, `appearance: base-select`) the open list is styled too: a card that fades and slides in, roomy options with a hover tint, the chosen option in bold green (no check glyph), and the chevron flips while open. Other browsers keep their own list; `color-scheme` now follows the theme, so that list is dark in dark mode. They stay real selects, so keyboard use, screen readers and forms are unchanged; no component code changed.
+
+Evidence (1 Dec 2026): build clean; all rules present in the built CSS. Headless Chrome 158: `appearance` computes to `base-select`, the sort list opened as the styled card in light and dark, and the destination page's three review filters render with 6 px corners on the card colour.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |
