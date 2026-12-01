@@ -18,6 +18,7 @@ import { useSession } from '../../context/SessionContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ImageCredit } from '../common/ImageCredit';
 import { LoadingState } from '../common/StatusViews';
+import { useEnterApp } from '../common/HandoffCurtain';
 import { NetworkBanner, SessionExpiredBanner } from '../common/StatusBanners';
 import { PackNotices } from '../offline/PackNotices';
 import { PreferenceToggles } from './PreferenceToggles';
@@ -140,6 +141,9 @@ export const EntryLayout: React.FC = () => {
   const choice = FORM_PAGES[pathname];
   const home = choice === undefined;
   const member = session.kind === 'member';
+  const namedGuest = session.kind === 'guest' && Boolean(session.displayName);
+  // Into the app with the loading screen, as after signing in (owner, 1 Dec 2026).
+  const enterApp = useEnterApp();
   const [phoneView, setPhoneView] = useState<PhoneView>('hero');
   const index = useAutoSlide(SLIDES.length, home);
   const [, image] = SLIDES[index] ?? [];
@@ -351,9 +355,11 @@ export const EntryLayout: React.FC = () => {
                     {t(`আপনি ${session.displayName} হিসেবে সাইন ইন আছেন; অতিথি হতে আগে সাইন আউট করতে হবে।`, `You are signed in as ${session.displayName}; guest mode needs you to sign out first.`)}
                   </p>
                 )}
-                {/* A guest who already gave a name goes straight to the app (owner, 30 Nov 2026). */}
+                {/* A guest who already gave a name goes straight to the app (owner, 30 Nov 2026), through the
+                    loading screen like signing in (1 Dec 2026). */}
                 <Link
-                  to={session.kind === 'guest' && session.displayName ? '/overview' : '/guest'}
+                  to={namedGuest ? '/overview' : '/guest'}
+                  onClick={namedGuest ? enterApp() : undefined}
                   aria-current={choice === 'guest' ? 'page' : undefined}
                   className={buttonVariants({ size: 'lg', className: 'rounded-xl' })}
                 >
@@ -372,7 +378,7 @@ export const EntryLayout: React.FC = () => {
                 <h2 className="text-2xl lg:text-[clamp(1.25rem,3vh,1.5rem)] font-bold font-title text-foreground">{t('সদস্য হিসেবে সাইন ইন', 'Sign in as a member')}</h2>
                 <CapabilityList items={MEMBER} />
                 {member ? (
-                  <Link to="/overview" className={buttonVariants({ variant: 'outline', size: 'lg', className: 'rounded-xl' })}>
+                  <Link to="/overview" onClick={enterApp()} className={buttonVariants({ variant: 'outline', size: 'lg', className: 'rounded-xl' })}>
                     {t('অ্যাপে যান', 'Open the app')}
                     <ArrowRight size={16} aria-hidden="true" />
                   </Link>

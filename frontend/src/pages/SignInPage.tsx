@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { playHandoff } from '../components/common/HandoffCurtain';
+import { playHandoff, useEnterApp } from '../components/common/HandoffCurtain';
 import { sharedDestinationList } from '../hooks/useDestinationCatalog';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, LogIn } from 'lucide-react';
@@ -32,6 +32,8 @@ export const SignInPage: React.FC = () => {
   const [busy, setBusy] = useState(false);
   // Signed in and handing over to the app: keep the form on screen under the fade-out.
   const [leaving, setLeaving] = useState(false);
+  // Already signed in: "Continue" goes in through the loading screen too (owner, 1 Dec 2026).
+  const enterApp = useEnterApp();
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -73,7 +75,7 @@ export const SignInPage: React.FC = () => {
         <Notice tone="success">
           {t(`আপনি ${session.displayName} হিসেবে সাইন ইন করা আছেন।`, `You are signed in as ${session.displayName}.`)}
         </Notice>
-        <Link to="/overview" className={`${primaryButtonClass} px-6 self-start`}>
+        <Link to="/overview" onClick={enterApp()} className={`${primaryButtonClass} px-6 self-start`}>
           {t('চালিয়ে যান', 'Continue')}
           <ArrowRight size={16} aria-hidden="true" />
         </Link>

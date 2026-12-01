@@ -672,6 +672,12 @@ Files: `pages/MyReviewsPage.tsx`, `MyReportsPage.tsx`, `NotificationsPage.tsx`, 
 
 Evidence (1 Dec 2026): types clean, 254 tests pass, build clean. Headless Chrome at 1440 px: My reviews, My reports, Notifications, Appeals, Offline packs and Tours fill 1113 of 1113 px; Write a review and the cost planner 768 px, Verification and Privacy 672 px, all starting at the left edge; one `<main>` on every page.
 
+## 5z.17 Writing a review no longer jumps; loading screen for signed-in entries (1 December 2026)
+
+**Review form (owner, committed as 9961f8b).** The first saved change of a review made two things appear above the part being filled in: the "Saved drafts" list (listing the draft being written) and the "Draft saved on this device" line between the destination and the stars, pushing the form about 370 px down under the reviewer's finger. The list now leaves out the draft open in the form (other drafts still show, with Open and Delete), and the draft line with "Delete draft" sits at the bottom of the form next to Send. Saving is unchanged. Checked in headless Chrome: after a tap on a star the star stayed at 428 px; after switching destination the first draft appeared in the list. Files: `components/reviews/GuestReviewForm.tsx`, `pages/ReviewsPage.tsx`.
+
+**Loading screen when already signed in (owner).** Links that take someone already signed in, or a guest with a name, into the app now show the same fade and "Loading… Hang tight" as signing in (5z.7): "Open the app" and "Continue as guest" on the front page, "Continue" on the sign-in page and "Continue as <name>" on the guest page. A new tab or window still opens as a normal link. Files: `components/common/HandoffCurtain.tsx` (`useEnterApp`), `components/layout/EntryLayout.tsx`, `pages/SignInPage.tsx`, `pages/GuestEntryPage.tsx`. Evidence (1 Dec 2026): 254 tests pass, build clean; in headless Chrome each of the four showed the curtain with the text, was on `/overview` under it by 0.45 s and had revealed the dashboard by 1.3 s.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

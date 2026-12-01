@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { playHandoff } from '../components/common/HandoffCurtain';
+import { playHandoff, useEnterApp } from '../components/common/HandoffCurtain';
 import { sharedDestinationList } from '../hooks/useDestinationCatalog';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowRight, LogOut, UserRound } from 'lucide-react';
@@ -28,6 +28,7 @@ export const GuestEntryPage: React.FC = () => {
   // A member with unsent review drafts is asked first whether to keep them (guideline 6.7).
   const guardedSignOut = useGuardedSignOut();
   const navigate = useNavigate();
+  const enterApp = useEnterApp();
   const storedName = session.kind === 'guest' ? session.displayName : null;
   const guestTag = session.kind === 'guest' ? session.guestTag : null;
 
@@ -88,6 +89,7 @@ export const GuestEntryPage: React.FC = () => {
         <div className="tonal-card p-6 flex flex-col gap-3">
           <Link
             to="/overview"
+            onClick={enterApp()}
             className={primaryButton}
           >
             {t(`${session.displayName} হিসেবে চালিয়ে যান`, `Continue as ${session.displayName}`)}
