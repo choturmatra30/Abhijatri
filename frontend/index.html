@@ -19,8 +19,56 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="অভিযাত্রী" />
+    <!-- Before the first paint: the saved theme and language, so the page never flashes the wrong
+         theme, and the boot screen speaks the reader's language (owner, 1 Dec 2026). -->
+    <script>
+      (function () {
+        var theme = 'light', lang = 'bn';
+        try {
+          theme = localStorage.getItem('abhijatri_theme') === 'dark' ? 'dark' : 'light';
+          lang = localStorage.getItem('abhijatri_lang') === 'en' ? 'en' : 'bn';
+        } catch (e) {}
+        var root = document.documentElement;
+        root.classList.remove('light', 'dark');
+        root.classList.add(theme);
+        root.lang = lang;
+      })();
+    </script>
+    <!-- Boot screen: covers the page from the first paint until the app is ready (BootCurtain). -->
+    <style>
+      #boot-curtain {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f7f6f2;
+        color: #111111;
+        font: 600 1.125rem/1.4 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', 'Nirmala UI', system-ui, sans-serif;
+        transition: opacity 0.35s ease;
+      }
+      html.dark #boot-curtain {
+        background: #0f0f0f;
+        color: #efefef;
+      }
+      #boot-curtain.boot-done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #boot-curtain [lang] { display: none; }
+      html[lang='bn'] #boot-curtain [lang='bn'],
+      html[lang='en'] #boot-curtain [lang='en'] { display: inline; }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-curtain { transition: none; }
+      }
+    </style>
   </head>
   <body class="bg-background text-foreground antialiased">
+    <div id="boot-curtain" role="status">
+      <span lang="bn">লোড হচ্ছে… একটু অপেক্ষা করুন</span>
+      <span lang="en">Loading… Hang tight</span>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

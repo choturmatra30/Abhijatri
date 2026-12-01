@@ -678,6 +678,14 @@ Evidence (1 Dec 2026): types clean, 254 tests pass, build clean. Headless Chrome
 
 **Loading screen when already signed in (owner).** Links that take someone already signed in, or a guest with a name, into the app now show the same fade and "Loading… Hang tight" as signing in (5z.7): "Open the app" and "Continue as guest" on the front page, "Continue" on the sign-in page and "Continue as <name>" on the guest page. A new tab or window still opens as a normal link. Files: `components/common/HandoffCurtain.tsx` (`useEnterApp`), `components/layout/EntryLayout.tsx`, `pages/SignInPage.tsx`, `pages/GuestEntryPage.tsx`. Evidence (1 Dec 2026): 254 tests pass, build clean; in headless Chrome each of the four showed the curtain with the text, was on `/overview` under it by 0.45 s and had revealed the dashboard by 1.3 s.
 
+## 5z.18 Boot screen on every load and refresh (1 December 2026)
+
+Owner request: a refresh must not show half-built frames. `index.html` now carries the same "Loading… Hang tight" screen (Bangla or English from the saved language) over the page from the very first paint, and an early script applies the saved theme and language before that paint, so dark mode no longer flashes light. `BootCurtain` lifts it (0.35 s fade) the moment the page behind is ready. Revised the same day (owner: reloads felt slower): the checks run side by side from the first moment instead of after the sign-in check, every 50 ms: the page has drawn its heading and shows no skeleton or spinner (`aria-busy`), the fonts are ready, and the sign-in check has answered (so the header does not change after the screen lifts); at most 2.5 s after the page started. No extra waiting: on Overview the screen lasts as long as the destination list takes, on an account page about a third of a second.
+
+Files: `index.html`, `components/common/BootCurtain.tsx` (new), `App.tsx`.
+
+Evidence (1 Dec 2026): types clean, 254 tests pass, build clean. Headless Chrome, development server warmed up, local stand-in API, dark theme saved: the page was dark from the first script on every load; page ready → screen lifted: Overview 0.21 → 0.22 s (all five cards behind it, no skeleton), Destinations 0.24 → 0.62 s, a destination 1.16 → 1.34 s (stand-in answers its details after 0.9 s), front page 0.43 → 0.48 s, My reviews 0.32 → 0.34 s; with the list delayed 6 s the screen lifted at 2.56 s showing the skeleton. Measured on the owner's local backend: the destination list takes 0.56 to 0.87 s (cloud database), the sign-in check about 0.01 s.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

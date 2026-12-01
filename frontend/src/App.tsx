@@ -8,6 +8,7 @@ import { useReconnectPackCheck } from './hooks/useOfflinePacks';
 import { AppLayout } from './components/layout/AppLayout';
 import { StaffOnly } from './components/common/StaffOnly';
 import { HandoffCurtain } from './components/common/HandoffCurtain';
+import { BootCurtain } from './components/common/BootCurtain';
 import { EntryLayout } from './components/layout/EntryLayout';
 import { GuestEntryPage } from './pages/GuestEntryPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -125,6 +126,8 @@ export const App: React.FC = () => {
             </Routes>
             {/* "Loading… hang tight" between signing in (or a guest's Continue) and the dashboard. */}
             <HandoffCurtain />
+            {/* Lifts the boot screen from index.html once the first view is ready (every refresh). */}
+            <BootCurtain />
           </BrowserRouter>
         </SessionProvider>
       </LanguageProvider>
