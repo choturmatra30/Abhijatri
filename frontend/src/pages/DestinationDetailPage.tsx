@@ -12,6 +12,8 @@ import { ProvenanceNote } from '../components/destination/ProvenanceNote';
 import { RatingSummary } from '../components/destination/RatingSummary';
 import { CategoryRings, CategoryRingsLegend } from '../components/destination/CategoryRings';
 import { PlacesCard } from '../components/destination/PlacesCard';
+import { DestinationMap, type MapPoint } from '../components/destination/DestinationMap';
+import { MAP_REPORT_URL, openStreetMapUrl } from '../lib/mapTiles';
 import { DestinationBanner } from '../components/destination/DestinationBanner';
 import { PhotoCredits } from '../components/destination/CardBits';
 import { ReviewFeedSection } from '../components/reviews/ReviewFeedSection';
@@ -33,7 +35,7 @@ const CARD = 'tonal-card [--card-radius:0.75rem] shadow-[0_6px_20px_rgb(0_0_0/0.
  *
  *   [ heading card                                              ]
  *   [ main card: ratings, seven category rings, when to go       ]
- *   [ places to see: slideshow,       ] [ map (placeholder)     ]
+ *   [ places to see: slideshow,       ] [ map (OpenStreetMap)   ]
  *   [   search, good to know          ] [ advisories & limits   ]
  *   [ reviews                         ] [ emergency contacts    ]
  *
@@ -72,6 +74,19 @@ export const DestinationDetailPage: React.FC = () => {
   const notFound = error instanceof ApiError && error.code === 'NOT_FOUND';
   // Maps searches for the destination by its English name and region (owner, 1 Dec 2026); contacts keep their exact point.
   const mapsLink = destination ? googleMapsPlaceUrl({ name: destination.name_en, region: destination.region_en }, destination) : null;
+  // The destination and every contact with a map point, for the OpenStreetMap card.
+  const mapPoints: MapPoint[] = destination
+    ? [
+        ...(destination.latitude !== null && destination.longitude !== null
+          ? [{ latitude: destination.latitude, longitude: destination.longitude, label: pick(language, destination.name_bn, destination.name_en), kind: 'destination' as const }]
+          : []),
+        ...destination.contacts.flatMap((contact) =>
+          contact.latitude !== null && contact.longitude !== null
+            ? [{ latitude: contact.latitude, longitude: contact.longitude, label: pick(language, contact.name_bn, contact.name_en), kind: 'contact' as const }]
+            : [],
+        ),
+      ]
+    : [];
 
   return (
     <div className="flex flex-col gap-6 pb-12">
@@ -162,13 +177,33 @@ export const DestinationDetailPage: React.FC = () => {
                   <MapIcon size={16} className="text-primary" aria-hidden="true" />
                   {t('মানচিত্র', 'Map')}
                 </h2>
-                {/* Placeholder: the backend team puts the map here (owner, 1 Dec 2026; Handoff-Phase1-Updates). */}
-                <div
-                  data-map-placeholder=""
-                  className="aspect-[4/3] rounded-md border border-dashed border-surface-muted bg-muted flex items-center justify-center p-4 text-center text-sm text-muted-foreground"
-                >
-                  {t('মানচিত্র শীঘ্রই এখানে দেখা যাবে', 'The map will appear here soon')}
-                </div>
+                {/* OpenStreetMap through Leaflet; viewed areas keep working offline (DestinationMap, sw.ts). */}
+                <DestinationMap
+                  points={mapPoints}
+                  label={t(`${pick(language, destination.name_bn, destination.name_en)}-এর মানচিত্র`, `Map of ${destination.name_en}`)}
+                />
+                {destination.latitude !== null && destination.longitude !== null && (
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+                    <a
+                      href={openStreetMapUrl(destination.latitude, destination.longitude)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 min-h-[44px] font-semibold underline underline-offset-2 text-primary"
+                    >
+                      {t('বড় মানচিত্রে খুলুন', 'Open larger map')}
+                      <ExternalLink size={11} aria-hidden="true" />
+                    </a>
+                    <a
+                      href={MAP_REPORT_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 min-h-[44px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                    >
+                      {t('মানচিত্রে ভুল জানান', 'Report a map issue')}
+                      <ExternalLink size={11} aria-hidden="true" />
+                    </a>
+                  </div>
+                )}
                 {mapsLink && (
                   <a
                     href={mapsLink}
@@ -247,7 +282,7 @@ export const DestinationDetailPage: React.FC = () => {
             </aside>
           </div>
 
-          <PhotoCredits destinations={[destination]} />
+          <PhotoCredits destinations={[destination]} places={destination.guide_items} />
         </div>
       )}
     </div>

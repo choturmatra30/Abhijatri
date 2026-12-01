@@ -3,8 +3,9 @@ import { MessageSquare, ShieldCheck, Star } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { ImageCredit } from '../common/ImageCredit';
 import { destinationImage } from '../../data/destinationImages';
+import { placeImage } from '../../data/placeImages';
 import { formatNumber, pick } from '../../utils/format';
-import type { DestinationSummary, RatingSummary } from '../../types';
+import type { DestinationSummary, GuideItem, RatingSummary } from '../../types';
 import { communityScore } from './RatingSummary';
 
 /**
@@ -66,13 +67,18 @@ export const CommunityRatingLine: React.FC<{ community: RatingSummary }> = ({ co
 
 /**
  * The CC BY-SA photos need their credits (author, licence, source, change); one list under the cards
- * keeps the cards clean (owner, 30 Nov 2026).
+ * keeps the cards clean (owner, 30 Nov 2026). On a destination page the "Places to see" photos are
+ * credited in the same list (Docs/Image-Credits.md).
  */
-export const PhotoCredits: React.FC<{ destinations: Pick<DestinationSummary, 'name_bn' | 'name_en'>[] }> = ({ destinations }) => {
+export const PhotoCredits: React.FC<{
+  destinations: Pick<DestinationSummary, 'name_bn' | 'name_en'>[];
+  places?: Pick<GuideItem, 'title_bn' | 'title_en'>[];
+}> = ({ destinations, places = [] }) => {
   const { language, t } = useLanguage();
-  const shown = destinations
-    .map((d) => ({ name: pick(language, d.name_bn, d.name_en), image: destinationImage(d.name_en) }))
-    .filter((entry): entry is { name: string; image: NonNullable<typeof entry.image> } => entry.image !== undefined);
+  const shown = [
+    ...destinations.map((d) => ({ name: pick(language, d.name_bn, d.name_en), image: destinationImage(d.name_en) })),
+    ...places.map((p) => ({ name: pick(language, p.title_bn, p.title_en), image: placeImage(p.title_en) })),
+  ].filter((entry): entry is { name: string; image: NonNullable<typeof entry.image> } => entry.image !== undefined);
   if (shown.length === 0) return null;
   return (
     <details className="text-xs text-muted-foreground [&_a:hover]:text-foreground">

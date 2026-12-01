@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, DownloadCloud, HardDrive, Loader2, RefreshCw, Trash2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, DownloadCloud, HardDrive, Loader2, RefreshCw, Trash2, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useOfflinePacks } from '../hooks/useOfflinePacks';
 import { useOnlineStatus } from '../hooks/useNetworkState';
-import { download, removePack } from '../offline/packManager';
+import { useDestinationCatalog } from '../hooks/useDestinationCatalog';
+import { getPackManifest } from '../api/packs';
+import { cancelDownload, download, removePack } from '../offline/packManager';
+import type { DestinationSummary } from '../types';
 import { isPackExpired } from '../offline/packAdapter';
 import { readStorageStatus, type StorageStatus } from '../offline/storageStatus';
 import type { StoredPack } from '../offline/db';
@@ -141,9 +144,87 @@ const PackRow: React.FC<{ stored: StoredPack }> = ({ stored }) => {
   );
 };
 
-/** Offline packs (R13; Offline-Frontend-Guideline 5.6, 5.7): what is saved, its state, delete, storage. */
+/** One destination not saved yet: its size first (Security 7.4: the user chooses), then Save. */
+const SaveRow: React.FC<{ destination: DestinationSummary }> = ({ destination }) => {
+  const { language, t } = useLanguage();
+  const { jobs } = useOfflinePacks();
+  const job = jobs[destination.id];
+  const [size, setSize] = useState<number | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getPackManifest(destination.id, controller.signal)
+      .then((m) => setSize(m.size_bytes))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [destination.id]);
+
+  const busy = job?.status === 'downloading';
+  const failed = job?.status === 'failed' ? job.reason : null;
+
+  return (
+    <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <Link to={`/destinations/${destination.id}`} className="text-sm font-bold font-title text-foreground hover:text-primary [overflow-wrap:anywhere]">
+            {pick(language, destination.name_bn, destination.name_en)}
+          </Link>
+          <p className="text-xs text-muted-foreground">{pick(language, destination.region_bn, destination.region_en)}</p>
+        </div>
+        {busy ? (
+          <div role="status" aria-live="polite" className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+              <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />
+              {t('সংরক্ষণ হচ্ছে…', 'Saving…')}
+            </span>
+            <Button type="button" size="sm" variant="ghost" onClick={() => cancelDownload(destination.id)}>
+              <X aria-hidden="true" />
+              {t('বাতিল', 'Cancel')}
+            </Button>
+          </div>
+        ) : (
+          <Button type="button" size="sm" onClick={() => void download(destination.id)}>
+            {failed ? <RefreshCw aria-hidden="true" /> : <DownloadCloud aria-hidden="true" />}
+            {failed ? t('আবার চেষ্টা করুন', 'Try again') : t('সংরক্ষণ করুন', 'Save')}
+            {size !== null && ` (${formatSize(size, language)})`}
+          </Button>
+        )}
+      </div>
+      {failed && <p role="alert" className="text-xs text-destructive">{t(...FAILURE_TEXT[failed])}</p>}
+    </li>
+  );
+};
+
+/**
+ * Packs are saved here, not from the destination page (Decisions: "No Save for offline on the destination
+ * page"). Online only: the destinations this device has not saved yet.
+ */
+const SaveDestinations: React.FC<{ saved: Set<string> }> = ({ saved }) => {
+  const { t } = useLanguage();
+  const { data } = useDestinationCatalog();
+  const unsaved = (data && !data.saved ? data.items : []).filter((d) => !saved.has(d.id));
+  if (unsaved.length === 0) return null;
+  return (
+    <section aria-labelledby="save-heading" className="tonal-card p-5 flex flex-col gap-3">
+      <h2 id="save-heading" className="inline-flex items-center gap-2 text-sm font-bold font-title text-foreground">
+        <DownloadCloud size={16} className="text-primary" aria-hidden="true" />
+        {t('গন্তব্য সংরক্ষণ করুন', 'Save a destination')}
+      </h2>
+      <ul className="flex flex-col divide-y divide-border">
+        {[...unsaved]
+          .sort((a, b) => a.name_en.localeCompare(b.name_en))
+          .map((destination) => (
+            <SaveRow key={destination.id} destination={destination} />
+          ))}
+      </ul>
+    </section>
+  );
+};
+
+/** Offline packs (R13; Offline-Frontend-Guideline 5.6, 5.7): what is saved, its state, save, delete, storage. */
 export const OfflinePacksPage: React.FC = () => {
   const { t } = useLanguage();
+  const online = useOnlineStatus();
   const { packs, storage } = useOfflinePacks();
 
   return (
@@ -172,14 +253,10 @@ export const OfflinePacksPage: React.FC = () => {
           <DownloadCloud size={28} className="text-primary" aria-hidden="true" />
           <p className="text-base font-bold font-title text-foreground">{t('এখনো কোনো প্যাক সংরক্ষিত নেই', 'No packs saved yet')}</p>
           <p className="text-xs text-muted-foreground max-w-md">
-            {t(
-              'একটি গন্তব্য খুলে "অফলাইনের জন্য সংরক্ষণ করুন" চাপুন।',
-              'Open a destination and press "Save for offline use".',
-            )}
+            {online
+              ? t('নিচের তালিকা থেকে একটি গন্তব্য বেছে "সংরক্ষণ করুন" চাপুন।', 'Choose a destination below and press "Save".')
+              : t('ইন্টারনেট ফিরলে এখান থেকে গন্তব্য সংরক্ষণ করা যাবে।', 'When you are back online, you can save destinations here.')}
           </p>
-          <Link to="/destinations" className={buttonVariants()}>
-            {t('গন্তব্য দেখুন', 'Browse destinations')}
-          </Link>
         </div>
       )}
 
@@ -192,6 +269,8 @@ export const OfflinePacksPage: React.FC = () => {
             ))}
         </ul>
       )}
+
+      {packs !== null && storage === 'ok' && online && <SaveDestinations saved={new Set(packs.map((p) => p.destination_id))} />}
 
       {packs !== null && <StorageCard packCount={packs.length} />}
     </div>

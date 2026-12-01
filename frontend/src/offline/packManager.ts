@@ -4,6 +4,7 @@ import type { StoredPack } from './db';
 import { batches, planFreshness } from './freshness';
 import { downloadPack, type DownloadFailure } from './packs';
 import { deletePack, listPacks, markChecked } from './packStore';
+import { forgetImages, offlineImageUrls, saveImagesForOffline } from './offlineImages';
 
 /*
  * One shared view of the device's packs (R13; Offline-Frontend-Guideline 5.3, 5.7), so the Download
@@ -78,7 +79,14 @@ export async function download(destinationId: string): Promise<boolean> {
   setJob(destinationId, { status: 'downloading' });
   const result = await downloadPack(destinationId, { signal: controller.signal });
   controllers.delete(destinationId);
-  if (result.ok) setJob(destinationId, null);
+  if (result.ok) {
+    setJob(destinationId, null);
+    await refreshPacks();
+    // The pack is text; its photos go to the image cache so they also show in airplane mode.
+    const stored = state.packs?.find((p) => p.destination_id === destinationId)?.pack;
+    if (stored) void saveImagesForOffline(offlineImageUrls(stored.destination.name_en, stored.guide_items));
+    return true;
+  }
   else if (result.reason === 'cancelled') setJob(destinationId, null);
   else {
     if (result.reason === 'withdrawn' || result.reason === 'not_found') addNotice(destinationId, result.reason);
@@ -93,7 +101,9 @@ export function cancelDownload(destinationId: string): void {
 }
 
 export async function removePack(destinationId: string): Promise<boolean> {
+  const removed = state.packs?.find((p) => p.destination_id === destinationId)?.pack;
   const result = await deletePack(destinationId);
+  if (result.ok && removed) void forgetImages(offlineImageUrls(removed.destination.name_en, removed.guide_items));
   setJob(destinationId, null);
   await refreshPacks();
   return result.ok;
