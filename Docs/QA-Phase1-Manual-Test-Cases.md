@@ -1,6 +1,6 @@
 # Manual test cases: Phase 1 updates, moderation dashboard and user dashboard
 
-**For:** Md. Irfan Iqbal (QA). **Prepared:** 12 November 2026. **Covers:** the five Phase 1 updates (`Handoff-Phase1-Updates.md`), the backend work of 12 November (P2, P4a to P4d, P5), every section of the staff (moderation) dashboard, and every section of the member (user) dashboard.
+**For:** Md. Irfan Iqbal (QA). **Prepared:** 12 November 2026. **Covers:** the five Phase 1 updates (`Handoff-Phase1-Updates.md`), the backend work of 12 November (P2, P4a to P4d, P5), every section of the staff (moderation) dashboard, and every section of the member (user) dashboard. **Updated 1 December 2026:** section 13 adds the production deployment, Supabase, Tours, Verification, notification and security checks.
 
 **How to use this file**
 - Each row is one small check. Do the **Steps** and compare with **Expected**.
@@ -617,3 +617,225 @@ Severity: Blocker | High | Medium | Low
 | B3 | Info (test setup) | Local testing | The staff app and member app on `localhost` share the API cookie, so signing in on one signs in the other. | Not a product bug (production uses different hosts). Test with different hosts, e.g. staff on `127.0.0.1` (section 0.2). |
 | B4 | Low | Write a review, signed-in member | The text still says "No account needed… you get a receipt", and a member is shown a receipt to save that they do not need. | Open (copy and UX); for Abdullah. |
 | B5 | Info | This document | T4.49 assumed a 20-character appeal minimum; the member appeal page uses 10. | Corrected above. |
+
+---
+
+## 13. Production deployment and end-to-end checks (added 1 December 2026)
+
+**Why this section exists:** on 1 December 2026 the API moved to a new Railway project. The address did not change: `https://abhijatri-backend.up.railway.app` now points at the new service. Run this section after **every** deploy of the API, the member app or the staff app, and before each demo or release. The "Auto (1 Dec)" column shows what the read-only smoke run of 1 December already checked (13.12). "Smoke ✔" means it passed over real HTTPS against production.
+
+**Rules for production:** use your own test accounts only. Every review, report, tour or verification you create on production must be withdrawn, cancelled or deleted again; note its ID in the test log. Never run the destructive staff cases (suspend, role change, hide, bulk actions) on production: run them on the local stack (0.1).
+
+### 13.0 What is deployed where
+
+| Part | Where | Address | Deploys from |
+|---|---|---|---|
+| Member app (frontend) | Vercel, project `abhijatri` (account `choturmatra30`), root directory `frontend` | `https://abhijatri.vercel.app` | GitHub `choturmatra30/Abhijatri` (a fork of `shahriar6130/Abhijatri`), branch `main` |
+| API (FastAPI, Docker) | Railway, project `reasonable-peace`, service `abhijatri-api`, environment `production`, region Singapore | `https://abhijatri-backend.up.railway.app/api/v1` | GitHub `shahriar6130/Abhijatri`, branch `main`, root directory `./backend`, `backend/Dockerfile` |
+| Staff (moderation) app | Bundled into the API | `https://abhijatri-backend.up.railway.app/staff/` | Same as the API |
+| Ops (monitoring) dashboard | Vercel, project `abhijatri-ops-44afee` (another account), deployed from `ops/` with the Vercel CLI | `https://abhijatri-ops-44afee.vercel.app` | Manual `vercel deploy --prod` |
+| Database, Auth, Storage | Supabase project `sgoxsghtkmcikzyxoqgj` (Postgres 17, region ap-southeast-1, pooled connection) | Supabase dashboard | Alembic migrations, run by the API container at start-up |
+| Cache and rate limits | Upstash Redis | — | — |
+| Email | Gmail API (`EMAIL_PROVIDER=gmail`), sent by the API (`AUTH_EMAIL_DELIVERY=app`) | — | — |
+| Bot check | Cloudflare Turnstile, enabled in production, hostname `abhijatri.vercel.app` | — | — |
+
+The member app calls the API through its own `/api/...` path: Vercel forwards `/api/*` to the Railway address (`frontend/vercel.json`). So the browser only ever talks to `abhijatri.vercel.app`.
+
+### 13.1 Deployment and infrastructure
+
+| ID | Steps | Expected | Auto (1 Dec) | Result | Notes |
+|---|---|---|---|---|---|
+| D1 | Railway → project `reasonable-peace` → `abhijatri-api` → Deployments. | The newest deployment is **Active / Success** and built the commit at the top of `main`. | Smoke ✔ (`1723133f…`, commit `10aec0c`) | | |
+| D2 | Open its build logs. | The build used the Dockerfile (`python:3.12-slim`, `uv sync --frozen`). No red errors. | | | |
+| D3 | Open its deploy logs from the start. | `alembic upgrade head` runs, then "Uvicorn running on http://0.0.0.0:8080" and "Application startup complete". One early "healthcheck failed… connection refused" while the app boots is normal; it must end with "healthcheck succeeded". | ✔ (read in the logs) | | |
+| D4 | Railway → service → Settings. | Source `shahriar6130/Abhijatri`, branch `main`, root directory `./backend`, builder Dockerfile, health check path `/api/v1/health`, region Asia (Singapore), 1 replica. | ✔ | | |
+| D5 | Railway → service → Settings → Networking. | One public domain: `abhijatri-backend.up.railway.app`. | ✔ | | |
+| D6 | Railway → service → Variables. | 30 variables, including `APP_ENV=production`, `DOCS_ENABLED=false`, `TURNSTILE_ENABLED=true`, `CORS_ALLOWED_ORIGINS` (member app and ops dashboard), `FRONTEND_BASE_URL=https://abhijatri.vercel.app`. **Do not copy any value into a ticket or chat.** | ✔ (names only) | | |
+| D7 | Merge a harmless change to `main` (for example a README line) and watch Railway. | A new deployment starts by itself, succeeds, and the old one is removed. The API answers during the switch (no long outage). | | | |
+| D8 | Vercel → project `abhijatri` → Deployments. | The production deployment is **Ready** and is marked "Current". Its source is a `main` commit from GitHub. | Smoke ✔ (`dpl_8nk6Fmh…`, `main` `10aec0c`) | | |
+| D9 | Vercel → project → Settings → Git. | Connected to `choturmatra30/Abhijatri`, production branch `main`. Settings → General: root directory `frontend`, framework Vite. | ✔ | | |
+| D10 | Vercel → Settings → Environment Variables (Production). | `VITE_ALLOWED_BACKEND_HOSTS=abhijatri-backend.up.railway.app`; `VITE_API_BASE_URL`, `VITE_TURNSTILE_SITE_KEY`, `VITE_DEFAULT_TIMEZONE`, `VITE_DEFAULT_LOCALE`, `VITE_SESSION_TIMEOUT_MINUTES`, `VITE_REVIEW_CATEGORY_RATINGS`, `VITE_APP_ENV` are present. | ✔ | | |
+| D11 | Sync the fork `choturmatra30/Abhijatri` with `shahriar6130/Abhijatri` on GitHub ("Sync fork"). | Vercel starts a production build from the new `main` commit and it becomes Ready. **Then rerun 13.3 and 13.5.** | | | |
+| D12 | Vercel → a production deployment → "Instant Rollback" to the one before, then roll forward again. | The site switches within seconds both ways; no build is needed. | | | |
+| D13 | Supabase → project `sgoxsghtkmcikzyxoqgj` → Database → Migrations, or run `SELECT version_num FROM alembic_version`. | The value equals the newest file in `backend/migrations/versions` (today `0024_tours_core`). | Smoke ✔ (match) | | |
+| D14 | Supabase → Project Settings → Infrastructure, and Reports. | The project is healthy (not paused); CPU, memory and connection counts are not at their limits. | | | |
+| D15 | Upstash console → the Redis database. | Status active; commands per day under the plan limit. | Smoke ✔ (`PING` → true) | | |
+| D16 | Open the old Railway project `sincere-warmth`. | It no longer has a public domain. Nothing points at it. It can be deleted once the team agrees. | ✔ | | |
+
+### 13.2 Supabase (database, Auth, Storage)
+
+| ID | Steps | Expected | Auto (1 Dec) | Result | Notes |
+|---|---|---|---|---|---|
+| SB1 | `GET https://abhijatri.vercel.app/api/v1/health/ready`. | `200 {"status":"ok"}`: the API reached the database. | Smoke ✔ | | |
+| SB2 | Supabase → Table editor → `public` schema. | 77 tables. Every table shows **RLS enabled**. | Smoke ✔ (77 tables, 0 without RLS) | | |
+| SB3 | Supabase → Table editor → `destinations`. | 5 rows: Bandarban, Cox's Bazar, Sajek Valley, Sundarbans, Sylhet. The same 5 appear in the app (U8). | Smoke ✔ (5 rows; API returns 5) | | |
+| SB4 | Supabase → Authentication → Users. Compare with `public.users`. | Every member who confirmed an email appears in both. Unconfirmed sign-ups may exist only in Auth (on 1 Dec: 17 in Auth, 12 in `users`). Record the numbers. | Smoke ✔ (counted) | | |
+| SB5 | Supabase → Authentication → Sign In / Providers. | Email sign-in on; sign-up allowed. | Smoke ✔ (`/auth/v1/settings`) | | |
+| SB6 | Supabase → Authentication → URL Configuration. | Site URL `https://abhijatri.vercel.app`; the redirect list contains the production app (needed for the email links). | | | |
+| SB7 | Open `SUPABASE_JWKS_URL` (`…/auth/v1/.well-known/jwks.json`). | `200` with at least one key. The API uses these keys to check sign-in tokens. | Smoke ✔ | | |
+| SB8 | Supabase → Storage. | Four buckets, **all private**: `review-media`, `verification-evidence`, `verification-quarantine`, `verification-sealed`. | Smoke ✔ | | |
+| SB9 | Without signing in, try to open a storage object URL copied from DevTools (an old signed URL, or `/storage/v1/object/review-media/…`). | Refused (400/401/403) or expired. A file is reachable only through a fresh signed link from the API. | Smoke ✔ (anon key cannot list buckets) | | |
+| SB10 | Upload a photo with a review (J9), then look in Storage → `review-media`. | The file is there. After the review is withdrawn or rejected, it is no longer shown to the public. | | | |
+| SB11 | Supabase → Logs → Postgres and API, the last hour, during the run. | No burst of errors, no "too many connections". | | | |
+| SB12 | Supabase → Database → Backups. | Daily backups listed (or point-in-time recovery, depending on the plan). Record the latest backup time. | | | |
+
+### 13.3 Member app on Vercel
+
+| ID | Steps | Expected | Auto (1 Dec) | Result | Notes |
+|---|---|---|---|---|---|
+| V1 | Open `https://abhijatri.vercel.app` in a fresh private window. | The landing page loads in under 3 s on normal broadband. DevTools console has no red errors. | Smoke ✔ (200) | | |
+| V2 | Type each address directly and reload: `/destinations`, `/reviews`, `/reviews/write`, `/reviews/receipt`, `/guest`, `/login`, `/register`, `/forgot-password`, `/tours`, `/tours/find`, `/planner`, `/offline-packs`, `/privacy`, `/health`, `/account`. | Each loads the app (no Vercel 404 page). Pages that need sign-in send you to sign-in or show a sign-in prompt. | Smoke ✔ (all 200) | | |
+| V3 | Open `/no-such-page`. | The app's own "not found" page with a way home (U30). | Smoke ✔ | | |
+| V4 | DevTools → Network → reload `/destinations`. | API calls go to `https://abhijatri.vercel.app/api/v1/...` (same site). **No request goes to `railway.app` from the browser.** | | | |
+| V5 | Open `/health`. | API status "ok"; the database check "ok". | Smoke ✔ (`/api/v1/health`, `/health/ready` through Vercel) | | |
+| V6 | DevTools → Network → the document response headers. | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Cross-Origin-Opener-Policy: same-origin`, `Permissions-Policy` with camera, microphone, payment and geolocation turned off. | Smoke ✔ | | |
+| V7 | Headers of `/sw.js` and `/manifest.webmanifest`. | `Cache-Control: no-cache` on both; the manifest is `application/manifest+json`. | Smoke ✔ | | |
+| V8 | Chrome → address bar install icon (or the menu "Install app"). | The app can be installed; it opens in its own window with the right name and icon. | | | |
+| V9 | Deploy a new frontend build, then go back to a tab that was open before. | The new version is picked up after a reload (no endless old version from the service worker). | | | |
+| V10 | Lighthouse (DevTools → Lighthouse, mobile) on `/` and `/destinations`. | Record Performance, Accessibility, Best Practices and SEO. Accessibility should be 90 or more. | | | |
+| V11 | Vercel → project → Logs while doing 13.5. | No function errors and no 5xx from the `/api` rewrite. | | | |
+
+### 13.4 API on Railway
+
+| ID | Steps | Expected | Auto (1 Dec) | Result | Notes |
+|---|---|---|---|---|---|
+| R1 | `GET /api/v1/health` (direct Railway address). | `200 {"status":"ok"}`. | Smoke ✔ | | |
+| R2 | `GET /api/v1/destinations`, then `GET /api/v1/destinations/{id}` and `/destinations/{id}/reviews` for the first one. | `200` each, with the 5 destinations, the profile and the review feed. | Smoke ✔ | | |
+| R3 | `GET /api/v1/destinations/00000000-0000-0000-0000-000000000000`. | `404` with an error body that has a `request_id`. | Smoke ✔ | | |
+| R4 | `GET /api/v1/review-parameters`. | Seven categories, each `"required": true` (T2.23). | Smoke ✔ | | |
+| R5 | `GET /api/v1/packs/freshness?destination_id={id}`. | `200`, status `AVAILABLE`, a pack version and a SHA-256. Without `destination_id`: `422 VALIDATION_FAILED` (Bangla message by default). | Smoke ✔ | | |
+| R6 | `GET /docs` and `/openapi.json`. | `404`: API docs are off in production. | Smoke ✔ | | |
+| R7 | `GET /api/v1/ops/panels` without a token. | `401`. With the right ops token: `200` (do it only from the ops dashboard). | Smoke ✔ (401) | | |
+| R8 | `GET /api/v1/admin/queue` signed out. | `401`. As a member who is not staff: `403`. | Smoke ✔ (401) | | |
+| R9 | Signed out: `GET /api/v1/reviews/mine`, `/notifications/unread-count`, `/me/tours`, `/auth/csrf`. | `401` each. | Smoke ✔ | | |
+| R10 | CORS preflight (`OPTIONS /api/v1/health`) with `Origin: https://abhijatri.vercel.app`, then with the ops dashboard origin, then with `https://evil.example`. | The first two get `Access-Control-Allow-Origin` equal to their origin; the third is refused (`400`, no allow header). | Smoke ✔ | | |
+| R11 | `http://abhijatri-backend.up.railway.app/api/v1/health` (plain HTTP). | Redirected to HTTPS (`301`). | Smoke ✔ | | |
+| R12 | Send `POST /api/v1/review-receipts/status` with a made-up receipt ten times quickly. | After the limit, `429` with a `Retry-After` header (rate limits live in Redis). | | | |
+| R13 | Railway → Metrics during 13.5. | Memory stays flat; CPU spikes only during requests; no restarts. | | | |
+| R14 | Any API error during the run. | The JSON has `error.code`, `error.message` and `error.request_id`; the same `request_id` can be found in the Railway logs. | ✔ (seen on R5) | | |
+
+### 13.5 Production user journeys (end to end)
+
+Run in English, then repeat J1 to J6 in Bangla. Use the accounts from 0.2, created on production.
+
+| ID | Steps | Expected | Auto (1 Dec) | Result | Notes |
+|---|---|---|---|---|---|
+| J1 | First visit, signed out: landing → Destinations → open Sajek Valley. | Five destinations with ratings; the destination page shows guide, advisories, contacts, Guest Feedback, Community Rating and reviews (U8, U9). | | | |
+| J2 | Destination page → "Open in Google Maps". | Maps opens in a new tab at the right place (T1.17). | | | |
+| J3 | Register a new account on production with a real mailbox you can read. | "Check your email". A confirmation email arrives **from the Gmail sender within 2 minutes** (check spam too). | | | |
+| J4 | Open the link in the email. | It opens `https://abhijatri.vercel.app/...` (not `localhost`), confirms the email and lets you sign in. | | | |
+| J5 | Sign in, sign out, sign in again. Reload the page while signed in. | The session survives a reload; "Sign out" ends it, and `/account` then asks you to sign in. | | | |
+| J6 | Forgot password with the new account. | The reset email arrives; the link opens the production app; the new password works and the old one does not (U6). | | | |
+| J7 | Sign in with a wrong password five times. | A clear error each time; then a slow-down or lock message. No hint about whether the email exists. | | | |
+| J8 | As a guest (`/guest`), write a review on one destination with all seven ratings. | The **Turnstile** check appears (or passes invisibly) and the review is accepted with a receipt. Save the ID and receipt. | | | |
+| J9 | As Member A, write a review with one photo. | Accepted as Pending; the photo upload finishes; it shows in My reviews (U19). | | | |
+| J10 | Check the guest review at `/reviews/receipt`. | Status Pending; Withdraw is offered (U27). | | | |
+| J11 | A moderator publishes Member A's review (staff app, 13.5 S-rows below). | The review appears on the destination page; the Guest Feedback or Community Rating changes by the calculated overall (T2.12); Member A gets a notification (N1). | | | |
+| J12 | Clean up: withdraw the guest review (receipt) and Member A's review (My reviews). | Both show Withdrawn and leave the public feed. | | | |
+| J13 | Save a destination for offline use, then turn on airplane mode and open it. | The destination opens offline from the pack (U13, X8). | | | |
+| S1 | Staff app `https://abhijatri-backend.up.railway.app/staff/` → sign in as the moderator with the authenticator code. | The dashboard opens on Queue (6.1). | Smoke ✔ (page loads) | | |
+| S2 | Queue → claim the review from J9 → Publish. | "Done: PUBLISHED" (Q6). | | | |
+| S3 | Audit. | `task.claimed` and `review.publish` are listed with your staff name and time (A1). | | | |
+| S4 | Monitoring. | The tiles load with today's numbers (MO1). | | | |
+| O1 | Ops dashboard `https://abhijatri-ops-44afee.vercel.app` → enter the ops token. | The overview and panels load from the production API. A wrong token is refused. | Smoke ✔ (page loads, `noindex`) | | |
+
+### 13.6 Tours and TourMates (in detail)
+
+Needs two Verified Members (A and B) on the local stack, or on production with cleanup.
+
+| ID | Steps | Expected | Auto (1 Dec) | Result | Notes |
+|---|---|---|---|---|---|
+| TM1 | Member who is **not** verified opens `/tours`. | Only the information page; no New tour, Find or Requests actions (U15). | | | |
+| TM2 | Verified Member A → `/tours/new`. Title of 7 characters. | Not saved: the title needs 8 to 80 characters. | | | |
+| TM3 | Fill a valid tour: title, destination, start and end dates, minimum 2, maximum 30, policy "Open", departure city, description → "Save draft". | Saved as a draft; it opens on the Overview tab. | | | |
+| TM4 | Try end date before start date, minimum above maximum, maximum 31, minimum 1. | Each is refused with a message on the right field. | | | |
+| TM5 | Publish the draft. | It appears in `/tours/find` for Member B. | | | |
+| TM6 | Member B → Find → filters (destination, dates, policy). | Only matching tours show. | | | |
+| TM7 | Member B → request to join. Member A → `/tours/requests` → accept. | B becomes a TourMate; both see B on the TourMates tab; B gets a notification. | | | |
+| TM8 | Member A → invite Member B from `/tours/find/people` (on a second tour). B → `/tours/invitations` → accept, then on a third invitation → decline. | Accept adds B; decline removes the invitation; A sees the result. | | | |
+| TM9 | Policy "Women only", "Men only", "Students", "Family", "Invite only": a member who does not fit tries to join. | Refused with a reason. "Invite only" cannot be found or requested by others. | | | |
+| TM10 | Tour code: Member A copies the join code; Member B opens `/t/<code>`. | The tour opens for B with a join option. After "Regenerate code", the old `/t/<code>` no longer works. | | | |
+| TM11 | Discussion tab: A and B send messages; B edits and deletes one; A pins one; B reports one. | Both see the messages appear **without reloading**. Edited and deleted states show; the pinned one is on top; the report is confirmed. | | | |
+| TM12 | Itinerary tab (if the tour has it): B suggests an item; A accepts it. | The accepted item joins the itinerary for both. | | | |
+| TM13 | Budget tab: add two expenses with different payers, edit one, add a settlement. | The balances add up; each member's share is right. | | | |
+| TM14 | Safety tab: add a meeting point and delete it; start a check-in; B answers it. | The meeting point list updates; A sees B's answer. | | | |
+| TM15 | Safety → SOS (on the local stack only). | The SOS reaches the other TourMates (notification) and is logged for staff (6.7). | | | |
+| TM16 | `/tours/preferences`: change travel preferences and save; reload. | The values stay. | | | |
+| TM17 | Block Member B (from a profile or the people search), then unblock. | While blocked, B cannot find or message A. | | | |
+| TM18 | Copy a tour; cancel a tour; delete a draft. | Copy creates a new draft; cancel tells the TourMates; the draft disappears. | | | |
+| TM19 | Report a tour. Staff → Tour Operations. | The report is listed; staff can resolve it (6.7, on the local stack). | | | |
+| TM20 | `/tours/<id>/<tab>` for a tour you are not part of. | No private tab content (Discussion, Budget, Safety); only the public summary or "not found". | | | |
+
+### 13.7 Verification (in detail)
+
+| ID | Steps | Expected | Auto (1 Dec) | Result | Notes |
+|---|---|---|---|---|---|
+| VF1 | Member → `/account/verification` (or `/verify`). | The application starts; the district and institution lists load. | | | |
+| VF2 | Phone step: send the code, enter a wrong code, then the right one. | Wrong code refused; right code accepted. Resending too fast is slowed down. | | | |
+| VF3 | Student email step (if offered): send the code to a student address and confirm it. | Accepted only with the code from that mailbox. | | | |
+| VF4 | Evidence step: upload an ID photo (JPEG, under the size limit), then a PDF, then a 20 MB file. | Allowed types upload and show "complete"; the too-big or wrong type is refused with a message. | | | |
+| VF5 | Liveness step. | The challenge is shown and can be completed on a phone camera. | | | |
+| VF6 | Submit. Open `/verify/status`. | "Under review"; the page refreshes itself. | | | |
+| VF7 | Staff (local stack) asks for more information. The member answers (`respond`). | The member sees the request and can reply; the case goes back to review. | | | |
+| VF8 | Staff approves. | The member becomes Verified: Tours actions unlock (TM1 → TM3), and the member's reviews count towards Community Rating. | | | |
+| VF9 | Withdraw an application in progress. | Status Withdrawn; a new application can be started. | | | |
+| VF10 | Supabase → Storage → `verification-*` buckets. | Evidence files are there and private; nobody can open them without a signed link from the staff app. | | | |
+
+### 13.8 Notifications and email
+
+| ID | Steps | Expected | Auto (1 Dec) | Result | Notes |
+|---|---|---|---|---|---|
+| N1 | After J11, look at the bell in the header. | The unread number goes up **without a reload**. | | | |
+| N2 | `/account/notifications`: open one, then "Mark all read". | The opened one is read; then the count is 0. | | | |
+| N3 | Notification preferences: turn email off for one event type; trigger that event. | An in-app notification arrives; no email. | | | |
+| N4 | Trigger an event with email on. | The email arrives from the Gmail sender, in the member's language, with links to `https://abhijatri.vercel.app`. | | | |
+| N5 | Staff → Notifications (superadmin, local stack): deliveries list. | The emails from J3, J6 and N4 are listed as delivered. | | | |
+
+### 13.9 Security on production
+
+| ID | Steps | Expected | Auto (1 Dec) | Result | Notes |
+|---|---|---|---|---|---|
+| SEC1 | View the page source and the JS files (DevTools → Sources) on the member app. Search for `service_role`, `DATABASE_URL`, `REDIS_URL`, `GMAIL`. | None found. Only public values (Turnstile site key, Supabase URL) may appear. | | | |
+| SEC2 | DevTools → Application → Cookies after sign-in. | The session cookie is `HttpOnly`, `Secure` and `SameSite`. No token in Local Storage. | | | |
+| SEC3 | Sign in as Member A; copy a request for Member B's review (change the ID). | `403` or `404`; never B's private data. | | | |
+| SEC4 | Staff app without the authenticator code. | No access past the code screen (6.1). | | | |
+| SEC5 | Put the member app in an `<iframe>` on another site (or use an online frame tester). | It does not load inside the frame (`X-Frame-Options: DENY`). | Smoke ✔ (header present) | | |
+| SEC6 | Send a review with `<script>alert(1)</script>` in the title and text. | Saved as plain text; shown as text everywhere (member app, staff app); no alert. | | | |
+| SEC7 | GitHub → the repository → check that `backend/.env`, `backend/.env.railway` and `frontend/.env` are **not** in the repository. | Not tracked (they are in `.gitignore`). | ✔ | | |
+
+### 13.10 After every redeploy or rollback (10-minute check)
+
+| ID | Steps | Expected | Result | Notes |
+|---|---|---|---|---|
+| RD1 | 13.1 D1 and D8. | Both deployments Success / Ready. | | |
+| RD2 | 13.3 V1, V2, V5. | Pages load; health and database "ok". | | |
+| RD3 | 13.4 R2, R6, R7, R10. | Data loads; docs off; ops locked; CORS right. | | |
+| RD4 | 13.5 J5 and J10. | Sign-in works; a receipt check works. | | |
+| RD5 | 13.2 SB1 and D13. | Database reachable; migration version matches the code. | | |
+| RD6 | Railway and Vercel logs for 10 minutes. | No new error pattern. | | |
+
+### 13.11 Known limits on production (not bugs)
+
+- Railway shows one "healthcheck failed… connection refused" at the start of every deploy while the app boots; only a deploy that never reaches "healthcheck succeeded" is a failure.
+- The Vercel project builds from the fork `choturmatra30/Abhijatri`. A change merged into `shahriar6130/Abhijatri` reaches the member app only after the fork is synced (D11).
+- The ops dashboard is deployed by hand from `ops/`; it does not update when `main` changes.
+- Cost planner and Saved trips are placeholders ("Soon"), as in U12 and U14.
+- The first visit with no network shows no offline shell (F4 in `Handoff-Backend.md`).
+
+### 13.12 Automated smoke run, 1 December 2026 (evidence for the "Auto (1 Dec)" column)
+
+Read-only checks over HTTPS against production, plus read-only database queries. Nothing was created or changed.
+
+| Area | Checks | Result |
+|---|---|---|
+| Member app pages (17 addresses, direct load) | 200 and the app shell each time | 17/17 pass |
+| Member app headers, service worker, manifest | Security headers, `no-cache`, manifest type | 3/3 pass |
+| API through the Vercel `/api` rewrite | health, ready, destinations, review-parameters, session, pack freshness; `401` for my reviews, notifications, tours, csrf when signed out | 10/10 pass |
+| API direct on Railway | health, ready, destinations, profile, review feed, unknown id `404`, docs and OpenAPI `404`, ops `401`, admin `401`, staff app page, CORS (allowed ×2, refused ×1), HTTP → HTTPS | 15/15 pass |
+| Ops dashboard | Page loads, `X-Robots-Tag: noindex` | 1/1 pass |
+| Supabase | Auth health, Auth settings, JWKS keys, 4 private buckets, anon cannot list buckets | 5/5 pass |
+| Database | Alembic `0024_tours_core` in the DB = head in the code; Postgres 17.11, UTC; 77 tables, all with RLS; 5 destinations, 25 reviews, 12 users (17 Auth users), 0 tours, 35 moderation tasks, 129 audit events, 59 notifications | pass |
+| Redis | Upstash `PING` | pass |
+| Deployments | Railway `abhijatri-api` Success (commit `10aec0c`); Vercel production Ready (`main` `10aec0c`) | pass |
+
+**Not covered by the automated run (do these by hand):** everything that needs a browser or a signed-in account: rendering and layout, Bangla text, dark mode, phone width, Turnstile, email delivery (J3, J4, J6, N4), sign-in, review writing, staff actions, Tours, Verification, offline mode, and Lighthouse.
