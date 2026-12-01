@@ -624,3 +624,5 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Decision | Choice | Reason |
 |---|---|---|
 | `<select>` | One CSS look for every drop-down in `global.css`; the open list styled with `appearance: base-select` where supported, the browser's own list (theme-aware) elsewhere. Real selects kept, no custom widget. | Owner request (1 Dec 2026). CSS only, works everywhere, keeps native keyboard and screen-reader behaviour. |
+
+**Revised (owner, 1 Dec 2026), page width:** lists and detail pages use the full content width; forms and short messages keep a reading width, aligned to the left edge instead of centred; no page adds its own padding on top of the app's.

@@ -58,7 +58,7 @@ export const ReviewEditPage: React.FC = () => {
   if (status === 'unreachable') return <AccountNeedsConnection onRetry={() => void refresh()} />;
   if (session.kind !== 'member') {
     return (
-      <div className="max-w-xl mx-auto px-4 py-10">
+      <div className="max-w-xl py-6">
         <Notice tone="info">{t('সম্পাদনা করতে সাইন ইন করুন।', 'Sign in to edit a review.')} <SignInLink className={linkClass}>{t('সাইন ইন', 'Sign in')}</SignInLink></Notice>
       </div>
     );
@@ -66,7 +66,7 @@ export const ReviewEditPage: React.FC = () => {
   if (loading) return <LoadingState />;
   if (error instanceof ApiError && error.status === 404) {
     return (
-      <div className="max-w-xl mx-auto px-4 py-10 flex flex-col gap-3">
+      <div className="max-w-xl py-6 flex flex-col gap-3">
         <Notice tone="error">{t('এই রিভিউটি পাওয়া যায়নি।', 'This review was not found.')}</Notice>
         <Link to="/account/reviews" className={linkClass}>{t('আমার রিভিউয়ে ফিরুন', 'Back to my reviews')}</Link>
       </div>
@@ -74,14 +74,14 @@ export const ReviewEditPage: React.FC = () => {
   }
   if (error !== null || !detail || !original) {
     return (
-      <div className="max-w-xl mx-auto px-4 py-10 flex flex-col gap-3">
+      <div className="max-w-xl py-6 flex flex-col gap-3">
         <ErrorState error={error} onRetry={() => void load()} />
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-5">
+    <div className="max-w-3xl flex flex-col gap-5 pb-12">
       <Link to={`/account/reviews/${detail.id}`} className={`${linkClass} inline-flex items-center gap-1 text-sm`}><ArrowLeft size={14} aria-hidden="true" />{t('রিভিউতে ফিরুন', 'Back to the review')}</Link>
       <div className="flex flex-wrap items-center gap-2 justify-between">
         <h1 className="text-2xl font-bold font-title">{t('রিভিউ সম্পাদনা', 'Edit review')}</h1>

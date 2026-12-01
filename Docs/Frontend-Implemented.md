@@ -664,6 +664,14 @@ Owner request: the drop-downs showed each browser's own unstyled box. All 22 `<s
 
 Evidence (1 Dec 2026): build clean; all rules present in the built CSS. Headless Chrome 158: `appearance` computes to `base-select`, the sort list opened as the styled card in light and dark, and the destination page's three review filters render with 6 px corners on the card colour.
 
+## 5z.16 App pages use the full width (1 December 2026)
+
+Owner request: check that pages use the whole content area, like Overview and Destinations. Most capped themselves at 576 to 1152 px and centred, several with padding on top of the app's own. With the owner's choice: lists and detail pages now use the full width (My reviews, My reports, Notifications, Appeals, Offline packs, review detail, the Tours home, Find tours, the tour workspace, Find people, and the development check page); forms (write and edit a review, the review receipt, create a tour, travel preferences, verification) and short messages stay narrower so inputs and lines do not stretch, but start at the page's left edge instead of floating in the middle. The extra padding is gone everywhere. The Tours and Verification pages no longer put a second `<main>` inside the app's `<main>` (invalid HTML); their outer element is a `<div>`. The privacy notice keeps its reading width.
+
+Files: `pages/MyReviewsPage.tsx`, `MyReportsPage.tsx`, `NotificationsPage.tsx`, `AppealsPage.tsx`, `OfflinePacksPage.tsx`, `ReviewDetailPage.tsx`, `ReviewEditPage.tsx`, `ReviewsPage.tsx`, `ToursPage.tsx`, `VerificationPage.tsx`, `HealthCheckPage.tsx`, `components/common/FeatureUnavailable.tsx`.
+
+Evidence (1 Dec 2026): types clean, 254 tests pass, build clean. Headless Chrome at 1440 px: My reviews, My reports, Notifications, Appeals, Offline packs and Tours fill 1113 of 1113 px; Write a review and the cost planner 768 px, Verification and Privacy 672 px, all starting at the left edge; one `<main>` on every page.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

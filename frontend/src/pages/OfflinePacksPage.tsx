@@ -147,7 +147,7 @@ export const OfflinePacksPage: React.FC = () => {
   const { packs, storage } = useOfflinePacks();
 
   return (
-    <div className="flex flex-col gap-6 pb-12 max-w-3xl mx-auto">
+    <div className="flex flex-col gap-6 pb-12">
       <div>
         <h1 className="flex items-center gap-2 text-2xl sm:text-3xl font-bold font-title text-foreground tracking-tight">
           <DownloadCloud size={26} className="text-primary shrink-0" aria-hidden="true" />

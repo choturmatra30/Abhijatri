@@ -211,14 +211,14 @@ export const VerificationPage: React.FC = () => {
   if (session.kind !== 'member') return <div className="max-w-xl mx-auto p-8"><Notice tone="info">{t('আবেদনের জন্য আগে সাইন ইন করুন।', 'Sign in before applying.')} <SignInLink className={linkClass}>{t('সাইন ইন', 'Sign in')}</SignInLink></Notice></div>;
 
   if (data?.verified_member && (!current || !OPEN.has(current.state))) return (
-    <main className="max-w-2xl mx-auto p-6 py-10 flex flex-col gap-5">
+    <div className="max-w-2xl flex flex-col gap-5 pb-12">
       <div className="tonal-card p-6 flex gap-3"><BadgeCheck size={30} className="text-forest-primary" /><div><h1 className="text-2xl font-bold">{t('আপনি যাচাইকৃত সদস্য', 'You are a Verified Member')}</h1><p>{t('Tours ও TourMates এখন আপনার জন্য খোলা।', 'Tours and TourMates are now available to you.')}</p></div></div>
       <Link to="/tours" className={`${primaryButtonClass} px-6 self-start`}>{t('আমার ট্যুর খুলুন', 'Open my tours')}</Link>
-    </main>
+    </div>
   );
 
   if (current && PENDING.has(current.state)) return (
-    <main className="max-w-2xl mx-auto p-6 py-10 flex flex-col gap-5">
+    <div className="max-w-2xl flex flex-col gap-5 pb-12">
       <ShieldCheck size={36} className="text-forest-primary" />
       <h1 className="text-3xl font-bold">{t('আবেদন পর্যালোচনায় আছে', 'Your application is being reviewed')}</h1>
       <Notice tone="info">{t(...(STATE_LABEL[current.state] ?? [current.state, current.state]))}{current.submitted_at ? ` · ${t('জমা', 'submitted')} ${new Date(current.submitted_at).toLocaleString()}` : ''}</Notice>
@@ -228,11 +228,11 @@ export const VerificationPage: React.FC = () => {
         <button type="button" disabled={busy} className={`${primaryButtonClass} px-5`} onClick={() => void run(() => Promise.resolve(), t('হালনাগাদ হয়েছে।', 'Status refreshed.'))}>{t('অবস্থা দেখুন', 'Check status')}</button>
         <button type="button" disabled={busy} className="text-sm text-error-alert" onClick={() => void run(() => withdrawVerification(current.id), t('আবেদন প্রত্যাহার করা হয়েছে।', 'Application withdrawn.'))}>{t('আবেদন প্রত্যাহার', 'Withdraw application')}</button>
       </div>
-    </main>
+    </div>
   );
 
   if (!current || !OPEN.has(current.state)) return (
-    <main className="max-w-2xl mx-auto p-6 py-10 flex flex-col gap-5">
+    <div className="max-w-2xl flex flex-col gap-5 pb-12">
       <ShieldCheck size={36} className="text-forest-primary" />
       <h1 className="text-3xl font-bold">{t('যাচাইকৃত সদস্য হোন', 'Become a Verified Member')}</h1>
       <p>{t('যাচাইকৃত সদস্যরা ট্যুর তৈরি ও যোগ দিতে পারেন, আর তাদের রিভিউ কমিউনিটি রেটিংয়ে গণনা হয়। একজন মডারেটর সাধারণত ৪৮ ঘণ্টার মধ্যে আবেদন দেখেন।', 'Verified Members can create and join tours, and their reviews count towards the Community Rating. A moderator usually reviews applications within 48 hours.')}</p>
@@ -251,13 +251,13 @@ export const VerificationPage: React.FC = () => {
       {current && <Notice tone="info">{t('সর্বশেষ অবস্থা: ', 'Latest status: ')}{t(...(STATE_LABEL[current.state] ?? [current.state, current.state]))}{current.decision_reason ? ` — ${t(current.decision_reason.bn, current.decision_reason.en)}` : ''}</Notice>}
       {current?.state === 'rejected' && <Link to="/account/appeals" className={linkClass}>{t('সিদ্ধান্তের বিরুদ্ধে আপিল করুন', 'Appeal this decision')}</Link>}
       <button type="button" disabled={busy || !data?.email_verified || Boolean(data?.cooldown_until || data?.banned_until)} onClick={() => void run(() => requestVerification(data?.verification?.state === 'renewal_due' ? 'renewal' : 'initial'), t('খসড়া শুরু হয়েছে।', 'Application started.'))} className={`${primaryButtonClass} px-6 self-start`}>{t('আবেদন শুরু করুন', 'Start application')}</button>
-    </main>
+    </div>
   );
 
   const visibleSteps = STEPS.filter((item) => item.key !== 'student' || current.required_steps.includes('student'));
   const active = STEPS[step]?.key;
   return (
-    <main className="max-w-3xl mx-auto p-4 sm:p-6 py-8 flex flex-col gap-5">
+    <div className="max-w-3xl flex flex-col gap-5 pb-12">
       <div><h1 className="text-2xl font-bold">{t('যাচাইকৃত সদস্য আবেদন', 'Verified Member application')}</h1><p className="text-sm text-on-surface-variant">{t('খসড়া স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়। পরিচয়পত্র শুধু অনুমোদিত পর্যালোচক দেখবেন।', 'Your draft is saved after every step. Identity images are visible only to authorised reviewers.')}</p></div>
       <ol className="flex gap-2 overflow-x-auto pb-2" aria-label="Application progress">
         {visibleSteps.map((item) => { const index = STEPS.findIndex((candidate) => candidate.key === item.key); const done = item.key !== 'review' && current.steps[item.key]; return <li key={item.key}><button type="button" onClick={() => setStep(index)} className={`whitespace-nowrap rounded-full px-3 py-2 text-xs font-bold ${index === step ? 'bg-forest-primary text-white' : 'bg-surface-container'}`}>{done ? '✓ ' : ''}{t(item.bn, item.en)}</button></li>; })}
@@ -359,6 +359,6 @@ export const VerificationPage: React.FC = () => {
         </>}
       </section>
       <button type="button" disabled={busy} className="text-sm text-error-alert self-start" onClick={() => void run(() => withdrawVerification(current.id), t('আবেদন প্রত্যাহার করা হয়েছে।', 'Application withdrawn.'))}>{t('খসড়া/আবেদন প্রত্যাহার', 'Withdraw application')}</button>
-    </main>
+    </div>
   );
 };

@@ -75,7 +75,7 @@ export const WriteReviewPage: React.FC = () => {
   const unconfirmed = submitted ? null : (drafts.unconfirmed[0] ?? null);
 
   return (
-    <div className="flex flex-col gap-6 pb-12 max-w-3xl mx-auto">
+    <div className="flex flex-col gap-6 pb-12 max-w-3xl">
       <PageHeader
         icon={MessageSquareText}
         eyebrow={['রিভিউ লিখুন', 'Write a review']}
@@ -143,7 +143,7 @@ export const WriteReviewPage: React.FC = () => {
 
 /** Checking, withdrawing or asking to remove an existing guest review with its receipt. */
 export const ReviewReceiptPage: React.FC = () => (
-  <div className="flex flex-col gap-6 pb-12 max-w-3xl mx-auto">
+  <div className="flex flex-col gap-6 pb-12 max-w-3xl">
     <PageHeader
       icon={ReceiptText}
       eyebrow={['রিসিপ্ট দিয়ে দেখুন', 'Check with receipt']}
