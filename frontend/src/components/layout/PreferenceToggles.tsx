@@ -1,5 +1,5 @@
 import React from 'react';
-import { Languages, Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { buttonVariants } from '@/components/ui/button';
@@ -19,9 +19,8 @@ export const PreferenceToggles: React.FC = () => {
         type="button"
         onClick={toggleLanguage}
         lang={language === 'bn' ? 'en' : 'bn'}
-        className={buttonVariants({ variant: 'secondary', size: 'sm', className: 'min-h-11 gap-1.5' })}
+        className={buttonVariants({ variant: 'secondary', size: 'sm', className: 'min-h-11' })}
       >
-        <Languages size={14} aria-hidden="true" />
         <span>{language === 'bn' ? 'English' : 'বাংলা'}</span>
       </button>
       <button

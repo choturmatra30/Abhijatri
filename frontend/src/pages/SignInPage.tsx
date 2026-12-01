@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { playHandoff } from '../components/common/HandoffCurtain';
+import { sharedDestinationList } from '../hooks/useDestinationCatalog';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, LogIn } from 'lucide-react';
 import { ApiError } from '../api/client';
@@ -28,6 +30,8 @@ export const SignInPage: React.FC = () => {
   const [unverified, setUnverified] = useState(false);
   const [resent, setResent] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Signed in and handing over to the app: keep the form on screen under the fade-out.
+  const [leaving, setLeaving] = useState(false);
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -42,12 +46,13 @@ export const SignInPage: React.FC = () => {
     setBusy(true);
     try {
       await signIn(normalizeEmail(email), password);
-      navigate(target, { replace: true });
+      setLeaving(true);
+      // Fade out, "Loading… hang tight" while the dashboard's destination list loads, then fade in.
+      void playHandoff(() => navigate(target, { replace: true }), sharedDestinationList());
     } catch (error) {
       setUnverified(error instanceof ApiError && error.code === 'EMAIL_NOT_VERIFIED');
       setFormError(accountErrorMessage(error, t));
       setPassword('');
-    } finally {
       setBusy(false);
     }
   };
@@ -62,7 +67,7 @@ export const SignInPage: React.FC = () => {
     }
   };
 
-  if (session.kind === 'member') {
+  if (session.kind === 'member' && !leaving) {
     return (
       <div className="max-w-md mx-auto px-4 sm:px-6 py-4 lg:py-[clamp(0.5rem,2vh,1.5rem)] flex flex-col gap-6">
         <Notice tone="success">

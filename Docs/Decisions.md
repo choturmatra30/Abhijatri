@@ -516,3 +516,113 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 **Revised (owner, 22 Nov 2026):** the account screens fit one screen again on a computer. The "No account yet? Create one" line is removed from the member option (the sign-in form links to account creation); the choice's spacing follows the screen height; the account pages' own top and bottom margins are smaller inside the form side. Measured with nothing overflowing for `/`, `/guest`, `/login`, `/register` and `/forgot-password`, in Bangla and English, at 1440 x 900, 1366 x 768, 1280 x 720 and 1024 x 700.
 
 **Revised (owner, 22 Nov 2026):** moving between account pages (for example Sign in to the guest page) fades the form side out for about 0.2 s and the new page in; arriving from the front page only fades in while it slides. No fade under reduced motion. The sign-in page no longer has its own "Continue as guest" link; the choice on the left offers it.
+
+## 2026-11-30 (Theme switch: circular reveal)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Theme change | Pressing the theme switch grows the new theme over the old one as a circle from the top-right corner (0.65 s), using the browser's view transitions. No animation under reduced motion or in browsers without view transitions: the theme changes at once. | Owner request (30 Nov 2026): a gradual circular change instead of an instant swap. |
+
+## 2026-11-30 (Signed-in dashboard: owner's UI checks)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Checks | The owner's 30 checks for an "AI-made" look are kept as a local, git-ignored file (`ui-slop-checklist.md` at the repository root) with the results of each run. The first run, on `/overview` with the sidebar and header, found 13 of them. | Owner request (30 Nov 2026): check, remove, test again later. |
+| Icons | Decorative Lucide icons removed from the dashboard, sidebar and header; icons that are the control itself (menu, close, bell, theme) and the rating star stay. Other pages later. | Owner choice. |
+| Font | Inter stays. | Owner choice. |
+| Background | Light page #F7F6F2 (warm paper white), cards #FFFFFF; this replaces the pure white page of the 2026-11-22 palette, everywhere. | Owner choice: no pure white page; cards separate from the page without shadows. |
+| Shape and depth | No card shadows or hover lifts; 6 px card corners inside the app (account pages unchanged); counts as one line of figures instead of three cards; skeleton while loading. | Owner's checks 5, 6, 19, 21, 28. |
+| Terms of service | Not added for now. The privacy notice is linked from the sidebar. | Owner choice; check 27 (the notice had no link in the app). |
+
+## 2026-11-30 (User card in the header)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Where | A user button after the theme switch opens a card with who you are and your account links; the sidebar keeps only Sign in, Exit and Sign out. | Owner request (30 Nov 2026). |
+| Content | Name large; under it "Member" (with a verified badge for a Verified Member) or "Guest"; then the member's five account links, or the guest's Guest ID. | Owner choice (30 Nov 2026), replacing "Welcome, name · Guest XXXXX" and the sidebar's link list. |
+| Motion | Opens by growing out of the button, then the lines appear one by one; closing plays it backwards (lines first, then the card). None under reduced motion. | Owner choice (30 Nov 2026). |
+
+**Revised (owner, 30 Nov 2026), guest entry:** entering a guest name opens the app (`/overview`) directly. The welcome panel and review guide on `/guest` are removed, and with them "Change name" and "Start as a new guest"; a guest who already has a name never sees `/guest` again (Exit in the sidebar forgets the name).
+
+**Revised (owner, 30 Nov 2026), privacy notice:** `/privacy` opens inside the app shell with the sidebar and header instead of a separate public page; the public page shell (`PublicLayout`) is removed.
+
+## 2026-11-30 (Overview: destination cards and advisories panel)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Layout | No buttons at the top; figures line; destination cards with the front page photos, and an advisories panel on the right (first on a phone). | Owner request with a reference image (30 Nov 2026). |
+| Card | Photo with credit, Community Rating on the photo when there is one, name, region, Guest Feedback with its count, "Read about". Soft shadow and 12 px corners on these cards and the panel. | Owner's reference; ratings stay separate (Review.md 6.1); the shadow is the owner's exception to the 2026-11-30 checks. |
+| Not added | No destination type badge (no API field); no search or sort on the overview. | Owner choice. |
+
+**Revised (owner, 30 Nov 2026), advisories panel:** headed "Advisories"; names open a card (same motion as the user card) with that destination's advisories, loaded in the background after the names show, instead of going to the destination page.
+
+**Revised (owner, 30 Nov 2026), advisories loading:** lazy, so the first view is never slowed: after the page and photos load and the browser is idle, one destination at a time; pointing at or focusing a name loads it first; nothing in the background with data saving or 2G.
+
+**Revised (owner, 30 Nov 2026), destination cards:** the photo fades into the card with the name and region on it; pin, speech and arrow icons on the cards; photo credits moved from each card to one "Photo credits" list under the cards (the CC BY-SA attribution stays one click away).
+
+## 2026-11-30 (Server check page)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| `/health` | Only in development builds; not in production, where the address falls through to the front page. | Owner (30 Nov 2026): it was given for testing and must not be open to everyone. Staff have the monitoring dashboard. |
+| Header pill | Shows the server state only; no link. | Owner (30 Nov 2026). |
+
+**Revised (owner, 30 Nov 2026), `/health`:** in development it opens only for a signed-in moderator or superadmin; guests and other members are sent to `/overview`. Production builds still do not contain it.
+
+## 2026-11-30 (Destination list loaded once)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Destination list | Fetched once per browser tab and shared by every page; asked again only after five minutes (quietly), on "Try again" or when the connection changes. Offline unchanged (saved destinations only). | Owner (30 Nov 2026): it reloaded every time a page opened. |
+| Advisory cards | What the overview loaded is kept for the tab, refreshed after five minutes in the background. | Same request. |
+
+## 2026-11-30 (Hand-over screen)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Signing in, guest Continue, Sign out, guest Exit | Fade to the page colour, a short line ("Loading… hang tight", "Signing out… Hang tight", "Leaving… Hang tight"), then the next page fades in. Only as long as the loading takes: at least 0.6 s of text, at most about 3 s. None under reduced motion. | Owner request (30 Nov 2026): the dashboard appeared abruptly after the 2 to 3 s password check. |
+
+## 2026-12-01 (Destinations page cards)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Card | One full-width card per destination: photo on the right fading sideways into the card (on top and fading down on a phone), name, region, summary, Community Rating when present, Guest Feedback; advisories boxed top right; "View" bottom right. | Owner request (1 Dec 2026). |
+| Seeded label | "Seeded Destination Selection" is not shown on these cards; the destination page keeps it. | Owner: optional on the card. |
+| Photo credits | One list under the cards, not on each card. | Same as the overview (CC BY-SA attribution kept). |
+
+## 2026-12-01 (Destination page)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Width | Full content width. | Owner: the page did not cover the pane. |
+| Opening | "View" glides the list card to the top of the destination page; Back reverses it. Cross-fade elsewhere; the browser's own Back changes page without the glide. | Owner request (1 Dec 2026). |
+| Layout | Heading card; main card (ratings, by category, when to go); Travel guide left; Map (placeholder), Advisories & restrictions (merged), Emergency contacts right; reviews below. | Owner's sketch (1 Dec 2026). |
+| Map | A placeholder box in the Map card until the backend team provides the map; "Open in Google Maps" stays. | Owner: the backend fills the map in. |
+| Offline | No "Save for offline" on the destination page; packs are saved from Offline packs. | Owner request. |
+
+**Revised (owner, 1 Dec 2026), destination page:** ratings by category are rings in one wide card (outer 5 px Community Rating in green, inner 5 px Guest Feedback in blue, values written under each ring, legend top right). The heading card is the same size on the list and the destination page so the hand-over does not resize it.
+
+**Revised (owner, 1 Dec 2026), Google Maps link:** a destination's link searches Google Maps by "English name, English region, Bangladesh" instead of the coordinates (coordinates only as a fallback); emergency contacts keep their coordinates.
+
+## 2026-12-01 (Places to see)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Travel guide | Replaced by "Places to see": a slideshow of places, food and stays (guide order), search at the top right showing full matching entries with sources, and "Good to know" for getting there and local practices. | Owner request (1 Dec 2026): the guide looked messy. |
+| Title | "Places to see", not "Top rated". | Guide entries have no ratings; every rating claim must be real. Owner choice. |
+| Slide images | Category colour and icon until the API sends a licensed photo per entry. | No photos exist; owner choice. Backend asked (handoff). |
+| Reviews | In their own card beside the map, advisories and contacts. | Owner request. |
+
+## 2026-12-01 (One place per guide entry)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Guide entries | Each place is its own entry: the six combined entries (Laboni, Sugandha and Kolatoli; Marine Drive, Himchari and Inani; Ruilui and Konglak Para; Kotka, Kochikhali and Hiron Point; Nilgiri and Nilachal; Boga Lake and Keokradong) are split into 15, using only what the original texts said, each with the original source. | Owner (1 Dec 2026): a slide per place, not one slide for several. |
+
+## 2026-12-01 (Drop-downs)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| `<select>` | One CSS look for every drop-down in `global.css`; the open list styled with `appearance: base-select` where supported, the browser's own list (theme-aware) elsewhere. Real selects kept, no custom widget. | Owner request (1 Dec 2026). CSS only, works everywhere, keeps native keyboard and screen-reader behaviour. |
+
+**Revised (owner, 1 Dec 2026), page width:** lists and detail pages use the full content width; forms and short messages keep a reading width, aligned to the left edge instead of centred; no page adds its own padding on top of the app's.

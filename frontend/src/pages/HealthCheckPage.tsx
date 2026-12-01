@@ -58,7 +58,7 @@ export const HealthCheckPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex flex-col gap-6 pb-12 max-w-4xl mx-auto">
+    <div className="flex flex-col gap-6 pb-12">
       {/* Title */}
       <div>
         <div className="flex items-center gap-2 text-forest-primary dark:text-neon-lime text-xs font-bold uppercase font-en tracking-wider mb-1">

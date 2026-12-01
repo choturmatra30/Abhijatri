@@ -36,8 +36,8 @@ export default defineConfig(({ mode }) => {
           scope: '/',
           display: 'standalone',
           orientation: 'portrait',
-          theme_color: '#ffffff',
-          background_color: '#ffffff',
+          theme_color: '#f7f6f2',
+          background_color: '#f7f6f2',
           categories: ['travel'],
           icons: [
             { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

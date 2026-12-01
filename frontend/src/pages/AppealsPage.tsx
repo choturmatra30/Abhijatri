@@ -57,7 +57,7 @@ export const AppealsPage: React.FC = () => {
   if (status === 'unreachable') return <AccountNeedsConnection onRetry={() => void refresh()} />;
   if (session.kind !== 'member') {
     return (
-      <div className="max-w-xl mx-auto px-4 py-10">
+      <div className="max-w-xl py-6">
         <Notice tone="info">
           {t('আপিল করতে সাইন ইন করুন।', 'Sign in to appeal a decision.')} <SignInLink className={linkClass}>{t('সাইন ইন', 'Sign in')}</SignInLink>
         </Notice>
@@ -68,7 +68,7 @@ export const AppealsPage: React.FC = () => {
   const openDecisions = data?.appealable.filter((d) => d.open) ?? [];
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-5">
+    <div className="flex flex-col gap-5 pb-12">
       <h1 className="text-2xl font-bold font-title text-on-surface dark:text-on-dark">{t('আপিল', 'Appeals')}</h1>
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
 

@@ -72,10 +72,14 @@ export const WriteReviewPage: React.FC = () => {
   // saving was not confirmed (closed before "Done"), shown again until confirmed or 7 days.
   const drafts = useDrafts();
   const [openRequest, setOpenRequest] = useState<OpenDraftRequest | null>(null);
+  // The draft open in the form is not listed above it: listing it made the list appear on the first
+  // saved change and pushed the form down under the reviewer's finger (owner, 1 Dec 2026).
+  const [activeDraftId, setActiveDraftId] = useState<string | null>(null);
+  const otherDrafts = drafts.unsent.filter((draft) => draft.client_draft_id !== activeDraftId);
   const unconfirmed = submitted ? null : (drafts.unconfirmed[0] ?? null);
 
   return (
-    <div className="flex flex-col gap-6 pb-12 max-w-3xl mx-auto">
+    <div className="flex flex-col gap-6 pb-12 max-w-3xl">
       <PageHeader
         icon={MessageSquareText}
         eyebrow={['রিভিউ লিখুন', 'Write a review']}
@@ -92,7 +96,7 @@ export const WriteReviewPage: React.FC = () => {
 
       {!submitted && destinations && (
         <SavedDrafts
-          drafts={drafts.unsent}
+          drafts={otherDrafts}
           destinations={destinations}
           savedOnly={savedOnly}
           onOpen={(destinationId) => setOpenRequest((r) => ({ destinationId, nonce: (r?.nonce ?? 0) + 1 }))}
@@ -131,6 +135,7 @@ export const WriteReviewPage: React.FC = () => {
           initialDestinationId={searchParams.get('destination')}
           onSubmitted={setSubmitted}
           openRequest={openRequest}
+          onActiveDraft={setActiveDraftId}
         />
       ) : (
         <EmptyState title={t('রিভিউ দেওয়ার মতো কোনো প্রকাশিত গন্তব্য নেই', 'No published destinations to review yet')} />
@@ -143,7 +148,7 @@ export const WriteReviewPage: React.FC = () => {
 
 /** Checking, withdrawing or asking to remove an existing guest review with its receipt. */
 export const ReviewReceiptPage: React.FC = () => (
-  <div className="flex flex-col gap-6 pb-12 max-w-3xl mx-auto">
+  <div className="flex flex-col gap-6 pb-12 max-w-3xl">
     <PageHeader
       icon={ReceiptText}
       eyebrow={['রিসিপ্ট দিয়ে দেখুন', 'Check with receipt']}

@@ -64,7 +64,7 @@ export const MyReportsPage: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col gap-4 pb-12 max-w-3xl mx-auto">
+    <div className="flex flex-col gap-4 pb-12">
       <h1 className="text-2xl font-bold font-title text-on-surface dark:text-on-dark">{t('আমার রিপোর্ট', 'My reports')}</h1>
       {items.length === 0 ? (
         <EmptyState title={t('আপনি এখনো কোনো রিপোর্ট পাঠাননি', 'You have not sent any reports')} />

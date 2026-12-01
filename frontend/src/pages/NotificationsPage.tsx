@@ -68,7 +68,7 @@ export const NotificationsPage: React.FC = () => {
   if (status === 'unreachable') return <AccountNeedsConnection onRetry={() => void refresh()} />;
   if (session.kind !== 'member') {
     return (
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
+      <div className="max-w-xl py-6">
         <Notice tone="info">
           {t('বিজ্ঞপ্তি দেখতে সাইন ইন করুন।', 'Sign in to see your notifications.')}{' '}
           <SignInLink className={linkClass}>
@@ -129,7 +129,7 @@ export const NotificationsPage: React.FC = () => {
   ];
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-6">
+    <div className="flex flex-col gap-6 pb-12">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl sm:text-3xl font-bold font-title text-on-surface dark:text-on-dark flex items-center gap-2">
           <BellRing size={24} aria-hidden="true" className="text-forest-primary dark:text-neon-lime" />

@@ -18,7 +18,8 @@
 :root {
   --radius: 0.75rem;
 
-  --background: #ffffff;
+  /* Page a warm paper white, cards pure white on it, so cards separate without shadows (owner, 30 Nov 2026). */
+  --background: #f7f6f2;
   --foreground: #111111;
   --card: #ffffff;
   --card-foreground: #111111;
@@ -27,20 +28,24 @@
   --primary: #3f7a2b;
   --primary-hover: #346823;
   --primary-foreground: #ffffff;
-  --secondary: #f4f4f4;
+  --secondary: #efeee9;
   --secondary-foreground: #111111;
-  --muted: #f4f4f4;
+  --muted: #efeee9;
   --muted-foreground: #5c5c5c;
-  --accent: #f4f4f4;
+  --accent: #efeee9;
   --accent-foreground: #111111;
   --destructive: oklch(0.577 0.245 27.325);
   --border: #e5e5e5;
   --input: #e5e5e5;
   --ring: #3f7a2b;
+  /* Ratings-by-category rings (CategoryRings): Community Rating and Guest Feedback; both themes
+     passed the dataviz palette check (contrast, colour-blind separation) on the card surface. */
+  --chart-community: #3f7a2b;
+  --chart-guest: #257de0;
 
   /* App surfaces between card and border, used by the older colour names below. */
-  --surface: #f5f5f5;
-  --surface-strong: #ebebeb;
+  --surface: #f0efea;
+  --surface-strong: #e7e5df;
   --surface-border: #d4d4d4;
 }
 
@@ -64,6 +69,8 @@
   --border: rgb(255 255 255 / 10%);
   --input: rgb(255 255 255 / 15%);
   --ring: #6faf4f;
+  --chart-community: #6faf4f;
+  --chart-guest: #338ced;
 
   --surface: #191919;
   --surface-strong: #262626;
@@ -179,15 +186,14 @@
   background-color: var(--card);
   color: var(--card-foreground);
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  /* The app shell sets --card-radius to a tighter corner; the account pages keep the softer one. */
+  border-radius: var(--card-radius, var(--radius-xl));
+  transition: border-color 0.15s ease;
 }
 
-/* Lift only cards that are links: lifting a large panel made it jitter under a resting cursor. */
+/* No shadow and no lift (owner's UI checks, 30 Nov 2026): a card that is a link only darkens its border. */
 a.tonal-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+  border-color: var(--surface-border);
 }
 
 ::-webkit-scrollbar {
@@ -202,4 +208,166 @@ a.tonal-card:hover {
 ::-webkit-scrollbar-thumb {
   background: var(--surface-border);
   border-radius: 9999px;
+}
+
+/* Theme switch: ThemeContext grows the new theme over the old one as a circle from the top-right
+   corner, so the browser's own cross-fade is turned off, for the theme switch only (`theme-reveal`). */
+html.theme-reveal::view-transition-old(root),
+html.theme-reveal::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Destination card hand-over (`page-morph`, utils/pageMorph.ts): the page cross-fades while the
+   clicked card glides to its place on the next page (owner, 1 Dec 2026). */
+html.page-morph::view-transition-group(*) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+html.page-morph::view-transition-old(root),
+html.page-morph::view-transition-new(root) {
+  animation-duration: 300ms;
+}
+
+/* "Places to see" slideshow (PlacesCard): the row glides left in a seamless loop (two copies, moved by
+   half), only when it is wider than the card; it pauses under the pointer or keyboard focus and stands
+   still with reduced motion (owner, 1 Dec 2026). */
+@keyframes places-glide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.places-moving .places-track {
+  animation: places-glide var(--places-duration, 30s) linear infinite;
+}
+.places-moving:hover .places-track,
+.places-moving:focus-within .places-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .places-moving .places-track {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Drop-downs (owner, 1 Dec 2026): every <select> in the app shares one CSS look instead of each
+   browser's own box. Outside a layer on purpose, so it wins over the older per-select utility
+   classes (rounded-full, bg-white, ...); sizes and spacing still come from each page.
+   1. All browsers: the closed box (card fill, thin border, 6 px corners, a CSS chevron).
+   2. Browsers with customizable selects (Chrome / Edge 135+): the open list too, as a card that
+      fades in, with roomy options, a hover tint and the chosen option in bold green (no check
+      glyph). Other browsers keep their own list, which follows the theme through color-scheme.
+   --------------------------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235c5c5c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+.dark {
+  color-scheme: dark;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+select {
+  appearance: none;
+  background-color: var(--card);
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  color: var(--foreground);
+  padding-inline-end: 2.25rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+select:hover {
+  border-color: var(--surface-border);
+}
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    display: inline-flex;
+    align-items: center;
+    background-image: none;
+    /* The chevron is part of the box here, so it only needs the normal edge space (owner, 1 Dec 2026). */
+    padding-inline-end: 0.75rem;
+  }
+  select::picker-icon {
+    content: '';
+    width: 1rem;
+    height: 1rem;
+    margin-inline-start: auto;
+    background: var(--select-chevron) center / 1rem no-repeat;
+    transition: rotate 0.2s ease;
+  }
+  select:open::picker-icon {
+    rotate: 180deg;
+  }
+  /* The open list: a card that fades and slides in, and back out. */
+  ::picker(select) {
+    margin-block: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--surface-border);
+    border-radius: 0.5rem;
+    background: var(--card);
+    color: var(--card-foreground);
+    box-shadow: 0 10px 28px rgb(0 0 0 / 0.14);
+    opacity: 0;
+    translate: 0 -0.25rem;
+    transition:
+      opacity 0.15s ease,
+      translate 0.15s ease,
+      display 0.15s allow-discrete,
+      overlay 0.15s allow-discrete;
+  }
+  select:open::picker(select) {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    select:open::picker(select) {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
+  select option {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+  }
+  select option:hover,
+  select option:focus-visible {
+    background: var(--muted);
+    outline: none;
+  }
+  select option:checked {
+    font-weight: 600;
+    color: var(--primary);
+  }
+  select option::checkmark {
+    display: none;
+  }
+  select option:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::picker(select),
+  select::picker-icon {
+    transition: none;
+  }
 }

@@ -275,3 +275,26 @@ Run on the deployed `/staff` after P5, signed in as staff.
 | T5.10 | Both widths. | Nothing scrolls sideways. |
 
 **Checked by the frontend (11 Nov 2026):** T5.1, T5.3, T5.4, T5.6, T5.7, the focus part of T5.8 and T5.10, in Chrome with a stand-in API (a made-up superadmin session and empty lists). **Not checked:** T5.2, T5.5, T5.9, Tab staying inside the menu, a real phone.
+
+## Testing: manual cases changed by the 30 Nov 2026 interface changes
+
+For the testers (`Docs/QA-Phase1-Manual-Test-Cases.md`); the frontend did not edit that file.
+
+| Case | Was | Now |
+|---|---|---|
+| T3.1 | Sidebar card "Welcome, <name> · Guest <tag>" with Sign in and Exit | The sidebar has only Sign in and Exit. The name, "Guest" and "Guest ID: <tag>" are in the card that the user button (after the theme switch) opens |
+| T3.2 | `/guest` again shows "Change name", "Exit", "Start as a new guest" | `/guest` as a guest with a name opens `/overview`. "Change name" and "Start as a new guest" no longer exist; Exit is in the sidebar |
+| T4.48 | `/guest` welcome text has no 20-character rule | The welcome text is gone; check the same on the review form instead |
+| Member links | Sidebar card links (Verified Member, My reviews, My reports, Appeals, Notifications) | The same links are in the user card in the header |
+
+## Backend: the map on the destination page (1 Dec 2026)
+
+**Owner:** backend team (Shahriar / Muhtasim). The destination page has a Map card with a placeholder box (`data-map-placeholder` in `frontend/src/pages/DestinationDetailPage.tsx`), sized 4:3, above "Open in Google Maps". The owner decided the backend side provides the map there. Needed: what the map shows (the destination point only, or also contacts and guide places), where its data comes from (the profile already has `latitude`, `longitude` for the destination and each contact), and which map service or tiles are allowed (licence, API key, Content-Security-Policy). Tell the frontend which element or route to render; the placeholder is replaced in one place.
+
+## Backend: a photo for each guide entry (1 Dec 2026)
+
+**Owner:** backend team and content. The destination page's "Places to see" slideshow shows each place, food or stay entry of the guide as a slide filled with its photo. Guide entries have no photo field, so slides show a category colour for now. Needed: an optional photo per guide entry, licensed like the destination photos (author, licence with link, source, "resized"), self-hosted (no hotlinking), with Bangla and English alt text. The frontend already reads an optional `image_url` on each guide item (`frontend/src/types/index.ts`) and lazy-loads it; please agree the final field names (including the credit fields) with the frontend before adding them to `API.md` and `openapi-v1.json`. A rating per place (P1) would later allow a real "Top rated" order.
+
+## Backend: re-run the destination seed (1 Dec 2026)
+
+**Owner:** whoever runs the databases (Shahriar / Muhtasim). `backend/scripts/destination_seed_content.py` now has one guide entry per place (15 entries instead of 6 combined ones; Decisions 2026-12-01). The databases still hold the combined entries until `uv run python scripts/seed_destinations.py` is run (local and staging as they are; production needs `--force` and the usual care). The script replaces each destination's guide items, advisories and contacts and keeps destinations, reviews and rating rows. Offline packs pick the change up on their next build.
