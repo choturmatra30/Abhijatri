@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Star, Users } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { RatingSummary as Rating } from '../../types';
 import { formatNumber } from '../../utils/format';
@@ -21,6 +21,12 @@ export function bayesianScore(rating: Rating): number | null {
   return (rating.average * rating.count + PRIOR_WEIGHT * PRIOR_MEAN) / (rating.count + PRIOR_WEIGHT);
 }
 
+/** The Community Rating to show, or null before the threshold. The API computes it (API.md 5.12); the local formula covers older API builds only. */
+export function communityScore(community: Rating): number | null {
+  if (community.score !== undefined) return community.score;
+  return community.count >= COMMUNITY_RATING_THRESHOLD ? bayesianScore(community) : null;
+}
+
 /**
  * Community Rating and Guest Feedback are separate claims (Review.md 6.1, 6.2) and are never
  * merged. Every value is shown with its count.
@@ -31,20 +37,14 @@ export const RatingSummary: React.FC<{ community: Rating; guest: Rating; compact
   compact = false,
 }) => {
   const { language, t } = useLanguage();
-  // The API computes the score (API.md 5.12); the local formula covers older API builds only.
-  const score =
-    community.score !== undefined
-      ? community.score
-      : community.count >= COMMUNITY_RATING_THRESHOLD
-        ? bayesianScore(community)
-        : null;
-  const pill = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold';
+  const score = communityScore(community);
+  // Plain tags: small corners, no decorative icons (owner's UI checks, 30 Nov 2026). The star stays: it says "rating".
+  const pill = 'inline-flex flex-wrap items-center gap-x-1.5 px-2 py-0.5 rounded text-[11px] font-semibold';
 
   return (
     <div className={`flex flex-wrap items-center gap-2 ${compact ? '' : 'text-xs'}`}>
       {score !== null ? (
-        <span className={`${pill} bg-surface-sage dark:bg-dark-surface-2 text-forest-primary dark:text-emerald-accent`}>
-          <ShieldCheck size={13} aria-hidden="true" />
+        <span className={`${pill} bg-muted text-primary`}>
           {t('কমিউনিটি রেটিং', 'Community Rating')} {formatNumber(score, language, 1)}
           <span className="opacity-75">
             {t(
@@ -55,13 +55,12 @@ export const RatingSummary: React.FC<{ community: Rating; guest: Rating; compact
         </span>
       ) : (
         <span
-          className={`${pill} bg-surface-container/70 dark:bg-dark-surface-2 text-on-surface-variant dark:text-on-dark-muted`}
+          className={`${pill} bg-muted text-muted-foreground`}
           title={t(
             'পাঁচটি যাচাইকৃত সদস্য রিভিউয়ের আগে কমিউনিটি রেটিং দেখানো হয় না।',
             'Community Rating appears after five Verified Member reviews.',
           )}
         >
-          <ShieldCheck size={13} aria-hidden="true" />
           {/* Review.md 6.4 term; it is editorial, not a community ranking. */}
           {t('সম্পাদকীয় গন্তব্য নির্বাচন', 'Seeded Destination Selection')}
           {/* The count is always shown (Review.md 6.1), so a reader sees how far the destination is from a rating. */}
@@ -74,8 +73,7 @@ export const RatingSummary: React.FC<{ community: Rating; guest: Rating; compact
         </span>
       )}
 
-      <span className={`${pill} bg-surface-container/70 dark:bg-dark-surface-2 text-on-surface-variant dark:text-on-dark-muted`}>
-        <Users size={13} aria-hidden="true" />
+      <span className={`${pill} bg-muted text-muted-foreground`}>
         {t('অতিথি মতামত', 'Guest Feedback')}{' '}
         {guest.average !== null && guest.count > 0 ? (
           <>

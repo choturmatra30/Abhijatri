@@ -6,7 +6,8 @@ import { SessionProvider } from './context/SessionContext';
 import { UpdatePrompt } from './components/common/UpdatePrompt';
 import { useReconnectPackCheck } from './hooks/useOfflinePacks';
 import { AppLayout } from './components/layout/AppLayout';
-import { PublicLayout } from './components/layout/PublicLayout';
+import { StaffOnly } from './components/common/StaffOnly';
+import { HandoffCurtain } from './components/common/HandoffCurtain';
 import { EntryLayout } from './components/layout/EntryLayout';
 import { GuestEntryPage } from './pages/GuestEntryPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -45,7 +46,10 @@ const NotificationsPage = page(() => import('./pages/NotificationsPage'), 'Notif
 const PlannerPage = page(() => import('./pages/PlannerPage'), 'PlannerPage');
 const OfflinePacksPage = page(() => import('./pages/OfflinePacksPage'), 'OfflinePacksPage');
 const SavedTripsPage = page(() => import('./pages/SavedTripsPage'), 'SavedTripsPage');
-const HealthCheckPage = page(() => import('./pages/HealthCheckPage'), 'HealthCheckPage');
+// The server check page is a development aid for staff only (owner, 30 Nov 2026): it is not part of a
+// production build (`/health` there falls through to the front page), and in development it opens only
+// for a signed-in moderator or superadmin (StaffOnly).
+const HealthCheckPage = import.meta.env.DEV ? page(() => import('./pages/HealthCheckPage'), 'HealthCheckPage') : null;
 const WriteReviewPage = page(() => import('./pages/ReviewsPage'), 'WriteReviewPage');
 const ReviewReceiptPage = page(() => import('./pages/ReviewsPage'), 'ReviewReceiptPage');
 
@@ -82,12 +86,10 @@ export const App: React.FC = () => {
                 <Route path="forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="reset-password" element={<ResetPasswordPage />} />
               </Route>
-              <Route element={<PublicLayout />}>
-                <Route path="privacy" element={<PrivacyPage />} />
-              </Route>
-
               <Route element={<AppLayout />}>
                 <Route path="overview" element={<OverviewPage />} />
+                {/* In the app shell so the sidebar and header stay (owner, 30 Nov 2026). */}
+                <Route path="privacy" element={<PrivacyPage />} />
                 <Route path="destinations" element={<DestinationsPage />} />
                 <Route path="destinations/:id" element={<DestinationDetailPage />} />
                 <Route path="planner" element={<PlannerPage />} />
@@ -96,7 +98,7 @@ export const App: React.FC = () => {
                 <Route path="reviews" element={<ReviewsRedirect />} />
                 <Route path="reviews/write" element={<WriteReviewPage />} />
                 <Route path="reviews/receipt" element={<ReviewReceiptPage />} />
-                <Route path="health" element={<HealthCheckPage />} />
+                {HealthCheckPage && <Route path="health" element={<StaffOnly><HealthCheckPage /></StaffOnly>} />}
                 <Route path="verify" element={<VerificationPage />} />
                 <Route path="verify/status" element={<VerificationPage />} />
                 <Route path="account/verification" element={<Navigate to="/verify" replace />} />
@@ -121,6 +123,8 @@ export const App: React.FC = () => {
 
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            {/* "Loading… hang tight" between signing in (or a guest's Continue) and the dashboard. */}
+            <HandoffCurtain />
           </BrowserRouter>
         </SessionProvider>
       </LanguageProvider>

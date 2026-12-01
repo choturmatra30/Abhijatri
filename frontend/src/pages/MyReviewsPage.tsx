@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FilePenLine, Flag, Loader2, PenSquare, Search, Undo2, WifiOff } from 'lucide-react';
 import { ApiError, NETWORK_ERROR } from '../api/client';
-import { listAllDestinations } from '../api/destinations';
+import { sharedDestinationList } from '../hooks/useDestinationCatalog';
 import { getGuestReviews, getMyReviews, withdrawMemberReview } from '../api/reviews';
 import { useIdempotencyKeys } from '../hooks/useIdempotencyKeys';
 import { Notice, linkClass } from '../components/auth/AccountUi';
@@ -61,10 +61,17 @@ export const MyReviewsPage: React.FC = () => {
     };
   }, []);
 
+  // The shared list (fetched once per tab, useDestinationCatalog), for the destination filter.
   useEffect(() => {
-    const controller = new AbortController();
-    listAllDestinations(controller.signal).then(setDestinations).catch(() => undefined);
-    return () => controller.abort();
+    let active = true;
+    sharedDestinationList()
+      .then((items) => {
+        if (active) setDestinations(items);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
   }, []);
 
   // A new filter starts again from the newest page: the old cursor belongs to the old listing.
@@ -146,7 +153,7 @@ export const MyReviewsPage: React.FC = () => {
   const offlineFailure = error instanceof ApiError && error.code === NETWORK_ERROR;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-5">
+    <div className="flex flex-col gap-5 pb-12">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h1 ref={heading} className="text-2xl font-bold font-title text-on-surface dark:text-on-dark">{t('আমার রিভিউ', 'My reviews')}</h1>
         <Link to="/reviews/write" className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-surface-sage dark:bg-dark-surface-2 text-forest-primary dark:text-neon-lime text-xs font-bold font-title">

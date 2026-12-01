@@ -27,3 +27,6 @@ frontend/codes/extracted/
 *Audit*Report*.pdf
 *audit*report*.pdf
 *.report.pdf
+
+# Owner's local UI slop checklist (30 Nov 2026)
+ui-slop-checklist.md

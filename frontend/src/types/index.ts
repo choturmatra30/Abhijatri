@@ -91,6 +91,11 @@ export interface GuideItem {
   body_en: string;
   sort_order: number;
   provenance: Provenance;
+  /**
+   * Planned (Handoff-Phase1-Updates, 1 Dec 2026): a licensed photo of the place. Until the API sends
+   * one, the "Places to see" slide shows its category colour instead.
+   */
+  image_url?: string | null;
 }
 
 export interface Advisory {

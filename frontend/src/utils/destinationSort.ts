@@ -43,6 +43,25 @@ export function filterGuideItems(items: GuideItem[], category: GuideCategory | '
   );
 }
 
-/** A Google Maps link for a point. Opens the Maps app on a phone; needs a connection. */
+/** A Google Maps link for a point. Opens the Maps app on a phone; needs a connection. Used for contacts. */
 export const googleMapsUrl = (latitude: number, longitude: number): string =>
   `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+
+/**
+ * A Google Maps link that searches for a place by name ("Cox's Bazar, Cox's Bazar District, Chattogram
+ * Division, Bangladesh"), so Maps opens its page for the place (name, photos, directions) instead of a
+ * bare pin (owner, 1 Dec 2026). The region and country keep the search in the right place. Without a
+ * name it falls back to the point, and without either there is no link.
+ */
+export function googleMapsPlaceUrl(
+  place: { name: string | null; region?: string | null },
+  point?: { latitude: number | null; longitude: number | null },
+): string | null {
+  const name = place.name?.trim();
+  if (name) {
+    const query = [name, place.region?.trim(), 'Bangladesh'].filter(Boolean).join(', ');
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  }
+  if (point && point.latitude !== null && point.longitude !== null) return googleMapsUrl(point.latitude, point.longitude);
+  return null;
+}

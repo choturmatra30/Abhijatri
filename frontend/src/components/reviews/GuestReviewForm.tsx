@@ -66,7 +66,9 @@ export const GuestReviewForm: React.FC<{
   initialDestinationId: string | null;
   onSubmitted: (review: SubmittedReview) => void;
   openRequest?: OpenDraftRequest | null;
-}> = ({ destinations, initialDestinationId, onSubmitted, openRequest }) => {
+  /** The draft open in this form, so the page's saved-drafts list can leave it out. */
+  onActiveDraft?: (clientDraftId: string) => void;
+}> = ({ destinations, initialDestinationId, onSubmitted, openRequest, onActiveDraft }) => {
   const { language, t } = useLanguage();
   const { session } = useSession();
   // A signed-in member posts under their account name, needs no security check and may add media.
@@ -105,6 +107,7 @@ export const GuestReviewForm: React.FC<{
   // One identity per draft: every retry reuses it so the server can recover a lost response. The
   // Idempotency-Key (R16) is stored on the draft itself and survives a restart (offline/submitDraft.ts).
   const [identity, setIdentity] = useState<DraftIdentity>(newIdentity);
+  useEffect(() => onActiveDraft?.(identity.clientDraftId), [identity.clientDraftId, onActiveDraft]);
   const online = useOnlineStatus();
 
   // The draft is kept on this device as the reviewer types (R15 tasks 8 and 9).
@@ -361,61 +364,6 @@ export const GuestReviewForm: React.FC<{
         {errorFor('destination_id')}
       </div>
 
-      {(draftStatus.savedAt || draftStatus.error) && (
-        <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-          <HardDrive size={14} className="shrink-0" aria-hidden="true" />
-          {draftStatus.error ? (
-            <span>{t(...FAILURE_TEXT[draftStatus.error])} {t('খসড়া এই ডিভাইসে রাখা যাচ্ছে না।', 'The draft cannot be kept on this device.')}</span>
-          ) : (
-            <span className="flex-1 min-w-48">
-              {draftStatus.restored
-                ? t('আপনার সংরক্ষিত খসড়া ফিরিয়ে আনা হয়েছে।', 'Your saved draft was restored.') + ' '
-                : ''}
-              {t(
-                `খসড়া এই ডিভাইসে সংরক্ষিত (${formatTimestamp(draftStatus.savedAt ?? '', language)}), এনক্রিপ্ট করা নয়।`,
-                `Draft saved on this device (${formatTimestamp(draftStatus.savedAt ?? '', language)}), not encrypted.`,
-              )}
-            </span>
-          )}
-          {draftStatus.lastSendError && !formError && (
-            <span className={`basis-full ${draftStatus.needsAttention ? 'text-destructive' : 'text-amber-800 dark:text-amber-300'}`}>
-              {draftStatus.needsAttention
-                ? t('শেষ চেষ্টায় কিছু বদলাতে হবে: ', 'The last attempt needs a change: ')
-                : t('শেষবার পাঠানো যায়নি: ', 'The last attempt was not sent: ')}
-              {sendFailureText(draftStatus.lastSendError, t, language, draftStatus.retryAfter)}
-            </span>
-          )}
-          {draftStatus.savedAt && (
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button type="button" variant="ghost" size="sm" className="text-destructive hover:text-destructive">
-                  <Trash2 aria-hidden="true" />
-                  {t('খসড়া মুছুন', 'Delete draft')}
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>{t('খসড়াটি মুছবেন?', 'Delete this draft?')}</DialogTitle>
-                  <DialogDescription>
-                    {t('এই ডিভাইস থেকে খসড়াটি মুছে যাবে এবং ফর্ম খালি হবে। এটি ফেরানো যাবে না।', 'The draft is removed from this device and the form is cleared. This cannot be undone.')}
-                  </DialogDescription>
-                </DialogHeader>
-                <DialogFooter>
-                  <DialogClose asChild>
-                    <Button type="button" variant="outline">{t('বাতিল', 'Cancel')}</Button>
-                  </DialogClose>
-                  <DialogClose asChild>
-                    <Button type="button" variant="destructive" onClick={() => void deleteThisDraft()}>
-                      <Trash2 aria-hidden="true" />
-                      {t('মুছুন', 'Delete')}
-                    </Button>
-                  </DialogClose>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          )}
-        </div>
-      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {isMember ? (
@@ -626,6 +574,64 @@ export const GuestReviewForm: React.FC<{
                 )}
           </span>
         </p>
+      )}
+
+      {/* The draft line sits here, under the fields, so its first appearance never pushes the part of
+          the form being filled in (owner, 1 Dec 2026). */}
+      {(draftStatus.savedAt || draftStatus.error) && (
+        <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+          <HardDrive size={14} className="shrink-0" aria-hidden="true" />
+          {draftStatus.error ? (
+            <span>{t(...FAILURE_TEXT[draftStatus.error])} {t('খসড়া এই ডিভাইসে রাখা যাচ্ছে না।', 'The draft cannot be kept on this device.')}</span>
+          ) : (
+            <span className="flex-1 min-w-48">
+              {draftStatus.restored
+                ? t('আপনার সংরক্ষিত খসড়া ফিরিয়ে আনা হয়েছে।', 'Your saved draft was restored.') + ' '
+                : ''}
+              {t(
+                `খসড়া এই ডিভাইসে সংরক্ষিত (${formatTimestamp(draftStatus.savedAt ?? '', language)}), এনক্রিপ্ট করা নয়।`,
+                `Draft saved on this device (${formatTimestamp(draftStatus.savedAt ?? '', language)}), not encrypted.`,
+              )}
+            </span>
+          )}
+          {draftStatus.lastSendError && !formError && (
+            <span className={`basis-full ${draftStatus.needsAttention ? 'text-destructive' : 'text-amber-800 dark:text-amber-300'}`}>
+              {draftStatus.needsAttention
+                ? t('শেষ চেষ্টায় কিছু বদলাতে হবে: ', 'The last attempt needs a change: ')
+                : t('শেষবার পাঠানো যায়নি: ', 'The last attempt was not sent: ')}
+              {sendFailureText(draftStatus.lastSendError, t, language, draftStatus.retryAfter)}
+            </span>
+          )}
+          {draftStatus.savedAt && (
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button type="button" variant="ghost" size="sm" className="text-destructive hover:text-destructive">
+                  <Trash2 aria-hidden="true" />
+                  {t('খসড়া মুছুন', 'Delete draft')}
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>{t('খসড়াটি মুছবেন?', 'Delete this draft?')}</DialogTitle>
+                  <DialogDescription>
+                    {t('এই ডিভাইস থেকে খসড়াটি মুছে যাবে এবং ফর্ম খালি হবে। এটি ফেরানো যাবে না।', 'The draft is removed from this device and the form is cleared. This cannot be undone.')}
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button type="button" variant="outline">{t('বাতিল', 'Cancel')}</Button>
+                  </DialogClose>
+                  <DialogClose asChild>
+                    <Button type="button" variant="destructive" onClick={() => void deleteThisDraft()}>
+                      <Trash2 aria-hidden="true" />
+                      {t('মুছুন', 'Delete')}
+                    </Button>
+                  </DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          )}
+        </div>
       )}
 
       <button

@@ -507,6 +507,171 @@ Owner request; Decisions 2026-11-22 ("Account pages slide in"). `pages/LandingPa
 
 Evidence (22 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome over the DevTools protocol, measured positions of the three sides: at 1440 x 900, front page hero at 0 and choice at 835 px; after Sign in the hero at -835, choice at 0, form at 605 and `/login` with the form's heading; Back returned to the start positions; Continue as guest then reached `/guest` at the same positions; `/register` opened directly in dark mode at 1366 x 768; on a 390 px phone the switch, Sign in and Back moved hero, choice and form one screen at a time. The side not on screen was `inert` each time; nothing scrolled. Found and fixed during the check: the guest name field focuses itself, which scrolled the row sideways while it slid in (the row now uses `overflow: clip`). **Not checked:** a real phone, a screen reader, signing in or entering a guest name for real (the live API is down).
 
+## 5u. Theme switch reveals the new theme in a circle (30 November 2026)
+
+Owner request; Decisions 2026-11-30. Pressing the theme switch no longer swaps the colours at once: the new theme grows over the old one as a circle from the top-right corner in 0.65 s. It uses the browser's view transitions (`document.startViewTransition`): the old page stays underneath as a still picture and the new one is revealed live. Browsers without view transitions, and reduced motion, switch at once as before. Files: `context/ThemeContext.tsx`, `global.css` (turns off the browser's own cross-fade for the page).
+
+Evidence (30 Nov 2026): types clean, 241 tests pass. Headless Chrome over the DevTools protocol at 1440 x 900 on the front page: 0.2 s after the press the dark theme showed as a circle from the top-right corner over the light page; the reveal had finished by 1 s; pressing again went back to light the same way; with reduced motion the theme changed at once with no animation. **Not checked:** a real phone, Firefox and Safari (both fall back to the instant switch if they lack view transitions).
+
+## 5v. Signed-in dashboard made plainer (30 November 2026)
+
+Owner request: check the dashboard against the owner's 30 "AI-made look" checks and remove what it had (Decisions 2026-11-30). Owner's choices: decorative icons off the dashboard, sidebar and header only (other pages later); Inter stays; off-white page with white cards; no terms of service page for now.
+
+| Item | Files |
+|---|---|
+| Light page background is a warm paper white (#F7F6F2), cards stay white; neutral greys warmed to match. Browser theme colour updated. Applies to every page, the front page included | `global.css`, `index.html`, `vite.config.ts` |
+| Cards have no shadow and no hover lift; a card that is a link darkens its border. Outline buttons have no shadow and a card-white fill | `global.css`, `components/ui/button.tsx` |
+| Inside the app shell cards use a 6 px corner (`--card-radius`); the account pages keep the softer corner | `global.css`, `components/layout/AppLayout.tsx` |
+| Overview: the three icon cards became one line of figures; destinations are rows in one panel instead of a card grid; buttons without icons; advisory links are neutral with the count in amber; a skeleton of the page shows while loading instead of a spinner | `pages/OverviewPage.tsx` |
+| Sidebar: text-only menu, square-ish items, no shadows, solid background; unsent-draft counts are dark tags; "Verified Member ✓" link reads "Verification status"; new "Privacy" link at the bottom (nothing in the app linked to `/privacy` since the front page footer was removed) | `components/layout/Sidebar.tsx` |
+| Header: solid background; server status is a still dot and a word (no pulsing ring, no icon); language button without icon; bell panel without shadow | `components/layout/Navbar.tsx`, `PreferenceToggles.tsx`, `NotificationBell.tsx` |
+| Rating tags without the shield and people icons, small corners, neutral fills (also on the Destinations pages) | `components/destination/RatingSummary.tsx` |
+
+Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome with a local stand-in API (signed-in Verified Member, five destinations) on `/overview`: at 1440 x 900 in light and dark, 0 elements with a shadow (12 before) and 10 Lucide icons (38 before: what remains is the logo, bell, theme switch, the Reviews arrow and the rating stars); the skeleton showed while the destinations took 6 s to answer; at 390 px in Bangla no sideways scrolling. **Not checked:** a real phone, a screen reader, other pages after the background change beyond the front page tokens.
+
+## 5w. User button and card in the header (30 November 2026)
+
+Owner request; Decisions 2026-11-30 ("User card"). A user button after the theme switch opens a card: the name large with a user icon, under it "Member" (with a green verified badge for a Verified Member; screen readers hear "Verified Member") or "Guest", then after a gap the member's links (Become a Verified Member or Verification status, My reviews, My reports, Appeals, Notifications and email) or the guest's "Guest ID". The card is as wide as the name (at most 28 rem or the screen). Opening: the card grows out of the button (0.2 s), then its lines appear one after another (60 ms apart). Closing by a click outside, Escape or the button plays it backwards: the lines fade from the bottom up, then the card shrinks. Opening a link or changing page closes it at once; reduced motion shows and hides it without animation. Escape returns focus to the button. The sidebar keeps only Sign in, Exit and Sign out (and the Privacy link). On screens under 380 px the header's small compass logo is hidden to make room.
+
+Files: `components/layout/UserMenu.tsx` (new), `Navbar.tsx`, `Sidebar.tsx`.
+
+Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome with a local stand-in API at 1440 x 900: the member card shows the full name on one line, "Member" with the badge, five links; the guest card shows "Abdullah", "Guest", "Guest ID: ..."; after a click outside the lines faded bottom first (all gone by 0.33 s), then the card (gone by 0.6 s); Escape closed it and focus was on the button. Header buttons at 360, 380 and 390 px do not overlap; no sideways scrolling. **Not checked:** a real phone, a screen reader.
+
+## 5x. Guest entry goes straight to the app (30 November 2026)
+
+Owner request: after a guest enters a name, the account side showed a welcome panel ("Welcome, name!", the guest tag, Write a review / Explore destinations, Change name, Exit, Start as a new guest) and a "What a review includes" guide instead of the app. That panel and the guide are removed: entering a name opens `/overview`; `/guest` for a guest who already has a name redirects to `/overview`; the front page's "Continue as guest" links straight to `/overview` for such a guest. The name and guest ID show in the header's user card (5w); Exit stays in the sidebar. "Change name" and "Start as a new guest" had no other place in the interface and are gone with the panel (Exit, then entering a name again, still changes the name). Files: `pages/GuestEntryPage.tsx`, `components/layout/EntryLayout.tsx`.
+
+Evidence (30 Nov 2026): types clean, 241 tests pass. Headless Chrome with a local stand-in API (no member session): front page, Continue as guest, name "Abdullah", Continue opened `/overview` with the sidebar; opening `/guest` again went to `/overview`; the front page's guest link pointed to `/overview`.
+
+## 5y. Privacy notice inside the app (30 November 2026)
+
+Owner request: `/privacy` opened a separate page without the sidebar and header, so there was no way back into the app from it. The route now sits in the app shell (`AppLayout`) like every other app page, open to guests and members; the notice follows the language switch and uses the app's heading and text styles. `PublicLayout`, which served only this page, is deleted (it was the last user of the old footer with 999). Files: `App.tsx`, `pages/PrivacyPage.tsx`, `components/layout/PublicLayout.tsx` (deleted).
+
+Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome: the sidebar's Privacy link opened `/privacy` with the sidebar, header and user button present and one `main` element; the sidebar's Destinations link then went back into the app; opening `/privacy` directly showed the same.
+
+## 5z. Overview: destination cards and an advisories panel (30 November 2026)
+
+Owner request, after a reference image. The "Browse destinations" and "Write a review" buttons are removed from the top. Under the figures line the page has two parts: destination cards on the left and, on the right, a panel "Check advisories before you go" listing each destination with advisories in effect and how many ("1 advisory", "2 advisories"; "No advisories in effect right now." when none). On a phone the panel comes first, above the cards; on a computer it stays in view while the page scrolls.
+
+Each card: the destination's licensed photo from the front page (`data/destinationImages.ts`) with its credit at the bottom of the card; the Community Rating on the photo when the destination has one (never merged with Guest Feedback, Review.md 6.1); name and region; "Guest ★ 4.1 (12)" (screen readers hear "Guest Feedback 4.1, 12 reviews") or "No guest reviews"; and a "Read about" button to the destination page. Cards are smaller than before (three in a row at 1440 px with the panel), with a soft shadow and 12 px corners: the owner's choice for these cards and the panel, an exception to the no-shadow rule of 5v. Owner's choices: no type badge (the API has no destination type); no search or sort on the overview ("View all" goes to the Destinations page, which has them). The full rating tags (including "Seeded Destination Selection") stay on the Destinations pages.
+
+Files: `pages/OverviewPage.tsx`, `components/destination/RatingSummary.tsx` (`communityScore` shared; tags wrap their count as one piece).
+
+Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome with a local stand-in API (five destinations named as in the photo list): at 1440 x 900 three cards per row beside the panel, button rows aligned; at 1920 x 1080 three per row; at 390 px in Bangla the panel above the cards and no sideways scrolling; light and dark. **Not checked:** a real phone, a screen reader.
+
+## 5z.1 Advisories panel opens advisory cards (30 November 2026)
+
+Owner request: the panel heading is "Advisories" / "সতর্কতা", and its names no longer go to the destination page. Each listed destination's advisories load lazily in the background (`GET /destinations/{id}`), so the page never feels slow at first (owner): nothing is fetched until the page and its photos have loaded and the browser is idle, then one destination at a time, each after another idle moment; pointing at or focusing a name loads that one at once; with data saving or a 2G connection only pointing or clicking loads; clicking a name opens a card like the header's user card with them: the name, the count, each advisory as on the destination page (severity, state, valid until, title, text, source and verified date), and a small "Open the destination page" link. A click before they arrive shows a short loading state; a failure shows the error with "Try again". The open and close motion is shared with the user card (`components/common/useRevealCard.ts`; `UserMenu` now uses it too). On a phone the card is as wide as the panel.
+
+Files: `components/destination/AdvisoriesPanel.tsx` (new), `components/common/useRevealCard.ts` (new), `components/layout/UserMenu.tsx`, `pages/OverviewPage.tsx`.
+
+Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome with a local stand-in API (0.9 s per destination answer, cache off): the card photos finished at 0.35 s and the first advisory request started after them (0.36 s); the three requests ran one after another, each starting when the previous one finished; with data saving reported, no request in 5 s, and pointing at Sylhet started its request at once; clicking Sylhet opened its card with both advisories, made no new request and stayed on `/overview`; the card is drawn above the destination cards; a click outside closed it; at 390 px in Bangla and dark mode the card fits the panel with no sideways scrolling. The user card still closed lines first and then the box (gone by 0.6 s) and Escape returned focus to its button.
+
+## 5z.2 Destination cards: photo fade, icons, credits list (30 November 2026)
+
+Owner request with a second reference image. The photo now fades into the card at its bottom (a gradient from the card colour), with the name and the region on the fade; small icons are back on the cards: a pin before the region, a speech bubble before the Guest Feedback line, an arrow on "Read about". Stars stay in the text colour (the palette keeps amber for alerts). The photo credits left the cards: one "Photo credits" line under the cards opens the list (author, licence, source, "resized"), which keeps the CC BY-SA attribution. More space between name and region. The advisories panel is 15 rem wide (was 17) and the cards at least 15 rem, so the Guest Feedback line and the button share one row at every tested width.
+
+Evidence (30 Nov 2026): types clean, 241 tests pass, build clean. Headless Chrome, stand-in API: rating and button on one row on all five cards at 390, 1024, 1100, 1280, 1366, 1440, 1536, 1600 and 1920 px, in English and Bangla; three cards per row at 1440 and 1920; light and dark screenshots checked.
+
+## 5z.3 Server check page for development only (30 November 2026)
+
+Owner request: `/health` (the System status page, a testing aid; 5g) must not be open to everyone, and the header's "Online" pill must not lead there. The page and its route now exist only in development (`npm run dev`, `import.meta.env.DEV`); a production build does not contain the page at all, and `/health` there falls through to the front page like any unknown address. The header pill still shows the server state (a dot and Online / Offline / Checking, `role="status"`, read as "Server online" and so on) but is plain text, not a link. Staff watch the servers in the separate monitoring dashboard. Files: `App.tsx`, `components/layout/Navbar.tsx`.
+
+Evidence (30 Nov 2026): types clean, 241 tests pass, build clean; no file of the production build contains the page's text. Headless Chrome: production build (`vite preview`) showed "Online", clicking it stayed on `/overview`, and opening `/health` ended on `/`; the development server still opened the page at `/health`.
+
+**Revised the same day (owner):** in development the page was still open to anyone, including guests. `/health` now also requires a signed-in staff member (moderator or superadmin) in development: anyone else is sent to `/overview`, and nothing shows while the session is still being checked (`components/common/StaffOnly.tsx`, `staffPageAccess`, 5 new tests). Evidence: 246 tests pass, build clean; on the development server a named guest and a member without a staff role were sent from `/health` to `/overview`, a superadmin saw the page.
+
+## 5z.4 Logos are not links (30 November 2026)
+
+Owner request: the sidebar logo led to the front page, out of the app; no logo should lead anywhere. The brand in the sidebar, on the front page hero and at the top of the account pages is now plain (not a link). On the account pages "Back" remains the way to the front page. Files: `components/layout/Sidebar.tsx`, `components/layout/EntryLayout.tsx`. Evidence (30 Nov 2026): 246 tests pass, build clean; in Chrome, clicking the sidebar logo stayed on `/overview` and the sign-in page's brand stayed on `/login`; the only links to `/` left are the two "Back" links.
+
+## 5z.5 Copyright line (30 November 2026)
+
+Owner request: "© 2026 Team ChoturMatra" under the sidebar's Privacy link, the same in both languages. File: `components/layout/Sidebar.tsx`.
+
+## 5z.6 Destination list loaded once per tab (30 November 2026)
+
+Owner request: the destination list loaded again (with a spinner) every time a page that shows it was opened, and should not load multiple times. The live list is now fetched once and shared by Overview, Destinations, Write a review, My reviews (filter) and Create a tour (`sharedDestinationList` in `hooks/useDestinationCatalog.ts`): pages asking at the same moment share one request; a page opened later shows the list at once with no loading state; the server is asked again only when the copy is older than five minutes (then quietly, keeping the list on screen; a failed quiet refresh keeps it), on "Try again", or when the connection changes. Offline nothing changes: only destinations saved on this device are listed (5i). The overview's advisory cards keep what they loaded for the tab too, refreshed after five minutes in the background. 5 new tests.
+
+Evidence (30 Nov 2026): types clean, 251 tests pass, build clean. Headless Chrome with a local stand-in API: the first Overview load made 1 list request and 3 background advisory requests; then Destinations, Overview, Destinations, Overview by the sidebar made no further request and showed no loading state; an advisory card opened after coming back showed its two advisories without a request.
+
+## 5z.7 Hand-over screen on signing in and out (30 November 2026)
+
+Owner request: after the password check succeeds the dashboard should not appear abruptly. Now the screen fades to the page colour (0.25 s), "Loading… hang tight" / "লোড হচ্ছে… একটু অপেক্ষা করুন" fades in while the app switches to the dashboard underneath and loads the destination list, then the dashboard fades in (0.35 s). The words stay at least 0.6 s and the wait is capped at about 3 s; no padding beyond that. The same step runs for a guest's Continue, for Sign out ("Signing out… Hang tight") and for a guest's Exit ("Leaving… Hang tight"); on signing out it starts after any unsent-drafts question is answered, and the front page fades in once the server has confirmed. With reduced motion there is no curtain. Files: `components/common/HandoffCurtain.tsx` (new, mounted once in `App.tsx`), `pages/SignInPage.tsx`, `pages/GuestEntryPage.tsx`, `components/reviews/useGuardedSignOut.tsx`.
+
+Evidence (30 Nov 2026): types clean, 251 tests pass, build clean. Headless Chrome with a local stand-in API: sign-in answered after 2 s; the fade started at 2.12 s, the page was `/overview` under the curtain by 2.3 s with the words shown, and the dashboard was fully in by 3.25 s; guest Continue finished in about 1.3 s; with reduced motion the dashboard showed directly; Sign out (server 0.5 s) showed "Signing out… Hang tight" and ended on `/` signed out at about 1.2 s; guest Exit showed "Leaving… Hang tight" and ended on `/`.
+
+## 5z.8 Destinations page: full-width cards with photos (1 December 2026)
+
+Owner request. The Destinations & Guides list is now one full-width card per destination. The destination's licensed photo sits on the right and fades sideways into the card (on a phone it sits on top and fades downwards); on the left: the name, the region with a pin, a two-line summary, the Community Rating when the destination has one and the Guest Feedback ("Guest ★ 4.1 (12)", as on the overview). The number of advisories is in a box at the top right, and a short "View" button at the bottom right opens the destination. The "Seeded Destination Selection" tag is not on these cards (the owner left it optional; the destination page keeps the full rating tags). No photo credit on the cards: one "Photo credits" list under them, as on the overview. The Guest Feedback line, the Community Rating line and the credits list are shared by both pages (`components/destination/CardBits.tsx`).
+
+Files: `pages/DestinationsPage.tsx`, `pages/OverviewPage.tsx`, `components/destination/CardBits.tsx` (new).
+
+Evidence (1 Dec 2026): types clean, 251 tests pass, build clean. Headless Chrome with a local stand-in API: 1440 x 900 light and dark, the advisory box top right on Cox's Bazar and Sylhet only, Community Rating only on Cox's Bazar; 390 px in Bangla, photo on top, no sideways scrolling.
+
+## 5z.9 Destination page: full width, card hand-over, new layout (1 December 2026)
+
+Owner request.
+- **Full width:** the page no longer stops at 1024 px (`max-w-5xl` removed); it uses the app's content width like every other page.
+- **Hand-over from the list:** "View" on a Destinations card glides that card to the top of the destination page while the rest cross-fades (0.45 s); its advisory box and View button fade away on the way. A short "Loading the details…" line shows under it and the details fade in when they arrive. "Back to all destinations" plays it in reverse and returns to where the list was scrolled. Built on the browser's view transitions (`utils/pageMorph.ts`): the card carries a `view-transition-name` only during the hand-over, so the theme switch's circular reveal is unaffected (the theme's "no cross-fade" rule is now scoped to the theme switch, `html.theme-reveal`). The heading card shows at once from the list this tab already has (5z.6). Not covered: the browser's own Back button (the app's routing gives no hook before that page change), which changes page without the glide; reduced motion and browsers without view transitions change page directly.
+- **Layout:** heading card (the list card without its advisory box and button; `components/destination/DestinationBanner.tsx`, shared with the list); a main card with both ratings, ratings by category, "When to go" and the content-verified date; then Travel guide on the left and, on the right, a Map card (placeholder box for the backend team's map, with "Open in Google Maps"), Advisories & restrictions in one card, and Emergency contacts; reviews below; one "Photo credits" line at the end. On a phone everything stacks in that order.
+- **Removed:** the "Save for offline" button; packs are saved from Offline packs.
+
+Files: `pages/DestinationDetailPage.tsx`, `pages/DestinationsPage.tsx`, `components/destination/DestinationBanner.tsx` (new), `components/destination/CardBits.tsx`, `utils/pageMorph.ts` (new), `context/ThemeContext.tsx`, `global.css`.
+
+Evidence (1 Dec 2026): types clean, 251 tests pass, build clean. Headless Chrome with a local stand-in API: clicking View on Sylhet ran a view transition with the card's own group (old and new card snapshots), the card moving from 568 px to the top (164 px) while the list cross-faded; no advisory box or View button on the destination page's card; map placeholder present, no offline button; content 1088 of 1152 px wide (the rest is page padding); Back returned to the list scrolled where it was (259 px). 390 px in Bangla: one column, no sideways scrolling. Found and fixed during the check: React Router applies the page change as a deferred update and the browser pauses frames during the hand-over, so the wait for the new card polls on a timer.
+
+## 5z.10 Ratings by category as rings; same card on both pages (1 December 2026)
+
+Owner request. On the destination page the ratings are one wide card: "Ratings by category" with the legend at the top right (Community Rating, Guest Feedback), the two rating tags, then the seven categories as rings in one row (two or four per row on narrower screens), and "When to go" with the verified date at the bottom. Each ring is 10 px wide: the outer 5 px is the Community Rating and the inner 5 px Guest Feedback, each filled by its average out of 5; under each ring the category and both values with their counts ("● 2.0 (7) ● 2.5 (12)"), and the full sentence on hover and for screen readers. The two ratings are never merged (Review.md 6.1). Colours: green #3F7A2B / blue #257DE0 (dark: #6FAF4F / #338CED), checked with the dataviz palette validator on the card surfaces in both themes (all checks pass; dark tritan separation is in the floor band, so the values are always written out). New tokens `--chart-community`, `--chart-guest`; component `components/destination/CategoryRings.tsx`.
+
+The heading card is now identical on the list and the destination page (same name size, full summary, same padding), so it does not resize while it glides (owner).
+
+Evidence (1 Dec 2026): types clean, 251 tests pass, build clean. Headless Chrome with a local stand-in API: card 1088 x 178 px with a 20 px name on both pages at 1440 px, 358 x 341 px on both at 390 px; rings card checked in light and dark at 1440 px and at 390 px.
+
+## 5z.11 Google Maps searches the destination by name (1 December 2026)
+
+Owner request: the destination's "Open in Google Maps" now searches by name instead of opening a bare pin at the coordinates: `query=<English name>, <English region>, Bangladesh` (URL-encoded), so Maps opens its own page for the place. Without a name it falls back to the coordinates; without either there is no link. Emergency contacts keep their exact point, because names such as "Tourist Police" exist in many places. Individual spots (for example Ratargul, Shada Pathor) are to be told apart in the Travel guide later (owner). Files: `utils/destinationSort.ts` (`googleMapsPlaceUrl`, 3 new tests), `pages/DestinationDetailPage.tsx`. Evidence: 254 tests pass, build clean.
+
+## 5z.12 Destination page: "Places to see" replaces the Travel guide; reviews in a card (1 December 2026)
+
+Owner request, with the owner's choices: an honest title ("Places to see", not "top rated": guide entries have no ratings), category-coloured slides until entries have photos, and the full text kept through search and "Good to know".
+- **"Places to see"** card, full width under the ratings card: a slideshow of the guide's places, food and stays in the content team's order. Slides are not links: category top left (Place, Food, Stay), name bottom left, a shadow rising from the bottom; the entry's photo over the whole slide once the API sends one (`image_url`, lazy-loaded), until then a calm category colour with its icon. The row glides left in a seamless loop only when it is wider than the card, pauses under the pointer or keyboard focus, and stands still (scrollable) with reduced motion.
+- **Search** at the card's top right finds any guide entry in Bangla or English and lists the matches with their full text and source under the slideshow.
+- **"Good to know"** in the same card: "Getting there" and local practices with their text and source. Bold titles only, no category line above them (it repeated "Getting there"; owner, 1 Dec 2026); search results keep the category unless it equals the title.
+- The old Travel guide section (`GuideSections.tsx`) is removed.
+- **Reviews** are in their own card, on the left beside the map, advisories and contacts.
+- **Revised the same day (owner):** "Places to see" is no longer full width: it sits in the left column above the reviews, beside the map, advisories and contacts. Checked at 1440 px: the narrower row still glides and pauses under the pointer; 390 px without sideways scrolling.
+- Backend request: a licensed photo per guide entry (Handoff-Phase1-Updates).
+
+Files: `components/destination/PlacesCard.tsx` (new), `pages/DestinationDetailPage.tsx`, `types/index.ts` (`GuideItem.image_url`, optional), `global.css` (slideshow motion); `components/destination/GuideSections.tsx` deleted.
+
+Evidence (1 Dec 2026): types clean, 254 tests pass, build clean. Headless Chrome with a local stand-in API (six place/food/stay entries, two practical ones): the row glided (about 47 px/s) and stood still under the pointer; with reduced motion it stood still; search "swim" found "Sea bathing safety"; no Travel guide section; reviews inside a card; 390 px without sideways scrolling.
+
+## 5z.13 Reviews card without the repeated Guest Feedback; narrower sidebar (1 December 2026)
+
+Owner request: the reviews card repeated the Guest Feedback summary ("Guest Feedback: 3.0 / 5 from 1 review") and its categories, both already in the ratings card at the top of the destination page. Both are removed from the reviews card; its subtitle is "Reviews appear here after moderation." The old bar list of category averages (`CategoryAverages`) is no longer used anywhere and is deleted; the per-review chips stay. The app's left sidebar is 25 px narrower (263 px instead of 288 px; owner), and the content area starts 25 px further left. Files: `components/reviews/ReviewFeedSection.tsx`, `components/destination/CategoryAverages.tsx`, `components/layout/Sidebar.tsx`, `components/layout/AppLayout.tsx`. Evidence: types clean, 254 tests pass, build clean.
+
+## 5z.14 Fades between pages and on the Reviews submenu (1 December 2026)
+
+Owner request: no page should appear in one frame. Moving to another page inside the app (any sidebar item, submenu link or tab, i.e. a new path) fades the old page out (0.15 s) and the new one in (0.2 s); a page that loads on demand stays fully visible until its code has arrived, then fades. A filter change in the query does not fade. The fade steps aside while a destination card glides (5z.9), and there is none with reduced motion. The sidebar's Reviews submenu slides and fades open and closed (0.2 s) instead of appearing at once; closed, it is out of keyboard and screen-reader reach (`inert`). Files: `components/layout/AppLayout.tsx`, `components/layout/Sidebar.tsx`.
+
+Evidence (1 Dec 2026): types clean, 254 tests pass, build clean. Headless Chrome: Overview to Destinations, the old page went from 0.70 to 0.07 opacity in about 0.15 s and the new page was fully in by 0.34 s; Destinations to Offline packs the same after its code loaded; the submenu opened from 0 to 92 px high over 0.26 s and closed back to 0; during a card glide the page stayed at full opacity and the card's own transition ran.
+
+## 5z.15 Drop-downs styled in CSS everywhere (1 December 2026)
+
+Owner request: the drop-downs showed each browser's own unstyled box. All 22 `<select>` elements in the app (destination sort, review filters, My reviews filters, review and report forms, tour and verification forms) now share one look defined once in `global.css`, outside a layer so it overrides the older per-select classes: card fill, thin border, 6 px corners and a CSS chevron in every browser. In browsers with customizable selects (Chrome and Edge 135+, `appearance: base-select`) the open list is styled too: a card that fades and slides in, roomy options with a hover tint, the chosen option in bold green (no check glyph), and the chevron flips while open. Other browsers keep their own list; `color-scheme` now follows the theme, so that list is dark in dark mode. They stay real selects, so keyboard use, screen readers and forms are unchanged; no component code changed.
+
+Evidence (1 Dec 2026): build clean; all rules present in the built CSS. Headless Chrome 158: `appearance` computes to `base-select`, the sort list opened as the styled card in light and dark, and the destination page's three review filters render with 6 px corners on the card colour.
+
+## 5z.16 App pages use the full width (1 December 2026)
+
+Owner request: check that pages use the whole content area, like Overview and Destinations. Most capped themselves at 576 to 1152 px and centred, several with padding on top of the app's own. With the owner's choice: lists and detail pages now use the full width (My reviews, My reports, Notifications, Appeals, Offline packs, review detail, the Tours home, Find tours, the tour workspace, Find people, and the development check page); forms (write and edit a review, the review receipt, create a tour, travel preferences, verification) and short messages stay narrower so inputs and lines do not stretch, but start at the page's left edge instead of floating in the middle. The extra padding is gone everywhere. The Tours and Verification pages no longer put a second `<main>` inside the app's `<main>` (invalid HTML); their outer element is a `<div>`. The privacy notice keeps its reading width.
+
+Files: `pages/MyReviewsPage.tsx`, `MyReportsPage.tsx`, `NotificationsPage.tsx`, `AppealsPage.tsx`, `OfflinePacksPage.tsx`, `ReviewDetailPage.tsx`, `ReviewEditPage.tsx`, `ReviewsPage.tsx`, `ToursPage.tsx`, `VerificationPage.tsx`, `HealthCheckPage.tsx`, `components/common/FeatureUnavailable.tsx`.
+
+Evidence (1 Dec 2026): types clean, 254 tests pass, build clean. Headless Chrome at 1440 px: My reviews, My reports, Notifications, Appeals, Offline packs and Tours fill 1113 of 1113 px; Write a review and the cost planner 768 px, Verification and Privacy 672 px, all starting at the left edge; one `<main>` on every page.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

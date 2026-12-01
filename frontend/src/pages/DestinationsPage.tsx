@@ -1,15 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, ArrowUpDown, MapPin, Search } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { ArrowUpDown, Search } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useDestinationCatalog } from '../hooks/useDestinationCatalog';
 import { EmptyState, ErrorState, LoadingState, OfflineEmptyState, OfflineSavedNotice } from '../components/common/StatusViews';
-import { RatingSummary } from '../components/destination/RatingSummary';
+import { PhotoCredits } from '../components/destination/CardBits';
+import { DestinationBanner } from '../components/destination/DestinationBanner';
 import { sortDestinations, type DestinationSort } from '../utils/destinationSort';
-import { formatNumber, pick } from '../utils/format';
 
 export const DestinationsPage: React.FC = () => {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   // The front page's search arrives as `?q=` (UI refresh, 22 Nov 2026).
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(() => searchParams.get('q') ?? '');
@@ -102,41 +102,16 @@ export const DestinationsPage: React.FC = () => {
       )}
 
       {!loading && !error && visible.length > 0 && (
-        <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {visible.map((dest) => (
-            <li key={dest.id} className="tonal-card flex flex-col justify-between p-5 gap-4">
-              <div className="flex flex-col gap-2.5">
-                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-on-surface-variant dark:text-on-dark-muted">
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin size={13} className="text-forest-primary dark:text-neon-lime" aria-hidden="true" />
-                    {pick(language, dest.region_bn, dest.region_en)}
-                  </span>
-                  {dest.active_advisory_count > 0 && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
-                      <AlertTriangle size={12} aria-hidden="true" />
-                      {formatNumber(dest.active_advisory_count, language)} {t('সতর্কতা', dest.active_advisory_count === 1 ? 'advisory' : 'advisories')}
-                    </span>
-                  )}
-                </div>
-                <h2 className="text-xl font-bold font-title text-on-surface dark:text-on-dark">
-                  {pick(language, dest.name_bn, dest.name_en)}
-                </h2>
-                <p className="text-sm text-on-surface-variant dark:text-on-dark-muted font-body leading-relaxed line-clamp-3">
-                  {pick(language, dest.summary_bn, dest.summary_en)}
-                </p>
-                <RatingSummary community={dest.community_rating} guest={dest.guest_feedback} compact />
-              </div>
-
-              <Link
-                to={`/destinations/${dest.id}`}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-full bg-forest-primary text-white dark:bg-neon-lime dark:text-dark-bg-base text-xs font-bold font-title hover:opacity-95"
-              >
-                {t('গাইড ও রিভিউ দেখুন', 'View guide & reviews')}
-                <ArrowRight size={14} aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="flex flex-col gap-4">
+            {visible.map((dest) => (
+              <li key={dest.id}>
+                <DestinationBanner destination={dest} listed={{ advisoryCount: dest.active_advisory_count }} />
+              </li>
+            ))}
+          </ul>
+          <PhotoCredits destinations={visible} />
+        </>
       )}
     </div>
   );
