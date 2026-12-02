@@ -6,11 +6,27 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | [R0004](#r0004) | 2 Dec 2026 22:44 | `backend-dev` @ `c025191` (with uncommitted changes) | pytest tests/test_planner_rules.py -q | **PASSED**: 33 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | [R0002](#r0002) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 262 passed · 0 failed · 0 skipped · 0 errors |
+| Backend API (pytest) | [R0006](#r0006) | 2 Dec 2026 23:21 | `backend-dev` @ `949c8d0` (with uncommitted changes) | pytest -m not integration -q | **PASSED**: 496 passed · 0 failed · 1 skipped · 0 errors |
+| Member app (Vitest) | [R0005](#r0005) | 2 Dec 2026 23:20 | `backend-dev` @ `949c8d0` (with uncommitted changes) | full suite | **PASSED**: 262 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0006
+
+**Backend API (pytest)** · 2 Dec 2026 23:21 (Dhaka) · **PASSED**
+
+- **Result:** 496 passed · 0 failed · 1 skipped · 0 errors · 18 s
+- **Code:** `backend-dev` @ `949c8d0` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** partial run (`pytest -m not integration -q`)
+
+### R0005
+
+**Member app (Vitest)** · 2 Dec 2026 23:20 (Dhaka) · **PASSED**
+
+- **Result:** 262 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `backend-dev` @ `949c8d0` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** full suite (`vitest run`)
 
 ### R0004
 

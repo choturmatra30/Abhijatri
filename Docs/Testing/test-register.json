@@ -4274,8 +4274,8 @@
        "title": "Every route is 501 until the provider is configured",
        "kind": "unit",
        "params": 0,
-       "last": "passed",
-       "since": "R0003"
+       "last": "skipped",
+       "since": "R0006"
       },
       "test_register_answers_the_same_for_new_and_existing_addresses": {
        "id": "BE-AUTH-002",
@@ -11814,6 +11814,56 @@
     "error": 0
    },
    "duration": 0.11477830000512768,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0005",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-02 23:20",
+   "branch": "backend-dev",
+   "commit": "949c8d0",
+   "dirty": true,
+   "by": "muhtasim-apon",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 262,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.184,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0006",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-02 23:21",
+   "branch": "backend-dev",
+   "commit": "949c8d0",
+   "dirty": true,
+   "by": "muhtasim-apon",
+   "scope": "pytest -m not integration -q",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 496,
+    "failed": 0,
+    "skipped": 1,
+    "error": 0
+   },
+   "duration": 17.706133999992744,
    "first_run": false,
    "new": [],
    "removed": [],
