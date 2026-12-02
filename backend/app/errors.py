@@ -39,6 +39,11 @@ CATALOGUE: dict[str, tuple[int, str, str]] = {
     "CSRF_INVALID": (403, "অনুরোধটি যাচাই করা যায়নি। পাতাটি রিফ্রেশ করুন।", "The request could not be verified. Refresh the page."),
     "CHALLENGE_FAILED": (403, "নিরাপত্তা যাচাই ব্যর্থ হয়েছে। আবার চেষ্টা করুন।", "The security check failed. Try again."),
     "NOT_FOUND": (404, "খুঁজে পাওয়া যায়নি।", "Not found."),
+    "PLANNER_NO_CATALOGUE": (
+        404,
+        "এই গন্তব্যের খরচের হিসাবের জন্য এখনো দামের তথ্য নেই।",
+        "There are no prices for this destination in the cost planner yet.",
+    ),
     "RECEIPT_NOT_FOUND": (404, "রিসিপ্টটি মেলেনি।", "The receipt does not match."),
     "METHOD_NOT_ALLOWED": (405, "এই পদ্ধতিটি অনুমোদিত নয়।", "This method is not allowed."),
     "REVIEW_VERSION_CONFLICT": (409, "এই রিভিউটি ইতিমধ্যে পরিবর্তিত হয়েছে।", "This review has already changed."),
@@ -81,6 +86,16 @@ CATALOGUE: dict[str, tuple[int, str, str]] = {
     "REQUESTER_NOT_ELIGIBLE": (409, "এই ব্যক্তি এখন অনুমোদনযোগ্য নন।", "This person can't be approved now."),
     "POLICY_NOT_MET": (409, "আপনি এই ধরনের ট্যুরের শর্ত পূরণ করেন না।", "You don't meet this tour's access policy."),
     "TOUR_LIMIT_REACHED": (409, "একসাথে আর ট্যুর রাখা যাবে না।", "You can't have more tours at the same time."),
+    "EDIT_CONFLICT": (
+        409,
+        "এর মধ্যে এটি বদলে গেছে। নতুন তথ্য দেখে আবার চেষ্টা করুন।",
+        "This was changed in the meantime. Reload it and try again.",
+    ),
+    "TRIP_BRIEF_LIMIT": (
+        409,
+        "আপনি সর্বোচ্চ সংখ্যক ভ্রমণ পরিকল্পনা সংরক্ষণ করেছেন। পুরনো একটি মুছে আবার চেষ্টা করুন।",
+        "You have saved the maximum number of trip briefs. Delete an old one and try again.",
+    ),
     "OWNER_MUST_TRANSFER": (409, "ছাড়ার আগে মালিকানা একজন সহ-আয়োজককে দিন অথবা ট্যুর বাতিল করুন।", "Transfer ownership to a co-organizer or cancel the tour before leaving."),
     "CHAT_LOCKED": (409, "ট্যুর নিশ্চিত হলে আলোচনা খুলবে।", "The discussion opens when the tour is confirmed."),
     "CHAT_READ_ONLY": (409, "এই আলোচনা এখন শুধু পড়া যাবে।", "This discussion is read only now."),

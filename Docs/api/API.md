@@ -201,6 +201,24 @@ Public responses vary by `Accept-Language` and are purged on moderation or delet
 
 `POST /reviews/{review_id}/media-intents` (Verified Member only, constrained presigned upload into quarantine) is in core scope since Review.md amendment A1 (20 Oct 2026). Planned with R07 and the media pipeline; its shape is set when Review.md section 8 is implemented.
 
+### 4.7 Cost planner, saved trip briefs and catalogue maintenance (E06, E07, E09, E10)
+
+| Method and path | Credential | Cache | Status |
+|---|---|---|---|
+| `GET /planner/rules` | none | public 60 s, ETag | Implemented 2 Dec 2026 (section 5.24.1) |
+| `GET /planner/destinations` | none | public 60 s, ETag | Implemented 2 Dec 2026 (5.24.1) |
+| `GET /planner/destinations/{destination_id}/options` | none | public 60 s, ETag | Implemented 2 Dec 2026 (5.24.1) |
+| `POST /planner/estimates` | none | no-store | Implemented 2 Dec 2026 (5.24.2) |
+| `GET /trip-briefs`, `POST /trip-briefs` | member; CSRF on writes; `Idempotency-Key` on create | no-store | Implemented 2 Dec 2026 (5.24.3) |
+| `GET`, `PATCH`, `DELETE /trip-briefs/{brief_id}` | member (owner); CSRF on writes; `If-Match` | no-store | Implemented 2 Dec 2026 (5.24.3) |
+| `POST /trip-briefs/{brief_id}/recalculate`, `POST /trip-briefs/{brief_id}/copy` | member (owner), CSRF | no-store | Implemented 2 Dec 2026 (5.24.3) |
+| `GET`, `POST /admin/planner/items`; `PATCH /admin/planner/items/{item_id}` | moderator or superadmin | no-store | Implemented 2 Dec 2026 (5.24.4) |
+| `GET`, `POST /admin/planner/records`; `PATCH /admin/planner/records/{record_id}` | moderator or superadmin; `If-Match`; `Idempotency-Key` on create | no-store | Implemented 2 Dec 2026 (5.24.4) |
+| `POST /admin/planner/records/{record_id}/publish`, `POST /admin/planner/records/{record_id}/retire`, `POST /admin/planner/records/{record_id}/verify` | moderator or superadmin; `If-Match` | no-store | Implemented 2 Dec 2026 (5.24.4) |
+| `GET`, `POST /admin/planner/season-dates`; `DELETE /admin/planner/season-dates/{season_id}` | moderator or superadmin | no-store | Implemented 2 Dec 2026 (5.24.4) |
+| `GET /admin/planner/coverage` | moderator or superadmin | no-store | Implemented 2 Dec 2026 (5.24.4) |
+| `GET`, `POST /admin/advisories`; `PATCH /admin/advisories/{advisory_id}`; `POST /admin/advisories/{advisory_id}/verify`, `POST /admin/advisories/{advisory_id}/expire` | moderator or superadmin | no-store | Implemented 2 Dec 2026 (5.24.5) |
+
 ## 5. Request and response shapes
 
 ### 5.1 Guest receipt
@@ -859,6 +877,69 @@ The reconnect check for every pack on a device. `{ items: [{ destination_id, sta
 
 **Client update flow (FR14).** Read the manifest (or freshness). When `content_version` differs from the stored one, download `pack_url`, check `sha256` and `schema_version`, then replace the stored pack in one IndexedDB transaction. When only `pack_version` changed, the content is the same and the new download only extends `expires_at`. A `409` means a newer build appeared during the download: read the manifest again.
 
+### 5.24 Cost planner (E06, E07, E09, E10; implemented 2 December 2026)
+
+The rules are frozen in `Features/Cost-Planner.md` (`planner-rules-1.0.0`). The engine is `backend/app/planner/engine.py`; it reproduces the twelve hand examples of that document. **Money:** exact values are decimal strings (`"6939.5"`), never floats; display values are whole BDT integers rounded to the nearest 10, halves up. Every user-facing text has `bn` and `en`. `as_of` is always the server's Asia/Dhaka date. A planner response never contains personal data.
+
+#### 5.24.1 Rules, destinations and options (public, cached)
+
+- **`GET /planner/rules`**: `rules_version`, `limits` (`party` [1, 30], `days` [1, 14], `meals_per_day` [0, 3], `default_meals_per_day` 3, `max_days_ahead` 730), `tiers`, `units` (quantity, period, shared, season_scaled), `categories`, `season_factors`, `weekend`, `confidence_weights`, `authority`, `thresholds`, `refresh_months`, `display_step`.
+- **`GET /planner/destinations`**: `{ items: [{ id, name{bn,en}, region{bn,en}|null, tiers[], items, stale_records, is_demo, catalogue_version }] }`. Only published destinations with at least one published price. `stale_records` counts records that are stale or expired today.
+- **`GET /planner/destinations/{destination_id}/options`**: what a trip can choose. `groups` in the order `required`, `intercity_transport`, `accommodation`, `local_transport`, `optional`; each `{ group, selection, label{bn,en}, items: [{ item_key, name, description|null, category, category_label, tiers: [{ tier, unit, unit_label, display{low,expected,high}, source_type, verified_on, freshness }] }] }` (unit prices, for showing choices). Also `tiers`, `defaults`, `season_dates` for the next 12 months (`{ date, band, label, nationwide }`), `catalogue_version` (SHA-256 of everything that can change an estimate), `is_demo`. `404 PLANNER_NO_CATALOGUE` when the destination is unknown, unpublished or has no published price.
+
+All three are `Cache-Control: public, max-age=60` with a weak `ETag` and `304` on `If-None-Match`.
+
+#### 5.24.2 `POST /planner/estimates`
+
+Request (unknown fields are refused):
+
+```json
+{
+  "destination_id": "…", "start_date": "2027-01-14", "days": 3, "nights": 2, "party": 4, "tier": "standard",
+  "meals_per_day": 3, "vehicle_days": 3,
+  "choices": { "intercity_transport": "bus-dhaka", "accommodation": "hotel-room", "local_transport": "cng-day", "activities": ["parasailing"] },
+  "traveller_types": { "adults": 0, "students": 4, "children": 0 }
+}
+```
+
+`nights` defaults to `days - 1`, `vehicle_days` to `days`, `meals_per_day` to 3. A choice left out or `null` means "not needed" (own transport, staying with family). Required items (meals when `meals_per_day > 0`, entry fees, permits) are always priced. `traveller_types` is optional, must add up to `party`, and never changes a price (D2).
+
+Response `200` (`no-store`): `rules_version`, `catalogue_version`, `as_of`, `is_demo`, `destination{id, name}`, `trip` (inputs echoed with defaults filled, `end_date`, `tier_label`), `lines[]`, `total`, `display_total`, `per_person`, `display_per_person` (each `{low, expected, high}`), `shared_expected`, `individual_expected`, `display_shared_expected`, `display_individual_expected`, `confidence{score "0.7898", label High|Medium|Low, text}`, `assumptions[]`, `expired[]` (record ids), `no_data[]` (`{item_key, name}`), `warnings[]`, `disclaimer`.
+
+Each line: `item_key`, `name`, `category`, `category_label`, `unit`, `unit_label`, `quantity` (q), `periods` (Σs, exact), `shared`, `cost{low,expected,high}` (exact), `display`, `record_id`, `source{type, label, reference, url, publisher, verified_on, valid_until}`, `stale`, `confidence` (4 decimals) and `confidence_components{authority, freshness, reports, agreement}`, `is_demo`. Lines come in catalogue order.
+
+Notices (`assumptions`, `warnings`) are `{ code, record_id|null, text{bn,en} }`. Warning codes: `stale` (record older than its refresh interval; used with F = 0.5), `validity_before_trip` (valid today, expires before the trip starts, D14), `incomplete` (an item has no usable record; the label is capped at Medium, D7), `low_confidence`. Assumption codes: `tier`, `eligible_travellers`, `meals_per_day`, `vehicle_days`, `rounding`, `band:weekend|peak|public_holiday` (bands that applied), `demo_data`.
+
+Errors: `422 VALIDATION_FAILED` with field codes `TOO_SMALL`/`TOO_LARGE` (simple limits), `OUT_OF_RANGE` (`nights` above `days`, `vehicle_days` above `days`), `INVALID_CHOICE` (unknown key, wrong group, or not optional), `IN_PAST`, `TOO_FAR` (`start_date` more than 730 days ahead), `UNKNOWN_FIELD`; `404 PLANNER_NO_CATALOGUE`; `429 RATE_LIMITED` (30 a minute per network). Nothing is stored.
+
+#### 5.24.3 Saved Trip Briefs (member)
+
+A brief stores the inputs, the **full estimate snapshot** (the 5.24.2 response, calculated by the server, never sent by the client), `notes` (up to 2,000 characters) and up to 5 `contacts` (`{name, phone?, note?}`, sealed at rest with field encryption). At most 50 briefs per member (`409 TRIP_BRIEF_LIMIT`). The snapshot is self-contained, so the client can keep `GET /trip-briefs/{id}` on the device and show it offline.
+
+- **`POST /trip-briefs`** `{ title, trip: <5.24.2 request>, notes?, contacts? }` → `201` with the brief, `ETag: "1"`, `Location`. With `Idempotency-Key` a retry returns the same brief; the stored replay holds only the id.
+- **`GET /trip-briefs?limit=20&after=<cursor>`** → `{ items: [summary], next_cursor }`, newest change first. A summary is `{ id, title, destination, start_date, days, party, tier, display_total_expected, display_per_person_expected, confidence_label, rules_version, catalogue_version, catalogue_changed, is_demo, version, created_at, updated_at }`. `catalogue_changed` is `true` when today's catalogue differs from the one the snapshot used (`null` when the destination has no prices now).
+- **`GET /trip-briefs/{brief_id}`** → summary plus `notes`, `contacts`, `estimate`; `ETag: "<version>"`.
+- **`PATCH /trip-briefs/{brief_id}`** `{ title?, notes?, contacts? }` with `If-Match: "<version>"` → the brief; a stale version is `409 EDIT_CONFLICT`.
+- **`POST /trip-briefs/{brief_id}/recalculate`** → `{ brief, previous_display_total, previous_catalogue_version, changed }`. A start date now in the past is `422 IN_PAST`.
+- **`POST /trip-briefs/{brief_id}/copy`** → `201` with the new brief (title + " (copy)").
+- **`DELETE /trip-briefs/{brief_id}`** → `204`; permanent, contacts included.
+
+Another member's brief is always `404`, never `403`.
+
+#### 5.24.4 Catalogue maintenance (staff)
+
+Moderators and superadmins. A member gets `404` (staff routes are hidden), anonymous `401`. Every write is one transaction with its audit row (`planner_item.*`, `planner_record.*`, `planner_season.*`); updates keep `before` and `after` in the audit metadata. Price records are never deleted: retire them. Demo data cannot be created here (`is_demo` is an unknown field).
+
+- **Items** `POST /admin/planner/items` `{ destination_id, item_key (slug), category, selection: required|choice|optional, choice_group (exactly when selection is choice: intercity_transport|accommodation|local_transport), name_bn, name_en, description_bn?, description_en?, sort_order? }`; `PATCH /admin/planner/items/{item_id}` for names, descriptions, order and `is_active`. A repeated key is `422 DUPLICATE`.
+- **Records** `POST /admin/planner/records` `{ item_id, tier, unit, capacity?, basis?, low, expected, high, source_type, source_ref, source_url?, publisher, verified_on, valid_until?, reports?, language?, licence, researcher, reviewer?, notes?, status: draft|published }`. Field codes: `AMOUNT_ORDER`, `REQUIRED`/`NOT_ALLOWED` (capacity and basis by unit), `IN_FUTURE`, `BEFORE_VERIFIED_ON`. `GET /admin/planner/records?destination_id&item_id&tier&status&freshness=fresh|stale|expired&is_demo&limit&offset` adds `freshness` to each record.
+- `PATCH /admin/planner/records/{record_id}` (partial, optional `reason`), `POST .../publish` (draft only), `POST .../retire {reason}`, `POST .../verify {source_ref, source_url?, verified_on? (default today), low?, expected?, high?, valid_until?, reports?}` all take `If-Match: "<version>"` (`409 EDIT_CONFLICT`); a wrong state is `409 INVALID_TRANSITION`.
+- **Season dates** `GET /admin/planner/season-dates?destination_id&from&to`, `POST { destination_id|null (nationwide), day, band: peak|public_holiday, label_bn, label_en, source_ref }`, `DELETE /admin/planner/season-dates/{season_id} {reason}`.
+- **Coverage** `GET /admin/planner/coverage?destination_id` → `{ as_of, items: [{ destination_id, item_id, item_key, category, selection, choice_group, name_en, tiers: { economy|standard|premium: { state: missing|expired|stale|demo|fresh, records } } }] }`.
+
+#### 5.24.5 Advisory maintenance (staff)
+
+`GET /admin/advisories?destination_id`, `POST /admin/advisories` (all fields of a destination advisory with provenance, `is_published`), `PATCH /admin/advisories/{advisory_id}` (text, severity, window, publication, optional `reason`), `POST .../verify {source_ref, verified_on?, next_review_on?, valid_until?}`, `POST .../expire {reason}` (ends it yesterday, or unpublishes one that has not started). Audited as `advisory.*`. Changes reach `GET /destinations/{id}` and the next offline pack build.
+
 ## 6. Changes required in the current code
 
 The routes marked "Change required" in Section 4 differ from this contract as follows. Each item is a code defect, not a reason to change this contract.
@@ -896,6 +977,9 @@ Limits are configuration values. Starting values (PF 14.3):
 | Password-reset and resend requests | 3 per email digest per hour | 30 per hour | Fresh Turnstile token on reset |
 | Email-link confirmations | n/a | 30 per hour | The one-time token is single use |
 | Offline pack manifest, download, freshness | n/a | 60, 20 and 30 per minute (`RATE_LIMIT_PACK_*`) | In-memory burst pre-filter only; responses are publicly cacheable for 60 seconds |
+| Planner rules, destinations, options | n/a | 60 per minute | Publicly cacheable for 60 seconds |
+| Planner estimates | n/a | 30 per minute | Nothing stored |
+| Trip brief create, recalculate | n/a | 20 per minute | At most 50 briefs per member |
 
 The client address is the provider-appended entry only (PF 14.2). IPv6 is truncated to /64 and stored only as a keyed digest. Public reads and staff routes have independent limits. Hitting a pending ceiling returns `503 GUEST_WRITES_PAUSED` for guest submissions only.
 
@@ -915,6 +999,14 @@ The client address is the provider-appended entry only (PF 14.2). IPv6 is trunca
 | `ContactKind` | `POLICE`, `TOURIST_POLICE`, `AMBULANCE`, `FIRE`, `HOSPITAL`, `COAST_GUARD`, `FOREST_OFFICE`, `LOCAL_GUIDE`, `OTHER` |
 | `SourceType` | `OFFICIAL`, `TEAM_RESEARCH`, `OPEN_LICENCE`, `VENDOR_LICENSED`, `OTHER` |
 | Pack freshness `status` | `AVAILABLE`, `WITHDRAWN`, `NOT_FOUND` (Section 5.23) |
+| Planner `tier` | `economy`, `standard`, `premium` (Section 5.24; lower case, the planner's own enumeration) |
+| Planner `unit` | `per_person`, `per_entry`, `per_room`, `per_vehicle`, `per_group`, `per_meal`, `per_day_night`, `per_trip` |
+| Planner `category` | `intercity_transport`, `accommodation`, `food`, `local_transport`, `entry_fee`, `guide_permit`, `activity`, `other` |
+| Planner `source_type` | `official`, `verified_operator`, `community_report` |
+| Planner `selection` / `choice_group` | `required`, `choice`, `optional` / `intercity_transport`, `accommodation`, `local_transport` |
+| Planner record `status` | `draft`, `published`, `retired` |
+| Planner season `band` | `regular`, `weekend` (derived), `peak`, `public_holiday` (stored) |
+| Planner confidence `label` | `High`, `Medium`, `Low` |
 | Moderation `decision` | `PUBLISH`, `REJECT`, `HIDE`, `RESTORE` |
 | Report `reason` | Section 5.7 |
 | Platform roles | `MODERATOR`, `ADMINISTRATOR`, `SUPER_ADMINISTRATOR` |

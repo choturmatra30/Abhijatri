@@ -25,6 +25,9 @@ from app.notify.worker import NotificationWorker
 from app.offline.routes import router as offline_router
 from app.ops import events
 from app.ops.routes import router as ops_router
+from app.planner.admin_routes import router as planner_admin_router
+from app.planner.brief_routes import router as trip_brief_router
+from app.planner.routes import router as planner_router
 from app.public_reports import router as public_reports_router
 from app.scheduler import Scheduler
 from app.staff_site import mount_staff_site
@@ -192,6 +195,9 @@ def create_app() -> FastAPI:
     application.include_router(verification_router)
     application.include_router(tours_router)
     application.include_router(realtime_router)
+    application.include_router(planner_router)
+    application.include_router(trip_brief_router)
+    application.include_router(planner_admin_router)
     mount_staff_site(application)  # the staff dashboard at /staff, when it has been bundled
     return application
 

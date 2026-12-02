@@ -1674,3 +1674,59 @@ Scope agreed for this task: the specification, a versioned constants module and 
 ### 10.6 Not built
 
 Price research E02 to E05 (real prices and sources); catalogue tables, units and freshness model E06; rule engine and confidence calculation E07; estimator API and screens E07, E08; admin price maintenance E10; saved brief E09; held-out trips and baseline E11; engine test execution E12. **Approval by Shahriar Islam and review by Irfan are pending** (Cost-Planner.md 17), so E01 is frozen and evidenced but not yet signed off in the Gantt.
+
+## 11. M2 cost planner backend: E06, E07, E09, E10 (2 December 2026)
+
+### 11.1 Scope
+
+Everything the estimator needs on the server, built on the frozen E01 rules (`Features/Cost-Planner.md`, `planner-rules-1.0.0`): the catalogue (E06), the rule engine and public API (E07), Saved Trip Briefs (E09, backend part), staff price, season and advisory maintenance (E10, backend part), the seed loader for the E02 to E05 research with demo data for testing, and the accuracy-validation tool for E11 and E12. **No frontend change**: `PlannerPage.tsx` and `SavedTripsPage.tsx` stay placeholders until E08; the contract they use is `Docs/api/API.md` section 5.24.
+
+### 11.2 What was delivered
+
+| File | Purpose |
+|---|---|
+| `app/planner/engine.py` | Pure rule engine (spec sections 3 to 12): input limits, record contract, record choice (D9), quantities, season factors (highest band, D11; check-in date for nights, D13), staleness and expiry against `as_of` (D14 warning when a price ends before the trip), cost, totals, confidence (section 9, D4 to D7), display rounding (D3). No database or web import (PLN-E01-07 now checks it too). |
+| `app/planner/models.py`, `migrations/versions/0025_planner_catalogue.py` | `planner_items`, `planner_price_records`, `planner_season_dates`, `trip_briefs` with the section 4 CHECKs, RLS on, no browser-role grants. Upgrade, `alembic check` and downgrade are clean. |
+| `app/planner/catalogue.py` | Database to engine: published records of active items of published destinations only; `catalogue_version` (SHA-256 of everything that can change an estimate); trip choices to requested items; coverage report. |
+| `app/planner/service.py`, `schemas.py`, `texts.py`, `routes.py` | Public API: `GET /planner/rules`, `GET /planner/destinations`, `GET /planner/destinations/{id}/options` (public cache, ETag, 304) and `POST /planner/estimates` (no-store, 30 a minute). Bilingual text for every label, warning and assumption. |
+| `app/planner/briefs.py`, `brief_routes.py` | Saved Trip Briefs: create (server-side calculation, `Idempotency-Key`), list (keyset paging), read, update (`If-Match`), recalculate, copy, delete. Contacts sealed with `app/fieldcrypt.py`. At most 50 per member. |
+| `app/planner/admin.py`, `admin_routes.py` | Staff maintenance of items, price records (create, edit, publish, retire, verify), season dates, coverage, and destination advisories (create, edit, verify, expire). Every write audited with before and after values. |
+| `app/planner/seed.py`, `scripts/seed_planner.py`, `scripts/planner_seed/*.json` | Seed format `abhijatri-planner-seed-1`, full validation, idempotent loader, `--validate-only`, `--demo`, `--remove-demo`. One empty template per destination for E02 to E05, and `demo.json` (115 placeholder records, 38 items, 22 season dates). |
+| `app/planner/validation.py`, `scripts/planner_validation.py` | Spec section 14: per-category and total error, MAPE, coverage, per-person-per-day baseline, acceptance (MAPE below the baseline, coverage at least 70%). |
+| `app/errors.py` | New codes `PLANNER_NO_CATALOGUE` (404), `TRIP_BRIEF_LIMIT` (409), `EDIT_CONFLICT` (409). |
+| `app/audit_actions.py`, `app/idempotency.py` | Audit actions `planner_item.*`, `planner_record.*`, `planner_season.*`, `advisory.*`; idempotency endpoints `trip_briefs.create`, `admin.planner.records.create`. |
+
+### 11.3 Endpoints
+
+Public: `GET /planner/rules`, `GET /planner/destinations`, `GET /planner/destinations/{destination_id}/options`, `POST /planner/estimates`. Member: `GET`/`POST /trip-briefs`, `GET`/`PATCH`/`DELETE /trip-briefs/{brief_id}`, `POST /trip-briefs/{brief_id}/recalculate`, `POST /trip-briefs/{brief_id}/copy`. Staff: `/admin/planner/items`, `/admin/planner/records` (with `publish`, `retire`, `verify`), `/admin/planner/season-dates`, `/admin/planner/coverage`, `/admin/advisories` (with `verify`, `expire`). Shapes in `Docs/api/API.md` 5.24; the OpenAPI snapshot is regenerated, and no existing path or schema changed.
+
+### 11.4 Tests
+
+| File | Test IDs | What it proves |
+|---|---|---|
+| `tests/test_planner_engine.py` | PLN-E07-01 to 10 | The engine reproduces all 12 hand examples and agrees exactly with the independent oracle; 300 random catalogues keep every invariant and give the same result in any record order; D11, D13, D14, staleness boundaries, month clamping, every input limit, the record contract. |
+| `tests/test_planner_http.py` | PLN-E07-20 to 34 | Public routes: cache headers and 304; only published prices; the default trip matches a hand calculation (total 19,400 / 26,000 / 32,600, confidence 0.8002 High); season dates and weekend reach the estimate; no tier fallback; stale and expired paths; every 422 field code; the date window; no personal data; the rate limit; determinism and catalogue versioning. |
+| `tests/test_trip_briefs.py` | PLN-E09-01 to 10 | Sign-in and CSRF; server-side calculation; contacts sealed at rest and absent from the idempotency table; replay; owner only (404 for others); `If-Match` conflicts; recalculate; copy; delete; paging; the 50-brief limit; validation. |
+| `tests/test_planner_admin.py` | PLN-E10-01 to 10 | Access (401 anonymous, 404 member); draft, published, priced; audit rows with actor, before and after; the record contract as field errors; version conflicts; retire and verify change the next estimate; season dates; coverage; items; advisories visible in the public profile and expirable; idempotent create. |
+| `tests/test_planner_seed.py` | PLN-SEED-01 to 07 | Templates and demo valid; the demo covers every tier and unit; bad records reported with their location; idempotent load; production refusal and removal of demo data; sync of research files. |
+| `tests/test_planner_validation.py` | PLN-VAL-01 to 03 | MAPE, coverage, the baseline and the acceptance rule, worked by hand. |
+| `tests/test_audit_log.py` | (existing) | Every new state-changing staff route is listed with its audit action. |
+
+Local evidence, 2 December 2026, PostgreSQL 16: `ruff` and strict `mypy` clean; migration upgrade, `alembic check` (no drift), downgrade and upgrade again clean; demo seed loaded twice (the second run changes nothing); the validation script ran on a two-trip sample. **Full backend suite: 1,073 passed, 1 skipped, 0 failed.**
+
+### 11.5 How to run it locally
+
+```
+cd backend
+uv run alembic upgrade head
+uv run python scripts/seed_destinations.py
+uv run python scripts/seed_planner.py --demo        # demo prices; refused in production
+# then: GET /api/v1/planner/destinations, GET .../options, POST /api/v1/planner/estimates
+```
+
+### 11.6 Still open
+
+- **E02 to E05 price research**: the five files in `backend/scripts/planner_seed/` are empty templates. Until they are filled, only demo prices exist, and every estimate says so. Remove the demo data (`--remove-demo`) before real prices go live.
+- **E01 approval** by Shahriar Islam (Cost-Planner.md 17) is still pending; the engine follows the frozen text.
+- **E08 frontend** (estimator screens) and the frontend halves of E09 (keeping a brief on the device) and E10 (staff screens) are not built.
+- **E11/E12**: held-out trips are not collected; the validation tool is ready for them.
