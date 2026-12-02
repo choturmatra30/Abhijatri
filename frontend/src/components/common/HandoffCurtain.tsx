@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
+import { sharedDestinationList } from '../../hooks/useDestinationCatalog';
+import { isPlainClick } from '../../utils/pageMorph';
 
 /**
  * The step between the account screens and the app (owner, 30 Nov 2026): after a successful sign-in
@@ -48,6 +51,20 @@ export async function playHandoff(go: () => void, ready: Promise<unknown> = Prom
     show?.('idle');
     running = false;
   }
+}
+
+/**
+ * A click handler for links that take someone already signed in (or a guest with a name) into the app:
+ * the same fade and "Loading… hang tight" as signing in (owner, 1 Dec 2026). Opening in a new tab or
+ * window still works as a normal link.
+ */
+export function useEnterApp(): (to?: string) => (event: React.MouseEvent) => void {
+  const navigate = useNavigate();
+  return (to = '/overview') => (event) => {
+    if (!isPlainClick(event)) return;
+    event.preventDefault();
+    void playHandoff(() => navigate(to), sharedDestinationList());
+  };
 }
 
 export const HandoffCurtain: React.FC = () => {
