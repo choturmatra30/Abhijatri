@@ -36,6 +36,12 @@ ALLOWED_DOCUMENTS = {
     "Docs/internal/Abhijatri-DFD-Drawing-Guide.docx",
     "Docs/internal/Abhijatri-Proposal-Coverage.docx",
     "Docs/internal/Abhijatri-Venn-Drawing-Guide.docx",
+    # The Gantt chart exported from the project xlsx (LibreOffice, 3 pages, no images or attachments) and the
+    # proposal with the connected use-case diagram (LaTeX, 25 pages, one image: the use-case diagram, checked by
+    # eye). Full extracted text scanned for connection strings, URLs, keys, tokens and email addresses on
+    # 2 December 2026 (no hit).
+    "Docs/Abhijatri Project Gantt — CSE 3102.pdf",
+    "Docs/Abhijatri_Project_Proposal_UseCase_Connected.pdf",
 }
 DOCUMENT_SUFFIXES = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods")
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "postgres", "redis", "h"}

@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 2 Dec 2026 22:44 (Dhaka), run R0004.
+**Last updated:** 2 Dec 2026 23:21 (Dhaka), run R0006.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -10,8 +10,8 @@
 
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | `cd backend && uv run pytest` | 55 | 695 | R0004, 2 Dec 2026 22:44 | PASSED: 33 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 27 | 261 | R0002, 2 Dec 2026 22:32 | PASSED: 262 passed · 0 failed · 0 skipped · 0 errors |
+| Backend API (pytest) | `cd backend && uv run pytest` | 55 | 695 | R0006, 2 Dec 2026 23:21 | PASSED: 496 passed · 0 failed · 1 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 27 | 261 | R0005, 2 Dec 2026 23:20 | PASSED: 262 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -27,7 +27,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-API-HTTP](#be-api-http) | `backend/tests/test_api_http.py` | HTTP-level behaviour: guardrails, error fallbacks, rate limits and receipt rotation. | 8 | 8 pass |
 | [BE-AUDIT-ADDITIONS](#be-audit-additions) | `backend/tests/test_audit_additions.py` | Regression tests from the Security & QA audit of 21 Oct 2026 (section 6) and its fixes F-06, F-09. | 9 | 9 pass |
 | [BE-AUDIT-LOG](#be-audit-log) | `backend/tests/test_audit_log.py` | R11 audit log (Moderation spec 6.6, 12.6; Review.md 5.4): immutability, search and paging, the action | 21 | 21 pass |
-| [BE-AUTH](#be-auth) | `backend/tests/test_auth.py` | Member authentication (Gantt R04, API.md 5.17) against a fake Auth provider. | 39 | 39 pass |
+| [BE-AUTH](#be-auth) | `backend/tests/test_auth.py` | Member authentication (Gantt R04, API.md 5.17) against a fake Auth provider. | 39 | 38 pass, 1 skip |
 | [BE-BOOTSTRAP-ADMIN](#be-bootstrap-admin) | `backend/tests/test_bootstrap_admin.py` | The bootstrap command (Platform Foundation 8.4). | 4 | 4 pass |
 | [BE-BREACH](#be-breach) | `backend/tests/test_breach.py` | The leaked-password check: k-anonymity, fail-open behaviour and the two routes that set a password. | 12 | 12 pass |
 | [BE-CASES](#be-cases) | `backend/tests/test_cases.py` | Verification, enforcement, appeals, notifications and retention (Moderation spec 6.2 to 6.7, 10, 11, 14). | 17 | 17 pass |
@@ -209,7 +209,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-AUTH-001 | Every route is 501 until the provider is configured | `test_every_route_is_501_until_the_provider_is_configured` | unit | 2 Dec 2026 | pass |
+| BE-AUTH-001 | Every route is 501 until the provider is configured | `test_every_route_is_501_until_the_provider_is_configured` | unit | 2 Dec 2026 | skip |
 | BE-AUTH-002 | Register answers the same for new and existing addresses | `test_register_answers_the_same_for_new_and_existing_addresses` | integration | 2 Dec 2026 | pass |
 | BE-AUTH-003 | Register rejects invalid input with field errors × 4 | `test_register_rejects_invalid_input_with_field_errors` | integration | 2 Dec 2026 | pass |
 | BE-AUTH-004 | Register refuses reserved and look alike names × 6 | `test_register_refuses_reserved_and_look_alike_names` | integration | 2 Dec 2026 | pass |
