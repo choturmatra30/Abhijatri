@@ -28,6 +28,28 @@ from app.db import Base  # noqa: E402
 _audit.STRICT = True
 
 
+def pytest_configure(config: pytest.Config) -> None:
+    """Stack every local run into Docs/Testing (test register and run log); skipped on CI and when
+    ABHIJATRI_TEST_RECORD=0. The recorder lives in tools/test-records/, outside the deployed backend."""
+    import importlib.util
+    from pathlib import Path
+
+    folder = Path(__file__).resolve().parents[2] / "tools" / "test-records"
+    if not (folder / "testrecords.py").is_file():
+        return
+    modules = []
+    for name in ("testrecords", "pytest_recorder"):
+        spec = importlib.util.spec_from_file_location(f"abhijatri_{name}", folder / f"{name}.py")
+        if spec is None or spec.loader is None:
+            return
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        modules.append(module)
+    core, recorder = modules
+    if core.enabled():
+        recorder.register(config, core)
+
+
 def _test_database_url() -> str:
     value = os.getenv("TEST_DATABASE_URL", "")
     if not value:

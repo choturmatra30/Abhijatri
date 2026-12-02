@@ -30,3 +30,7 @@ frontend/codes/extracted/
 
 # Owner's local UI slop checklist (30 Nov 2026)
 ui-slop-checklist.md
+
+# Test records (tools/test-records): writer lock and temporary file
+Docs/Testing/.lock
+Docs/Testing/test-register.json.tmp

@@ -35,6 +35,12 @@ FIXED = frozenset(
         "tour.report_created", "tour.sos_raised", "tour.safety_revealed", "tour.safety_purged",
         "tour.suspended", "tour.restored", "tour.staff_cancel_requested", "tour.staff_cancelled",
         "tour.message_hidden", "tour.user_restricted", "tour.breakglass_granted", "tour.breakglass_viewed", "tour.report_resolved",
+        # Cost planner catalogue and destination advisories (Gantt E10)
+        "planner_item.created", "planner_item.updated",
+        "planner_record.created", "planner_record.updated", "planner_record.published", "planner_record.retired",
+        "planner_record.verified",
+        "planner_season.added", "planner_season.removed",
+        "advisory.created", "advisory.updated", "advisory.verified", "advisory.expired",
     }
 )
 # Names built from a state or decision: `<prefix>.<suffix>`.

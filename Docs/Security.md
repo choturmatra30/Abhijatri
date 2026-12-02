@@ -91,6 +91,9 @@ The legal register must be reviewed again when law, regulation, hosting region, 
 | Offline review draft | User-controlled drafting | Browser IndexedDB | May be personal data | Frontend build requirement |
 | Public offline destination pack | Weak-network access | Service Worker and browser storage | Public content only | Step 8 build requirement |
 | Review images | Verified Member review evidence | Private quarantine, then processed storage | May contain personal data | Core (Review.md A1) |
+| Cost planner estimates | Trip cost decision support | Not stored (calculated per request) | Public content, no identifiers | Implemented 2 Dec 2026 (E07) |
+| Saved Trip Brief notes and contacts | A member's own trip plan | PostgreSQL `trip_briefs`; contacts sealed with field encryption (`app/fieldcrypt.py`, AAD bound to the row) | Personal data | Implemented 2 Dec 2026 (E09); hard-deleted on request or with the account; never in logs, audit rows or idempotency replays |
+| Price catalogue provenance (researcher, reviewer) | Accountability of price data | PostgreSQL `planner_price_records` | Staff personal data | Implemented 2 Dec 2026 (E06); staff API only, never in public responses |
 
 Secrets, tokens, raw verification documents, and private review bodies must not appear in analytics, application logs, URLs, cache keys, audit notes, or error-monitoring payloads.
 
@@ -293,6 +296,7 @@ Only the following response classes may be stored in a shared cache:
 | Versioned static assets with hashed filenames | `public, max-age=31536000, immutable`. |
 | Published destination pages and bounded public review feeds | Short explicit TTL, locale-aware key, purge on moderation or deletion. |
 | Versioned public destination packs | Explicit version and maximum age. |
+| Cost planner rules, planner destinations and options (`GET /planner/...`) | `public, max-age=60` with a weak ETag; public catalogue content only. `POST /planner/estimates` and every `/trip-briefs` and `/admin/planner` route are `no-store`. |
 | Conditional processed and approved media | Public CDN path with deletion purge. |
 
 Authentication, account, receipt, report, verification, moderation, staff, upload-intent, and cookie-dependent responses use `Cache-Control: no-store`. Responses containing `Set-Cookie` or depending on `Authorization` always bypass shared caches.

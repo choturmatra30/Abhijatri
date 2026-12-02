@@ -1,0 +1,21 @@
+{
+  "_guide": [
+    "Research file for one destination (Gantt E02 to E05). Fill 'items', then run: uv run python scripts/seed_planner.py --validate-only",
+    "Each item needs a record for every tier you want priced; there is no fallback between tiers (Cost-Planner.md D8).",
+    "source_type: official (fixed fees, fares), verified_operator (operator price lists), community_report (moderated traveller reports).",
+    "Units: per_person, per_entry, per_meal (individual); per_room, per_vehicle, per_group (need capacity); per_day_night and per_group need basis day/night/trip; per_trip.",
+    "Amounts are whole BDT with low <= expected <= high. verified_on is the date you checked the source; it cannot be in the future.",
+    "Copy an item from demo.json as a starting point, then replace every price and source with researched values.",
+    "See app/planner/seed.py for the full format and Features/Cost-Planner.md section 4 for the record contract."
+  ],
+  "_researcher": "",
+  "format": "abhijatri-planner-seed-1",
+  "is_demo": false,
+  "destinations": [
+    {
+      "name_en": "Sajek Valley",
+      "items": []
+    }
+  ],
+  "season_dates": []
+}

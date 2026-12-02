@@ -174,8 +174,9 @@ def test_changing_a_frozen_constant_is_detected(
 
 
 # PLN-E01-07
-def test_the_planner_package_stays_pure() -> None:
-    """E01 adds constants only: no table, route, migration or import of the web layer."""
-    source = (Path(R.__file__)).read_text(encoding="utf-8")
+@pytest.mark.parametrize("module", ["rules.py", "engine.py"])
+def test_the_planner_package_stays_pure(module: str) -> None:
+    """The rules and the engine (E07) import no database, web or network layer: one calculation everywhere."""
+    source = (Path(R.__file__).parent / module).read_text(encoding="utf-8")
     for forbidden in ("sqlalchemy", "fastapi", "app.db", "app.main", "requests", "httpx"):
         assert forbidden not in source, forbidden

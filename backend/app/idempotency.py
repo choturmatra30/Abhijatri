@@ -85,6 +85,8 @@ class Endpoint:
     TOUR_INVITATION_ANSWER = "tours.invitation.answer"
     TOUR_EXPENSE = "tours.expense"
     TOUR_SOS = "tours.sos"
+    TRIP_BRIEF_CREATE = "trip_briefs.create"
+    PLANNER_RECORD_CREATE = "admin.planner.records.create"
 
 
 @dataclass(frozen=True)
