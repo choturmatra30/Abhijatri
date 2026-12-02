@@ -686,6 +686,18 @@ Files: `index.html`, `components/common/BootCurtain.tsx` (new), `App.tsx`.
 
 Evidence (1 Dec 2026): types clean, 254 tests pass, build clean. Headless Chrome, development server warmed up, local stand-in API, dark theme saved: the page was dark from the first script on every load; page ready → screen lifted: Overview 0.21 → 0.22 s (all five cards behind it, no skeleton), Destinations 0.24 → 0.62 s, a destination 1.16 → 1.34 s (stand-in answers its details after 0.9 s), front page 0.43 → 0.48 s, My reviews 0.32 → 0.34 s; with the list delayed 6 s the screen lifted at 2.56 s showing the skeleton. Measured on the owner's local backend: the destination list takes 0.56 to 0.87 s (cloud database), the sign-in check about 0.01 s.
 
+## 5z.19 Offline/failed page-load recovery (F4 closed) (2 December 2026)
+
+Closes the second half of `Handoff-Backend.md` F4 (`sw.ts` already calls `self.clients.claim()` on activate so first-visit tabs are claimed immediately). Lazy-loaded routes in both `AppLayout` and `EntryLayout` are now wrapped in `RouteErrorBoundary` (`components/common/RouteErrorBoundary.tsx`), which catches dynamic-import/chunk load failures across Chrome, Edge, Firefox, Safari and Vite (`isChunkLoadError`) as well as unexpected render errors, and resets automatically when the pathname changes:
+- **Offline chunk failure (`!navigator.onLine`):** shows a bilingual offline notice ("এই পাতাটি অফলাইনে পাওয়া যাচ্ছে না" / "This page is not available offline") with **Reload** and, inside `AppLayout`, a **Destinations** link to open saved destinations.
+- **Online chunk failure (dropped request or new deploy):** shows a bilingual reload notice ("পাতাটি লোড করা যায়নি" / "Could not load this page") with **Reload**.
+- **Unexpected render error:** shows a bilingual error notice with **Reload** and **Try again** (`reset`), never leaking raw stack traces.
+- `AppLayout` renders the fallback heading as `<h1>` (so `BootCurtain` still lifts cleanly if a direct load fails); `EntryLayout` uses `<h2>` so the front-page frame keeps a single `<h1>`.
+
+Files: `frontend/src/components/common/RouteErrorBoundary.tsx` (new), `frontend/src/components/common/RouteErrorBoundary.test.ts` (new), `frontend/src/components/layout/AppLayout.tsx`, `frontend/src/components/layout/EntryLayout.tsx`.
+
+Evidence (2 Dec 2026): `npm test` — 28 test files, 271 tests pass (including 9 new unit tests in `RouteErrorBoundary.test.ts` for chunk-error detection, offline/online/unexpected classification, and `BoundaryCore.getDerivedStateFromError`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (53 precached entries, 977.39 KiB). **Not checked:** browser simulation of a failed chunk import.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

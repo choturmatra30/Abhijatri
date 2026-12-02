@@ -17,6 +17,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useSession } from '../../context/SessionContext';
 import { useTheme } from '../../context/ThemeContext';
 import { ImageCredit } from '../common/ImageCredit';
+import { RouteErrorBoundary } from '../common/RouteErrorBoundary';
 import { LoadingState } from '../common/StatusViews';
 import { useEnterApp } from '../common/HandoffCurtain';
 import { NetworkBanner, SessionExpiredBanner } from '../common/StatusBanners';
@@ -427,7 +428,9 @@ export const EntryLayout: React.FC = () => {
                       fadingOut ? 'opacity-0' : 'opacity-100 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300'
                     }`}
                   >
-                    <Suspense fallback={<LoadingState />}>{home ? (leaving ?? last.current) : fadingOut ? shownOutlet.current : outlet}</Suspense>
+                    <RouteErrorBoundary resetKey={pathname} headingTag="h2">
+                      <Suspense fallback={<LoadingState />}>{home ? (leaving ?? last.current) : fadingOut ? shownOutlet.current : outlet}</Suspense>
+                    </RouteErrorBoundary>
                   </div>
                 </div>
               </div>

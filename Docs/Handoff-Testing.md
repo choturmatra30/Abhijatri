@@ -212,7 +212,7 @@ Paste the snippet from `Offline-Frontend-Guideline.md` 9.6 in the Console before
 - Installability cannot be checked on plain `http://localhost` with automated Chrome; use HTTPS (the deployed site).
 - `navigator.storage.persisted()` may be `false`; the browser decides. R13 shows it on the Offline packs page ("Storage on this device").
 - R13 packs and R15 part 1 drafts are live (PR #55). Section H covers them. R15 part 2 (sending saved drafts) is built on `abd` (9 Nov 2026) and not deployed; run H9 once it is live.
-- First visit only: the service worker controls the tab after the next reload. A first-time visitor who goes offline in that same tab and opens a page not loaded yet gets a blank page (F4 in `Handoff-Backend.md`). Test offline after one reload.
+- **F4 fixed on `abd` (2 Dec 2026):** `sw.ts` now calls `self.clients.claim()` on activation, and `RouteErrorBoundary` shows a bilingual Reload screen (plus a Destinations link offline) if a lazy-loaded page chunk fails to load (`Frontend-Implemented.md` 5z.19). Not on the live site until merged and deployed.
 - Pack freshness runs on app start and when the device goes from offline to online, not when only the server comes back (F3 in `Handoff-Backend.md`).
 
 ## Phase 1 updates (from 11 November 2026)

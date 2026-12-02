@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { LoadingState } from '../common/StatusViews';
+import { RouteErrorBoundary } from '../common/RouteErrorBoundary';
 import { useLocation, useOutlet } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
@@ -63,7 +64,9 @@ export const AppLayout: React.FC = () => {
             key={shownPath}
             className={fadingOut ? 'opacity-0 transition-opacity duration-150' : morphing ? '' : 'motion-safe:animate-in motion-safe:fade-in duration-200'}
           >
-            <Suspense fallback={<LoadingState />}>{fadingOut ? held.current : outlet}</Suspense>
+            <RouteErrorBoundary resetKey={pathname} showDestinationsLink>
+              <Suspense fallback={<LoadingState />}>{fadingOut ? held.current : outlet}</Suspense>
+            </RouteErrorBoundary>
           </div>
         </main>
       </div>

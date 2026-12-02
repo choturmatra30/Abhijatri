@@ -461,7 +461,7 @@ Sign in on the staff app. Do 6.1 and 6.2 as superadmin and again as moderator.
 | X5 | Screen reader (NVDA or TalkBack) on Write a review and My reviews. | Labels and status changes are read out. | | | |
 | X6 | DevTools console on each page. | No red errors. | | | |
 | X7 | Network: any request that carries a receipt or guest scope secret. | Always in the body, never in the URL. | API ✔ (API-19) | | |
-| X8 | Airplane mode on a page opened before. | The offline shell shows; no blank page (known issue F4 on a very first visit). | | | |
+| X8 | Airplane mode on a page opened before. | The offline shell shows; no blank page (F4 fixed on `abd` 2 Dec 2026). | | | |
 
 ---
 
@@ -471,7 +471,7 @@ Sign in on the staff app. Do 6.1 and 6.2 as superadmin and again as moderator.
 - **Guest "My reviews"** works only on the browser that wrote the review; on a new device the guest still needs the receipt or an account.
 - **"Reported"** shows only after a moderator decided the report, by design.
 - **Older reviews** keep the overall rating their author typed.
-- F3 and F4 in `Handoff-Backend.md` are still open.
+- F3 in `Handoff-Backend.md` is still open (F4 fixed on `abd`, 2 Dec 2026).
 
 ## 10. Bug report template
 
@@ -822,7 +822,7 @@ Needs two Verified Members (A and B) on the local stack, or on production with c
 - The Vercel project builds from the team fork. A change merged into `shahriar6130/Abhijatri` reaches the member app only after the fork is synced (D11).
 - The ops dashboard is deployed by hand from `ops/`; it does not update when `main` changes.
 - Cost planner and Saved trips are placeholders ("Soon"), as in U12 and U14.
-- The first visit with no network shows no offline shell (F4 in `Handoff-Backend.md`).
+- F4 (`Handoff-Backend.md`) is fixed on `abd` (2 Dec 2026: `sw.ts` claims clients and `RouteErrorBoundary` shows a Reload screen on failed lazy chunks); it reaches production on the next merge and deploy.
 
 ### 13.12 Automated smoke run, 1 December 2026 (evidence for the "Auto (1 Dec)" column)
 

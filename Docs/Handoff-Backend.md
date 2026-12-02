@@ -23,7 +23,7 @@
 | [F1](#f1-to-f3-found-in-the-chrome-run-8-november-2026) | Expired pack: advisory badge still says "Current" | Abdullah | P12, Security 7.4 | **High** | **Fixed 8 Nov 2026**, re-tested in Chrome (`Backend-Implemented.md` 7) |
 | [F2](#f1-to-f3-found-in-the-chrome-run-8-november-2026) | Server down while `navigator.onLine` is true: the older opened-page copy wins over a newer pack | Abdullah | Guideline 10 "the pack wins" | Medium | **Fixed 8 Nov 2026**, re-tested in Chrome (`Backend-Implemented.md` 7) |
 | [F3](#f1-to-f3-found-in-the-chrome-run-8-november-2026) | Freshness runs only on an `offline` to `online` change, not when the server comes back | Abdullah | Guideline 5.3 | Low | **Open (8 Nov 2026)** |
-| [F4](#f4-first-visit-offline-blank-page-9-november-2026) | First visit: offline navigation to a page not loaded yet shows a blank page | Abdullah | R12 offline shell | Low | **Open (9 Nov 2026)** |
+| [F4](#f4-first-visit-offline-blank-page-9-november-2026) | First visit: offline navigation to a page not loaded yet shows a blank page | Abdullah | R12 offline shell | Low | **Fixed 2 Dec 2026:** `sw.ts` claims clients on activate, and `RouteErrorBoundary` renders a bilingual Reload/offline fallback instead of a blank screen (`Frontend-Implemented.md` 5z.19) |
 
 ---
 
@@ -195,6 +195,8 @@ Run: backend on a local database (`abhijatri_local` on `127.0.0.1:54322`, all mi
 ## F4: first-visit offline blank page (9 November 2026)
 
 Found while testing R15 part 2. On the **first** visit the new service worker installs but does not control the open tab until a reload (`sw.ts` has no `clientsClaim()`; `registerType: 'prompt'`). If the visitor goes offline in that same tab and opens a page whose code was not loaded yet (for example Write a review), the lazy import fails and the page is blank: there is no error screen for a failed chunk load. After one reload, or on any later visit, everything works offline. Fix ideas (frontend, Abdullah): call `clientsClaim()` on the very first install only, and show an error screen with Reload when a page chunk fails to load. Not changed yet.
+
+**Fixed (2 December 2026):** `frontend/src/sw.ts` calls `self.clients.claim()` on activate, and `frontend/src/components/common/RouteErrorBoundary.tsx` wraps lazy routes in `AppLayout` and `EntryLayout` so any failed chunk load shows a bilingual Reload screen (and a Destinations link when offline inside the app) instead of a blank page (`Frontend-Implemented.md` 5z.19; 271 Vitest tests and `npm run build` pass).
 
 ## Older items still listed as open
 
