@@ -12,9 +12,9 @@
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
 | High (`M1-01`–`M1-24`) | 0 | 24 | 24 |
-| Medium (`M1-25`–`M1-47`) | 21 | 2 | 23 |
+| Medium (`M1-25`–`M1-47`) | 20 | 3 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **29** | **26** | **55** |
+| **Total** | **28** | **27** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -50,7 +50,7 @@
 | [x] | M1-24 | High | Accessibility | Broken `role="radiogroup"` keyboard nav on stars; `ReceiptStatusPanel` live-region spam | `frontend/src/components/reviews/CategoryRatings.tsx`, `frontend/src/components/reviews/ReceiptStatusPanel.tsx` | Roving stars with arrow keys; one live line |
 | [x] | M1-25 | Medium | Contrast | WCAG AA contrast failures across dark and light modes | `VerificationPage.tsx`, `NotificationBell.tsx`, `RatingSummary.tsx`, `ReviewFeedSection.tsx` | Theme pairs that pass AA |
 | [x] | M1-26 | Medium | Bilingual / Typography | Latin digits in Bangla mode & `.font-en` stripping Bangla font on dates/counters | 14 files across `components/`, `pages/` | Bangla numerals; .font-en only on Latin codes |
-| [ ] | M1-27 | Medium | Bilingual / A11y | Fallback bilingual content via `pick()` lacks fallback `lang` attribute (L5) | `frontend/src/utils/format.ts` & callers | |
+| [x] | M1-27 | Medium | Bilingual / A11y | Fallback bilingual content via `pick()` lacks fallback `lang` attribute (L5) | `frontend/src/utils/format.ts` & callers | pickLang() tags fallback text |
 | [ ] | M1-28 | Medium | Bilingual / Typography | Missing `lang` attribute on user review title/body (`ReviewDetailPage`, `MyReviewsPage`) | `frontend/src/pages/ReviewDetailPage.tsx`, `frontend/src/pages/MyReviewsPage.tsx` | |
 | [ ] | M1-29 | Medium | Reviews / i18n | Hardcoded review enum labels instead of server `/review-parameters` | `GuestReviewForm.tsx`, `ReviewEditForm.tsx`, `ReviewDetailPage.tsx` | |
 | [ ] | M1-30 | Medium | Layout / A11y | `Navbar` overflows horizontally at 420–455px for signed-in members & empty `role="status"` live region | `frontend/src/components/layout/Navbar.tsx` | |
@@ -264,9 +264,10 @@
 - **Detail:** Raw numbers interpolated in Bangla templates (`${unread}`, `${noteMin}`, `${index + 1}`, `m:ss`, `{rating}/5`) render Latin `0-9` instead of `formatNumber(..., language)`, and wrapping Bangla text/formatted dates in `.font-en` strips `Hind Siliguri` in favor of `'Inter', system-ui !important`.
 - **Fix (5 Dec 2026):** Every raw number inside a Bangla string (limits, counts, versions, ratings, upload progress, photo numbers, unread counts) now goes through `formatNumber(…, 'bn')`; counters (`12 / 6,000`), the bell badge, `{rating}/5` chips and the video length use the page language (new `localDigits()` in `utils/format.ts` for `m:ss`, with a unit test). `.font-en` was removed from dates, moderator reasons, counters and month inputs, and on `ErrorState`'s reference it now wraps only the id, so Bangla text keeps Hind Siliguri. It stays on Latin-only codes (guest ID, task id, phone buttons, the English-only health page). Pre-formatted values (`n`, `total`, `keepDays`, dates) were already right. Checked in headless Chrome in Bangla: the review detail page has no Latin digits, and on the write form only "MP4 (H.264)" remains; the body counter reads "০ / ৬,০০০ (কমপক্ষে ১)".
 
-### `[ ]` M1-27 — Fallback bilingual content via `pick()` lacks fallback `lang` attribute (violates L5)
+### `[x]` M1-27 — Fallback bilingual content via `pick()` lacks fallback `lang` attribute (violates L5)
 - **Where:** `frontend/src/utils/format.ts:9-11` and callers (`AdvisoryCard.tsx`, `DestinationBanner.tsx`, `PlacesCard.tsx`, `DestinationDetailPage.tsx`, `OverviewPage.tsx`, `OfflinePacksPage.tsx`, `PackNotices.tsx`)
 - **Detail:** `pick()` returns only `string`, so callers cannot tag fallback text (e.g., English fallback shown in Bangla mode) with its own `lang` attribute for screen readers and CSS `:lang(...)` rules.
+- **Fix (5 Dec 2026):** New `pickLang(language, bn, en)` in `utils/format.ts` returns the language of what `pick` shows only when it is the fallback (otherwise `undefined`, so no attribute), with unit tests. The elements showing picked text carry it as `lang`: advisory title and text (`AdvisoryCard`), destination name, region and summary (`DestinationBanner`, `OverviewPage` cards), place title, text and photo label (`PlacesCard`), seasonality, restrictions and contact names (`DestinationDetailPage`), and pack names and regions (`OfflinePacksPage`). Picked text built into a sentence or an attribute (map labels, `PackNotices`, dialog titles) cannot carry its own `lang` and is unchanged. Checked in headless Chrome in Bangla with a destination that has only English name and seasonality: both get `lang="en"`, and fields present in Bangla get none.
 
 ### `[ ]` M1-28 — Missing `lang` attribute on user review title & body
 - **Where:** `frontend/src/pages/ReviewDetailPage.tsx:121, 146`, `frontend/src/pages/MyReviewsPage.tsx:250`

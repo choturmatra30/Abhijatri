@@ -10,6 +10,16 @@ export function pick(language: Language, bn: string | null | undefined, en: stri
   return (language === 'bn' ? bn || en : en || bn) ?? '';
 }
 
+/**
+ * The language of what `pick` shows, only when it is not the page language (the fallback): put it on
+ * the element as `lang` so screen readers and `:lang()` rules treat it as that language (UI-Architecture
+ * L5; M1-27). `undefined` when the text is in the page language, so no attribute is added.
+ */
+export function pickLang(language: Language, bn: string | null | undefined, en: string | null | undefined): Language | undefined {
+  const shown: Language = language === 'bn' ? (bn ? 'bn' : en ? 'en' : 'bn') : en ? 'en' : bn ? 'bn' : 'en';
+  return shown === language ? undefined : shown;
+}
+
 export function formatNumber(value: number, language: Language, fractionDigits = 0): string {
   return new Intl.NumberFormat(locale(language), {
     minimumFractionDigits: fractionDigits,

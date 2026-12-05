@@ -3,7 +3,7 @@ import { Bed, Landmark, Search, Utensils, type LucideIcon } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { GuideCategory, GuideItem } from '../../types';
 import { filterGuideItems } from '../../utils/destinationSort';
-import { formatNumber, pick } from '../../utils/format';
+import { formatNumber, pick, pickLang } from '../../utils/format';
 import { ProvenanceNote } from './ProvenanceNote';
 import { placeImage } from '../../data/placeImages';
 
@@ -112,8 +112,8 @@ const Entry: React.FC<{ item: GuideItem; showCategory?: boolean }> = ({ item, sh
       {showCategory && category.toLocaleLowerCase() !== title.toLocaleLowerCase() && (
         <span className="text-[11px] font-semibold text-muted-foreground">{category}</span>
       )}
-      <h4 className="text-sm font-bold font-title text-foreground">{title}</h4>
-      <p className="text-sm font-body leading-relaxed text-muted-foreground">{pick(language, item.body_bn, item.body_en)}</p>
+      <h4 lang={pickLang(language, item.title_bn, item.title_en)} className="text-sm font-bold font-title text-foreground">{title}</h4>
+      <p lang={pickLang(language, item.body_bn, item.body_en)} className="text-sm font-body leading-relaxed text-muted-foreground">{pick(language, item.body_bn, item.body_en)}</p>
       <ProvenanceNote provenance={item.provenance} />
     </article>
   );
@@ -288,7 +288,7 @@ const Slide: React.FC<{ item: GuideItem }> = ({ item }) => {
       <span className="absolute top-2.5 left-2.5 rounded-md bg-black/45 px-2 py-0.5 text-[11px] font-semibold text-white">
         {t(...look.label)}
       </span>
-      <span className="absolute bottom-2.5 left-3 right-3 text-sm font-bold font-title leading-snug text-white line-clamp-2">{name}</span>
+      <span lang={pickLang(language, item.title_bn, item.title_en)} className="absolute bottom-2.5 left-3 right-3 text-sm font-bold font-title leading-snug text-white line-clamp-2">{name}</span>
     </li>
   );
 };

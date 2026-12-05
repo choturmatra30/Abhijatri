@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { destinationImage } from '../../data/destinationImages';
-import { formatNumber, pick } from '../../utils/format';
+import { formatNumber, pick, pickLang } from '../../utils/format';
 import { isPlainClick, openDestination } from '../../utils/pageMorph';
 import { buttonVariants } from '@/components/ui/button';
 import type { RatingSummary } from '../../types';
@@ -74,14 +74,14 @@ export const DestinationBanner: React.FC<{
         className={`relative flex flex-col gap-2 p-5 pb-16 sm:pb-5 sm:pr-0 sm:min-h-44 sm:max-w-[60%] ${image ? 'pt-36 sm:pt-5' : ''}`}
       >
         {/* Same size and text on both pages, so the card does not change while it glides (owner, 1 Dec 2026). */}
-        <Heading className="text-xl font-bold font-title text-foreground leading-tight">{name}</Heading>
+        <Heading lang={pickLang(language, d.name_bn, d.name_en)} className="text-xl font-bold font-title text-foreground leading-tight">{name}</Heading>
         {region && (
           <p className="flex items-start gap-1 text-xs text-muted-foreground">
             <MapPin size={13} className="shrink-0 mt-px text-primary" aria-hidden="true" />
-            {region}
+            <span lang={pickLang(language, d.region_bn, d.region_en)}>{region}</span>
           </p>
         )}
-        {summary && <p className="text-sm text-muted-foreground font-body leading-relaxed">{summary}</p>}
+        {summary && <p lang={pickLang(language, d.summary_bn, d.summary_en)} className="text-sm text-muted-foreground font-body leading-relaxed">{summary}</p>}
         <div className="mt-auto pt-1 flex flex-wrap items-center gap-x-4 gap-y-1">
           <CommunityRatingLine community={d.community_rating} />
           <GuestFeedbackLine guest={d.guest_feedback} />

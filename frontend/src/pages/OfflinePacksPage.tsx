@@ -13,7 +13,7 @@ import { readStorageStatus, type StorageStatus } from '../offline/storageStatus'
 import type { StoredPack } from '../offline/db';
 import { ErrorState, LoadingState } from '../components/common/StatusViews';
 import { FAILURE_TEXT, formatSize } from '../components/offline/packText';
-import { formatNumber, formatTimestamp, pick } from '../utils/format';
+import { formatNumber, formatTimestamp, pick, pickLang } from '../utils/format';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Dialog,
@@ -82,7 +82,7 @@ const PackRow: React.FC<{ stored: StoredPack }> = ({ stored }) => {
     <li className="tonal-card p-5 flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <Link to={`/destinations/${stored.destination_id}`} className="text-lg font-bold font-title text-foreground hover:text-primary [overflow-wrap:anywhere]">
+          <Link to={`/destinations/${stored.destination_id}`} lang={pickLang(language, pack.destination.name_bn, pack.destination.name_en)} className="text-lg font-bold font-title text-foreground hover:text-primary [overflow-wrap:anywhere]">
             {name}
           </Link>
           <p className="text-xs text-muted-foreground">
@@ -166,10 +166,10 @@ const SaveRow: React.FC<{ destination: DestinationSummary }> = ({ destination })
     <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <Link to={`/destinations/${destination.id}`} className="text-sm font-bold font-title text-foreground hover:text-primary [overflow-wrap:anywhere]">
+          <Link to={`/destinations/${destination.id}`} lang={pickLang(language, destination.name_bn, destination.name_en)} className="text-sm font-bold font-title text-foreground hover:text-primary [overflow-wrap:anywhere]">
             {pick(language, destination.name_bn, destination.name_en)}
           </Link>
-          <p className="text-xs text-muted-foreground">{pick(language, destination.region_bn, destination.region_en)}</p>
+          <p lang={pickLang(language, destination.region_bn, destination.region_en)} className="text-xs text-muted-foreground">{pick(language, destination.region_bn, destination.region_en)}</p>
         </div>
         {busy ? (
           <div role="status" aria-live="polite" className="flex items-center gap-2">

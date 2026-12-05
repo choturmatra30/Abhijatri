@@ -9,7 +9,7 @@ import { GuestFeedbackLine, PhotoCredits } from '../components/destination/CardB
 import { AdvisoriesPanel } from '../components/destination/AdvisoriesPanel';
 import { destinationImage } from '../data/destinationImages';
 import { buttonVariants } from '@/components/ui/button';
-import { formatNumber, pick } from '../utils/format';
+import { formatNumber, pick, pickLang } from '../utils/format';
 import type { DestinationSummary } from '../types';
 
 /**
@@ -119,11 +119,11 @@ const DestinationCard: React.FC<{ destination: DestinationSummary }> = ({ destin
 
   const title = (
     <div>
-      <h3 className="text-base font-bold font-title text-foreground leading-tight">{name}</h3>
+      <h3 lang={pickLang(language, d.name_bn, d.name_en)} className="text-base font-bold font-title text-foreground leading-tight">{name}</h3>
       {region && (
         <p className="mt-1.5 flex items-start gap-1 text-xs leading-snug text-muted-foreground">
           <MapPin size={12} className="shrink-0 mt-px text-primary" aria-hidden="true" />
-          {region}
+          <span lang={pickLang(language, d.region_bn, d.region_en)}>{region}</span>
         </p>
       )}
     </div>
