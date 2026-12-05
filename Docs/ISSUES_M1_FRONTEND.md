@@ -1,0 +1,376 @@
+# M1 Frontend UI Issues Tracker
+
+**Audit date:** 5 December 2026  
+**Branch:** `abd`  
+**Scope:** M1 public PWA (`frontend/src`) and Vercel deployment/CSP headers (`frontend/vercel.json`). Excludes post-M1 placeholder pages (`PlannerPage`, `SavedTripsPage`, `ToursPage`) and the dev-only diagnostic route (`HealthCheckPage`).  
+**Related docs:** `Docs/Frontend-Implemented.md`, `Docs/UI-Architecture.md`, `Docs/Design.md`, `Docs/Security.md`.
+
+---
+
+## Progress Summary
+
+| Severity | Open | Fixed | Total |
+|---|---:|---:|---:|
+| High (`M1-01`–`M1-24`) | 24 | 0 | 24 |
+| Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
+| Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
+| **Total** | **55** | **0** | **55** |
+
+**Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
+
+---
+
+## Master Tracking Checklist
+
+| Status | ID | Severity | Area | Summary | Primary Files | Commit / Notes |
+|---|---|---|---|---|---|---|
+| [ ] | M1-01 | High | Security / Headers | `Permissions-Policy: camera=()` blocks verification selfie camera | `frontend/vercel.json`, `frontend/src/pages/VerificationPage.tsx` | |
+| [ ] | M1-02 | High | Security / CSP | `style-src-elem 'self'` blocks Radix Dialog scroll-lock `<style>` injection | `frontend/vercel.json`, `frontend/src/components/ui/dialog.tsx` | |
+| [ ] | M1-03 | High | Verification | Verification submission omits Turnstile widget and `turnstileToken` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/api/account.ts` | |
+| [ ] | M1-04 | High | Verification | Verification renewal (`renewal_due`) flow is unreachable | `frontend/src/pages/VerificationPage.tsx` | |
+| [ ] | M1-05 | High | Verification | Wizard never hydrates saved draft data into form inputs | `frontend/src/pages/VerificationPage.tsx` | |
+| [ ] | M1-06 | High | Verification | Passport "Continue" enters forbidden `student` step & exposes non-required steps | `frontend/src/pages/VerificationPage.tsx` | |
+| [ ] | M1-07 | High | Verification | Emergency Contact step skipped by auto-advance, omitted on Review, and drops partial input | `frontend/src/pages/VerificationPage.tsx` | |
+| [ ] | M1-08 | High | Verification | Language toggle refetches & resets wizard step; polling never refreshes `SessionContext` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/context/LanguageContext.tsx` | |
+| [ ] | M1-09 | High | Auth / Session | `SessionContext` auth races (`signIn`, `refresh` vs `signOut`, expired-session `signOut`) | `frontend/src/context/SessionContext.tsx` | |
+| [ ] | M1-10 | High | Auth / Routing | `SignInPage` self-redirect / stuck `"Please wait…"` loop & lost return URL / `?next=` | `frontend/src/pages/SignInPage.tsx`, `frontend/src/components/common/SignInLink.tsx` | |
+| [ ] | M1-11 | High | Auth / Reset | `ResetPasswordPage` leaves stale member session in `SessionContext` | `frontend/src/pages/ResetPasswordPage.tsx` | |
+| [ ] | M1-12 | High | Offline / Destinations | `AdvisoriesPanel` bypasses offline packs via network-only `getDestination()` | `frontend/src/components/destination/AdvisoriesPanel.tsx` | |
+| [ ] | M1-13 | High | Bilingual / Mobile | Mobile landing (`/`) hides Language & Theme toggles off-screen (violates L1) | `frontend/src/components/layout/EntryLayout.tsx` | |
+| [ ] | M1-14 | High | Layout / Mobile | `NotificationBell` dropdown & flash toast clip off left edge on 360–390px viewports | `frontend/src/components/layout/NotificationBell.tsx`, `frontend/src/components/layout/Navbar.tsx` | |
+| [ ] | M1-15 | High | Layout / A11y | Closed mobile `Sidebar` stays keyboard-focusable off-screen, lacks Escape/focus, clips without scroll | `frontend/src/components/layout/Sidebar.tsx` | |
+| [ ] | M1-16 | High | Offline Packs | `OfflinePacksPage` `SaveDestinations` swallows loading/error/retry while empty state points below | `frontend/src/pages/OfflinePacksPage.tsx` | |
+| [ ] | M1-17 | High | Drafts | Rapid destination switching silently overwrites saved draft onto wrong destination | `frontend/src/hooks/useReviewDraft.ts` | |
+| [ ] | M1-18 | High | Drafts | `SavedDrafts` hides Export/warning for 1 draft, omits active draft from Export, "Clear all" deletes active draft | `frontend/src/pages/ReviewsPage.tsx`, `frontend/src/components/reviews/SavedDrafts.tsx` | |
+| [ ] | M1-19 | High | Reviews / Edit | Guest edit version-conflict "Reload" never clears conflict or closes non-editable form | `frontend/src/components/reviews/ReceiptStatusPanel.tsx`, `frontend/src/components/reviews/ReviewEditForm.tsx` | |
+| [ ] | M1-20 | High | Reviews / Media | `ReviewEditPage` leaks `newMedia`/notices across `:id`; `ReviewPhotos.addFiles` uses stale closure; edit Save drops pending media | `frontend/src/pages/ReviewEditPage.tsx`, `frontend/src/components/reviews/ReviewPhotos.tsx` | |
+| [ ] | M1-21 | High | Reviews / Feed | `ReviewFeedSection` leaks items/filters across destination changes & traps offline users | `frontend/src/components/reviews/ReviewFeedSection.tsx` | |
+| [ ] | M1-22 | High | Notifications | `NotificationsPage` races, unhandled `markAllRead`, Unread tab keeps read items, external links & bell out of sync, Email prefs spins on error | `frontend/src/pages/NotificationsPage.tsx` | |
+| [ ] | M1-23 | High | Bilingual / i18n | Raw English backend enum identifiers & strings rendered in Bangla UI | `AppealsPage.tsx`, `ReviewDetailPage.tsx`, `ReviewEditPage.tsx`, `MyReviewsPage.tsx`, `dialog.tsx` | |
+| [ ] | M1-24 | High | Accessibility | Broken `role="radiogroup"` keyboard nav on stars; `ReceiptStatusPanel` live-region spam | `frontend/src/components/reviews/CategoryRatings.tsx`, `frontend/src/components/reviews/ReceiptStatusPanel.tsx` | |
+| [ ] | M1-25 | Medium | Contrast | WCAG AA contrast failures across dark and light modes | `VerificationPage.tsx`, `NotificationBell.tsx`, `RatingSummary.tsx`, `ReviewFeedSection.tsx` | |
+| [ ] | M1-26 | Medium | Bilingual / Typography | Latin digits in Bangla mode & `.font-en` stripping Bangla font on dates/counters | 14 files across `components/`, `pages/` | |
+| [ ] | M1-27 | Medium | Bilingual / A11y | Fallback bilingual content via `pick()` lacks fallback `lang` attribute (L5) | `frontend/src/utils/format.ts` & callers | |
+| [ ] | M1-28 | Medium | Bilingual / Typography | Missing `lang` attribute on user review title/body (`ReviewDetailPage`, `MyReviewsPage`) | `frontend/src/pages/ReviewDetailPage.tsx`, `frontend/src/pages/MyReviewsPage.tsx` | |
+| [ ] | M1-29 | Medium | Reviews / i18n | Hardcoded review enum labels instead of server `/review-parameters` | `GuestReviewForm.tsx`, `ReviewEditForm.tsx`, `ReviewDetailPage.tsx` | |
+| [ ] | M1-30 | Medium | Layout / A11y | `Navbar` overflows horizontally at 420–455px for signed-in members & empty `role="status"` live region | `frontend/src/components/layout/Navbar.tsx` | |
+| [ ] | M1-31 | Medium | Destinations | `OverviewPage` hides Community Rating completely when destination has no local photo | `frontend/src/pages/OverviewPage.tsx` | |
+| [ ] | M1-32 | Medium | Destinations / Boot | `DestinationDetailPage` renders no `<h1>` on 404/error/offline-uncached views, stalling `BootCurtain` 2.5s | `frontend/src/pages/DestinationDetailPage.tsx`, `frontend/src/components/common/BootCurtain.tsx` | |
+| [ ] | M1-33 | Medium | Map / i18n | `DestinationMap` shows English Leaflet zoom controls in Bangla mode & never resets `failed` | `frontend/src/components/destination/DestinationMap.tsx` | |
+| [ ] | M1-34 | Medium | Offline Packs | `PackRow` lacks Cancel during update; `PackDownloadButton` retains stale `size` | `frontend/src/pages/OfflinePacksPage.tsx`, `frontend/src/components/offline/PackDownloadButton.tsx` | |
+| [ ] | M1-35 | Medium | Notifications | `NotificationBell` unhandled `markAllRead`, stale state on sign-out, no Escape, invalid `aria-label` on `<span>` | `frontend/src/components/layout/NotificationBell.tsx` | |
+| [ ] | M1-36 | Medium | Verification | Flash of red "Verify email first", English-only districts/institution summary, `CameraCapture` stream leak + sticky error | `frontend/src/pages/VerificationPage.tsx` | |
+| [ ] | M1-37 | Medium | Reports | `MyReportsPage` double-click duplicates rows, load-more error wipes list, no loading on retry/account switch | `frontend/src/pages/MyReportsPage.tsx` | |
+| [ ] | M1-38 | Medium | Reviews / Account | `MyReviewsPage` & `ReviewDetailPage` `loadMore` race, invalid Appeal links, refetch on BN/EN toggle, stale `:id` state | `frontend/src/pages/MyReviewsPage.tsx`, `frontend/src/pages/ReviewDetailPage.tsx` | |
+| [ ] | M1-39 | Medium | Drafts | Second draft for same destination (offline pending + existing member draft) permanently unopenable | `SavedDrafts.tsx`, `GuestReviewForm.tsx`, `useReviewDraft.ts` | |
+| [ ] | M1-40 | Medium | Reviews / Guest | Guest withdrawal does not refresh version on `REVIEW_VERSION_CONFLICT` | `frontend/src/components/reviews/ReceiptStatusPanel.tsx` | |
+| [ ] | M1-41 | Medium | Reviews / Forms | Turnstile `failed`/spent-token bugs & stale error/URL state on form reset/Cancel | `TurnstileWidget.tsx`, `GuestReviewForm.tsx`, `ReportReview.tsx`, `RemovalRequestForm.tsx` | |
+| [ ] | M1-42 | Medium | Error Handling | `accountErrorMessage` & verification field maps hide specific localized server errors | `AccountUi.tsx`, `AppealsPage.tsx`, `NotificationsPage.tsx`, `RegisterPage.tsx`, `VerificationPage.tsx` | |
+| [ ] | M1-43 | Medium | Appeals | `AppealsPage` code-point counter vs UTF-16 disabled check mismatch, refetches on BN/EN toggle, lacks loading/retry UI | `frontend/src/pages/AppealsPage.tsx` | |
+| [ ] | M1-44 | Medium | Auth / Email | `SignInPage`/`RegisterPage` resend lacks busy guard & keeps stale errors; `VerifyEmailPage` `started` ref & language bugs | `SignInPage.tsx`, `RegisterPage.tsx`, `VerifyEmailPage.tsx` | |
+| [ ] | M1-45 | Medium | Auth / A11y | `GuestEntryPage` `autoFocus` stolen by `EntryLayout` 450ms timer; error omits `role="alert"` | `frontend/src/pages/GuestEntryPage.tsx`, `frontend/src/components/layout/EntryLayout.tsx` | |
+| [ ] | M1-46 | Medium | Touch Targets | Interactive buttons/links below 44×44px minimum across destination CTAs, dialogs, reviews & account pages | Multiple files | |
+| [ ] | M1-47 | Medium | Accessibility | Silent error-focus no-ops, missing `aria-invalid`/`aria-describedby`, dangling hint ID, unlabeled `tablist`/`fieldset`, `<p aria-label>` | `ReviewEditForm.tsx`, `GuestReviewForm.tsx`, `ReceiptStatusPanel.tsx`, `ReportReview.tsx`, `ReviewPhotos.tsx`, `AccountUi.tsx`, `NotificationsPage.tsx`, `MyReviewsPage.tsx`, `VerificationPage.tsx` | |
+| [ ] | M1-48 | Low | Layout / Mobile | `EntryLayout` `#entry-hero` clips on short viewports / 200% zoom without scroll | `frontend/src/components/layout/EntryLayout.tsx` | |
+| [ ] | M1-49 | Low | Destinations / i18n | `DestinationBanner` unused `pb-16` on mobile detail page & reversed Bangla `sr-only` word order | `frontend/src/components/destination/DestinationBanner.tsx`, `frontend/src/pages/OverviewPage.tsx` | |
+| [ ] | M1-50 | Low | Layout / A11y | `Sidebar` primary `<nav>` lacks `aria-label` when multiple `<nav>` landmarks exist | `frontend/src/components/layout/Sidebar.tsx` | |
+| [ ] | M1-51 | Low | Terminology | `RatingSummary` Bangla term deviates from fixed term in `UI-Architecture.md` §1.1 | `frontend/src/components/destination/RatingSummary.tsx` | |
+| [ ] | M1-52 | Low | Bilingual / Copy | `RegisterPage` English confirmation omits anti-enumeration qualifier present in Bangla | `frontend/src/pages/RegisterPage.tsx` | |
+| [ ] | M1-53 | Low | Theme | `ThemeContext` rapid view-transition toggle race & unhandled `transition.finished` rejection | `frontend/src/context/ThemeContext.tsx` | |
+| [ ] | M1-54 | Low | Auth / Reset | `ResetPasswordPage` ignores GoTrue `WEAK` password error; `VerifyEmailPage` `XCircle` misses dark-mode color | `frontend/src/pages/ResetPasswordPage.tsx`, `frontend/src/pages/VerifyEmailPage.tsx` | |
+| [ ] | M1-55 | Low | Reviews / Polish | Upload progress `0/1` off-by-one; wrong photo index after video; no `onError` fallback for expired signed URLs | `ReviewEditPage.tsx`, `ReviewPhotos.tsx`, `ReviewMediaGallery.tsx` | |
+
+---
+
+## Section 1: High Severity (`M1-01` – `M1-24`)
+
+### `[ ]` M1-01 — `Permissions-Policy: camera=()` blocks Verification selfie camera in production
+- **Where:** `frontend/vercel.json:37`, `frontend/src/pages/VerificationPage.tsx:81-93`
+- **Detail:** `vercel.json` sends `Permissions-Policy: camera=(), microphone=(), payment=(), geolocation=()`, while `CameraCapture` calls `navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })` on the selfie step.
+- **Impact:** Production deploys reject camera access even for same-origin verification selfies (`camera=(self)` is needed).
+
+### `[ ]` M1-02 — `style-src-elem 'self'` blocks Radix Dialog's `react-remove-scroll` `<style>` injection
+- **Where:** `frontend/vercel.json:40`, `frontend/src/components/ui/dialog.tsx`
+- **Detail:** `@radix-ui/react-dialog` (`react-remove-scroll`) dynamically injects a `<style>` element into `<head>` via `document.createElement('style')` when dialogs open (`OfflinePacksPage`, `SavedDrafts`, `SignOutDraftsDialog`). `vercel.json` enforces `style-src-elem 'self'` without `'unsafe-inline'`.
+- **Impact:** Production CSP blocks the scroll-lock stylesheet injection and logs CSP errors when opening confirmation/export dialogs.
+
+### `[ ]` M1-03 — Verification submission always fails in production when Turnstile is enabled
+- **Where:** `frontend/src/pages/VerificationPage.tsx:465`, `frontend/src/api/account.ts:39-42` (`backend/app/verification/routes.py:187`)
+- **Detail:** `VerificationPage` never renders `<TurnstileWidget action="verification_submit" />` and never passes a `turnstileToken` argument to `submitVerification(current.id, declaration)`.
+- **Impact:** Whenever `TURNSTILE_ENABLED=true`, every verification submission fails with `403 CHALLENGE_FAILED`.
+
+### `[ ]` M1-04 — Verification renewal (`renewal_due`) flow is unreachable
+- **Where:** `frontend/src/pages/VerificationPage.tsx:249-254` vs `289` (`backend/app/verification/service.py:1072`)
+- **Detail:** The backend sets `verified_member: true` for both `active` and `renewal_due` states. Line 249 (`if (data?.verified_member && (!current || !OPEN.has(current.state)))`) returns early to *"You are a Verified Member"* before the renewal button on line 289 (`requestVerification(data?.verification?.state === 'renewal_due' ? 'renewal' : 'initial')`) can ever render.
+- **Impact:** Members in `renewal_due` cannot initiate verification renewal.
+
+### `[ ]` M1-05 — Verification wizard never hydrates saved draft data into form inputs
+- **Where:** `frontend/src/pages/VerificationPage.tsx:188-207`
+- **Detail:** State hooks (`personal`, `doc`, `student`, `emergency`, `ages`, `consents`) initialize to empty/default strings and `load()` calls `setData(mine)` without populating form inputs from `mine.case` or `mine.emergency_contact`.
+- **Impact:** Reloading or reopening a draft / `needs_clarification` case shows blank fields and resets selects to defaults (`doc_type: 'NID'`, `gender: 'FEMALE'`, `occupation: 'EMPLOYED'`). For a saved `PASSPORT` or `DRIVING_LICENCE`, the expiry field and Passport "Continue" button vanish while an invalid `DOC_BACK` picker appears (backend rejects with `NOT_NEEDED`).
+
+### `[ ]` M1-06 — Passport "Continue" enters forbidden `student` step & `visibleSteps` exposes non-required steps
+- **Where:** `frontend/src/pages/VerificationPage.tsx:293, 388, 417`
+- **Detail:** On Passport upload, line 388 runs `setStep(step + 1)` from index `3` (`document`) straight to index `4` (`student`), even when `'student'` is omitted from `visibleSteps` (for non-students or renewals). Similarly, line 417 advances `student` to `selfie` even for `student_update` cases (`required_steps: ['eligibility', 'student']`), and `visibleSteps` still renders non-required steps (`personal`, `phone`, `document`, `selfie`, `emergency`).
+- **Impact:** Submitting those unpermitted steps fails with `422 TRANSITION_NOT_ALLOWED`.
+
+### `[ ]` M1-07 — Emergency Contact step skipped by auto-advance, omitted from Review, and drops partial input
+- **Where:** `frontend/src/pages/VerificationPage.tsx:203-206, 439, 445-454`
+- **Detail:** `'emergency'` is never in `current.required_steps` (and `steps.emergency` starts `true`). Auto-advance (`STEPS.findIndex(... required_steps.includes(item.key) && !steps[item.key])`) jumps from Selfie straight to Review (`step 7`), and Review iterates only `current.required_steps` (making line 454 dead code). Additionally, line 439 (`emergency.name ? emergency : { skip: true }`) silently discards `relationship`/`phone` if `name` is empty.
+- **Impact:** Applicants never see Emergency Contact during normal flow or Review, and partial emergency info can be silently discarded.
+
+### `[ ]` M1-08 — Language toggle on `VerificationPage` refetches & resets wizard step; approval polling never refreshes `SessionContext`
+- **Where:** `frontend/src/pages/VerificationPage.tsx:200-225, 264`
+- **Detail:**
+  1. `useEffect` (line 216) depends on `t` from `useLanguage()`, which changes on every BN/EN toggle, triggering `load(true)` and jumping the user back to the first incomplete step (or Review).
+  2. `load()` never calls `refresh()` from `useSession()` when `mine.verified_member` flips `true`.
+- **Impact:** Toggling language interrupts editing; approved members stay unverified in `SessionContext` when navigating to `/tours` until a full reload or SSE reconnect.
+
+### `[ ]` M1-09 — `SessionContext` auth races (`signIn`, `refresh` vs `signOut`, expired-session `signOut`)
+- **Where:** `frontend/src/context/SessionContext.tsx:89-98, 110-140, 154-160, 178-188`
+- **Detail:**
+  1. `signIn()` sets `account` without setting `status` to `'ready'` (and a late-failing initial `getSession()` can overwrite `status` to `'unreachable'`).
+  2. `refresh()` has no generation counter, so an in-flight `refresh()` resolving after `signOut()` restores `account`.
+  3. During `signOut()`, `logoutRequest()` runs `GET /auth/csrf` while `account` is still set; an expired session or concurrent 401 dispatches `AUTH_REQUIRED_EVENT` (which also calls `setSessionExpired(true)` inside `setAccount` updater), flashing *"Your session has expired"* immediately after intentional sign-out.
+- **Impact:** Signed-in users can stay blocked on `AccountNeedsConnection`/`LoadingState`, signed-out users can be silently logged back in, or intentional logout triggers an error banner.
+
+### `[ ]` M1-10 — `SignInPage` self-redirect / stuck `"Please wait…"` loop & lost return URL / `?next=`
+- **Where:** `frontend/src/pages/SignInPage.tsx:24, 50-53, 72-84, 141-146`, `frontend/src/components/common/SignInLink.tsx:11`
+- **Detail:** `SessionExpiredBanner` (inside `EntryLayout` on `/login`, `/register`, `/guest`, `/forgot-password`) uses `<SignInLink>`, setting `state={{ from: pathname + search }}`. Clicking it on `/login` sets `target = '/login'`. After sign-in, `navigate('/login', { replace: true })` keeps `SignInPage` mounted with `leaving = true` / `busy = true`. Additionally, line 78 hardcodes `to="/overview"` instead of `target`, lines 141/144 (`/forgot-password`, `/register`) drop `location.state`, and `?next=` query parameter is not read.
+- **Impact:** Users become stuck on `"Please wait…"` after signing in or lose their post-login redirect target.
+
+### `[ ]` M1-11 — `ResetPasswordPage` leaves stale member session in `SessionContext`
+- **Where:** `frontend/src/pages/ResetPasswordPage.tsx:35-38, 65-80`
+- **Detail:** After `confirmPasswordReset()` revokes all server sessions and displays *"For safety every device was signed out. Sign in with your new password."*, `ResetPasswordPage` neither refreshes nor clears `SessionContext`.
+- **Impact:** Clicking *"Sign in"* hits `SignInPage`'s `session.kind === 'member'` guard and shows *"You are signed in as…"* instead of the login form.
+
+### `[ ]` M1-12 — `AdvisoriesPanel` bypasses offline packs via network-only `getDestination()`
+- **Where:** `frontend/src/components/destination/AdvisoriesPanel.tsx:4, 71-80`
+- **Detail:** Calls network-only `getDestination(id)` instead of `loadDestination(id)` (`offline/destinationSource.ts`).
+- **Impact:** On `OverviewPage`, clicking a downloaded destination's advisories while offline fails with a network error even when the offline pack exists locally, or can read SW cache without `from_expired_pack` marking.
+
+### `[ ]` M1-13 — Mobile front page (`/`) hides Language & Theme toggles off-screen (violates L1)
+- **Where:** `frontend/src/components/layout/EntryLayout.tsx:260-328, 347`
+- **Detail:** On viewports `< 1024px`, `#entry-hero` renders on screen while `#entry-choice` (which contains `<PreferenceToggles />`) starts translated off-screen and `inert`.
+- **Impact:** Mobile visitors landing on `/` only see Bangla UI and a Bangla-only pill toggle with no one-tap switch to English (`UI-Architecture.md` L1).
+
+### `[ ]` M1-14 — `NotificationBell` dropdown & flash toast clip ~130–160px off the left edge on mobile (360–390px)
+- **Where:** `frontend/src/components/layout/NotificationBell.tsx:102, 109`, `frontend/src/components/layout/Navbar.tsx:87-89`
+- **Detail:** `<NotificationBell />` sits ~200px left of the viewport's right edge (left of `PreferenceToggles` + `UserMenu`), yet its `w-80` dropdown and `w-72` flash toast use `absolute right-0`.
+- **Impact:** Roughly half of the notification header, unread dots, text, and links clip off-screen on mobile phones.
+
+### `[ ]` M1-15 — Closed mobile `Sidebar` stays keyboard-focusable off-screen, lacks Escape/focus handling, and clips vertically
+- **Where:** `frontend/src/components/layout/Sidebar.tsx:98-102`
+- **Detail:** Uses `-translate-x-full` without `inert` / `aria-hidden` / `invisible` when closed on `< 1024px`, has no `Escape` key or focus management when opened, and `<aside className="fixed top-0 bottom-0 ...">` lacks `overflow-y-auto`.
+- **Impact:** Keyboard users Tab through ~11 hidden links before reaching the page; expanding Reviews or viewing at short heights / 200% zoom clips sign-out and legal links off-screen.
+
+### `[ ]` M1-16 — `OfflinePacksPage` `SaveDestinations` swallows loading/error states while empty state points "below"
+- **Where:** `frontend/src/pages/OfflinePacksPage.tsx:202-222, 251-261`
+- **Detail:** `SaveDestinations` ignores `loading`, `error`, and `reload` from `useDestinationCatalog()`, returning `null` whenever `data` is missing, while the empty state instructs *"Choose a destination below and press 'Save'"*.
+- **Impact:** During slow loads or API failures, users see a prompt pointing below to nothing with no spinner, error message, or retry button.
+
+### `[ ]` M1-17 — Rapid destination switching silently overwrites a saved draft onto the wrong destination
+- **Where:** `frontend/src/hooks/useReviewDraft.ts:163-177, 215-228`
+- **Detail:** Switching `X → Y → Z` quickly causes the `Y` render to schedule `pending.current = { destinationId: 'Y', fields: <X>, identity: id-X }`. The cleanup cancels the timeout without clearing `timer.current`/`pending.current`, so the `Z` load effect flushes `pending.current` to IndexedDB, overwriting draft `id-X` with `destination_id = 'Y'`.
+- **Impact:** Silent draft corruption/reassignment across destinations.
+
+### `[ ]` M1-18 — `SavedDrafts` hides Export/warning for 1 draft, omits active draft from Export, and "Clear all" deletes active draft
+- **Where:** `frontend/src/pages/ReviewsPage.tsx:78-104`, `frontend/src/components/reviews/SavedDrafts.tsx:76-94, 220-233`
+- **Detail:** `ReviewsPage` filters `activeDraftId` out into `otherDrafts` before passing to `SavedDrafts`. With 1 draft open, `SavedDrafts` returns `null` (hiding Export and the `persistence === 'refused'` warning). With ≥2 drafts, Export omits the active draft, while "Clear all" asks `"Delete all N drafts?"` (counting `otherDrafts`) and calls `clearUnsentDrafts(viewer)` which wipes all `N + 1` including the active draft in the form.
+- **Impact:** Accidental loss of active draft work and inaccessible backup export.
+
+### `[ ]` M1-19 — Guest edit version-conflict "Reload" never clears conflict banner or closes non-editable form
+- **Where:** `frontend/src/components/reviews/ReceiptStatusPanel.tsx:24, 215-223`, `frontend/src/components/reviews/ReviewEditForm.tsx:58-64`
+- **Detail:** `ReceiptStatusPanel` passes module-level constant `original={BLANK}` to `ReviewEditForm`. After clicking Reload on `REVIEW_VERSION_CONFLICT`, `refreshStatus()` does not change `original` reference, so `ReviewEditForm`'s `useEffect([original])` never resets `conflict` or hides the Reload prompt. Line 215 also omits `canEdit(status.status)`, leaving the form open if the review became non-editable.
+- **Impact:** Guests cannot recover from version conflicts inside the edit form.
+
+### `[ ]` M1-20 — `ReviewEditPage` leaks `newMedia`/notices across `:id` changes; `ReviewPhotos.addFiles` uses stale closure; Save drops un-uploaded media
+- **Where:** `frontend/src/pages/ReviewEditPage.tsx:27-67, 213`, `frontend/src/components/reviews/ReviewPhotos.tsx:113-139`
+- **Detail:**
+  1. Navigating `/account/reviews/A/edit` → `/account/reviews/B/edit` keeps `newMedia`, `mediaNotice`, and `mediaValidationError` (and doesn't revoke preview URLs), risking uploading Review A's photos onto Review B. `load()` also lacks cancellation.
+  2. `ReviewPhotos.addFiles` spreads `[...photos, ...added]` after `await pixelCount` / `await videoSeconds` instead of `latest.current`, overwriting concurrent removals/alt-text/checkbox edits made during async checks.
+  3. `<ReviewPhotos>` stays mutable during `uploadingMedia`, and clicking form Save navigates away even if `newMedia.length > 0` is still un-uploaded.
+- **Impact:** Wrong photos can attach to the wrong review or silently resurrect/get lost.
+
+### `[ ]` M1-21 — `ReviewFeedSection` leaks items/filters across destination changes and traps users offline
+- **Where:** `frontend/src/components/reviews/ReviewFeedSection.tsx:42-100, 134`
+- **Detail:** `loadMore()` lacks abort/destination guard (appending previous destination's reviews + cursor if switched mid-request). `filters` and `moreError` persist across destination switches. Offline (`snapshot` truthy), line 134 hides the filter `<form>` while line 100 still applies previously selected filters.
+- **Impact:** Cross-destination review pollution and an inescapable *"No loaded review matches these filters"* state offline.
+
+### `[ ]` M1-22 — `NotificationsPage` races, unhandled `markAllRead`, Unread tab keeps read items, external links & Email prefs bugs
+- **Where:** `frontend/src/pages/NotificationsPage.tsx:43-64, 96-108, 138-147, 194-203, 234-236`
+- **Detail:**
+  1. Switching tabs (`All`/`Unread`/`Archived`) or clicking Load more has no cancellation/version guard.
+  2. `markAllRead` has no `.catch()`, no busy guard, and doesn't remove newly read items from the `Unread` tab (same for single-item Mark read).
+  3. External staff links (`target.external`) lack `onClick` to mark read; reading here never updates header `NotificationBell`.
+  4. Initial `getNotificationPreferences()` catches and ignores errors, leaving `prefs === null` and spinning `<LoadingState />` forever.
+- **Impact:** Wrong-tab overwrites, unhandled rejections, broken Unread tab & stuck spinner.
+
+### `[ ]` M1-23 — Raw English backend enum identifiers & strings rendered in Bangla UI
+- **Where:** `frontend/src/pages/AppealsPage.tsx:80`, `frontend/src/pages/ReviewDetailPage.tsx:165, 174`, `frontend/src/pages/ReviewEditPage.tsx:208`, `frontend/src/pages/MyReviewsPage.tsx:219`, `frontend/src/components/ui/dialog.tsx:76`
+- **Detail:**
+  - `AppealsPage`: raw `{decision.label}` (`"review rejected"`, `"enforcement taken_down"`).
+  - `ReviewDetailPage` & `ReviewEditPage`: raw `{m.state}` (`"awaiting_upload"`, `"pending"`, `"approved"`) and `{rev.status}` (`"SUPERSEDED"`).
+  - `MyReviewsPage`: hardcoded English `request_id: {error.requestId}`.
+  - `DialogContent` (`dialog.tsx:76`): hardcoded English `<span className="sr-only">Close</span>`.
+- **Impact:** Untranslated machine strings exposed directly in Bangla (and end-user) UI and screen readers.
+
+### `[ ]` M1-24 — Broken `role="radiogroup"` keyboard navigation & `ReceiptStatusPanel` live-region spam
+- **Where:** `frontend/src/components/reviews/CategoryRatings.tsx:74-99`, `frontend/src/components/reviews/ReceiptStatusPanel.tsx:183`
+- **Detail:**
+  1. `CategoryRatings` uses `<div role="radiogroup">` + 5 `role="radio"` buttons per category with no arrow-key `onKeyDown` handler and no roving `tabIndex` (35 Tab stops across 7 categories).
+  2. `ReceiptStatusPanel` wraps the entire interactive status, `ReviewEditForm`, and appeal `<textarea>`/`#appeal-count` inside `<div role="status">`, causing screen readers to announce the entire block on every keystroke.
+- **Impact:** Major keyboard and screen-reader usability barriers.
+
+---
+
+## Section 2: Medium Severity (`M1-25` – `M1-47`)
+
+### `[ ]` M1-25 — WCAG AA contrast failures across dark and light modes
+- **Where:** `VerificationPage.tsx:299`, `NotificationBell.tsx:95, 137`, `RatingSummary.tsx:49, 67, 82, 90`, `ReviewFeedSection.tsx:201`
+- **Detail:**
+  - `VerificationPage` active step pill: `bg-forest-primary text-white` in dark mode (`#fff` on `#6faf4f`) = **2.65:1**.
+  - `NotificationBell` badge: `bg-error-alert text-white` in dark mode = **2.89:1**; light timestamp `text-on-surface-variant/70` = **3.32:1**.
+  - `RatingSummary` 11px counts (`opacity-75` over `bg-muted`): **2.91–4.05:1**.
+  - `ReviewFeedSection` unfilled stars: `dark:text-dark-surface-2` (`#262626`) on `.tonal-card` (`#191919`) = **1.16:1** (effectively invisible).
+
+### `[ ]` M1-26 — Latin digits in Bangla mode & `.font-en` stripping `Hind Siliguri` from Bangla text/dates
+- **Where:** `NotificationBell.tsx:90, 96`; `NotificationsPage.tsx:127`; `RemovalRequestForm.tsx:37`; `GuestReviewForm.tsx:213, 222, 227, 509-512, 644`; `ReviewEditForm.tsx:112, 114, 195-197`; `ReceiptPanel.tsx:122`; `ReceiptStatusPanel.tsx:229, 232-235`; `ReviewPhotos.tsx:159, 213, 246`; `ReviewMediaGallery.tsx:7-11, 32, 44, 86`; `ReviewEditPage.tsx:65, 131, 138, 230`; `ReviewDetailPage.tsx:125, 145, 155, 174`; `MyReviewsPage.tsx:110, 244, 251`; `StatusViews.tsx:118-120`
+- **Detail:** Raw numbers interpolated in Bangla templates (`${unread}`, `${noteMin}`, `${index + 1}`, `m:ss`, `{rating}/5`) render Latin `0-9` instead of `formatNumber(..., language)`, and wrapping Bangla text/formatted dates in `.font-en` strips `Hind Siliguri` in favor of `'Inter', system-ui !important`.
+
+### `[ ]` M1-27 — Fallback bilingual content via `pick()` lacks fallback `lang` attribute (violates L5)
+- **Where:** `frontend/src/utils/format.ts:9-11` and callers (`AdvisoryCard.tsx`, `DestinationBanner.tsx`, `PlacesCard.tsx`, `DestinationDetailPage.tsx`, `OverviewPage.tsx`, `OfflinePacksPage.tsx`, `PackNotices.tsx`)
+- **Detail:** `pick()` returns only `string`, so callers cannot tag fallback text (e.g., English fallback shown in Bangla mode) with its own `lang` attribute for screen readers and CSS `:lang(...)` rules.
+
+### `[ ]` M1-28 — Missing `lang` attribute on user review title & body
+- **Where:** `frontend/src/pages/ReviewDetailPage.tsx:121, 146`, `frontend/src/pages/MyReviewsPage.tsx:250`
+- **Detail:** Unlike `ReviewFeedSection.tsx:219-220`, neither page tags review titles/bodies from `review.language`. In English UI (`<html lang="en">`), a Bangla review `<h1>` gets `letter-spacing: -0.015em`, distorting conjuncts/matras.
+
+### `[ ]` M1-29 — Hardcoded review enum labels instead of server `/review-parameters`
+- **Where:** `frontend/src/components/reviews/GuestReviewForm.tsx:78, 427-462`, `frontend/src/components/reviews/ReviewEditForm.tsx:41, 210-222`, `frontend/src/pages/ReviewDetailPage.tsx:10, 148-155`
+- **Detail:** Forms fetch `getReviewParameters()` (and cache it) yet ignore its `traveller_types`, `comfort_tiers`, and `languages`, rendering hardcoded maps from `reviewLabels.ts`. `ReviewDetailPage` ignores `/review-parameters` completely.
+
+### `[ ]` M1-30 — `Navbar` horizontal overflow at `420–455px` for signed-in members & empty `role="status"` live region
+- **Where:** `frontend/src/components/layout/Navbar.tsx:50-89`
+- **Detail:** At `min-[420px]`, `অভিযাত্রী` appears alongside the `shrink-0` right bar (`status` + `NotificationBell` + `PreferenceToggles` + `UserMenu` ≈ 423px total inside 388px inner width). Also `role="status"` uses `aria-label` while marking inner text `aria-hidden="true"`, preventing reliable live-region announcements.
+
+### `[ ]` M1-31 — `OverviewPage` hides Community Rating when a destination has no local photo
+- **Where:** `frontend/src/pages/OverviewPage.tsx:134-160`
+- **Detail:** The `score !== null` badge renders only inside the `image ? (...)` branch. Destinations without a static photo in `data/destinationImages.ts` silently drop their Community Rating badge.
+
+### `[ ]` M1-32 — `DestinationDetailPage` renders no `<h1>` on 404 / error / offline-uncached loads, stalling `BootCurtain`
+- **Where:** `frontend/src/pages/DestinationDetailPage.tsx:96-129`, `frontend/src/components/common/BootCurtain.tsx:28-32`
+- **Detail:** When `banner` is `null` (invalid ID, 404, or offline-uncached destination), `EmptyState`/`ErrorState` render without an `<h1>`, breaking landmark hierarchy and keeping `BootCurtain` up until the 2.5s `MAX_WAIT_MS` timeout.
+
+### `[ ]` M1-33 — `DestinationMap` shows English Leaflet zoom controls in Bangla mode & never resets `failed`
+- **Where:** `frontend/src/components/destination/DestinationMap.tsx:35-55, 81, 91`
+- **Detail:** `zoomControl: true` uses Leaflet's English `"Zoom in"` / `"Zoom out"` titles/labels, and `failed` state is never cleared (`setFailed(false)`) when `useEffect` re-runs after an error.
+
+### `[ ]` M1-34 — `OfflinePacksPage` `PackRow` lacks Cancel during update; `PackDownloadButton` keeps stale `size`
+- **Where:** `frontend/src/pages/OfflinePacksPage.tsx:70, 102-111`, `frontend/src/components/offline/PackDownloadButton.tsx:25-35`
+- **Detail:** Updating an existing pack disables `Update`/`Delete` with no `Cancel` button (unlike `SaveRow`). `PackDownloadButton` never resets `size` to `null` when `destinationId` changes.
+
+### `[ ]` M1-35 — `NotificationBell` unhandled `markAllRead`, stale state on sign-out, missing Escape, invalid `aria-label` on `<span>`
+- **Where:** `frontend/src/components/layout/NotificationBell.tsx:21-70, 113-133`
+- **Detail:** Clicking "Mark all read" offline throws an unhandled rejection; signing out never clears `items`/`unread`/`open`/`offline`/`flash`; panel lacks `Escape` dismissal; unread dot puts `aria-label` on an unroled `<span>` instead of `sr-only`.
+
+### `[ ]` M1-36 — `VerificationPage` loading flash, English-only districts/institution review, and `CameraCapture` stream leak / sticky error
+- **Where:** `frontend/src/pages/VerificationPage.tsx:73-93, 245-290, 338, 449, 452`
+- **Detail:**
+  1. Before `getMyVerification()` resolves (`data === null`), line 284 flashes red *"Verify your email first."* with a disabled Start button.
+  2. All 64 districts and `student.institution_name` on Review render English-only in Bangla mode.
+  3. `CameraCapture` leaks a `MediaStream` if unmounted or double-clicked while `getUserMedia()` is pending, and never clears prior `error` on retry.
+
+### `[ ]` M1-37 — `MyReportsPage` double-click duplicates rows, load-more error wipes list, missing loading state on retry
+- **Where:** `frontend/src/pages/MyReportsPage.tsx:26-42, 58-59, 83-87`
+- **Detail:** "Show more" has no `loadingMore` disabled state (double-click duplicates `cursor` page), failed load-more replaces the entire list with `<ErrorState />`, and retry/account switch never sets `loading` or clears prior items.
+
+### `[ ]` M1-38 — `MyReviewsPage` & `ReviewDetailPage` `loadMore` race, invalid Appeal links, refetch on BN/EN toggle, stale `:id` state
+- **Where:** `frontend/src/pages/MyReviewsPage.tsx:78-117, 266`, `frontend/src/pages/ReviewDetailPage.tsx:35-61, 139`
+- **Detail:** `MyReviewsPage.loadMore` lacks cancellation across filter/auth changes and never resets `moreError`. Both pages show Appeal links unconditionally without `canAppealRejection(...)`. `ReviewDetailPage` depends on `language` (refetching + flashing `<LoadingState />` on toggle), lacks cancellation, and keeps `confirming`/`message`/`destinationName` across `:id` changes.
+
+### `[ ]` M1-39 — Second draft for same destination (offline pending + existing member draft) permanently unopenable
+- **Where:** `frontend/src/components/reviews/SavedDrafts.tsx:153`, `frontend/src/components/reviews/GuestReviewForm.tsx:158-162`, `frontend/src/hooks/useReviewDraft.ts:163-166`
+- **Detail:** `SavedDrafts.onOpen` passes `destination_id` instead of `client_draft_id`, and `useReviewDraft` loads only `findDraft(destinationId, viewer)` (newest only), leaving older drafts for the same destination unopenable.
+
+### `[ ]` M1-40 — Guest withdrawal does not refresh version on `REVIEW_VERSION_CONFLICT`
+- **Where:** `frontend/src/components/reviews/ReceiptStatusPanel.tsx:80-95`
+- **Detail:** Unlike `ReviewDetailPage` and `MyReviewsPage`, `ReceiptStatusPanel.withdraw` catches conflicts without re-fetching `getReceiptStatus`, leaving `status.version` permanently stale.
+
+### `[ ]` M1-41 — Turnstile & form reset bugs (`TurnstileWidget`, `GuestReviewForm`, `ReportReview`, `RemovalRequestForm`)
+- **Where:** `TurnstileWidget.tsx:43-67`, `GuestReviewForm.tsx:85-87, 164-171, 327-332, 552`, `ReportReview.tsx:159`, `RemovalRequestForm.tsx:102-105, 144`
+- **Detail:** `TurnstileWidget` doesn't reset `failed` when `action`/`language` changes, ignores `cancelled` in `.catch`, and doesn't clear token on unmount. `GuestReviewForm` bumps `turnstileKey` without clearing `turnstileToken` (kept if browser goes offline and widget unmounts), `clearForm()` leaks `previewUrl`s and keeps `fieldErrors`/`formError`, and `initialDestinationId` (`?destination=...`) updates are ignored while mounted. Cancel buttons in `ReportReview` and `RemovalRequestForm` keep stale error state.
+
+### `[ ]` M1-42 — `accountErrorMessage` & verification field maps hide specific localized server errors
+- **Where:** `AccountUi.tsx:45-73`, `AppealsPage.tsx:33, 49`, `NotificationsPage.tsx:90, 106, 119`, `RegisterPage.tsx:51-61`, `VerificationPage.tsx:127-155`
+- **Detail:** Fallback `default:` discards specific backend messages (`DUPLICATE_APPEAL`, `APPEAL_WINDOW_CLOSED`, invalid `digest_timezone` 422s). `RegisterPage` sets inline `VALIDATION_FAILED` field errors and still falls through to a red top banner. `VerificationPage` `FIELD_NAMES`/`FIELD_PROBLEMS` omit `emergency_name`, `emergency_relationship`, `current_area`, `institution_id`, `TOO_LONG`, and image codes (`TYPE`, `BROKEN`, `TOO_MANY_PIXELS`).
+
+### `[ ]` M1-43 — `AppealsPage` code-point counter vs UTF-16 button disable mismatch, BN/EN refetch, missing loading/retry
+- **Where:** `frontend/src/pages/AppealsPage.tsx:29-39, 96, 107`
+- **Detail:** Live counter uses `[...text].length` (code points) while button `disabled` checks UTF-16 `.length < 10`. Also `load` depends on `[t]` (unnecessary refetch on toggle) and shows neither `<LoadingState />` while `data === null` nor a retry button on load failure.
+
+### `[ ]` M1-44 — `SignInPage`/`RegisterPage` resend-verification lacks busy guard & keeps stale errors; `VerifyEmailPage` `started` ref & language bugs
+- **Where:** `SignInPage.tsx:62-70, 95-105`, `RegisterPage.tsx:69-78, 109-114`, `VerifyEmailPage.tsx:19-29`, `api/auth.ts:83, 109-110`
+- **Detail:** Resend buttons allow double-submit and leave previous red `formError` visible alongside green resend confirmation (`SignInPage.resend` also sends unvalidated `email`). `VerifyEmailPage` uses a boolean `started` ref (ignoring new `token_hash` values), freezes error messages in mount-time language, and lacks timeout / `<SlowNetworkHint />` on POST verification/reset requests.
+
+### `[ ]` M1-45 — `GuestEntryPage` `autoFocus` stolen by `EntryLayout` 450ms focus timer; `#guest-name-error` omits `role="alert"`
+- **Where:** `frontend/src/pages/GuestEntryPage.tsx:141, 147-151`, `frontend/src/components/layout/EntryLayout.tsx:199-203`
+- **Detail:** `EntryLayout`'s 450ms timer shifts focus to `formPanel` right after `#guest-name` takes `autoFocus`, interrupting typing; `#guest-name-error` has no `role="alert"`.
+
+### `[ ]` M1-46 — Touch targets `< 44px` across primary destination CTAs, dialogs, reviews & account controls
+- **Where:** `DestinationBanner.tsx:109` (`min-h-9`), `OverviewPage.tsx:163` (`min-h-9`), `dialog.tsx:73` (16×16px close `×`), `StatusBanners.tsx:73, 80` (`min-h-[40px]`), `Sidebar.tsx:245-253` (~16px legal links), `NotificationBell.tsx:115` (~16px button), `ReportReview.tsx:99-159` (36–40px), `ReviewPhotos.tsx:219-247` (16–40px), `SavedDrafts.tsx:150-223` (`size="sm"` 40px), `GuestReviewForm.tsx:608` (40px), `NotificationsPage.tsx:139-218` (~16px), `AppealsPage.tsx:129` (~16px), `VerificationPage.tsx:468` (no `min-h-11`), `SignInPage.tsx:99, 141-146`, `ForgotPasswordPage.tsx:82`, `RegisterPage.tsx:112`
+- **Detail:** Interactive buttons, checkboxes, and links measure 16–40px vertically/horizontally, below the 44×44px target standard (`Design.md` §5.1).
+
+### `[ ]` M1-47 — Form/ARIA accessibility gaps across review & account screens
+- **Where:** `ReviewEditForm.tsx:66-71`; `GuestReviewForm.tsx:195-205, 553`; `ReceiptStatusPanel.tsx:148-163`; `ReportReview.tsx:137-147`; `ReviewPhotos.tsx:215-237`; `VerificationPage.tsx:57-64`; `AccountUi.tsx:84, 91`; `NotificationsPage.tsx:152-166, 186, 238-257`; `MyReviewsPage.tsx:251`; `ReviewDetailPage.tsx:145`
+- **Detail:**
+  - `ReviewEditForm` calls `.focus()` on non-focusable `<div role="radiogroup">`; `GuestReviewForm` calls `.focus()` on non-focusable Turnstile wrapper `<div>` before falling back.
+  - Missing `aria-invalid`/`aria-describedby`/`aria-required` on `ReceiptStatusPanel` lookup inputs, `ReportReview` contact input, `ReviewPhotos` alt/ownership fields, and `VerificationPage` `LabeledField`.
+  - `AccountUi` `Field` references `${id}-hint` in `aria-describedby` even when `error` suppresses rendering the hint element.
+  - `NotificationsPage` `role="tablist"` lacks `aria-label` (tabs lack `type="button"`/`aria-controls`/`role="tabpanel"`), `<fieldset>` lacks `<legend>`, unread dot uses `aria-label` on generic `<span>`.
+  - `MyReviewsPage:251` puts `aria-label` on `<p>` (masking timestamp); `ReviewDetailPage:145` lacks `role="img"` / `aria-hidden="true"` on stars.
+
+---
+
+## Section 3: Low Severity (`M1-48` – `M1-55`)
+
+### `[ ]` M1-48 — `EntryLayout` `#entry-hero` clips on short viewports / 200% zoom without vertical scrolling
+- **Where:** `frontend/src/components/layout/EntryLayout.tsx:249, 264, 289`
+- **Detail:** `#entry-hero` uses `overflow-hidden` inside `h-dvh` (unlike `#entry-choice` and `#entry-form` which use `overflow-y-auto`), clipping content on short landscape screens or 200% zoom.
+
+### `[ ]` M1-49 — `DestinationBanner` unused `pb-16` on mobile detail page & reversed Bangla `sr-only` word order
+- **Where:** `frontend/src/components/destination/DestinationBanner.tsx:74, 111-112`, `frontend/src/pages/OverviewPage.tsx:164-165`
+- **Detail:** `pb-16` reserves 64px even when `listed` is undefined on `DestinationDetailPage`; concatenating `<span className="sr-only"> {name}</span>` after the verb produces `"দেখুন কক্সবাজার"` instead of Bangla SOV order (L9).
+
+### `[ ]` M1-50 — `Sidebar` primary `<nav>` lacks `aria-label` when multiple `<nav>` landmarks exist
+- **Where:** `frontend/src/components/layout/Sidebar.tsx:120, 244`
+- **Detail:** Secondary legal `<nav>` has `aria-label`, but primary `<nav>` does not.
+
+### `[ ]` M1-51 — `RatingSummary` Bangla term deviates from fixed product term in `UI-Architecture.md` §1.1
+- **Where:** `frontend/src/components/destination/RatingSummary.tsx:65`
+- **Detail:** Uses `'সম্পাদকীয় গন্তব্য নির্বাচন'` instead of `'সম্পাদকীয় সীডেড নির্বাচন'`.
+
+### `[ ]` M1-52 — `RegisterPage` English confirmation omits anti-enumeration qualifier present in Bangla
+- **Where:** `frontend/src/pages/RegisterPage.tsx:104-107`
+- **Detail:** Bangla includes `"(যদি এটি নতুন হয়)"` ("if it is new"), whereas English unconditionally states *"We sent a verification link to …"*.
+
+### `[ ]` M1-53 — `ThemeContext` rapid view-transition toggle race & unhandled `transition.finished` rejection
+- **Where:** `frontend/src/context/ThemeContext.tsx:51-56`
+- **Detail:** Toggling twice within 650ms lets the first skipped transition's `.finally()` strip `theme-reveal` mid-animation and can trigger an unhandled promise rejection.
+
+### `[ ]` M1-54 — `ResetPasswordPage` ignores GoTrue `WEAK` password error; `VerifyEmailPage` `XCircle` misses dark-mode color
+- **Where:** `frontend/src/pages/ResetPasswordPage.tsx:38-60`, `frontend/src/pages/VerifyEmailPage.tsx:52`
+- **Detail:** `ResetPasswordPage` leaves a spent recovery form open after `code: 'WEAK'` instead of showing `linkDead`; `VerifyEmailPage` `<XCircle>` uses `text-red-600` without `dark:text-red-400`.
+
+### `[ ]` M1-55 — Review media polish: `ReviewEditPage` progress off-by-one, `ReviewPhotos` mixed video/photo numbering, `ReviewMediaGallery` expired URL handling
+- **Where:** `frontend/src/pages/ReviewEditPage.tsx:89-90, 230`, `frontend/src/components/reviews/ReviewPhotos.tsx:203, 213, 246`, `frontend/src/components/reviews/ReviewMediaGallery.tsx:57-82`
+- **Detail:** Edit media upload displays `0/1` instead of `1/1`; attaching a video before a photo labels the first photo `"photo 2"`; `ReviewMediaGallery` lacks `onError` recovery hint when ~1h signed URLs expire.
+
+---
+
+## Section 4: Verified Clean Areas
+
+- **`localStorage` safety:** `safeStorage.ts`, `api/guests.ts`, `api/reviews.ts`, `offline/guestScope.ts`, and `public/boot.js` wrap `localStorage` access in `try/catch` (privacy-mode safe).
+- **Initial `Accept-Language` sync:** `public/boot.js` sets `<html lang>` synchronously before modules run, and `LanguageProvider` sets it inside its `useState` initializer prior to child effects.
+- **Leaflet & React inline style CSP compatibility:** External Leaflet CSS loads under `style-src-elem 'self'` and inline style attributes load under `style-src-attr 'unsafe-inline'`.
+- **Auth validation & verification label maps:** `utils/authValidation.ts` and `utils/verificationLabels.ts` match backend rules and have unit test coverage.
