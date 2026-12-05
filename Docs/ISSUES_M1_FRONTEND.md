@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 8 | 16 | 24 |
+| High (`M1-01`–`M1-24`) | 7 | 17 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **39** | **16** | **55** |
+| **Total** | **38** | **17** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -40,7 +40,7 @@
 | [x] | M1-14 | High | Layout / Mobile | `NotificationBell` dropdown & flash toast clip off left edge on 360–390px viewports | `frontend/src/components/layout/NotificationBell.tsx`, `frontend/src/components/layout/Navbar.tsx` | Pinned to the screen below sm |
 | [x] | M1-15 | High | Layout / A11y | Closed mobile `Sidebar` stays keyboard-focusable off-screen, lacks Escape/focus, clips without scroll | `frontend/src/components/layout/Sidebar.tsx` | Inert when closed; Escape, focus, scroll |
 | [x] | M1-16 | High | Offline Packs | `OfflinePacksPage` `SaveDestinations` swallows loading/error/retry while empty state points below | `frontend/src/pages/OfflinePacksPage.tsx` | Loading, error and Try again shown |
-| [ ] | M1-17 | High | Drafts | Rapid destination switching silently overwrites saved draft onto wrong destination | `frontend/src/hooks/useReviewDraft.ts` | |
+| [x] | M1-17 | High | Drafts | Rapid destination switching silently overwrites saved draft onto wrong destination | `frontend/src/hooks/useReviewDraft.ts` | Autosave waits for the draft lookup |
 | [ ] | M1-18 | High | Drafts | `SavedDrafts` hides Export/warning for 1 draft, omits active draft from Export, "Clear all" deletes active draft | `frontend/src/pages/ReviewsPage.tsx`, `frontend/src/components/reviews/SavedDrafts.tsx` | |
 | [ ] | M1-19 | High | Reviews / Edit | Guest edit version-conflict "Reload" never clears conflict or closes non-editable form | `frontend/src/components/reviews/ReceiptStatusPanel.tsx`, `frontend/src/components/reviews/ReviewEditForm.tsx` | |
 | [ ] | M1-20 | High | Reviews / Media | `ReviewEditPage` leaks `newMedia`/notices across `:id`; `ReviewPhotos.addFiles` uses stale closure; edit Save drops pending media | `frontend/src/pages/ReviewEditPage.tsx`, `frontend/src/components/reviews/ReviewPhotos.tsx` | |
@@ -185,10 +185,11 @@
 - **Impact:** During slow loads or API failures, users see a prompt pointing below to nothing with no spinner, error message, or retry button.
 - **Fix (5 Dec 2026):** `SaveDestinations` uses `loading`, `error` and `reload` from `useDestinationCatalog()`: a spinner while the list loads; `ErrorState` with Try again on an error; a "server could not be reached" card with Try again when the catalogue fell back to saved destinations (network failure); and "no destinations to save right now" when the list is empty and nothing is saved. Checked in headless Chrome with the request held, then failed, then retried: spinner, failure card, then the list with Save buttons.
 
-### `[ ]` M1-17 — Rapid destination switching silently overwrites a saved draft onto the wrong destination
+### `[x]` M1-17 — Rapid destination switching silently overwrites a saved draft onto the wrong destination
 - **Where:** `frontend/src/hooks/useReviewDraft.ts:163-177, 215-228`
 - **Detail:** Switching `X → Y → Z` quickly causes the `Y` render to schedule `pending.current = { destinationId: 'Y', fields: <X>, identity: id-X }`. The cleanup cancels the timeout without clearing `timer.current`/`pending.current`, so the `Z` load effect flushes `pending.current` to IndexedDB, overwriting draft `id-X` with `destination_id = 'Y'`.
 - **Impact:** Silent draft corruption/reassignment across destinations.
+- **Fix (5 Dec 2026):** While a destination's draft is being looked up (`looking.current`), the autosave effect records no snapshot and clears the timer, so a render that pairs the new destination with the previous destination's text and identity is never saved or flushed by a second quick switch; the lookup decides what to write, and now also saves text typed during the lookup when the form already holds that destination's draft. Checked in headless Chrome: type for X, switch to Y then Z 60 ms or 200 ms later; the old code stored X's text under Y, the new code keeps it under X. Typing for X and for Y separately still gives two drafts, and switching back restores X's text.
 
 ### `[ ]` M1-18 — `SavedDrafts` hides Export/warning for 1 draft, omits active draft from Export, and "Clear all" deletes active draft
 - **Where:** `frontend/src/pages/ReviewsPage.tsx:78-104`, `frontend/src/components/reviews/SavedDrafts.tsx:76-94, 220-233`

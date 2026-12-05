@@ -190,8 +190,11 @@ export function useReviewDraft({
           lastWritten.current = signatureOf(draft.client_draft_id, draft.destination_id, draft.fields);
           restoreRef.current(draft);
           setDraftStatus({ ...EMPTY_STATUS, savedAt: draft.updated_at, restored: { destinationId, at: draft.updated_at }, ...sendStatus(draft) });
+        } else {
+          // It is the draft already in the form (e.g. only the sign-in became known): keep typing, and
+          // save what was typed while the lookup ran (autosave waits for the lookup, M1-17).
+          void write(latest.current);
         }
-        // Otherwise it is the draft already in the form (e.g. only the sign-in became known): keep typing.
       } else if (previousDestination === null || previousDestination === '' || previousDestination === destinationId) {
         // First load, text typed before a destination was chosen, or only the sign-in changed:
         // the text in the form belongs to this destination.
@@ -215,6 +218,15 @@ export function useReviewDraft({
   useEffect(() => {
     if (!viewer || !hasContent(fields)) return undefined;
     if (timer.current !== undefined) window.clearTimeout(timer.current);
+    // M1-17: while this destination's draft is being looked up, the form still holds the previous
+    // destination's text (it was saved under that destination just before the switch). A snapshot taken
+    // now would pair this destination with that text and that draft's identity, and a quick second switch
+    // would flush it, moving the other draft here. The lookup decides what to save instead.
+    if (looking.current) {
+      timer.current = undefined;
+      pending.current = null;
+      return undefined;
+    }
     pending.current = { destinationId, fields, identity };
     timer.current = window.setTimeout(() => {
       timer.current = undefined;
