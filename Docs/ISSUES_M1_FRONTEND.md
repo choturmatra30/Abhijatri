@@ -12,9 +12,9 @@
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
 | High (`M1-01`–`M1-24`) | 0 | 24 | 24 |
-| Medium (`M1-25`–`M1-47`) | 20 | 3 | 23 |
+| Medium (`M1-25`–`M1-47`) | 19 | 4 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **28** | **27** | **55** |
+| **Total** | **27** | **28** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -51,7 +51,7 @@
 | [x] | M1-25 | Medium | Contrast | WCAG AA contrast failures across dark and light modes | `VerificationPage.tsx`, `NotificationBell.tsx`, `RatingSummary.tsx`, `ReviewFeedSection.tsx` | Theme pairs that pass AA |
 | [x] | M1-26 | Medium | Bilingual / Typography | Latin digits in Bangla mode & `.font-en` stripping Bangla font on dates/counters | 14 files across `components/`, `pages/` | Bangla numerals; .font-en only on Latin codes |
 | [x] | M1-27 | Medium | Bilingual / A11y | Fallback bilingual content via `pick()` lacks fallback `lang` attribute (L5) | `frontend/src/utils/format.ts` & callers | pickLang() tags fallback text |
-| [ ] | M1-28 | Medium | Bilingual / Typography | Missing `lang` attribute on user review title/body (`ReviewDetailPage`, `MyReviewsPage`) | `frontend/src/pages/ReviewDetailPage.tsx`, `frontend/src/pages/MyReviewsPage.tsx` | |
+| [x] | M1-28 | Medium | Bilingual / Typography | Missing `lang` attribute on user review title/body (`ReviewDetailPage`, `MyReviewsPage`) | `frontend/src/pages/ReviewDetailPage.tsx`, `frontend/src/pages/MyReviewsPage.tsx` | lang from the review's language |
 | [ ] | M1-29 | Medium | Reviews / i18n | Hardcoded review enum labels instead of server `/review-parameters` | `GuestReviewForm.tsx`, `ReviewEditForm.tsx`, `ReviewDetailPage.tsx` | |
 | [ ] | M1-30 | Medium | Layout / A11y | `Navbar` overflows horizontally at 420–455px for signed-in members & empty `role="status"` live region | `frontend/src/components/layout/Navbar.tsx` | |
 | [ ] | M1-31 | Medium | Destinations | `OverviewPage` hides Community Rating completely when destination has no local photo | `frontend/src/pages/OverviewPage.tsx` | |
@@ -269,9 +269,10 @@
 - **Detail:** `pick()` returns only `string`, so callers cannot tag fallback text (e.g., English fallback shown in Bangla mode) with its own `lang` attribute for screen readers and CSS `:lang(...)` rules.
 - **Fix (5 Dec 2026):** New `pickLang(language, bn, en)` in `utils/format.ts` returns the language of what `pick` shows only when it is the fallback (otherwise `undefined`, so no attribute), with unit tests. The elements showing picked text carry it as `lang`: advisory title and text (`AdvisoryCard`), destination name, region and summary (`DestinationBanner`, `OverviewPage` cards), place title, text and photo label (`PlacesCard`), seasonality, restrictions and contact names (`DestinationDetailPage`), and pack names and regions (`OfflinePacksPage`). Picked text built into a sentence or an attribute (map labels, `PackNotices`, dialog titles) cannot carry its own `lang` and is unchanged. Checked in headless Chrome in Bangla with a destination that has only English name and seasonality: both get `lang="en"`, and fields present in Bangla get none.
 
-### `[ ]` M1-28 — Missing `lang` attribute on user review title & body
+### `[x]` M1-28 — Missing `lang` attribute on user review title & body
 - **Where:** `frontend/src/pages/ReviewDetailPage.tsx:121, 146`, `frontend/src/pages/MyReviewsPage.tsx:250`
 - **Detail:** Unlike `ReviewFeedSection.tsx:219-220`, neither page tags review titles/bodies from `review.language`. In English UI (`<html lang="en">`), a Bangla review `<h1>` gets `letter-spacing: -0.015em`, distorting conjuncts/matras.
+- **Fix (5 Dec 2026):** New `reviewTextLang()` in `reviewLabels.ts` maps a review language (`BN` → `bn`, `EN` → `en`, `MIXED`/unknown → none, inheriting the page). `ReviewDetailPage` puts it on the title `<h1>` and the body from `detail.language`; `MyReviewsPage`, whose list has no language field, tags each title from its script with `detectReviewLanguage`, as the public feed does. Checked in headless Chrome: an English review on the Bangla detail page has `lang="en"` on title and body. The My reviews list was not opened in the test (no stand-in for it).
 
 ### `[ ]` M1-29 — Hardcoded review enum labels instead of server `/review-parameters`
 - **Where:** `frontend/src/components/reviews/GuestReviewForm.tsx:78, 427-462`, `frontend/src/components/reviews/ReviewEditForm.tsx:41, 210-222`, `frontend/src/pages/ReviewDetailPage.tsx:10, 148-155`

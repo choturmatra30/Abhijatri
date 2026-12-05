@@ -3,11 +3,11 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { FilePenLine, Flag, Loader2, PenSquare, Search, Undo2, WifiOff } from 'lucide-react';
 import { ApiError, NETWORK_ERROR } from '../api/client';
 import { sharedDestinationList } from '../hooks/useDestinationCatalog';
-import { getGuestReviews, getMyReviews, withdrawMemberReview } from '../api/reviews';
+import { detectReviewLanguage, getGuestReviews, getMyReviews, withdrawMemberReview } from '../api/reviews';
 import { useIdempotencyKeys } from '../hooks/useIdempotencyKeys';
 import { Notice, linkClass } from '../components/auth/AccountUi';
 import { EmptyState, LoadingState, describeError, AccountNeedsConnection } from '../components/common/StatusViews';
-import { STATUS_LABEL } from '../components/reviews/reviewLabels';
+import { STATUS_LABEL, reviewTextLang } from '../components/reviews/reviewLabels';
 import { StatusChip } from '../components/reviews/StatusChip';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
@@ -247,7 +247,8 @@ export const MyReviewsPage: React.FC = () => {
                   <StatusChip status={review.status} />
                 </span>
               </div>
-              <p className="text-base font-semibold">{review.title}</p>
+              {/* The list has no declared language, so the title's script decides (as in the public feed; M1-28). */}
+              <p lang={reviewTextLang(detectReviewLanguage(review.title))} className="text-base font-semibold">{review.title}</p>
               <p className="text-xs text-on-surface-variant dark:text-on-dark-muted" aria-label={t(`${formatNumber(review.overall_rating, 'bn')} তারকা`, `${review.overall_rating} out of 5`)}>{'★'.repeat(review.overall_rating)}{'☆'.repeat(5 - review.overall_rating)} · {formatTimestamp(review.created_at, language)}</p>
               {review.status === 'REJECTED' && review.appeal_deadline && (
                 <p className="text-xs">{t('আপিলের শেষ সময়', 'Appeal deadline')}: {formatTimestamp(review.appeal_deadline, language)}</p>

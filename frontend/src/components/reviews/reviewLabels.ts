@@ -54,6 +54,13 @@ export const REVIEW_LANGUAGES: [ReviewLanguage, Pair][] = [
   ['MIXED', ['বাংলা-ইংরেজি মিশ্র', 'Mixed Bangla and English']],
 ];
 
+/**
+ * The `lang` for a review's title and body from its declared language (M1-28): `MIXED` (or unknown)
+ * inherits the page language.
+ */
+export const reviewTextLang = (language: string | null | undefined): 'bn' | 'en' | undefined =>
+  language === 'BN' ? 'bn' : language === 'EN' ? 'en' : undefined;
+
 export const STATUS_LABEL: Record<ReviewStatus, Pair> = {
   PENDING: ['মডারেশনের অপেক্ষায়', 'Waiting for moderation'],
   UNDER_REVIEW: ['মডারেশন চলছে', 'Being moderated'],

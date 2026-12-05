@@ -7,7 +7,7 @@ import { getReview, withdrawMemberReview } from '../api/reviews';
 import { useIdempotencyKeys } from '../hooks/useIdempotencyKeys';
 import { Notice, linkClass } from '../components/auth/AccountUi';
 import { ErrorState, LoadingState, describeError, AccountNeedsConnection } from '../components/common/StatusViews';
-import { CATEGORY_LABEL, COMFORT_TIERS, REVIEW_LANGUAGES, TRAVELLER_TYPES, mediaStateLabel, revisionStatusLabel } from '../components/reviews/reviewLabels';
+import { CATEGORY_LABEL, COMFORT_TIERS, REVIEW_LANGUAGES, TRAVELLER_TYPES, mediaStateLabel, reviewTextLang, revisionStatusLabel } from '../components/reviews/reviewLabels';
 import { StatusChip } from '../components/reviews/StatusChip';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
@@ -118,7 +118,7 @@ export const ReviewDetailPage: React.FC = () => {
 
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2 justify-between">
-          <h1 className="text-2xl font-bold font-title">{detail.title}</h1>
+          <h1 lang={reviewTextLang(detail.language)} className="text-2xl font-bold font-title">{detail.title}</h1>
           <StatusChip status={detail.status} />
         </div>
         <p className="text-sm text-on-surface-variant dark:text-on-dark-muted">
@@ -143,7 +143,7 @@ export const ReviewDetailPage: React.FC = () => {
 
       <section className="tonal-card p-5 flex flex-col gap-3" aria-label={t('রিভিউর বিষয়বস্তু', 'Review content')}>
         <p className="text-sm font-semibold" aria-label={t(`${formatNumber(detail.overall_rating, 'bn')} তারকা`, `${detail.overall_rating} out of 5 stars`)}><span className="font-en">{'★'.repeat(detail.overall_rating)}{'☆'.repeat(5 - detail.overall_rating)}</span></p>
-        <p className="whitespace-pre-line font-body text-sm leading-relaxed">{detail.body}</p>
+        <p lang={reviewTextLang(detail.language)} className="whitespace-pre-line font-body text-sm leading-relaxed">{detail.body}</p>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-on-surface-variant dark:text-on-dark-muted">
           <dt className="font-bold">{t('ভ্রমণকারীর ধরন', 'Traveller type')}</dt><dd>{label(TRAVELLER_TYPES, detail.traveller_type)}</dd>
           <dt className="font-bold">{t('খরচের ধরন', 'Comfort tier')}</dt><dd>{label(COMFORT_TIERS, detail.comfort_tier)}</dd>
