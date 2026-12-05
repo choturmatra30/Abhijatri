@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
-import { getDestination } from '../../api/destinations';
+import { loadDestination } from '../../offline/destinationSource';
 import { useRevealCard } from '../common/useRevealCard';
 import { describeError } from '../common/StatusViews';
 import { AdvisoryCard } from './AdvisoryCard';
@@ -68,8 +68,10 @@ export const AdvisoriesPanel: React.FC<{ destinations: DestinationSummary[]; cla
     if (pending) return pending;
     // Keep an older copy on screen while it is refreshed; show "loading" only when there is none.
     if (!loaded.has(id)) setEntries((current) => ({ ...current, [id]: { status: 'loading' } }));
-    const request = getDestination(id)
-      .then((profile) => {
+    // M1-12: the same loader as the destination page: a downloaded pack when offline (its expired
+    // advisories marked), never the service worker's stale copy when a pack exists.
+    const request = loadDestination(id)
+      .then(({ profile }) => {
         loaded.set(id, { advisories: profile.advisories, at: Date.now() });
         setEntries((current) => ({ ...current, [id]: { status: 'done', advisories: profile.advisories } }));
       })

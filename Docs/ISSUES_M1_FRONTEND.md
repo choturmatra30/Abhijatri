@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 13 | 11 | 24 |
+| High (`M1-01`–`M1-24`) | 12 | 12 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **44** | **11** | **55** |
+| **Total** | **43** | **12** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -35,7 +35,7 @@
 | [x] | M1-09 | High | Auth / Session | `SessionContext` auth races (`signIn`, `refresh` vs `signOut`, expired-session `signOut`) | `frontend/src/context/SessionContext.tsx` | Generation counter; sign-in sets ready; quiet sign-out |
 | [x] | M1-10 | High | Auth / Routing | `SignInPage` self-redirect / stuck `"Please wait…"` loop & lost return URL / `?next=` | `frontend/src/pages/SignInPage.tsx`, `frontend/src/components/common/SignInLink.tsx` | Safe return path (state.from, ?next=); never an account page |
 | [x] | M1-11 | High | Auth / Reset | `ResetPasswordPage` leaves stale member session in `SessionContext` | `frontend/src/pages/ResetPasswordPage.tsx` | Session re-read after reset |
-| [ ] | M1-12 | High | Offline / Destinations | `AdvisoriesPanel` bypasses offline packs via network-only `getDestination()` | `frontend/src/components/destination/AdvisoriesPanel.tsx` | |
+| [x] | M1-12 | High | Offline / Destinations | `AdvisoriesPanel` bypasses offline packs via network-only `getDestination()` | `frontend/src/components/destination/AdvisoriesPanel.tsx` | Uses loadDestination (pack-aware) |
 | [ ] | M1-13 | High | Bilingual / Mobile | Mobile landing (`/`) hides Language & Theme toggles off-screen (violates L1) | `frontend/src/components/layout/EntryLayout.tsx` | |
 | [ ] | M1-14 | High | Layout / Mobile | `NotificationBell` dropdown & flash toast clip off left edge on 360–390px viewports | `frontend/src/components/layout/NotificationBell.tsx`, `frontend/src/components/layout/Navbar.tsx` | |
 | [ ] | M1-15 | High | Layout / A11y | Closed mobile `Sidebar` stays keyboard-focusable off-screen, lacks Escape/focus, clips without scroll | `frontend/src/components/layout/Sidebar.tsx` | |
@@ -155,10 +155,11 @@
 - **Impact:** Clicking *"Sign in"* hits `SignInPage`'s `session.kind === 'member'` guard and shows *"You are signed in as…"* instead of the login form.
 - **Fix (5 Dec 2026):** after `confirmPasswordReset()` succeeds the page calls the session's `refresh()`; the server has revoked every session, so the app drops to the guest view and "Sign in" shows the form. Checked in headless Chrome as a signed-in member with a stand-in reset: after "Password changed", Sign in opened `/login` with the password field, not "You are signed in as…".
 
-### `[ ]` M1-12 — `AdvisoriesPanel` bypasses offline packs via network-only `getDestination()`
+### `[x]` M1-12 — `AdvisoriesPanel` bypasses offline packs via network-only `getDestination()`
 - **Where:** `frontend/src/components/destination/AdvisoriesPanel.tsx:4, 71-80`
 - **Detail:** Calls network-only `getDestination(id)` instead of `loadDestination(id)` (`offline/destinationSource.ts`).
 - **Impact:** On `OverviewPage`, clicking a downloaded destination's advisories while offline fails with a network error even when the offline pack exists locally, or can read SW cache without `from_expired_pack` marking.
+- **Fix (5 Dec 2026):** `AdvisoriesPanel` loads through `loadDestination(id)` (`offline/destinationSource.ts`), the loader the destination page uses: offline it reads the downloaded pack (expired advisories marked `from_expired_pack`), online with a pack it refuses the service worker's saved copy, and a network failure falls back to the pack. Types and tests pass; not checked in a browser (needs a downloaded pack on the device).
 
 ### `[ ]` M1-13 — Mobile front page (`/`) hides Language & Theme toggles off-screen (violates L1)
 - **Where:** `frontend/src/components/layout/EntryLayout.tsx:260-328, 347`
