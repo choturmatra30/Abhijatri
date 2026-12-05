@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 9 | 15 | 24 |
+| High (`M1-01`–`M1-24`) | 8 | 16 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **40** | **15** | **55** |
+| **Total** | **39** | **16** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -39,7 +39,7 @@
 | [x] | M1-13 | High | Bilingual / Mobile | Mobile landing (`/`) hides Language & Theme toggles off-screen (violates L1) | `frontend/src/components/layout/EntryLayout.tsx` | Switches on the phone hero |
 | [x] | M1-14 | High | Layout / Mobile | `NotificationBell` dropdown & flash toast clip off left edge on 360–390px viewports | `frontend/src/components/layout/NotificationBell.tsx`, `frontend/src/components/layout/Navbar.tsx` | Pinned to the screen below sm |
 | [x] | M1-15 | High | Layout / A11y | Closed mobile `Sidebar` stays keyboard-focusable off-screen, lacks Escape/focus, clips without scroll | `frontend/src/components/layout/Sidebar.tsx` | Inert when closed; Escape, focus, scroll |
-| [ ] | M1-16 | High | Offline Packs | `OfflinePacksPage` `SaveDestinations` swallows loading/error/retry while empty state points below | `frontend/src/pages/OfflinePacksPage.tsx` | |
+| [x] | M1-16 | High | Offline Packs | `OfflinePacksPage` `SaveDestinations` swallows loading/error/retry while empty state points below | `frontend/src/pages/OfflinePacksPage.tsx` | Loading, error and Try again shown |
 | [ ] | M1-17 | High | Drafts | Rapid destination switching silently overwrites saved draft onto wrong destination | `frontend/src/hooks/useReviewDraft.ts` | |
 | [ ] | M1-18 | High | Drafts | `SavedDrafts` hides Export/warning for 1 draft, omits active draft from Export, "Clear all" deletes active draft | `frontend/src/pages/ReviewsPage.tsx`, `frontend/src/components/reviews/SavedDrafts.tsx` | |
 | [ ] | M1-19 | High | Reviews / Edit | Guest edit version-conflict "Reload" never clears conflict or closes non-editable form | `frontend/src/components/reviews/ReceiptStatusPanel.tsx`, `frontend/src/components/reviews/ReviewEditForm.tsx` | |
@@ -179,10 +179,11 @@
 - **Impact:** Keyboard users Tab through ~11 hidden links before reaching the page; expanding Reviews or viewing at short heights / 200% zoom clips sign-out and legal links off-screen.
 - **Fix (5 Dec 2026):** Below `lg` the closed drawer is `inert` and `aria-hidden` (wide screens untouched, via the shared `hooks/useMedia.ts`, moved out of `EntryLayout`). Opening it moves focus to the first menu item; Escape closes it; on closing, however it closed, focus returns to the menu button. The `<aside>` is `overflow-y-auto overscroll-contain`. Checked in headless Chrome at 360×420: Tab goes menu button → bell → switches → user card with nothing from the drawer; open focuses "Overview"; Escape closes and focuses the menu button; the drawer scrolls (582 px of content in 420 px); at 1280 px it is not inert.
 
-### `[ ]` M1-16 — `OfflinePacksPage` `SaveDestinations` swallows loading/error states while empty state points "below"
+### `[x]` M1-16 — `OfflinePacksPage` `SaveDestinations` swallows loading/error states while empty state points "below"
 - **Where:** `frontend/src/pages/OfflinePacksPage.tsx:202-222, 251-261`
 - **Detail:** `SaveDestinations` ignores `loading`, `error`, and `reload` from `useDestinationCatalog()`, returning `null` whenever `data` is missing, while the empty state instructs *"Choose a destination below and press 'Save'"*.
 - **Impact:** During slow loads or API failures, users see a prompt pointing below to nothing with no spinner, error message, or retry button.
+- **Fix (5 Dec 2026):** `SaveDestinations` uses `loading`, `error` and `reload` from `useDestinationCatalog()`: a spinner while the list loads; `ErrorState` with Try again on an error; a "server could not be reached" card with Try again when the catalogue fell back to saved destinations (network failure); and "no destinations to save right now" when the list is empty and nothing is saved. Checked in headless Chrome with the request held, then failed, then retried: spinner, failure card, then the list with Save buttons.
 
 ### `[ ]` M1-17 — Rapid destination switching silently overwrites a saved draft onto the wrong destination
 - **Where:** `frontend/src/hooks/useReviewDraft.ts:163-177, 215-228`
