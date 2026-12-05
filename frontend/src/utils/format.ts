@@ -69,3 +69,8 @@ export function currentDisplayMonth(now: Date = new Date()): string {
   const month = parts.find((p) => p.type === 'month')?.value;
   return `${year}-${month}`;
 }
+
+/** Digits in a fixed-form string ("1:05") in the page language's numerals (M1-26). */
+export function localDigits(text: string, language: Language): string {
+  return language === 'bn' ? text.replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : text;
+}

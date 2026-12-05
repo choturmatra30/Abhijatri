@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ImagePlus, Lock, Trash2 } from 'lucide-react';
+import { formatNumber } from '../../utils/format';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSession } from '../../context/SessionContext';
 import {
@@ -160,7 +161,7 @@ export const ReviewPhotos: React.FC<{
     <fieldset disabled={disabled} className="flex flex-col gap-3 disabled:opacity-60">
       <legend className="text-xs font-bold text-on-surface-variant dark:text-on-dark-muted">
         {t(
-          `ছবি ও ভিডিও (ঐচ্ছিক: সর্বোচ্চ ${MAX_PHOTOS_PER_REVIEW}টি ছবি, ১টি ভিডিও ৬০ সেকেন্ড পর্যন্ত)`,
+          `ছবি ও ভিডিও (ঐচ্ছিক: সর্বোচ্চ ${formatNumber(MAX_PHOTOS_PER_REVIEW, 'bn')}টি ছবি, ১টি ভিডিও ৬০ সেকেন্ড পর্যন্ত)`,
           `Photos and video (optional: up to ${MAX_PHOTOS_PER_REVIEW} photos and 1 video of up to 60 seconds)`,
         )}
       </legend>
@@ -214,7 +215,7 @@ export const ReviewPhotos: React.FC<{
             <div className="flex-1 flex flex-col gap-2">
               <label className="flex flex-col gap-1 text-xs font-bold text-on-surface-variant dark:text-on-dark-muted">
                 {photo.kind === 'image'
-                  ? t(`ছবি ${index + 1}-এর বিবরণ (দৃষ্টিপ্রতিবন্ধীদের জন্য, আবশ্যক)`, `Describe photo ${index + 1} (for screen readers, required)`)
+                  ? t(`ছবি ${formatNumber(index + 1, 'bn')}-এর বিবরণ (দৃষ্টিপ্রতিবন্ধীদের জন্য, আবশ্যক)`, `Describe photo ${index + 1} (for screen readers, required)`)
                   : t('ভিডিওর বিবরণ (আবশ্যক)', 'Describe the video (required)')}
                 <input
                   value={photo.altText}
@@ -247,7 +248,7 @@ export const ReviewPhotos: React.FC<{
             <button
               type="button"
               onClick={() => remove(photo.id)}
-              aria-label={photo.kind === 'image' ? t(`ছবি ${index + 1} সরান`, `Remove photo ${index + 1}`) : t('ভিডিও সরান', 'Remove the video')}
+              aria-label={photo.kind === 'image' ? t(`ছবি ${formatNumber(index + 1, 'bn')} সরান`, `Remove photo ${index + 1}`) : t('ভিডিও সরান', 'Remove the video')}
               className="self-start min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40"
             >
               <Trash2 size={16} aria-hidden="true" />

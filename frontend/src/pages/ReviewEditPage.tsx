@@ -10,6 +10,7 @@ import { ErrorState, LoadingState, AccountNeedsConnection, SlowNetworkHint, desc
 import { ReviewEditForm } from '../components/reviews/ReviewEditForm';
 import { ReviewPhotos, SERVER_MEDIA_TEXT, type ReviewPhoto } from '../components/reviews/ReviewPhotos';
 import { StatusChip } from '../components/reviews/StatusChip';
+import { formatNumber } from '../utils/format';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import type { OwnerMedia, ReviewDetail, ReviewEditChanges } from '../types';
@@ -91,7 +92,7 @@ const ReviewEditor: React.FC<{ id: string }> = ({ id }) => {
     const result = await editMemberReview(detail.id, detail.version, changes, key);
     editKeys.reset();
     navigate(`/account/reviews/${detail.id}`, {
-      state: { saved: t(`সংরক্ষিত হয়েছে। এখন সংস্করণ ${result.revision}; মডারেটরের পর্যালোচনার অপেক্ষায়।`, `Saved as version ${result.revision}. It is waiting for moderation again.`) },
+      state: { saved: t(`সংরক্ষিত হয়েছে। এখন সংস্করণ ${formatNumber(result.revision, 'bn')}; মডারেটরের পর্যালোচনার অপেক্ষায়।`, `Saved as version ${result.revision}. It is waiting for moderation again.`) },
     });
   };
 
@@ -157,14 +158,14 @@ const ReviewEditor: React.FC<{ id: string }> = ({ id }) => {
       } else if (failedMessages.length > 0) {
         const prefix =
           uploadedCount > 0
-            ? t(`${uploadedCount}টি ফাইল আপলোড হয়েছে, তবে নিচেরগুলো ব্যর্থ হয়েছে: `, `${uploadedCount} file(s) uploaded, but these failed: `)
+            ? t(`${formatNumber(uploadedCount, 'bn')}টি ফাইল আপলোড হয়েছে, তবে নিচেরগুলো ব্যর্থ হয়েছে: `, `${uploadedCount} file(s) uploaded, but these failed: `)
             : '';
         setMediaNotice({ tone: 'error', text: `${prefix}${failedMessages.join(' · ')}` });
       } else if (uploadedCount > 0) {
         setMediaNotice({
           tone: 'success',
           text: t(
-            `${uploadedCount}টি ফাইল আপলোড হয়েছে; মডারেটর অনুমোদনের পর দেখা যাবে।`,
+            `${formatNumber(uploadedCount, 'bn')}টি ফাইল আপলোড হয়েছে; মডারেটর অনুমোদনের পর দেখা যাবে।`,
             `${uploadedCount} file(s) uploaded; they will appear after moderator approval.`,
           ),
         });
@@ -220,7 +221,7 @@ const ReviewEditor: React.FC<{ id: string }> = ({ id }) => {
               detail.status === 'CHANGES_REQUESTED' ? (
                 <Notice tone="info">
                   {t('মডারেটর আপনার রিভিউ ফেরত পাঠিয়েছেন।', 'A moderator sent your review back.')}
-                  {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-en font-semibold">{detail.decision_reason}</span></>}
+                  {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-semibold">{detail.decision_reason}</span></>}
                 </Notice>
               ) : undefined
             }
@@ -256,7 +257,7 @@ const ReviewEditor: React.FC<{ id: string }> = ({ id }) => {
                 >
                   <Upload size={16} aria-hidden="true" />
                   {uploadingMedia && uploadProgress
-                    ? t(`আপলোড হচ্ছে (${uploadProgress.done}/${uploadProgress.total})…`, `Uploading (${uploadProgress.done}/${uploadProgress.total})…`)
+                    ? t(`আপলোড হচ্ছে (${formatNumber(uploadProgress.done, 'bn')}/${formatNumber(uploadProgress.total, 'bn')})…`, `Uploading (${uploadProgress.done}/${uploadProgress.total})…`)
                     : t('ছবি বা ভিডিও আপলোড করুন', 'Upload photos or video')}
                 </button>
                 <SlowNetworkHint active={uploadingMedia} />

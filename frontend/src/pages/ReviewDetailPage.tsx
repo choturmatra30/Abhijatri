@@ -12,7 +12,7 @@ import { StatusChip } from '../components/reviews/StatusChip';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import type { ReviewAppealState, ReviewCategory, ReviewDetail } from '../types';
-import { formatCalendarDate, formatTimestamp, pick } from '../utils/format';
+import { formatCalendarDate, formatNumber, formatTimestamp, pick } from '../utils/format';
 import { canEdit, canWithdraw } from '../utils/reviewAuthor';
 import { SignInLink } from '../components/common/SignInLink';
 
@@ -122,27 +122,27 @@ export const ReviewDetailPage: React.FC = () => {
           <StatusChip status={detail.status} />
         </div>
         <p className="text-sm text-on-surface-variant dark:text-on-dark-muted">
-          {destinationName || detail.destination_id.slice(0, 8)} · <span className="font-en">{formatCalendarDate(detail.visit_month, language)}</span> · {t(`সংস্করণ ${detail.version}`, `Version ${detail.version}`)}
+          {destinationName || detail.destination_id.slice(0, 8)} · <span>{formatCalendarDate(detail.visit_month, language)}</span> · {t(`সংস্করণ ${formatNumber(detail.version, 'bn')}`, `Version ${detail.version}`)}
         </p>
       </header>
 
       {detail.status === 'CHANGES_REQUESTED' && (
         <Notice tone="info">
           {t('মডারেটর আপনার রিভিউ ফেরত পাঠিয়েছেন। সম্পাদনা করে আবার জমা দিন।', 'A moderator sent your review back. Edit it to send it again.')}
-          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-en font-semibold">{detail.decision_reason}</span></>}
+          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-semibold">{detail.decision_reason}</span></>}
         </Notice>
       )}
       {detail.status === 'REJECTED' && (
         <Notice tone="error">
           {t('রিভিউটি প্রকাশ করা হয়নি।', 'This review was not published.')}
-          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-en font-semibold">{detail.decision_reason}</span>.</>}
+          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-semibold">{detail.decision_reason}</span>.</>}
           {detail.appeal_deadline && <> {t('আপিলের শেষ সময়', 'Appeal deadline')}: {formatTimestamp(detail.appeal_deadline, language)}. <Link to="/account/appeals" className={linkClass}>{t('আপিল করুন', 'Appeal')}</Link></>}
         </Notice>
       )}
       {detail.appeal_state && <Notice tone="info">{t(...APPEAL_TEXT[detail.appeal_state])}</Notice>}
 
       <section className="tonal-card p-5 flex flex-col gap-3" aria-label={t('রিভিউর বিষয়বস্তু', 'Review content')}>
-        <p className="text-sm font-semibold" aria-label={t(`${detail.overall_rating} তারকা`, `${detail.overall_rating} out of 5 stars`)}><span className="font-en">{'★'.repeat(detail.overall_rating)}{'☆'.repeat(5 - detail.overall_rating)}</span></p>
+        <p className="text-sm font-semibold" aria-label={t(`${formatNumber(detail.overall_rating, 'bn')} তারকা`, `${detail.overall_rating} out of 5 stars`)}><span className="font-en">{'★'.repeat(detail.overall_rating)}{'☆'.repeat(5 - detail.overall_rating)}</span></p>
         <p className="whitespace-pre-line font-body text-sm leading-relaxed">{detail.body}</p>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-on-surface-variant dark:text-on-dark-muted">
           <dt className="font-bold">{t('ভ্রমণকারীর ধরন', 'Traveller type')}</dt><dd>{label(TRAVELLER_TYPES, detail.traveller_type)}</dd>
@@ -152,7 +152,7 @@ export const ReviewDetailPage: React.FC = () => {
         {Object.keys(detail.category_ratings).length > 0 && (
           <ul className="flex flex-wrap gap-2 text-xs">
             {(Object.entries(detail.category_ratings) as [ReviewCategory, number][]).map(([category, rating]) => (
-              <li key={category} className="px-2.5 py-1 rounded-full bg-surface-sage dark:bg-dark-surface-2">{t(...CATEGORY_LABEL[category].name)}: <span className="font-en">{rating}/5</span></li>
+              <li key={category} className="px-2.5 py-1 rounded-full bg-surface-sage dark:bg-dark-surface-2">{t(...CATEGORY_LABEL[category].name)}: <span>{formatNumber(rating ?? 0, language)}/{formatNumber(5, language)}</span></li>
             ))}
           </ul>
         )}
@@ -171,7 +171,7 @@ export const ReviewDetailPage: React.FC = () => {
         <h2 className="text-sm font-bold">{t('সংস্করণের ইতিহাস', 'Version history')}</h2>
         <ol className="flex flex-col gap-1 text-xs">
           {[...detail.revisions].reverse().map((rev) => (
-            <li key={rev.sequence}>{t(`সংস্করণ ${rev.sequence}`, `Version ${rev.sequence}`)} · <span className="font-semibold">{t(...revisionStatusLabel(rev.status))}</span> · {formatTimestamp(rev.created_at, language)}</li>
+            <li key={rev.sequence}>{t(`সংস্করণ ${formatNumber(rev.sequence, 'bn')}`, `Version ${rev.sequence}`)} · <span className="font-semibold">{t(...revisionStatusLabel(rev.status))}</span> · {formatTimestamp(rev.created_at, language)}</li>
           ))}
         </ol>
       </section>

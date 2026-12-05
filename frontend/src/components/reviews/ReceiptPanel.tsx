@@ -119,7 +119,7 @@ export const ReceiptPanel: React.FC<{ review: SubmittedReview; onDone: () => voi
       {Boolean(review.mediaUploaded) && (
         <p className="text-sm text-primary">
           {t(
-            `${review.mediaUploaded}টি ছবি/ভিডিও আপলোড হয়েছে; মডারেটর অনুমোদনের পর দেখা যাবে।`,
+            `${formatNumber(review.mediaUploaded ?? 0, 'bn')}টি ছবি/ভিডিও আপলোড হয়েছে; মডারেটর অনুমোদনের পর দেখা যাবে।`,
             `${review.mediaUploaded} photo(s)/video uploaded; they appear after a moderator approves them.`,
           )}
         </p>

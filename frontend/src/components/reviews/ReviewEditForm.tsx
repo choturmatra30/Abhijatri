@@ -5,7 +5,7 @@ import { ApiError } from '../../api/client';
 import { getReviewParameters } from '../../api/reviewParameters';
 import { useApiResource } from '../../hooks/useApiResource';
 import type { ComfortTier, ReviewEditChanges, ReviewLanguage, TravellerType } from '../../types';
-import { currentDisplayMonth } from '../../utils/format';
+import { currentDisplayMonth, formatNumber } from '../../utils/format';
 import { codePoints, diffEdit, hasChanges, type EditableValues } from '../../utils/reviewAuthor';
 import { describeError, SlowNetworkHint } from '../common/StatusViews';
 import { CategoryRatings } from './CategoryRatings';
@@ -39,7 +39,7 @@ export const ReviewEditForm: React.FC<{
   /** Shown above the form, for example the moderator's reason. */
   intro?: React.ReactNode;
 }> = ({ mode, original, onSave, onCancel, onReload, intro }) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const guest = mode === 'guest';
   const maxMonth = currentDisplayMonth();
   const { data: parameters } = useApiResource(() => getReviewParameters(), []);
@@ -113,9 +113,9 @@ export const ReviewEditForm: React.FC<{
   const validate = (): Record<string, string> => {
     const errors: Record<string, string> = {};
     if ('title' in changes && (codePoints(changes.title ?? '') < titleMin || codePoints(changes.title ?? '') > titleMax))
-      errors.title = t(`শিরোনাম ${titleMin} থেকে ${titleMax} অক্ষরের হতে হবে।`, `Title must be ${titleMin} to ${titleMax} characters.`);
+      errors.title = t(`শিরোনাম ${formatNumber(titleMin, 'bn')} থেকে ${formatNumber(titleMax, 'bn')} অক্ষরের হতে হবে।`, `Title must be ${titleMin} to ${titleMax} characters.`);
     if ('body' in changes && (codePoints(changes.body ?? '') < noteMin || codePoints(changes.body ?? '') > noteMax))
-      errors.body = t(`নোট ${noteMin} থেকে ${noteMax} অক্ষরের হতে হবে।`, `The note must be ${noteMin} to ${noteMax} characters.`);
+      errors.body = t(`নোট ${formatNumber(noteMin, 'bn')} থেকে ${formatNumber(noteMax, 'bn')} অক্ষরের হতে হবে।`, `The note must be ${noteMin} to ${noteMax} characters.`);
     if ('visit_month' in changes && (!/^\d{4}-\d{2}$/.test(values.visitMonth) || values.visitMonth > maxMonth))
       errors.visit_month = t('ভ্রমণের মাস ভবিষ্যতের হতে পারবে না।', 'The visit month cannot be in the future.');
     if ('category_ratings' in changes && calculated === null)
@@ -204,8 +204,8 @@ export const ReviewEditForm: React.FC<{
       <div className="flex flex-col gap-1.5">
         <label htmlFor="edit-body" className={labelClass}>{t('আপনার নোট', 'Your note')}</label>
         <textarea id="edit-body" rows={6} value={values.body} maxLength={noteMax} onChange={(e) => set('body', e.target.value)} aria-invalid={Boolean(fieldErrors.body)} aria-describedby={`edit-body-count${fieldErrors.body ? ' edit-body-error' : ''}`} className={`${inputClass} py-3 font-body`} />
-        <p id="edit-body-count" className="text-[11px] text-on-surface-variant dark:text-on-dark-muted font-en">
-          {codePoints(values.body)} / {noteMax}
+        <p id="edit-body-count" className="text-[11px] text-on-surface-variant dark:text-on-dark-muted">
+          {formatNumber(codePoints(values.body), language)} / {formatNumber(noteMax, language)}
         </p>
         {errorFor('body')}
       </div>
@@ -213,7 +213,7 @@ export const ReviewEditForm: React.FC<{
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="edit-month" className={labelClass}>{t('ভ্রমণের মাস', 'Month of visit')}</label>
-          <input id="edit-month" type="month" value={values.visitMonth} max={maxMonth} onChange={(e) => set('visitMonth', e.target.value)} aria-invalid={Boolean(fieldErrors.visit_month)} aria-describedby={describedBy('visit_month')} className={`${inputClass} font-en`} />
+          <input id="edit-month" type="month" value={values.visitMonth} max={maxMonth} onChange={(e) => set('visitMonth', e.target.value)} aria-invalid={Boolean(fieldErrors.visit_month)} aria-describedby={describedBy('visit_month')} className={inputClass} />
           {errorFor('visit_month')}
         </div>
         <div className="flex flex-col gap-1.5">

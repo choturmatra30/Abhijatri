@@ -5,7 +5,7 @@ import { getNotifications, markAllRead, markRead, subscribeToNotifications } fro
 import { useLanguage } from '../../context/LanguageContext';
 import { useSession } from '../../context/SessionContext';
 import type { AppNotification } from '../../types';
-import { formatTimestamp } from '../../utils/format';
+import { formatNumber, formatTimestamp } from '../../utils/format';
 import { NOTIFICATIONS_CHANGED, linkTarget, mergeNewest } from '../../utils/notifications';
 
 export const STAFF_BASE_URL: string = (import.meta.env.VITE_STAFF_BASE_URL || 'http://localhost:5175').replace(/\/+$/, '');
@@ -94,13 +94,13 @@ export const NotificationBell: React.FC = () => {
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        aria-label={t(`বিজ্ঞপ্তি, ${unread} টি অপঠিত`, `Notifications, ${unread} unread`)}
+        aria-label={t(`বিজ্ঞপ্তি, ${formatNumber(unread, 'bn')} টি অপঠিত`, `Notifications, ${unread} unread`)}
         className="relative min-w-11 min-h-11 flex items-center justify-center rounded-md text-on-surface dark:text-on-dark hover:bg-surface-sage dark:hover:bg-dark-surface-1"
       >
         <Bell size={18} aria-hidden="true" />
         {unread > 0 && (
           <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-error-alert dark:bg-red-700 text-white text-[10px] font-bold leading-[18px] text-center">
-            {unread > 99 ? '99+' : unread}
+            {unread > 99 ? `${formatNumber(99, language)}+` : formatNumber(unread, language)}
           </span>
         )}
       </button>

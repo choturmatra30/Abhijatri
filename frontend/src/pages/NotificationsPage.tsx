@@ -14,7 +14,7 @@ import { STAFF_BASE_URL } from '../components/layout/NotificationBell';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import type { AppNotification, NotificationPreferences } from '../types';
-import { formatTimestamp } from '../utils/format';
+import { formatNumber, formatTimestamp } from '../utils/format';
 import { CATEGORY_LABEL, announceNotificationsChanged, categoryOf, linkTarget } from '../utils/notifications';
 import { SignInLink } from '../components/common/SignInLink';
 
@@ -171,7 +171,7 @@ export const NotificationsPage: React.FC = () => {
 
   const tabs: [View, string][] = [
     ['all', t('সব', 'All')],
-    ['unread', t(`অপঠিত (${unread})`, `Unread (${unread})`)],
+    ['unread', t(`অপঠিত (${formatNumber(unread, 'bn')})`, `Unread (${unread})`)],
     ['archived', t('আর্কাইভ', 'Archived')],
   ];
 

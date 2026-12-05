@@ -12,9 +12,9 @@
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
 | High (`M1-01`–`M1-24`) | 0 | 24 | 24 |
-| Medium (`M1-25`–`M1-47`) | 22 | 1 | 23 |
+| Medium (`M1-25`–`M1-47`) | 21 | 2 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **30** | **25** | **55** |
+| **Total** | **29** | **26** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -49,7 +49,7 @@
 | [x] | M1-23 | High | Bilingual / i18n | Raw English backend enum identifiers & strings rendered in Bangla UI | `AppealsPage.tsx`, `ReviewDetailPage.tsx`, `ReviewEditPage.tsx`, `MyReviewsPage.tsx`, `dialog.tsx` | Codes shown as words in both languages |
 | [x] | M1-24 | High | Accessibility | Broken `role="radiogroup"` keyboard nav on stars; `ReceiptStatusPanel` live-region spam | `frontend/src/components/reviews/CategoryRatings.tsx`, `frontend/src/components/reviews/ReceiptStatusPanel.tsx` | Roving stars with arrow keys; one live line |
 | [x] | M1-25 | Medium | Contrast | WCAG AA contrast failures across dark and light modes | `VerificationPage.tsx`, `NotificationBell.tsx`, `RatingSummary.tsx`, `ReviewFeedSection.tsx` | Theme pairs that pass AA |
-| [ ] | M1-26 | Medium | Bilingual / Typography | Latin digits in Bangla mode & `.font-en` stripping Bangla font on dates/counters | 14 files across `components/`, `pages/` | |
+| [x] | M1-26 | Medium | Bilingual / Typography | Latin digits in Bangla mode & `.font-en` stripping Bangla font on dates/counters | 14 files across `components/`, `pages/` | Bangla numerals; .font-en only on Latin codes |
 | [ ] | M1-27 | Medium | Bilingual / A11y | Fallback bilingual content via `pick()` lacks fallback `lang` attribute (L5) | `frontend/src/utils/format.ts` & callers | |
 | [ ] | M1-28 | Medium | Bilingual / Typography | Missing `lang` attribute on user review title/body (`ReviewDetailPage`, `MyReviewsPage`) | `frontend/src/pages/ReviewDetailPage.tsx`, `frontend/src/pages/MyReviewsPage.tsx` | |
 | [ ] | M1-29 | Medium | Reviews / i18n | Hardcoded review enum labels instead of server `/review-parameters` | `GuestReviewForm.tsx`, `ReviewEditForm.tsx`, `ReviewDetailPage.tsx` | |
@@ -259,9 +259,10 @@
   - `ReviewFeedSection` unfilled stars: `dark:text-dark-surface-2` (`#262626`) on `.tonal-card` (`#191919`) = **1.16:1** (effectively invisible).
 - **Fix (5 Dec 2026):** Verification step pill: `bg-primary text-primary-foreground` (5.21:1 light, 7.23:1 dark). Bell badge: `dark:bg-red-700` with white (6.42:1); bell timestamp: `text-on-surface-variant` without `/70` (6.69:1). `RatingSummary`: the `opacity-75` counts are full strength (5.76:1 light, 6.0:1 dark), and the Community Rating pill uses `text-forest-container` because `text-primary` on `bg-muted` was 4.49:1 in light (now 5.74:1, dark 6.84:1). `ReviewFeedSection` unfilled stars: `dark:text-on-dark-muted` (6.97:1 on the card), as in `CategoryRatings`. Ratios computed from the theme values in `global.css`; the build has the new classes. Light-mode unfilled stars (`text-surface-muted`, 1.48:1) were left as they are: the rating is also given as text.
 
-### `[ ]` M1-26 — Latin digits in Bangla mode & `.font-en` stripping `Hind Siliguri` from Bangla text/dates
+### `[x]` M1-26 — Latin digits in Bangla mode & `.font-en` stripping `Hind Siliguri` from Bangla text/dates
 - **Where:** `NotificationBell.tsx:90, 96`; `NotificationsPage.tsx:127`; `RemovalRequestForm.tsx:37`; `GuestReviewForm.tsx:213, 222, 227, 509-512, 644`; `ReviewEditForm.tsx:112, 114, 195-197`; `ReceiptPanel.tsx:122`; `ReceiptStatusPanel.tsx:229, 232-235`; `ReviewPhotos.tsx:159, 213, 246`; `ReviewMediaGallery.tsx:7-11, 32, 44, 86`; `ReviewEditPage.tsx:65, 131, 138, 230`; `ReviewDetailPage.tsx:125, 145, 155, 174`; `MyReviewsPage.tsx:110, 244, 251`; `StatusViews.tsx:118-120`
 - **Detail:** Raw numbers interpolated in Bangla templates (`${unread}`, `${noteMin}`, `${index + 1}`, `m:ss`, `{rating}/5`) render Latin `0-9` instead of `formatNumber(..., language)`, and wrapping Bangla text/formatted dates in `.font-en` strips `Hind Siliguri` in favor of `'Inter', system-ui !important`.
+- **Fix (5 Dec 2026):** Every raw number inside a Bangla string (limits, counts, versions, ratings, upload progress, photo numbers, unread counts) now goes through `formatNumber(…, 'bn')`; counters (`12 / 6,000`), the bell badge, `{rating}/5` chips and the video length use the page language (new `localDigits()` in `utils/format.ts` for `m:ss`, with a unit test). `.font-en` was removed from dates, moderator reasons, counters and month inputs, and on `ErrorState`'s reference it now wraps only the id, so Bangla text keeps Hind Siliguri. It stays on Latin-only codes (guest ID, task id, phone buttons, the English-only health page). Pre-formatted values (`n`, `total`, `keepDays`, dates) were already right. Checked in headless Chrome in Bangla: the review detail page has no Latin digits, and on the write form only "MP4 (H.264)" remains; the body counter reads "০ / ৬,০০০ (কমপক্ষে ১)".
 
 ### `[ ]` M1-27 — Fallback bilingual content via `pick()` lacks fallback `lang` attribute (violates L5)
 - **Where:** `frontend/src/utils/format.ts:9-11` and callers (`AdvisoryCard.tsx`, `DestinationBanner.tsx`, `PlacesCard.tsx`, `DestinationDetailPage.tsx`, `OverviewPage.tsx`, `OfflinePacksPage.tsx`, `PackNotices.tsx`)

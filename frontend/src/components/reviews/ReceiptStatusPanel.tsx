@@ -4,7 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useIdempotencyKeys } from '../../hooks/useIdempotencyKeys';
 import { appealRejectedReview, editGuestReview, getReceiptStatus, isReceiptFormat, withdrawGuestReview } from '../../api/reviews';
 import type { ReceiptStatus, ReviewAppealState, ReviewEditChanges } from '../../types';
-import { currentDisplayMonth, formatTimestamp } from '../../utils/format';
+import { currentDisplayMonth, formatNumber, formatTimestamp } from '../../utils/format';
 import { APPEAL_MAX, APPEAL_MIN, appealStatementProblem, canAppealRejection, canEdit, codePoints, type EditableValues } from '../../utils/reviewAuthor';
 import { describeError, SlowNetworkHint } from '../common/StatusViews';
 import { ReviewEditForm } from './ReviewEditForm';
@@ -202,7 +202,7 @@ export const ReceiptStatusPanel: React.FC = () => {
           )}
           {status.decision_reason && (
             <p className="text-xs text-on-surface-variant dark:text-on-dark-muted">
-              {t('কারণ', 'Reason')}: <span className="font-en">{status.decision_reason}</span>
+              {t('কারণ', 'Reason')}: <span>{status.decision_reason}</span>
             </p>
           )}
           {status.appeal_deadline && (
@@ -239,11 +239,11 @@ export const ReceiptStatusPanel: React.FC = () => {
             (appealing ? (
               <div className="flex flex-col gap-2">
                 <label htmlFor="appeal-statement" className="text-xs font-bold">
-                  {t(`আপনার বক্তব্য (${APPEAL_MIN} থেকে ${APPEAL_MAX} অক্ষর, সাধারণ লেখা)`, `Your statement (${APPEAL_MIN} to ${APPEAL_MAX} characters, plain text)`)}
+                  {t(`আপনার বক্তব্য (${formatNumber(APPEAL_MIN, 'bn')} থেকে ${formatNumber(APPEAL_MAX, 'bn')} অক্ষর, সাধারণ লেখা)`, `Your statement (${APPEAL_MIN} to ${APPEAL_MAX} characters, plain text)`)}
                 </label>
                 <textarea id="appeal-statement" rows={4} value={statement} maxLength={APPEAL_MAX + 200} onChange={(e) => setStatement(e.target.value)} aria-invalid={Boolean(statement) && statementProblem !== null} aria-describedby="appeal-count" className={`${inputClass} font-body`} />
-                <p id="appeal-count" className={`text-[11px] font-en ${statement && statementProblem ? 'text-error-alert' : 'text-on-surface-variant dark:text-on-dark-muted'}`}>
-                  {codePoints(statement)} / {APPEAL_MAX} {statementProblem === 'too_short' && t(`(কমপক্ষে ${APPEAL_MIN})`, `(at least ${APPEAL_MIN})`)}
+                <p id="appeal-count" className={`text-[11px] ${statement && statementProblem ? 'text-error-alert' : 'text-on-surface-variant dark:text-on-dark-muted'}`}>
+                  {formatNumber(codePoints(statement), language)} / {formatNumber(APPEAL_MAX, language)} {statementProblem === 'too_short' && t(`(কমপক্ষে ${formatNumber(APPEAL_MIN, 'bn')})`, `(at least ${APPEAL_MIN})`)}
                   {statementProblem === 'too_long' && t('(অনেক বড়)', '(too long)')}
                 </p>
                 <p className="text-[11px] text-on-surface-variant dark:text-on-dark-muted">{t('ফোন নম্বর বা ব্যক্তিগত তথ্য লিখবেন না।', 'Do not include phone numbers or private details.')}</p>

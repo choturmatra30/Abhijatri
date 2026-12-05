@@ -12,7 +12,7 @@ import { StatusChip } from '../components/reviews/StatusChip';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import type { DestinationSummary, ReviewStatus, ReviewSummary } from '../types';
-import { formatCalendarDate, formatTimestamp, pick } from '../utils/format';
+import { formatCalendarDate, formatNumber, formatTimestamp, pick } from '../utils/format';
 import { canEdit, canWithdraw } from '../utils/reviewAuthor';
 
 const PAGE_SIZE = 20;
@@ -107,7 +107,7 @@ export const MyReviewsPage: React.FC = () => {
       const fresh = page.items.filter((item) => !items.some((have) => have.id === item.id));
       setItems((prev) => [...prev, ...fresh]);
       setCursor(page.next_cursor);
-      setAnnounce(t(`আরও ${fresh.length}টি রিভিউ লোড হয়েছে।`, `${fresh.length} more reviews loaded.`));
+      setAnnounce(t(`আরও ${formatNumber(fresh.length, 'bn')}টি রিভিউ লোড হয়েছে।`, `${fresh.length} more reviews loaded.`));
     } catch (err: unknown) {
       if (err instanceof ApiError && err.code === 'INVALID_CURSOR') setAttempt((n) => n + 1); // start the list again
       else setMoreError(err);
@@ -241,14 +241,14 @@ export const MyReviewsPage: React.FC = () => {
           {items.map((review) => (
             <li key={review.id} className="tonal-card p-4 flex flex-col gap-2" data-review-id={review.id}>
               <div className="flex flex-wrap items-center gap-2 justify-between">
-                <p className="text-sm font-bold font-title">{destinationName(review.destination_id)} · <span className="font-en font-normal">{formatCalendarDate(review.visit_month, language)}</span></p>
+                <p className="text-sm font-bold font-title">{destinationName(review.destination_id)} · <span className="font-normal">{formatCalendarDate(review.visit_month, language)}</span></p>
                 <span className="inline-flex items-center gap-2">
                   {review.reported && <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-900"><Flag size={12} aria-hidden="true" />{t('রিপোর্ট হয়েছিল', 'Was reported')}</span>}
                   <StatusChip status={review.status} />
                 </span>
               </div>
               <p className="text-base font-semibold">{review.title}</p>
-              <p className="text-xs text-on-surface-variant dark:text-on-dark-muted font-en" aria-label={t(`${review.overall_rating} তারকা`, `${review.overall_rating} out of 5`)}>{'★'.repeat(review.overall_rating)}{'☆'.repeat(5 - review.overall_rating)} · {formatTimestamp(review.created_at, language)}</p>
+              <p className="text-xs text-on-surface-variant dark:text-on-dark-muted" aria-label={t(`${formatNumber(review.overall_rating, 'bn')} তারকা`, `${review.overall_rating} out of 5`)}>{'★'.repeat(review.overall_rating)}{'☆'.repeat(5 - review.overall_rating)} · {formatTimestamp(review.created_at, language)}</p>
               {review.status === 'REJECTED' && review.appeal_deadline && (
                 <p className="text-xs">{t('আপিলের শেষ সময়', 'Appeal deadline')}: {formatTimestamp(review.appeal_deadline, language)}</p>
               )}
