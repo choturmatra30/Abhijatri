@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 6 | 18 | 24 |
+| High (`M1-01`–`M1-24`) | 5 | 19 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **37** | **18** | **55** |
+| **Total** | **36** | **19** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -42,7 +42,7 @@
 | [x] | M1-16 | High | Offline Packs | `OfflinePacksPage` `SaveDestinations` swallows loading/error/retry while empty state points below | `frontend/src/pages/OfflinePacksPage.tsx` | Loading, error and Try again shown |
 | [x] | M1-17 | High | Drafts | Rapid destination switching silently overwrites saved draft onto wrong destination | `frontend/src/hooks/useReviewDraft.ts` | Autosave waits for the draft lookup |
 | [x] | M1-18 | High | Drafts | `SavedDrafts` hides Export/warning for 1 draft, omits active draft from Export, "Clear all" deletes active draft | `frontend/src/pages/ReviewsPage.tsx`, `frontend/src/components/reviews/SavedDrafts.tsx` | All drafts in Export/Clear all; bar under form |
-| [ ] | M1-19 | High | Reviews / Edit | Guest edit version-conflict "Reload" never clears conflict or closes non-editable form | `frontend/src/components/reviews/ReceiptStatusPanel.tsx`, `frontend/src/components/reviews/ReviewEditForm.tsx` | |
+| [x] | M1-19 | High | Reviews / Edit | Guest edit version-conflict "Reload" never clears conflict or closes non-editable form | `frontend/src/components/reviews/ReceiptStatusPanel.tsx`, `frontend/src/components/reviews/ReviewEditForm.tsx` | Reload clears conflict; closes if not editable |
 | [ ] | M1-20 | High | Reviews / Media | `ReviewEditPage` leaks `newMedia`/notices across `:id`; `ReviewPhotos.addFiles` uses stale closure; edit Save drops pending media | `frontend/src/pages/ReviewEditPage.tsx`, `frontend/src/components/reviews/ReviewPhotos.tsx` | |
 | [ ] | M1-21 | High | Reviews / Feed | `ReviewFeedSection` leaks items/filters across destination changes & traps offline users | `frontend/src/components/reviews/ReviewFeedSection.tsx` | |
 | [ ] | M1-22 | High | Notifications | `NotificationsPage` races, unhandled `markAllRead`, Unread tab keeps read items, external links & bell out of sync, Email prefs spins on error | `frontend/src/pages/NotificationsPage.tsx` | |
@@ -197,10 +197,11 @@
 - **Impact:** Accidental loss of active draft work and inaccessible backup export.
 - **Fix (5 Dec 2026):** `SavedDrafts` now gets every unsent draft plus `activeDraftId`: it lists only the others (so the card still never appears above the form for the draft being written, owner 1 Dec 2026), while Export includes all of them and "Clear all" counts all of them and says the draft open in the form is cleared too. When the open draft is the only one, a small `DraftBackupBar` under the form offers Export and the "browser may delete saved data" warning (owner's choice, 5 Dec 2026). Export and the warning are shared pieces (`ExportDrafts`, `PersistenceWarning`). Checked in headless Chrome: one draft shows no card and the bar below the form; two drafts show the card above listing one; Clear all asks "Delete all 2 drafts?" and mentions the form.
 
-### `[ ]` M1-19 — Guest edit version-conflict "Reload" never clears conflict banner or closes non-editable form
+### `[x]` M1-19 — Guest edit version-conflict "Reload" never clears conflict banner or closes non-editable form
 - **Where:** `frontend/src/components/reviews/ReceiptStatusPanel.tsx:24, 215-223`, `frontend/src/components/reviews/ReviewEditForm.tsx:58-64`
 - **Detail:** `ReceiptStatusPanel` passes module-level constant `original={BLANK}` to `ReviewEditForm`. After clicking Reload on `REVIEW_VERSION_CONFLICT`, `refreshStatus()` does not change `original` reference, so `ReviewEditForm`'s `useEffect([original])` never resets `conflict` or hides the Reload prompt. Line 215 also omits `canEdit(status.status)`, leaving the form open if the review became non-editable.
 - **Impact:** Guests cannot recover from version conflicts inside the edit form.
+- **Fix (5 Dec 2026):** `ReviewEditForm`'s Reload now awaits `onReload`, which may return whether it worked; on success the conflict notice clears and the typed changes stay (as the notice promises), ready to save against the new version. `ReceiptStatusPanel.refreshStatus` returns that result and, if the reloaded review is no longer editable, closes the form with "can no longer be edited"; the form also renders only while `canEdit(status.status)`. The member edit page keeps its behaviour (its new `original` resets the form). Checked in headless Chrome against a stand-in API: a conflict at version 3, Reload, Save sends version 4 and succeeds with the typed title; with the review published meanwhile, Reload closes the form with the notice.
 
 ### `[ ]` M1-20 — `ReviewEditPage` leaks `newMedia`/notices across `:id` changes; `ReviewPhotos.addFiles` uses stale closure; Save drops un-uploaded media
 - **Where:** `frontend/src/pages/ReviewEditPage.tsx:27-67, 213`, `frontend/src/components/reviews/ReviewPhotos.tsx:113-139`

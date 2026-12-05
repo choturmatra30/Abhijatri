@@ -104,13 +104,24 @@ export const ReceiptStatusPanel: React.FC = () => {
     setNotice(t('সংরক্ষিত হয়েছে। রিভিউটি আবার মডারেটরের অপেক্ষায়।', 'Saved. Your review is waiting for moderation again.'));
   };
 
-  /** After a version conflict: read the review's current status again so the next save carries the right version. */
-  const refreshStatus = async () => {
-    if (!status) return;
+  /**
+   * After a version conflict: read the review's current status again so the next save carries the right
+   * version. If the review can no longer be edited, the form closes and says why (M1-19).
+   */
+  const refreshStatus = async (): Promise<boolean> => {
+    if (!status) return false;
     try {
-      setStatus(await getReceiptStatus(status.review_id, receipt.trim()));
+      const latest = await getReceiptStatus(status.review_id, receipt.trim());
+      setStatus(latest);
+      setError(null);
+      if (!canEdit(latest.status)) {
+        setEditing(false);
+        setNotice(t('রিভিউটির বর্তমান অবস্থায় আর সম্পাদনা করা যাবে না।', 'This review can no longer be edited in its current state.'));
+      }
+      return true;
     } catch (err: unknown) {
       setError(describeError(err, t));
+      return false;
     }
   };
 
@@ -212,13 +223,13 @@ export const ReceiptStatusPanel: React.FC = () => {
               {t('রিভিউ সম্পাদনা', 'Edit review')}
             </button>
           )}
-          {editing && (
+          {editing && canEdit(status.status) && (
             <ReviewEditForm
               mode="guest"
               original={BLANK}
               onSave={saveEdit}
               onCancel={() => setEditing(false)}
-              onReload={() => void refreshStatus()}
+              onReload={refreshStatus}
             />
           )}
 

@@ -30,8 +30,12 @@ export const ReviewEditForm: React.FC<{
   original: EditableValues;
   onSave: (changes: ReviewEditChanges) => Promise<void>;
   onCancel: () => void;
-  /** Called after a version conflict so the page can reload the latest version. */
-  onReload?: () => void;
+  /**
+   * Called after a version conflict so the page can reload the latest version. It may return whether
+   * the reload worked; when it did, the conflict notice goes and the typed changes stay, ready to save
+   * against the new version (M1-19: a guest's form has no new original to start from).
+   */
+  onReload?: () => void | Promise<boolean>;
   /** Shown above the form, for example the moderator's reason. */
   intro?: React.ReactNode;
 }> = ({ mode, original, onSave, onCancel, onReload, intro }) => {
@@ -160,6 +164,14 @@ export const ReviewEditForm: React.FC<{
     }
   };
 
+  const reload = async () => {
+    if (!onReload) return;
+    const ok = await onReload();
+    if (ok === false) return;
+    setConflict(false);
+    setFormError(null);
+  };
+
   const errorFor = (field: string) =>
     fieldErrors[field] ? (
       <p id={`edit-${field}-error`} className="text-xs text-error-alert dark:text-red-400">
@@ -241,7 +253,7 @@ export const ReviewEditForm: React.FC<{
         <div role="alert" tabIndex={-1} className="p-3 rounded-xl bg-error-container text-sm text-red-900 dark:bg-red-950/40 dark:text-red-200 flex flex-wrap items-center gap-3">
           <span>{formError}</span>
           {conflict && onReload && (
-            <button type="button" onClick={onReload} className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-red-700 text-xs font-bold">
+            <button type="button" onClick={() => void reload()} className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-red-700 text-xs font-bold">
               <RefreshCw size={14} aria-hidden="true" />
               {t('রিলোড', 'Reload')}
             </button>
