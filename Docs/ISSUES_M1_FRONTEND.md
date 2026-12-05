@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 19 | 5 | 24 |
+| High (`M1-01`–`M1-24`) | 18 | 6 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **50** | **5** | **55** |
+| **Total** | **49** | **6** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -29,7 +29,7 @@
 | [x] | M1-03 | High | Verification | Verification submission omits Turnstile widget and `turnstileToken` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/api/account.ts` | Widget + token on submit; fresh challenge per attempt |
 | [x] | M1-04 | High | Verification | Verification renewal (`renewal_due`) flow is unreachable | `frontend/src/pages/VerificationPage.tsx` | Renewal notice + button on the Verified Member screen |
 | [x] | M1-05 | High | Verification | Wizard never hydrates saved draft data into form inputs | `frontend/src/pages/VerificationPage.tsx` | Form filled from the saved case, once per case |
-| [ ] | M1-06 | High | Verification | Passport "Continue" enters forbidden `student` step & exposes non-required steps | `frontend/src/pages/VerificationPage.tsx` | |
+| [x] | M1-06 | High | Verification | Passport "Continue" enters forbidden `student` step & exposes non-required steps | `frontend/src/pages/VerificationPage.tsx` | Steps limited to what the server allows; Continue uses them |
 | [ ] | M1-07 | High | Verification | Emergency Contact step skipped by auto-advance, omitted on Review, and drops partial input | `frontend/src/pages/VerificationPage.tsx` | |
 | [ ] | M1-08 | High | Verification | Language toggle refetches & resets wizard step; polling never refreshes `SessionContext` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/context/LanguageContext.tsx` | |
 | [ ] | M1-09 | High | Auth / Session | `SessionContext` auth races (`signIn`, `refresh` vs `signOut`, expired-session `signOut`) | `frontend/src/context/SessionContext.tsx` | |
@@ -114,10 +114,11 @@
 - **Impact:** Reloading or reopening a draft / `needs_clarification` case shows blank fields and resets selects to defaults (`doc_type: 'NID'`, `gender: 'FEMALE'`, `occupation: 'EMPLOYED'`). For a saved `PASSPORT` or `DRIVING_LICENCE`, the expiry field and Passport "Continue" button vanish while an invalid `DOC_BACK` picker appears (backend rejects with `NOT_NEEDED`).
 - **Fix (5 Dec 2026):** `load()` fills the form from the saved case once per case (`hydrate`): personal details, document type and expiry, student institution and study end, the emergency contact, and both eligibility boxes when that step is done. Only once per case, so the reload after each save never overwrites what is being typed. The full document and phone numbers are not returned by the API (last four digits only), so the document number stays empty with the hint "Saved, ending 4321; enter the full number only to change it". Checked in headless Chrome with a stand-in draft (passport, expiry 2030-05-31): every saved field showed, the expiry field was present and no back-of-document picker appeared.
 
-### `[ ]` M1-06 — Passport "Continue" enters forbidden `student` step & `visibleSteps` exposes non-required steps
+### `[x]` M1-06 — Passport "Continue" enters forbidden `student` step & `visibleSteps` exposes non-required steps
 - **Where:** `frontend/src/pages/VerificationPage.tsx:293, 388, 417`
 - **Detail:** On Passport upload, line 388 runs `setStep(step + 1)` from index `3` (`document`) straight to index `4` (`student`), even when `'student'` is omitted from `visibleSteps` (for non-students or renewals). Similarly, line 417 advances `student` to `selfie` even for `student_update` cases (`required_steps: ['eligibility', 'student']`), and `visibleSteps` still renders non-required steps (`personal`, `phone`, `document`, `selfie`, `emergency`).
 - **Impact:** Submitting those unpermitted steps fails with `422 TRANSITION_NOT_ALLOWED`.
+- **Fix (5 Dec 2026):** the wizard shows only the steps the server lets the case save (`_editable` in `backend/app/verification/service.py`): for a draft its `required_steps` plus the optional emergency contact, for `needs_clarification` only `clarification_steps`; then Review. Both "Continue" buttons (passport, student card) use `goNext`, which moves to the next of those steps; a stale step index falls back to the first usable step, and the step list marks the active step by key. Checked in headless Chrome with stand-in drafts: initial non-student — Eligibility, Personal, Phone, Document, Selfie, Emergency, Review, and the passport "Continue" went from Document to Live selfie (no Student step); renewal — Eligibility, Document, Selfie, Emergency, Review; student update — Eligibility, Student, Emergency, Review.
 
 ### `[ ]` M1-07 — Emergency Contact step skipped by auto-advance, omitted from Review, and drops partial input
 - **Where:** `frontend/src/pages/VerificationPage.tsx:203-206, 439, 445-454`

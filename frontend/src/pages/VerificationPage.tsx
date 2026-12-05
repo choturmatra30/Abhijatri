@@ -352,13 +352,27 @@ export const VerificationPage: React.FC = () => {
     </div>
   );
 
-  const visibleSteps = STEPS.filter((item) => item.key !== 'student' || current.required_steps.includes('student'));
-  const active = STEPS[step]?.key;
+  // M1-06: only the steps this case may save, as the server allows them (verification/service.py
+  // _editable): a draft its required steps plus the optional emergency contact; a case that needs
+  // clarification only the steps the moderator asked about. Then the review. "Continue" moves to the
+  // next of these, never into a step the server would refuse (TRANSITION_NOT_ALLOWED).
+  const usableKeys: (VerificationStep | 'review')[] =
+    current.state === 'needs_clarification' && current.clarification_steps.length > 0
+      ? [...current.clarification_steps, 'review']
+      : [...current.required_steps, ...(current.required_steps.includes('emergency') ? [] : (['emergency'] as const)), 'review'];
+  const visibleSteps = STEPS.filter((item) => usableKeys.includes(item.key));
+  // A step outside the list (a stale index) falls back to the first usable one.
+  const active = visibleSteps.some((item) => item.key === STEPS[step]?.key) ? STEPS[step]?.key : visibleSteps[0]?.key;
+  const goNext = () => {
+    const at = visibleSteps.findIndex((item) => item.key === active);
+    const next = visibleSteps[at + 1] ?? visibleSteps[visibleSteps.length - 1];
+    setStep(STEPS.findIndex((item) => item.key === next.key));
+  };
   return (
     <div className="max-w-3xl flex flex-col gap-5 pb-12">
       <div><h1 className="text-2xl font-bold">{t('যাচাইকৃত সদস্য আবেদন', 'Verified Member application')}</h1><p className="text-sm text-on-surface-variant">{t('খসড়া স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়। পরিচয়পত্র শুধু অনুমোদিত পর্যালোচক দেখবেন।', 'Your draft is saved after every step. Identity images are visible only to authorised reviewers.')}</p></div>
       <ol className="flex gap-2 overflow-x-auto pb-2" aria-label={t('আবেদনের ধাপসমূহ', 'Application progress')}>
-        {visibleSteps.map((item) => { const index = STEPS.findIndex((candidate) => candidate.key === item.key); const done = item.key !== 'review' && current.steps[item.key]; return <li key={item.key}><button type="button" aria-current={index === step ? 'step' : undefined} onClick={() => setStep(index)} className={`whitespace-nowrap rounded-full px-3 min-h-11 py-2 text-xs font-bold ${index === step ? 'bg-forest-primary text-white' : 'bg-surface-container'}`}>{done ? '✓ ' : ''}{t(item.bn, item.en)}</button></li>; })}
+        {visibleSteps.map((item) => { const index = STEPS.findIndex((candidate) => candidate.key === item.key); const done = item.key !== 'review' && current.steps[item.key]; return <li key={item.key}><button type="button" aria-current={item.key === active ? 'step' : undefined} onClick={() => setStep(index)} className={`whitespace-nowrap rounded-full px-3 min-h-11 py-2 text-xs font-bold ${item.key === active ? 'bg-forest-primary text-white' : 'bg-surface-container'}`}>{done ? '✓ ' : ''}{t(item.bn, item.en)}</button></li>; })}
       </ol>
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
 
@@ -447,7 +461,7 @@ export const VerificationPage: React.FC = () => {
           <button disabled={busy || !doc.doc_number} className={`${primaryButtonClass} px-5 self-start`} onClick={() => void run(() => saveVerificationStep(current.id, 'document', { ...doc, doc_expiry: doc.doc_expiry || null }), t('পরিচয়পত্রের তথ্য সংরক্ষিত।', 'Document details saved.'))}>{t('তথ্য সংরক্ষণ', 'Save details')}</button>
           <FilePicker kind="DOC_FRONT" busy={busy} done={Boolean(current.evidence.DOC_FRONT)} onFile={upload} />
           {(doc.doc_type === 'NID' || doc.doc_type === 'DRIVING_LICENCE') && <FilePicker kind="DOC_BACK" busy={busy} done={Boolean(current.evidence.DOC_BACK)} onFile={(kind, file) => upload(kind, file, true)} />}
-          {doc.doc_type === 'PASSPORT' && current.evidence.DOC_FRONT && <button type="button" className={`${primaryButtonClass} px-5 self-start`} onClick={() => setStep(step + 1)}>{t('পরবর্তী', 'Continue')}</button>}
+          {doc.doc_type === 'PASSPORT' && current.evidence.DOC_FRONT && <button type="button" className={`${primaryButtonClass} px-5 self-start`} onClick={goNext}>{t('পরবর্তী', 'Continue')}</button>}
         </>}
 
         {active === 'student' && <>
@@ -476,7 +490,7 @@ export const VerificationPage: React.FC = () => {
             <input id="ver-student-code" className={field} inputMode="numeric" maxLength={6} placeholder={t('৬ অঙ্কের কোড', '6-digit code')} value={student.code} onChange={(e) => setStudent({ ...student, code: e.target.value.replace(/\D/g, '') })} />
           </LabeledField>
           <button disabled={busy || student.code.length !== 6} className={`${primaryButtonClass} px-5 self-start`} onClick={() => void run(() => verifyStudentEmailCode(current.id, student.code), t('শিক্ষাপ্রতিষ্ঠানের ইমেইল যাচাই হয়েছে।', 'Academic email verified.'), true)}>{t('যাচাই করে এগিয়ে যান', 'Verify and continue')}</button>
-          {current.evidence.STUDENT_CARD && <button type="button" className={`${linkClass} self-start min-h-11`} onClick={() => setStep(step + 1)}>{t('শিক্ষাপ্রতিষ্ঠানের ইমেইল ছাড়াই এগিয়ে যান', 'Continue without academic email')}</button>}
+          {current.evidence.STUDENT_CARD && <button type="button" className={`${linkClass} self-start min-h-11`} onClick={goNext}>{t('শিক্ষাপ্রতিষ্ঠানের ইমেইল ছাড়াই এগিয়ে যান', 'Continue without academic email')}</button>}
         </>}
 
         {active === 'selfie' && <>
