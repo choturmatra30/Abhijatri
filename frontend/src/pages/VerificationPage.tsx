@@ -387,7 +387,7 @@ export const VerificationPage: React.FC = () => {
     <div className="max-w-3xl flex flex-col gap-5 pb-12">
       <div><h1 className="text-2xl font-bold">{t('যাচাইকৃত সদস্য আবেদন', 'Verified Member application')}</h1><p className="text-sm text-on-surface-variant">{t('খসড়া স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়। পরিচয়পত্র শুধু অনুমোদিত পর্যালোচক দেখবেন।', 'Your draft is saved after every step. Identity images are visible only to authorised reviewers.')}</p></div>
       <ol className="flex gap-2 overflow-x-auto pb-2" aria-label={t('আবেদনের ধাপসমূহ', 'Application progress')}>
-        {visibleSteps.map((item) => { const index = STEPS.findIndex((candidate) => candidate.key === item.key); const done = item.key !== 'review' && current.steps[item.key]; return <li key={item.key}><button type="button" aria-current={item.key === active ? 'step' : undefined} onClick={() => setStep(index)} className={`whitespace-nowrap rounded-full px-3 min-h-11 py-2 text-xs font-bold ${item.key === active ? 'bg-forest-primary text-white' : 'bg-surface-container'}`}>{done ? '✓ ' : ''}{t(item.bn, item.en)}</button></li>; })}
+        {visibleSteps.map((item) => { const index = STEPS.findIndex((candidate) => candidate.key === item.key); const done = item.key !== 'review' && current.steps[item.key]; return <li key={item.key}><button type="button" aria-current={item.key === active ? 'step' : undefined} onClick={() => setStep(index)} className={`whitespace-nowrap rounded-full px-3 min-h-11 py-2 text-xs font-bold ${item.key === active ? 'bg-primary text-primary-foreground' : 'bg-surface-container'}`}>{done ? '✓ ' : ''}{t(item.bn, item.en)}</button></li>; })}
       </ol>
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
 

@@ -99,7 +99,7 @@ export const NotificationBell: React.FC = () => {
       >
         <Bell size={18} aria-hidden="true" />
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-error-alert text-white text-[10px] font-bold leading-[18px] text-center">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-error-alert dark:bg-red-700 text-white text-[10px] font-bold leading-[18px] text-center">
             {unread > 99 ? '99+' : unread}
           </span>
         )}
@@ -143,7 +143,7 @@ export const NotificationBell: React.FC = () => {
                     <span className="font-bold text-on-surface dark:text-on-dark">{item.title[lang]}</span>
                   </span>
                   <span className="block text-on-surface-variant dark:text-on-dark-muted">{item.body[lang]}</span>
-                  <span className="block text-[10px] text-on-surface-variant/70 dark:text-on-dark-muted mt-1">{formatTimestamp(item.created_at, language)}</span>
+                  <span className="block text-[10px] text-on-surface-variant dark:text-on-dark-muted mt-1">{formatTimestamp(item.created_at, language)}</span>
                 </>
               );
               const target = linkTarget(item.link, STAFF_BASE_URL);
