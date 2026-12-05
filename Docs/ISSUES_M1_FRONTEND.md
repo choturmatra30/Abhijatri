@@ -12,9 +12,9 @@
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
 | High (`M1-01`–`M1-24`) | 0 | 24 | 24 |
-| Medium (`M1-25`–`M1-47`) | 19 | 4 | 23 |
+| Medium (`M1-25`–`M1-47`) | 18 | 5 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **27** | **28** | **55** |
+| **Total** | **26** | **29** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -52,7 +52,7 @@
 | [x] | M1-26 | Medium | Bilingual / Typography | Latin digits in Bangla mode & `.font-en` stripping Bangla font on dates/counters | 14 files across `components/`, `pages/` | Bangla numerals; .font-en only on Latin codes |
 | [x] | M1-27 | Medium | Bilingual / A11y | Fallback bilingual content via `pick()` lacks fallback `lang` attribute (L5) | `frontend/src/utils/format.ts` & callers | pickLang() tags fallback text |
 | [x] | M1-28 | Medium | Bilingual / Typography | Missing `lang` attribute on user review title/body (`ReviewDetailPage`, `MyReviewsPage`) | `frontend/src/pages/ReviewDetailPage.tsx`, `frontend/src/pages/MyReviewsPage.tsx` | lang from the review's language |
-| [ ] | M1-29 | Medium | Reviews / i18n | Hardcoded review enum labels instead of server `/review-parameters` | `GuestReviewForm.tsx`, `ReviewEditForm.tsx`, `ReviewDetailPage.tsx` | |
+| [x] | M1-29 | Medium | Reviews / i18n | Hardcoded review enum labels instead of server `/review-parameters` | `GuestReviewForm.tsx`, `ReviewEditForm.tsx`, `ReviewDetailPage.tsx` | Choices from /review-parameters |
 | [ ] | M1-30 | Medium | Layout / A11y | `Navbar` overflows horizontally at 420–455px for signed-in members & empty `role="status"` live region | `frontend/src/components/layout/Navbar.tsx` | |
 | [ ] | M1-31 | Medium | Destinations | `OverviewPage` hides Community Rating completely when destination has no local photo | `frontend/src/pages/OverviewPage.tsx` | |
 | [ ] | M1-32 | Medium | Destinations / Boot | `DestinationDetailPage` renders no `<h1>` on 404/error/offline-uncached views, stalling `BootCurtain` 2.5s | `frontend/src/pages/DestinationDetailPage.tsx`, `frontend/src/components/common/BootCurtain.tsx` | |
@@ -274,9 +274,10 @@
 - **Detail:** Unlike `ReviewFeedSection.tsx:219-220`, neither page tags review titles/bodies from `review.language`. In English UI (`<html lang="en">`), a Bangla review `<h1>` gets `letter-spacing: -0.015em`, distorting conjuncts/matras.
 - **Fix (5 Dec 2026):** New `reviewTextLang()` in `reviewLabels.ts` maps a review language (`BN` → `bn`, `EN` → `en`, `MIXED`/unknown → none, inheriting the page). `ReviewDetailPage` puts it on the title `<h1>` and the body from `detail.language`; `MyReviewsPage`, whose list has no language field, tags each title from its script with `detectReviewLanguage`, as the public feed does. Checked in headless Chrome: an English review on the Bangla detail page has `lang="en"` on title and body. The My reviews list was not opened in the test (no stand-in for it).
 
-### `[ ]` M1-29 — Hardcoded review enum labels instead of server `/review-parameters`
+### `[x]` M1-29 — Hardcoded review enum labels instead of server `/review-parameters`
 - **Where:** `frontend/src/components/reviews/GuestReviewForm.tsx:78, 427-462`, `frontend/src/components/reviews/ReviewEditForm.tsx:41, 210-222`, `frontend/src/pages/ReviewDetailPage.tsx:10, 148-155`
 - **Detail:** Forms fetch `getReviewParameters()` (and cache it) yet ignore its `traveller_types`, `comfort_tiers`, and `languages`, rendering hardcoded maps from `reviewLabels.ts`. `ReviewDetailPage` ignores `/review-parameters` completely.
+- **Fix (5 Dec 2026):** New `serverOptions(server, local)` in `reviewLabels.ts` turns the server's `traveller_types`, `comfort_tiers` and `languages` into the select choices and labels, falling back to the local lists while the parameters are not loaded (e.g. offline with nothing stored). `GuestReviewForm` and `ReviewEditForm` use it for all three selects; `ReviewDetailPage` now loads the (cached) parameters too and uses them for those three labels and the category names. Checked in headless Chrome in Bangla against a stand-in API with marked server labels: the write form's three selects and the detail page show the server's labels.
 
 ### `[ ]` M1-30 — `Navbar` horizontal overflow at `420–455px` for signed-in members & empty `role="status"` live region
 - **Where:** `frontend/src/components/layout/Navbar.tsx:50-89`

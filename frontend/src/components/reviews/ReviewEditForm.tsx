@@ -10,7 +10,7 @@ import { codePoints, diffEdit, hasChanges, type EditableValues } from '../../uti
 import { describeError, SlowNetworkHint } from '../common/StatusViews';
 import { CategoryRatings } from './CategoryRatings';
 import { overallFromCategories } from '../../api/reviews';
-import { COMFORT_TIERS, FIELD_ERROR_LABEL, REVIEW_LANGUAGES, TRAVELLER_TYPES } from './reviewLabels';
+import { COMFORT_TIERS, FIELD_ERROR_LABEL, REVIEW_LANGUAGES, TRAVELLER_TYPES, serverOptions } from './reviewLabels';
 
 const inputClass =
   'w-full px-3.5 min-h-[44px] rounded-xl bg-surface-sage/40 dark:bg-dark-surface-2 border border-surface-muted/50 dark:border-dark-surface-2 text-sm text-on-surface dark:text-on-dark aria-invalid:border-error-alert';
@@ -43,6 +43,10 @@ export const ReviewEditForm: React.FC<{
   const guest = mode === 'guest';
   const maxMonth = currentDisplayMonth();
   const { data: parameters } = useApiResource(() => getReviewParameters(), []);
+  // The choices and their labels come from the server's review parameters when loaded (M1-29).
+  const travellerOptions = serverOptions(parameters?.traveller_types, TRAVELLER_TYPES);
+  const comfortOptions = serverOptions(parameters?.comfort_tiers, COMFORT_TIERS);
+  const languageOptions = serverOptions(parameters?.languages, REVIEW_LANGUAGES);
   const titleMin = parameters?.title.min_length ?? 3;
   const titleMax = parameters?.title.max_length ?? 160;
   const noteMin = parameters?.note.min_length ?? 1;
@@ -219,19 +223,19 @@ export const ReviewEditForm: React.FC<{
         <div className="flex flex-col gap-1.5">
           <label htmlFor="edit-language" className={labelClass}>{t('রিভিউয়ের ভাষা', 'Review language')}</label>
           <select id="edit-language" value={values.language} onChange={(e) => set('language', e.target.value as ReviewLanguage)} className={inputClass}>
-            {REVIEW_LANGUAGES.map(([value, label]) => (<option key={value} value={value}>{t(...label)}</option>))}
+            {languageOptions.map(([value, label]) => (<option key={value} value={value}>{t(...label)}</option>))}
           </select>
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="edit-traveller" className={labelClass}>{t('ভ্রমণকারীর ধরন', 'Traveller type')}</label>
           <select id="edit-traveller" value={values.travellerType} onChange={(e) => set('travellerType', e.target.value as TravellerType)} className={inputClass}>
-            {TRAVELLER_TYPES.map(([value, label]) => (<option key={value} value={value}>{t(...label)}</option>))}
+            {travellerOptions.map(([value, label]) => (<option key={value} value={value}>{t(...label)}</option>))}
           </select>
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="edit-comfort" className={labelClass}>{t('খরচের ধরন', 'Comfort tier')}</label>
           <select id="edit-comfort" value={values.comfortTier} onChange={(e) => set('comfortTier', e.target.value as ComfortTier)} className={inputClass}>
-            {COMFORT_TIERS.map(([value, label]) => (<option key={value} value={value}>{t(...label)}</option>))}
+            {comfortOptions.map(([value, label]) => (<option key={value} value={value}>{t(...label)}</option>))}
           </select>
         </div>
       </div>

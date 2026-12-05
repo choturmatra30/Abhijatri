@@ -104,3 +104,14 @@ const REVISION_STATUS_LABEL: Record<string, Pair> = {
   SUPERSEDED: ['পরের সংস্করণে বদলানো', 'Replaced by a later version'],
 };
 export const revisionStatusLabel = (status: string): Pair => REVISION_STATUS_LABEL[status] ?? ['অবস্থা জানা নেই', 'State not known'];
+
+/**
+ * The choices for a review select as the server's `/review-parameters` lists them (labels in both
+ * languages), or the local list while those are not loaded, e.g. offline with nothing stored (M1-29).
+ */
+export function serverOptions<T extends string>(
+  server: { value: T; label: { bn: string; en: string } }[] | undefined,
+  local: [T, Pair][],
+): [T, Pair][] {
+  return server && server.length > 0 ? server.map((option) => [option.value, [option.label.bn, option.label.en]]) : local;
+}

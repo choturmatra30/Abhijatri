@@ -31,7 +31,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 
 /** Must match the API's expected Turnstile action (backend app/turnstile.py). */
 const TURNSTILE_ACTION = 'guest-review';
-import { COMFORT_TIERS, FIELD_ERROR_LABEL, REVIEW_LANGUAGES, TRAVELLER_TYPES } from './reviewLabels';
+import { COMFORT_TIERS, FIELD_ERROR_LABEL, REVIEW_LANGUAGES, TRAVELLER_TYPES, serverOptions } from './reviewLabels';
 
 export interface SubmittedReview extends GuestReviewCreated {
   receipt: string;
@@ -76,6 +76,10 @@ export const GuestReviewForm: React.FC<{
   const maxMonth = currentDisplayMonth();
   // Limits and category prompts come from the API (API.md 5.15); local values are the fallback.
   const { data: parameters } = useApiResource(() => getReviewParameters(), []);
+  // The choices and their labels come from the server's review parameters when loaded (M1-29).
+  const travellerOptions = serverOptions(parameters?.traveller_types, TRAVELLER_TYPES);
+  const comfortOptions = serverOptions(parameters?.comfort_tiers, COMFORT_TIERS);
+  const languageOptions = serverOptions(parameters?.languages, REVIEW_LANGUAGES);
   const noteMin = parameters?.note.min_length ?? 1;
   const noteMax = parameters?.note.max_length ?? 6000;
   const titleMin = parameters?.title.min_length ?? 3;
@@ -424,7 +428,7 @@ export const GuestReviewForm: React.FC<{
             {t('ভ্রমণকারীর ধরন', 'Traveller type')}
           </label>
           <select id="review-traveller" value={travellerType} onChange={(e) => setTravellerType(e.target.value as TravellerType)} className={inputClass}>
-            {TRAVELLER_TYPES.map(([value, label]) => (
+            {travellerOptions.map(([value, label]) => (
               <option key={value} value={value}>
                 {t(...label)}
               </option>
@@ -436,7 +440,7 @@ export const GuestReviewForm: React.FC<{
             {t('খরচের ধরন', 'Comfort tier')}
           </label>
           <select id="review-comfort" value={comfortTier} onChange={(e) => setComfortTier(e.target.value as ComfortTier)} className={inputClass}>
-            {COMFORT_TIERS.map(([value, label]) => (
+            {comfortOptions.map(([value, label]) => (
               <option key={value} value={value}>
                 {t(...label)}
               </option>
@@ -454,7 +458,7 @@ export const GuestReviewForm: React.FC<{
             aria-describedby="review-language-hint"
             className={inputClass}
           >
-            {REVIEW_LANGUAGES.map(([value, label]) => (
+            {languageOptions.map(([value, label]) => (
               <option key={value} value={value}>
                 {t(...label)}
               </option>
