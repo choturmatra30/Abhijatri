@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 7 | 17 | 24 |
+| High (`M1-01`–`M1-24`) | 6 | 18 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **38** | **17** | **55** |
+| **Total** | **37** | **18** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -41,7 +41,7 @@
 | [x] | M1-15 | High | Layout / A11y | Closed mobile `Sidebar` stays keyboard-focusable off-screen, lacks Escape/focus, clips without scroll | `frontend/src/components/layout/Sidebar.tsx` | Inert when closed; Escape, focus, scroll |
 | [x] | M1-16 | High | Offline Packs | `OfflinePacksPage` `SaveDestinations` swallows loading/error/retry while empty state points below | `frontend/src/pages/OfflinePacksPage.tsx` | Loading, error and Try again shown |
 | [x] | M1-17 | High | Drafts | Rapid destination switching silently overwrites saved draft onto wrong destination | `frontend/src/hooks/useReviewDraft.ts` | Autosave waits for the draft lookup |
-| [ ] | M1-18 | High | Drafts | `SavedDrafts` hides Export/warning for 1 draft, omits active draft from Export, "Clear all" deletes active draft | `frontend/src/pages/ReviewsPage.tsx`, `frontend/src/components/reviews/SavedDrafts.tsx` | |
+| [x] | M1-18 | High | Drafts | `SavedDrafts` hides Export/warning for 1 draft, omits active draft from Export, "Clear all" deletes active draft | `frontend/src/pages/ReviewsPage.tsx`, `frontend/src/components/reviews/SavedDrafts.tsx` | All drafts in Export/Clear all; bar under form |
 | [ ] | M1-19 | High | Reviews / Edit | Guest edit version-conflict "Reload" never clears conflict or closes non-editable form | `frontend/src/components/reviews/ReceiptStatusPanel.tsx`, `frontend/src/components/reviews/ReviewEditForm.tsx` | |
 | [ ] | M1-20 | High | Reviews / Media | `ReviewEditPage` leaks `newMedia`/notices across `:id`; `ReviewPhotos.addFiles` uses stale closure; edit Save drops pending media | `frontend/src/pages/ReviewEditPage.tsx`, `frontend/src/components/reviews/ReviewPhotos.tsx` | |
 | [ ] | M1-21 | High | Reviews / Feed | `ReviewFeedSection` leaks items/filters across destination changes & traps offline users | `frontend/src/components/reviews/ReviewFeedSection.tsx` | |
@@ -191,10 +191,11 @@
 - **Impact:** Silent draft corruption/reassignment across destinations.
 - **Fix (5 Dec 2026):** While a destination's draft is being looked up (`looking.current`), the autosave effect records no snapshot and clears the timer, so a render that pairs the new destination with the previous destination's text and identity is never saved or flushed by a second quick switch; the lookup decides what to write, and now also saves text typed during the lookup when the form already holds that destination's draft. Checked in headless Chrome: type for X, switch to Y then Z 60 ms or 200 ms later; the old code stored X's text under Y, the new code keeps it under X. Typing for X and for Y separately still gives two drafts, and switching back restores X's text.
 
-### `[ ]` M1-18 — `SavedDrafts` hides Export/warning for 1 draft, omits active draft from Export, and "Clear all" deletes active draft
+### `[x]` M1-18 — `SavedDrafts` hides Export/warning for 1 draft, omits active draft from Export, and "Clear all" deletes active draft
 - **Where:** `frontend/src/pages/ReviewsPage.tsx:78-104`, `frontend/src/components/reviews/SavedDrafts.tsx:76-94, 220-233`
 - **Detail:** `ReviewsPage` filters `activeDraftId` out into `otherDrafts` before passing to `SavedDrafts`. With 1 draft open, `SavedDrafts` returns `null` (hiding Export and the `persistence === 'refused'` warning). With ≥2 drafts, Export omits the active draft, while "Clear all" asks `"Delete all N drafts?"` (counting `otherDrafts`) and calls `clearUnsentDrafts(viewer)` which wipes all `N + 1` including the active draft in the form.
 - **Impact:** Accidental loss of active draft work and inaccessible backup export.
+- **Fix (5 Dec 2026):** `SavedDrafts` now gets every unsent draft plus `activeDraftId`: it lists only the others (so the card still never appears above the form for the draft being written, owner 1 Dec 2026), while Export includes all of them and "Clear all" counts all of them and says the draft open in the form is cleared too. When the open draft is the only one, a small `DraftBackupBar` under the form offers Export and the "browser may delete saved data" warning (owner's choice, 5 Dec 2026). Export and the warning are shared pieces (`ExportDrafts`, `PersistenceWarning`). Checked in headless Chrome: one draft shows no card and the bar below the form; two drafts show the card above listing one; Clear all asks "Delete all 2 drafts?" and mentions the form.
 
 ### `[ ]` M1-19 — Guest edit version-conflict "Reload" never clears conflict banner or closes non-editable form
 - **Where:** `frontend/src/components/reviews/ReceiptStatusPanel.tsx:24, 215-223`, `frontend/src/components/reviews/ReviewEditForm.tsx:58-64`

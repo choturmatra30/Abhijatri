@@ -6,7 +6,7 @@ import { useDestinationCatalog } from '../hooks/useDestinationCatalog';
 import { useDrafts } from '../hooks/useDrafts';
 import { EmptyState, ErrorState, LoadingState } from '../components/common/StatusViews';
 import { GuestReviewForm, type OpenDraftRequest, type SubmittedReview } from '../components/reviews/GuestReviewForm';
-import { SavedDrafts } from '../components/reviews/SavedDrafts';
+import { DraftBackupBar, SavedDrafts } from '../components/reviews/SavedDrafts';
 import type { StoredDraft } from '../offline/draftStore';
 import { ReceiptPanel } from '../components/reviews/ReceiptPanel';
 import { ReceiptStatusPanel } from '../components/reviews/ReceiptStatusPanel';
@@ -75,7 +75,7 @@ export const WriteReviewPage: React.FC = () => {
   // The draft open in the form is not listed above it: listing it made the list appear on the first
   // saved change and pushed the form down under the reviewer's finger (owner, 1 Dec 2026).
   const [activeDraftId, setActiveDraftId] = useState<string | null>(null);
-  const otherDrafts = drafts.unsent.filter((draft) => draft.client_draft_id !== activeDraftId);
+  const onlyActiveDraft = drafts.unsent.length > 0 && drafts.unsent.every((draft) => draft.client_draft_id === activeDraftId);
   const unconfirmed = submitted ? null : (drafts.unconfirmed[0] ?? null);
 
   return (
@@ -96,7 +96,8 @@ export const WriteReviewPage: React.FC = () => {
 
       {!submitted && destinations && (
         <SavedDrafts
-          drafts={otherDrafts}
+          drafts={drafts.unsent}
+          activeDraftId={activeDraftId}
           destinations={destinations}
           savedOnly={savedOnly}
           onOpen={(destinationId) => setOpenRequest((r) => ({ destinationId, nonce: (r?.nonce ?? 0) + 1 }))}
@@ -140,6 +141,9 @@ export const WriteReviewPage: React.FC = () => {
       ) : (
         <EmptyState title={t('রিভিউ দেওয়ার মতো কোনো প্রকাশিত গন্তব্য নেই', 'No published destinations to review yet')} />
       )}
+
+      {/* Only the draft in the form: Export (and the storage warning) under the form (M1-18). */}
+      {!submitted && destinations && onlyActiveDraft && <DraftBackupBar drafts={drafts.unsent} destinations={destinations} />}
 
       <SwitchLink to="/account/reviews" text={['আগে রিভিউ দিয়েছেন? আমার রিভিউ-তে দেখুন', 'Already reviewed? Find it in My reviews']} />
     </div>
