@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 2 | 22 | 24 |
+| High (`M1-01`–`M1-24`) | 1 | 23 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **33** | **22** | **55** |
+| **Total** | **32** | **23** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -46,7 +46,7 @@
 | [x] | M1-20 | High | Reviews / Media | `ReviewEditPage` leaks `newMedia`/notices across `:id`; `ReviewPhotos.addFiles` uses stale closure; edit Save drops pending media | `frontend/src/pages/ReviewEditPage.tsx`, `frontend/src/components/reviews/ReviewPhotos.tsx` | Keyed by id; latest list; locked upload; save guard |
 | [x] | M1-21 | High | Reviews / Feed | `ReviewFeedSection` leaks items/filters across destination changes & traps offline users | `frontend/src/components/reviews/ReviewFeedSection.tsx` | Show more cancellable; reset per destination; no filters offline |
 | [x] | M1-22 | High | Notifications | `NotificationsPage` races, unhandled `markAllRead`, Unread tab keeps read items, external links & bell out of sync, Email prefs spins on error | `frontend/src/pages/NotificationsPage.tsx` | Load guard, safe mark-all, unread tab, bell sync, prefs error |
-| [ ] | M1-23 | High | Bilingual / i18n | Raw English backend enum identifiers & strings rendered in Bangla UI | `AppealsPage.tsx`, `ReviewDetailPage.tsx`, `ReviewEditPage.tsx`, `MyReviewsPage.tsx`, `dialog.tsx` | |
+| [x] | M1-23 | High | Bilingual / i18n | Raw English backend enum identifiers & strings rendered in Bangla UI | `AppealsPage.tsx`, `ReviewDetailPage.tsx`, `ReviewEditPage.tsx`, `MyReviewsPage.tsx`, `dialog.tsx` | Codes shown as words in both languages |
 | [ ] | M1-24 | High | Accessibility | Broken `role="radiogroup"` keyboard nav on stars; `ReceiptStatusPanel` live-region spam | `frontend/src/components/reviews/CategoryRatings.tsx`, `frontend/src/components/reviews/ReceiptStatusPanel.tsx` | |
 | [ ] | M1-25 | Medium | Contrast | WCAG AA contrast failures across dark and light modes | `VerificationPage.tsx`, `NotificationBell.tsx`, `RatingSummary.tsx`, `ReviewFeedSection.tsx` | |
 | [ ] | M1-26 | Medium | Bilingual / Typography | Latin digits in Bangla mode & `.font-en` stripping Bangla font on dates/counters | 14 files across `components/`, `pages/` | |
@@ -228,7 +228,7 @@
 - **Impact:** Wrong-tab overwrites, unhandled rejections, broken Unread tab & stuck spinner.
 - **Fix (5 Dec 2026):** (1) Each tab load is numbered; answers for an older load (another tab, or "Load more" started before the switch) are dropped, and "Load more" has a busy guard and drops duplicates. (2) "Mark all read" has a busy state and shows an error on failure; on the Unread tab it empties the list. A single Mark read on the Unread tab removes the item. (3) The staff-dashboard link marks the item read like the in-app link (both only when unread), and the page sends `abhijatri:notifications-changed` after any change, which makes `NotificationBell` reload. (4) The email settings show `ErrorState` with Try again when they fail to load. Checked in headless Chrome against a stand-in API: Unread then All quickly shows the All list; Mark read on Unread removes it and the bell goes 2 → 1; the staff link marks read and the bell goes to 0; a failing Mark all read shows an error with no uncaught rejection; failing settings show Try again.
 
-### `[ ]` M1-23 — Raw English backend enum identifiers & strings rendered in Bangla UI
+### `[x]` M1-23 — Raw English backend enum identifiers & strings rendered in Bangla UI
 - **Where:** `frontend/src/pages/AppealsPage.tsx:80`, `frontend/src/pages/ReviewDetailPage.tsx:165, 174`, `frontend/src/pages/ReviewEditPage.tsx:208`, `frontend/src/pages/MyReviewsPage.tsx:219`, `frontend/src/components/ui/dialog.tsx:76`
 - **Detail:**
   - `AppealsPage`: raw `{decision.label}` (`"review rejected"`, `"enforcement taken_down"`).
@@ -236,6 +236,7 @@
   - `MyReviewsPage`: hardcoded English `request_id: {error.requestId}`.
   - `DialogContent` (`dialog.tsx:76`): hardcoded English `<span className="sr-only">Close</span>`.
 - **Impact:** Untranslated machine strings exposed directly in Bangla (and end-user) UI and screen readers.
+- **Fix (5 Dec 2026):** `AppealsPage` turns the API's machine `label` (`review rejected`, `review hidden`, `verification rejected`, `enforcement taken_down` / `removed` / `open`, the full set in backend `admin/cases.py`) into a sentence in the page language, falling back to the kind of decision. `reviewLabels.ts` gained `mediaStateLabel` (`awaiting_upload`, `pending`, `approved`, `rejected`, `removed`) and `revisionStatusLabel` (`PENDING`, `PUBLISHED`, `REJECTED`, `TOMBSTONED`, `SUPERSEDED`), used on `ReviewDetailPage` and `ReviewEditPage`; unknown values say "State not known" instead of the code. `MyReviewsPage` shows "Reference: <id>" like `ErrorState`, and the dialog's screen-reader Close is translated. Checked in headless Chrome in Bangla against a stand-in API: the appeals, review detail and edit pages show only Bangla words for these, and none of the raw codes appear. (Revision numbers there still use Latin digits: M1-26.)
 
 ### `[ ]` M1-24 — Broken `role="radiogroup"` keyboard navigation & `ReceiptStatusPanel` live-region spam
 - **Where:** `frontend/src/components/reviews/CategoryRatings.tsx:74-99`, `frontend/src/components/reviews/ReceiptStatusPanel.tsx:183`

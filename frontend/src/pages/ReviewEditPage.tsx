@@ -14,6 +14,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import type { OwnerMedia, ReviewDetail, ReviewEditChanges } from '../types';
 import { canEdit, valuesFromDetail } from '../utils/reviewAuthor';
+import { mediaStateLabel } from '../components/reviews/reviewLabels';
 import { countExistingMedia, photoMetadataComplete } from '../utils/reviewPhotos';
 import { SignInLink } from '../components/common/SignInLink';
 
@@ -233,7 +234,7 @@ const ReviewEditor: React.FC<{ id: string }> = ({ id }) => {
                 {media.map((m) => (
                   <li key={m.id}>
                     {m.kind === 'image' ? t('ছবি', 'Photo') : t('ভিডিও', 'Video')}: {m.alt_text} ·{' '}
-                    <span className="font-en font-semibold">{m.state}</span>
+                    <span className="font-semibold">{t(...mediaStateLabel(m.state))}</span>
                   </li>
                 ))}
               </ul>

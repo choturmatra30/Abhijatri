@@ -4,6 +4,7 @@ import { XIcon } from "lucide-react"
 import { Slot } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
+import { useLanguage } from "@/context/LanguageContext"
 
 /**
  * Dialog on the browser's own modal <dialog> (M1-02, 5 Dec 2026). It keeps the shadcn/Radix API the
@@ -110,6 +111,7 @@ function DialogContent({
   showCloseButton?: boolean
 }) {
   const { open, setOpen, titleId, descriptionId, contentId } = useDialog("DialogContent")
+  const { t } = useLanguage()
   const ref = React.useRef<HTMLDialogElement>(null)
   const opener = React.useRef<HTMLElement | null>(null)
 
@@ -155,7 +157,7 @@ function DialogContent({
             className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
           >
             <XIcon />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t("বন্ধ করুন", "Close")}</span>
           </button>
         )}
       </div>

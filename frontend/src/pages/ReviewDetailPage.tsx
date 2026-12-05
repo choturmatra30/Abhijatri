@@ -7,7 +7,7 @@ import { getReview, withdrawMemberReview } from '../api/reviews';
 import { useIdempotencyKeys } from '../hooks/useIdempotencyKeys';
 import { Notice, linkClass } from '../components/auth/AccountUi';
 import { ErrorState, LoadingState, describeError, AccountNeedsConnection } from '../components/common/StatusViews';
-import { CATEGORY_LABEL, COMFORT_TIERS, REVIEW_LANGUAGES, TRAVELLER_TYPES } from '../components/reviews/reviewLabels';
+import { CATEGORY_LABEL, COMFORT_TIERS, REVIEW_LANGUAGES, TRAVELLER_TYPES, mediaStateLabel, revisionStatusLabel } from '../components/reviews/reviewLabels';
 import { StatusChip } from '../components/reviews/StatusChip';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
@@ -162,7 +162,7 @@ export const ReviewDetailPage: React.FC = () => {
         <section className="flex flex-col gap-2" aria-label={t('ছবি ও ভিডিও', 'Photos and video')}>
           <h2 className="text-sm font-bold">{t('ছবি ও ভিডিও', 'Photos and video')}</h2>
           <ul className="flex flex-col gap-1 text-xs">
-            {detail.media.map((m) => (<li key={m.id}>{m.kind === 'image' ? t('ছবি', 'Photo') : t('ভিডিও', 'Video')}: {m.alt_text} · <span className="font-en font-semibold">{m.state}</span></li>))}
+            {detail.media.map((m) => (<li key={m.id}>{m.kind === 'image' ? t('ছবি', 'Photo') : t('ভিডিও', 'Video')}: {m.alt_text} · <span className="font-semibold">{t(...mediaStateLabel(m.state))}</span></li>))}
           </ul>
         </section>
       )}
@@ -171,7 +171,7 @@ export const ReviewDetailPage: React.FC = () => {
         <h2 className="text-sm font-bold">{t('সংস্করণের ইতিহাস', 'Version history')}</h2>
         <ol className="flex flex-col gap-1 text-xs">
           {[...detail.revisions].reverse().map((rev) => (
-            <li key={rev.sequence}>{t(`সংস্করণ ${rev.sequence}`, `Version ${rev.sequence}`)} · <span className="font-en font-semibold">{rev.status}</span> · {formatTimestamp(rev.created_at, language)}</li>
+            <li key={rev.sequence}>{t(`সংস্করণ ${rev.sequence}`, `Version ${rev.sequence}`)} · <span className="font-semibold">{t(...revisionStatusLabel(rev.status))}</span> · {formatTimestamp(rev.created_at, language)}</li>
           ))}
         </ol>
       </section>

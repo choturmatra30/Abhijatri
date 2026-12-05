@@ -216,7 +216,7 @@ export const MyReviewsPage: React.FC = () => {
       {!loading && error !== null && (
         <div role="alert" className="p-4 rounded-xl border border-red-200 bg-red-50 text-red-900 dark:bg-red-950/30 dark:text-red-200 text-sm flex flex-col gap-2">
           <p>{offlineFailure ? t('সার্ভারের সাথে সংযোগ করা যায়নি।', 'Could not reach the server.') : describeError(error, t)}</p>
-          {error instanceof ApiError && error.requestId && <p className="text-[11px] font-mono">request_id: {error.requestId}</p>}
+          {error instanceof ApiError && error.requestId && <p className="text-[11px]">{t('রেফারেন্স', 'Reference')}: <span className="font-mono">{error.requestId}</span></p>}
           <button type="button" onClick={() => setAttempt((n) => n + 1)} className="self-start min-h-[44px] px-4 rounded-full border border-red-700 text-xs font-bold">{t('আবার চেষ্টা করুন', 'Retry')}</button>
         </div>
       )}

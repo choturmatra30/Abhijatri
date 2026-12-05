@@ -9,6 +9,27 @@ import type { AppealView, AppealableDecision } from '../types';
 import { formatNumber, formatTimestamp } from '../utils/format';
 import { SignInLink } from '../components/common/SignInLink';
 
+/**
+ * The API's `label` for an appealable decision is a machine string ("review rejected", "enforcement
+ * taken_down"; backend admin/cases.py appealable_decisions), so it is shown as words in the page
+ * language instead (M1-23). An unknown one falls back to the kind of decision.
+ */
+const DECISION_TEXT: Record<string, [string, string]> = {
+  'review rejected': ['আপনার রিভিউ প্রত্যাখ্যাত হয়েছে', 'Your review was rejected'],
+  'review hidden': ['আপনার রিভিউ লুকানো হয়েছে', 'Your review was hidden'],
+  'verification rejected': ['আপনার যাচাইয়ের আবেদন প্রত্যাখ্যাত হয়েছে', 'Your verification was rejected'],
+  'enforcement taken_down': ['আপনার কনটেন্ট সরিয়ে নেওয়া হয়েছে', 'Your content was taken down'],
+  'enforcement removed': ['আপনার কনটেন্ট মুছে ফেলা হয়েছে', 'Your content was removed'],
+  'enforcement open': ['আপনার কনটেন্টের বিরুদ্ধে ব্যবস্থার মামলা খোলা হয়েছে', 'An enforcement case about your content is open'],
+};
+const TARGET_TEXT: Record<AppealableDecision['target_type'], [string, string]> = {
+  moderation_action: ['মডারেশনের সিদ্ধান্ত', 'A moderation decision'],
+  enforcement_case: ['ব্যবস্থা গ্রহণের সিদ্ধান্ত', 'An enforcement decision'],
+  verification_case: ['যাচাইয়ের সিদ্ধান্ত', 'A verification decision'],
+};
+const decisionText = (decision: AppealableDecision): [string, string] =>
+  DECISION_TEXT[decision.label] ?? TARGET_TEXT[decision.target_type] ?? ['একটি সিদ্ধান্ত', 'A decision'];
+
 const STATE_TEXT: Record<AppealView['state'], [string, string]> = {
   received: ['গৃহীত', 'Received'],
   in_review: ['পর্যালোচনা চলছে', 'Under review'],
@@ -77,7 +98,7 @@ export const AppealsPage: React.FC = () => {
         {data && openDecisions.length === 0 && <p className="text-sm text-on-surface-variant dark:text-on-dark-muted">{t('এখন কোনো আপিলযোগ্য সিদ্ধান্ত নেই।', 'Nothing to appeal right now.')}</p>}
         {openDecisions.map((decision) => (
           <div key={decision.target_id} className="tonal-card p-4 flex flex-col gap-2">
-            <p className="text-sm font-bold">{decision.label}</p>
+            <p className="text-sm font-bold">{t(...decisionText(decision))}</p>
             <p className="text-xs text-on-surface-variant dark:text-on-dark-muted">
               {t('শেষ সময়', 'Deadline')}: {formatTimestamp(decision.deadline_at, language)}
             </p>

@@ -77,3 +77,23 @@ export const FIELD_ERROR_LABEL: Record<string, Pair> = {
   INVALID_VALUE: ['মানটি গ্রহণযোগ্য নয়।', 'This value is not accepted.'],
   UNKNOWN_FIELD: ['অপ্রত্যাশিত তথ্য পাঠানো হয়েছে।', 'An unexpected field was sent.'],
 };
+
+/** States of a review's photo or video (backend `ck_review_media_state`), never shown as raw codes (M1-23). */
+const MEDIA_STATE_LABEL: Record<string, Pair> = {
+  awaiting_upload: ['আপলোডের অপেক্ষায়', 'Waiting for upload'],
+  pending: ['মডারেটরের অপেক্ষায়', 'Waiting for a moderator'],
+  approved: ['অনুমোদিত', 'Approved'],
+  rejected: ['প্রত্যাখ্যাত', 'Rejected'],
+  removed: ['সরানো হয়েছে', 'Removed'],
+};
+export const mediaStateLabel = (state: string): Pair => MEDIA_STATE_LABEL[state] ?? ['অবস্থা জানা নেই', 'State not known'];
+
+/** States of one revision of a review (backend `RevisionStatus`) (M1-23). */
+const REVISION_STATUS_LABEL: Record<string, Pair> = {
+  PENDING: ['মডারেশনের অপেক্ষায়', 'Waiting for moderation'],
+  PUBLISHED: ['প্রকাশিত', 'Published'],
+  REJECTED: ['প্রত্যাখ্যাত', 'Rejected'],
+  TOMBSTONED: ['মুছে ফেলা হয়েছে', 'Deleted'],
+  SUPERSEDED: ['পরের সংস্করণে বদলানো', 'Replaced by a later version'],
+};
+export const revisionStatusLabel = (status: string): Pair => REVISION_STATUS_LABEL[status] ?? ['অবস্থা জানা নেই', 'State not known'];
