@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 23 | 1 | 24 |
+| High (`M1-01`–`M1-24`) | 22 | 2 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **54** | **1** | **55** |
+| **Total** | **53** | **2** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -25,7 +25,7 @@
 | Status | ID | Severity | Area | Summary | Primary Files | Commit / Notes |
 |---|---|---|---|---|---|---|
 | [x] | M1-01 | High | Security / Headers | `Permissions-Policy: camera=()` blocks verification selfie camera | `frontend/vercel.json`, `frontend/src/pages/VerificationPage.tsx` | `camera=(self)`; microphone, payment, geolocation still blocked |
-| [ ] | M1-02 | High | Security / CSP | `style-src-elem 'self'` blocks Radix Dialog scroll-lock `<style>` injection | `frontend/vercel.json`, `frontend/src/components/ui/dialog.tsx` | |
+| [x] | M1-02 | High | Security / CSP | `style-src-elem 'self'` blocks Radix Dialog scroll-lock `<style>` injection | `frontend/vercel.json`, `frontend/src/components/ui/dialog.tsx` | Native `<dialog>`; no injected `<style>` |
 | [ ] | M1-03 | High | Verification | Verification submission omits Turnstile widget and `turnstileToken` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/api/account.ts` | |
 | [ ] | M1-04 | High | Verification | Verification renewal (`renewal_due`) flow is unreachable | `frontend/src/pages/VerificationPage.tsx` | |
 | [ ] | M1-05 | High | Verification | Wizard never hydrates saved draft data into form inputs | `frontend/src/pages/VerificationPage.tsx` | |
@@ -90,10 +90,11 @@
 - **Impact:** Production deploys reject camera access even for same-origin verification selfies (`camera=(self)` is needed).
 - **Fix (5 Dec 2026):** `vercel.json` now sends `camera=(self)`: only this site may use the camera, no embedded frame can. Microphone, payment and geolocation stay blocked (`CameraCapture` asks for video only, `audio: false`).
 
-### `[ ]` M1-02 — `style-src-elem 'self'` blocks Radix Dialog's `react-remove-scroll` `<style>` injection
+### `[x]` M1-02 — `style-src-elem 'self'` blocks Radix Dialog's `react-remove-scroll` `<style>` injection
 - **Where:** `frontend/vercel.json:40`, `frontend/src/components/ui/dialog.tsx`
 - **Detail:** `@radix-ui/react-dialog` (`react-remove-scroll`) dynamically injects a `<style>` element into `<head>` via `document.createElement('style')` when dialogs open (`OfflinePacksPage`, `SavedDrafts`, `SignOutDraftsDialog`). `vercel.json` enforces `style-src-elem 'self'` without `'unsafe-inline'`.
 - **Impact:** Production CSP blocks the scroll-lock stylesheet injection and logs CSP errors when opening confirmation/export dialogs.
+- **Fix (5 Dec 2026):** `components/ui/dialog.tsx` is rebuilt on the browser's native modal `<dialog>` with the same API, so the four users are unchanged. The browser makes the page inert and traps focus; Escape and a backdrop click close it; focus returns to the opener; a `global.css` rule (`html:has(dialog:modal) { overflow: hidden }`) stops background scrolling. No `<style>` is injected, so `style-src-elem 'self'` stays strict, and `react-remove-scroll` is no longer in the build. Checked in Chrome on the Delete draft dialog: 0 `<style>` elements added on open, modal with its title as its name, page scroll locked, Escape / backdrop / Cancel close it and focus returns to the button, Delete still deletes.
 
 ### `[ ]` M1-03 — Verification submission always fails in production when Turnstile is enabled
 - **Where:** `frontend/src/pages/VerificationPage.tsx:465`, `frontend/src/api/account.ts:39-42` (`backend/app/verification/routes.py:187`)

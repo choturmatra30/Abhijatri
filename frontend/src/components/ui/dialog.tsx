@@ -1,47 +1,101 @@
-"use client"
-
 import * as React from "react"
 import { cn } from "cn"
 import { XIcon } from "lucide-react"
-import { Dialog as DialogPrimitive } from "radix-ui"
+import { Slot } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
 
+/**
+ * Dialog on the browser's own modal <dialog> (M1-02, 5 Dec 2026). It keeps the shadcn/Radix API the
+ * app uses (Dialog with open/onOpenChange, DialogTrigger and DialogClose with asChild, DialogContent,
+ * DialogHeader, DialogFooter, DialogTitle, DialogDescription) but injects no <style> element: Radix's
+ * scroll lock did, and the production CSP (style-src-elem 'self') blocks that. The browser makes the
+ * rest of the page inert and traps focus; Escape and a click on the backdrop close it; focus returns to
+ * the control that opened it; global.css stops the page scrolling while one is open.
+ */
+
+type DialogState = {
+  open: boolean
+  setOpen: (open: boolean) => void
+  titleId: string
+  descriptionId: string
+  contentId: string
+}
+
+const DialogContext = React.createContext<DialogState | null>(null)
+
+function useDialog(part: string): DialogState {
+  const state = React.useContext(DialogContext)
+  if (!state) throw new Error(`${part} must be used inside <Dialog>`)
+  return state
+}
+
 function Dialog({
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+  open: controlled,
+  defaultOpen = false,
+  onOpenChange,
+  children,
+}: {
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  children?: React.ReactNode
+}) {
+  const [uncontrolled, setUncontrolled] = React.useState(defaultOpen)
+  const open = controlled ?? uncontrolled
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      if (controlled === undefined) setUncontrolled(next)
+      onOpenChange?.(next)
+    },
+    [controlled, onOpenChange]
+  )
+  const base = React.useId()
+  const value = React.useMemo(
+    () => ({ open, setOpen, titleId: `${base}-title`, descriptionId: `${base}-description`, contentId: `${base}-content` }),
+    [open, setOpen, base]
+  )
+  return <DialogContext.Provider value={value}>{children}</DialogContext.Provider>
 }
 
 function DialogTrigger({
+  asChild,
+  onClick,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
-}
-
-function DialogPortal({
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Portal>) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
+}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+  const { open, setOpen, contentId } = useDialog("DialogTrigger")
+  const Comp = asChild ? Slot.Root : "button"
+  return (
+    <Comp
+      data-slot="dialog-trigger"
+      type={asChild ? undefined : "button"}
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      aria-controls={open ? contentId : undefined}
+      onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) setOpen(true)
+      }}
+      {...props}
+    />
+  )
 }
 
 function DialogClose({
+  asChild,
+  onClick,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Close>) {
-  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
-}
-
-function DialogOverlay({
-  className,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
+}: React.ComponentProps<"button"> & { asChild?: boolean }) {
+  const { setOpen } = useDialog("DialogClose")
+  const Comp = asChild ? Slot.Root : "button"
   return (
-    <DialogPrimitive.Overlay
-      data-slot="dialog-overlay"
-      className={cn(
-        "fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
-        className
-      )}
+    <Comp
+      data-slot="dialog-close"
+      type={asChild ? undefined : "button"}
+      onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) setOpen(false)
+      }}
       {...props}
     />
   )
@@ -52,32 +106,60 @@ function DialogContent({
   children,
   showCloseButton = true,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & {
+}: React.ComponentProps<"div"> & {
   showCloseButton?: boolean
 }) {
+  const { open, setOpen, titleId, descriptionId, contentId } = useDialog("DialogContent")
+  const ref = React.useRef<HTMLDialogElement>(null)
+  const opener = React.useRef<HTMLElement | null>(null)
+
+  // Open as a modal (top layer, rest of the page inert) and close in step with the state.
+  React.useEffect(() => {
+    const dialog = ref.current
+    if (!dialog || !open) return undefined
+    opener.current = document.activeElement as HTMLElement | null
+    if (!dialog.open) dialog.showModal()
+    return () => {
+      if (dialog.open) dialog.close()
+      // Back to the control that opened it, if it is still in the page.
+      if (opener.current?.isConnected) opener.current.focus({ preventScroll: true })
+    }
+  }, [open])
+
+  if (!open) return null
   return (
-    <DialogPortal data-slot="dialog-portal">
-      <DialogOverlay />
-      <DialogPrimitive.Content
-        data-slot="dialog-content"
-        className={cn(
-          "fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border bg-background p-6 shadow-lg duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg",
-          className
-        )}
-        {...props}
-      >
+    <dialog
+      ref={ref}
+      id={contentId}
+      data-slot="dialog-content"
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
+      // Escape: keep the open state in step instead of letting the browser close it alone.
+      onCancel={(event) => {
+        event.preventDefault()
+        setOpen(false)
+      }}
+      // A click on the backdrop lands on the <dialog> itself, outside the inner box.
+      onClick={(event) => {
+        if (event.target === event.currentTarget) setOpen(false)
+      }}
+      className="m-auto w-full max-w-[calc(100%-2rem)] sm:max-w-lg rounded-lg border bg-background p-0 text-foreground shadow-lg backdrop:bg-black/50 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 duration-200"
+    >
+      <div className={cn("relative grid gap-4 p-6", className)} {...props}>
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close
+          <button
+            type="button"
             data-slot="dialog-close"
-            className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            onClick={() => setOpen(false)}
+            className="absolute top-4 right-4 rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
           >
             <XIcon />
             <span className="sr-only">Close</span>
-          </DialogPrimitive.Close>
+          </button>
         )}
-      </DialogPrimitive.Content>
-    </DialogPortal>
+      </div>
+    </dialog>
   )
 }
 
@@ -110,20 +192,19 @@ function DialogFooter({
     >
       {children}
       {showCloseButton && (
-        <DialogPrimitive.Close asChild>
+        <DialogClose asChild>
           <Button variant="outline">Close</Button>
-        </DialogPrimitive.Close>
+        </DialogClose>
       )}
     </div>
   )
 }
 
-function DialogTitle({
-  className,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Title>) {
+function DialogTitle({ className, ...props }: React.ComponentProps<"h2">) {
+  const { titleId } = useDialog("DialogTitle")
   return (
-    <DialogPrimitive.Title
+    <h2
+      id={titleId}
       data-slot="dialog-title"
       className={cn("text-lg leading-none font-semibold", className)}
       {...props}
@@ -131,12 +212,11 @@ function DialogTitle({
   )
 }
 
-function DialogDescription({
-  className,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Description>) {
+function DialogDescription({ className, ...props }: React.ComponentProps<"p">) {
+  const { descriptionId } = useDialog("DialogDescription")
   return (
-    <DialogPrimitive.Description
+    <p
+      id={descriptionId}
       data-slot="dialog-description"
       className={cn("text-sm text-muted-foreground", className)}
       {...props}
@@ -151,8 +231,6 @@ export {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogOverlay,
-  DialogPortal,
   DialogTitle,
   DialogTrigger,
 }
