@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 16 | 8 | 24 |
+| High (`M1-01`–`M1-24`) | 15 | 9 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **47** | **8** | **55** |
+| **Total** | **46** | **9** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -32,7 +32,7 @@
 | [x] | M1-06 | High | Verification | Passport "Continue" enters forbidden `student` step & exposes non-required steps | `frontend/src/pages/VerificationPage.tsx` | Steps limited to what the server allows; Continue uses them |
 | [x] | M1-07 | High | Verification | Emergency Contact step skipped by auto-advance, omitted on Review, and drops partial input | `frontend/src/pages/VerificationPage.tsx` | Offered before Review, listed in Review, partial input kept |
 | [x] | M1-08 | High | Verification | Language toggle refetches & resets wizard step; polling never refreshes `SessionContext` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/context/LanguageContext.tsx` | No refetch on language switch; session refreshed on approval |
-| [ ] | M1-09 | High | Auth / Session | `SessionContext` auth races (`signIn`, `refresh` vs `signOut`, expired-session `signOut`) | `frontend/src/context/SessionContext.tsx` | |
+| [x] | M1-09 | High | Auth / Session | `SessionContext` auth races (`signIn`, `refresh` vs `signOut`, expired-session `signOut`) | `frontend/src/context/SessionContext.tsx` | Generation counter; sign-in sets ready; quiet sign-out |
 | [ ] | M1-10 | High | Auth / Routing | `SignInPage` self-redirect / stuck `"Please wait…"` loop & lost return URL / `?next=` | `frontend/src/pages/SignInPage.tsx`, `frontend/src/components/common/SignInLink.tsx` | |
 | [ ] | M1-11 | High | Auth / Reset | `ResetPasswordPage` leaves stale member session in `SessionContext` | `frontend/src/pages/ResetPasswordPage.tsx` | |
 | [ ] | M1-12 | High | Offline / Destinations | `AdvisoriesPanel` bypasses offline packs via network-only `getDestination()` | `frontend/src/components/destination/AdvisoriesPanel.tsx` | |
@@ -134,13 +134,14 @@
 - **Impact:** Toggling language interrupts editing; approved members stay unverified in `SessionContext` when navigating to `/tours` until a full reload or SSE reconnect.
 - **Fix (5 Dec 2026):** the first-load effect no longer depends on `t` (the latest translate function is read through a ref), so switching BN/EN neither fetches again nor moves the step; `load()` calls the session's `refresh()` when the server reports `verified_member` but the session does not, so an approval seen by the 30-second polling unlocks the badge and Tours at once. Checked in headless Chrome with a stand-in: on Personal details a language switch kept the step and made no new `/verifications/mine` request; a load answering `verified_member: true` to an unverified session made extra session checks (4 against 2 in development, where effects run twice).
 
-### `[ ]` M1-09 — `SessionContext` auth races (`signIn`, `refresh` vs `signOut`, expired-session `signOut`)
+### `[x]` M1-09 — `SessionContext` auth races (`signIn`, `refresh` vs `signOut`, expired-session `signOut`)
 - **Where:** `frontend/src/context/SessionContext.tsx:89-98, 110-140, 154-160, 178-188`
 - **Detail:**
   1. `signIn()` sets `account` without setting `status` to `'ready'` (and a late-failing initial `getSession()` can overwrite `status` to `'unreachable'`).
   2. `refresh()` has no generation counter, so an in-flight `refresh()` resolving after `signOut()` restores `account`.
   3. During `signOut()`, `logoutRequest()` runs `GET /auth/csrf` while `account` is still set; an expired session or concurrent 401 dispatches `AUTH_REQUIRED_EVENT` (which also calls `setSessionExpired(true)` inside `setAccount` updater), flashing *"Your session has expired"* immediately after intentional sign-out.
 - **Impact:** Signed-in users can stay blocked on `AccountNeedsConnection`/`LoadingState`, signed-out users can be silently logged back in, or intentional logout triggers an error banner.
+- **Fix (5 Dec 2026):** `SessionContext` keeps a generation counter bumped by sign-in, sign-out and expiry; the first session check and `refresh()` ignore an answer from an older generation, so a late answer cannot sign someone back in after sign-out or mark a fresh sign-in unreachable. `signIn()` sets `status` to `'ready'`. During an intentional sign-out a 401 (`AUTH_REQUIRED`) only signs out, without the "session expired" banner; a real expiry still shows it. The expiry handler no longer sets state inside a `setAccount` updater (it reads the account through a ref). Checked in headless Chrome with a stand-in whose logout answers 401 `AUTH_REQUIRED`: the previous code showed "Your session has expired" after Sign out, the new code does not; a real expiry event while signed in still shows it.
 
 ### `[ ]` M1-10 — `SignInPage` self-redirect / stuck `"Please wait…"` loop & lost return URL / `?next=`
 - **Where:** `frontend/src/pages/SignInPage.tsx:24, 50-53, 72-84, 141-146`, `frontend/src/components/common/SignInLink.tsx:11`
