@@ -742,6 +742,18 @@ Files: `frontend/src/utils/reviewPhotos.ts`, `frontend/src/utils/reviewPhotos.te
 
 Evidence (5 Dec 2026): `npm test` — 31 test files, 282 tests pass (including 1 new test in `reviewPhotos.test.ts` for `countExistingMedia`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (55 precached entries, 988.50 KiB). **Not checked:** live browser media upload from the edit screen.
 
+## 5z.24 Bilingual Privacy, Terms, and Notice-and-Takedown pages (F03 / Security 3.4 & 10.2) (5 December 2026)
+
+Added versioned (`LEGAL_VERSION = '2026-12-05'`), equal-prominence Bangla and English legal pages inside `AppLayout`, matching `Docs/Security.md` 3.4 and 10.2 and `Docs/UI-Architecture.md` 2.1:
+- Shared frame `components/common/LegalDocument.tsx` with top navigation between `/privacy`, `/terms`, and `/takedown`, version/effective-date line formatted in the active language, and structured bilingual sections.
+- Expanded `pages/PrivacyPage.tsx` (what is collected, cookies/Turnstile/IndexedDB/Redis, retention windows, user controls).
+- Added `pages/TermsPage.tsx` (`/terms`: advisory/guide disclaimers, moderation and separated ratings, offline pack inclusion, 18+ Verified Member/Tour rules, media ownership & licence attribution) and `pages/TakedownPage.tsx` (`/takedown`: reporting, withdrawal links to `/reviews/receipt`, `/account/reviews`, `/account/appeals`, human moderation & 30-day appeals, and the embedded `RemovalRequestForm` for lost guest receipts).
+- Updated `App.tsx` (lazy routes `/terms`, `/takedown`) and `components/layout/Sidebar.tsx` (compact bilingual `<nav>` linking Privacy, Terms, and Takedown above the copyright line).
+
+Files: `frontend/src/components/common/LegalDocument.tsx` (new), `frontend/src/components/common/LegalDocument.test.ts` (new), `frontend/src/pages/PrivacyPage.tsx`, `frontend/src/pages/TermsPage.tsx` (new), `frontend/src/pages/TakedownPage.tsx` (new), `frontend/src/App.tsx`, `frontend/src/components/layout/Sidebar.tsx`.
+
+Evidence (5 Dec 2026): `npm test` — 32 test files, 284 tests pass (including 2 new tests in `LegalDocument.test.ts`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (59 precached entries, 1011.94 KiB).
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

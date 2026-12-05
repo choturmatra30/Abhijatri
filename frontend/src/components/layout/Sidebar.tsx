@@ -240,10 +240,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
             {session.kind === 'member' ? t('সাইন আউট', 'Sign out') : t('বের হোন', 'Exit')}
           </button>
           )}
-        {/* The privacy notice had no link inside the app once the front page footer went (owner's UI checks, 30 Nov 2026). */}
-        <Link to="/privacy" onClick={onClose} className="px-1 text-xs text-muted-foreground hover:text-foreground hover:underline underline-offset-4 self-start">
-          {t('গোপনীয়তা', 'Privacy')}
-        </Link>
+        {/* Versioned legal pages linked inside the app shell (Security.md 3.4, 10.2). */}
+        <nav aria-label={t('আইনি লিংক', 'Legal links')} className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-1 text-xs text-muted-foreground">
+          <Link to="/privacy" onClick={onClose} className="hover:text-foreground hover:underline underline-offset-4">
+            {t('গোপনীয়তা', 'Privacy')}
+          </Link>
+          <Link to="/terms" onClick={onClose} className="hover:text-foreground hover:underline underline-offset-4">
+            {t('শর্তাবলি', 'Terms')}
+          </Link>
+          <Link to="/takedown" onClick={onClose} className="hover:text-foreground hover:underline underline-offset-4">
+            {t('অপসারণ', 'Takedown')}
+          </Link>
+        </nav>
         {/* Copyright line under Privacy (owner, 30 Nov 2026); the team name is the same in both languages. */}
         <p className="-mt-2 px-1 text-[11px] text-muted-foreground" lang="en">© 2026 Team ChoturMatra</p>
         </div>
