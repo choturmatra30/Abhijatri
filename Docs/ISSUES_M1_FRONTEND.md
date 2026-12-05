@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 15 | 9 | 24 |
+| High (`M1-01`–`M1-24`) | 14 | 10 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **46** | **9** | **55** |
+| **Total** | **45** | **10** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -33,7 +33,7 @@
 | [x] | M1-07 | High | Verification | Emergency Contact step skipped by auto-advance, omitted on Review, and drops partial input | `frontend/src/pages/VerificationPage.tsx` | Offered before Review, listed in Review, partial input kept |
 | [x] | M1-08 | High | Verification | Language toggle refetches & resets wizard step; polling never refreshes `SessionContext` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/context/LanguageContext.tsx` | No refetch on language switch; session refreshed on approval |
 | [x] | M1-09 | High | Auth / Session | `SessionContext` auth races (`signIn`, `refresh` vs `signOut`, expired-session `signOut`) | `frontend/src/context/SessionContext.tsx` | Generation counter; sign-in sets ready; quiet sign-out |
-| [ ] | M1-10 | High | Auth / Routing | `SignInPage` self-redirect / stuck `"Please wait…"` loop & lost return URL / `?next=` | `frontend/src/pages/SignInPage.tsx`, `frontend/src/components/common/SignInLink.tsx` | |
+| [x] | M1-10 | High | Auth / Routing | `SignInPage` self-redirect / stuck `"Please wait…"` loop & lost return URL / `?next=` | `frontend/src/pages/SignInPage.tsx`, `frontend/src/components/common/SignInLink.tsx` | Safe return path (state.from, ?next=); never an account page |
 | [ ] | M1-11 | High | Auth / Reset | `ResetPasswordPage` leaves stale member session in `SessionContext` | `frontend/src/pages/ResetPasswordPage.tsx` | |
 | [ ] | M1-12 | High | Offline / Destinations | `AdvisoriesPanel` bypasses offline packs via network-only `getDestination()` | `frontend/src/components/destination/AdvisoriesPanel.tsx` | |
 | [ ] | M1-13 | High | Bilingual / Mobile | Mobile landing (`/`) hides Language & Theme toggles off-screen (violates L1) | `frontend/src/components/layout/EntryLayout.tsx` | |
@@ -143,10 +143,11 @@
 - **Impact:** Signed-in users can stay blocked on `AccountNeedsConnection`/`LoadingState`, signed-out users can be silently logged back in, or intentional logout triggers an error banner.
 - **Fix (5 Dec 2026):** `SessionContext` keeps a generation counter bumped by sign-in, sign-out and expiry; the first session check and `refresh()` ignore an answer from an older generation, so a late answer cannot sign someone back in after sign-out or mark a fresh sign-in unreachable. `signIn()` sets `status` to `'ready'`. During an intentional sign-out a 401 (`AUTH_REQUIRED`) only signs out, without the "session expired" banner; a real expiry still shows it. The expiry handler no longer sets state inside a `setAccount` updater (it reads the account through a ref). Checked in headless Chrome with a stand-in whose logout answers 401 `AUTH_REQUIRED`: the previous code showed "Your session has expired" after Sign out, the new code does not; a real expiry event while signed in still shows it.
 
-### `[ ]` M1-10 — `SignInPage` self-redirect / stuck `"Please wait…"` loop & lost return URL / `?next=`
+### `[x]` M1-10 — `SignInPage` self-redirect / stuck `"Please wait…"` loop & lost return URL / `?next=`
 - **Where:** `frontend/src/pages/SignInPage.tsx:24, 50-53, 72-84, 141-146`, `frontend/src/components/common/SignInLink.tsx:11`
 - **Detail:** `SessionExpiredBanner` (inside `EntryLayout` on `/login`, `/register`, `/guest`, `/forgot-password`) uses `<SignInLink>`, setting `state={{ from: pathname + search }}`. Clicking it on `/login` sets `target = '/login'`. After sign-in, `navigate('/login', { replace: true })` keeps `SignInPage` mounted with `leaving = true` / `busy = true`. Additionally, line 78 hardcodes `to="/overview"` instead of `target`, lines 141/144 (`/forgot-password`, `/register`) drop `location.state`, and `?next=` query parameter is not read.
 - **Impact:** Users become stuck on `"Please wait…"` after signing in or lose their post-login redirect target.
+- **Fix (5 Dec 2026):** new `utils/returnTo.ts`: after sign-in go to `state.from`, else `?next=`, else `/overview`; only same-site paths are accepted (no other site, no `//host`, no backslash) and never a sign-in or account page, which ends the "Please wait…" loop. `SignInLink` on an account page (the session-expired banner on `/login`) hands on the original return path instead of the account page. The signed-in "Continue" uses the return path instead of `/overview`. Links between Sign in, Register and Forgot password carry the return path. 4 new tests (`utils/returnTo.test.ts`). Checked in headless Chrome with a stand-in: `/login?next=/destinations` landed on `/destinations`; `/login` with `state.from=/login` landed on `/overview` and was not stuck; when already signed in, "Continue" pointed to `/destinations`.
 
 ### `[ ]` M1-11 — `ResetPasswordPage` leaves stale member session in `SessionContext`
 - **Where:** `frontend/src/pages/ResetPasswordPage.tsx:35-38, 65-80`

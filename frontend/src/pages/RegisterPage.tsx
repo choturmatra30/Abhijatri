@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { MailCheck, UserPlus } from 'lucide-react';
 import { ApiError } from '../api/client';
 import { register, resendVerification } from '../api/auth';
 import { Field, Notice, PasswordInput, accountErrorMessage, inputClass, linkClass, primaryButtonClass, problemMessage } from '../components/auth/AccountUi';
+import { carriedState } from '../utils/returnTo';
 import { TURNSTILE_SITE_KEY, TurnstileWidget } from '../components/reviews/TurnstileWidget';
 import { useLanguage } from '../context/LanguageContext';
 import { DISPLAY_NAME_MAX, displayNameProblem, emailProblem, normalizeEmail, passwordProblem } from '../utils/authValidation';
@@ -13,6 +14,8 @@ type Errors = { email?: string; display_name?: string; password?: string };
 
 /** Registration (Gantt R05, API.md 5.17). The answer is the same for a new and an existing address. */
 export const RegisterPage: React.FC = () => {
+  // M1-10: keep the post sign-in return path across the account pages.
+  const location = useLocation();
   const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -86,7 +89,7 @@ export const RegisterPage: React.FC = () => {
           <p className="text-sm text-on-surface-variant dark:text-on-dark-muted">
             {t(`${sentTo} দিয়ে এখনই সাইন ইন করুন।`, `Sign in now with ${sentTo}.`)}
           </p>
-          <Link to="/login" className={linkClass}>
+          <Link to="/login" state={carriedState(location.state)} className={linkClass}>
             {t('সাইন ইন', 'Sign in')}
           </Link>
         </div>
@@ -112,7 +115,7 @@ export const RegisterPage: React.FC = () => {
             <button type="button" onClick={resend} className={linkClass}>
               {t('লিংক আবার পাঠান', 'Send the link again')}
             </button>
-            <Link to="/login" className={linkClass}>
+            <Link to="/login" state={carriedState(location.state)} className={linkClass}>
               {t('সাইন ইন', 'Sign in')}
             </Link>
           </div>
@@ -166,7 +169,7 @@ export const RegisterPage: React.FC = () => {
         <SlowNetworkHint active={busy} />
         <p className="text-xs text-on-surface-variant dark:text-on-dark-muted">
           {t('আগেই অ্যাকাউন্ট আছে?', 'Already have an account?')}{' '}
-          <Link to="/login" className={linkClass}>
+          <Link to="/login" state={carriedState(location.state)} className={linkClass}>
             {t('সাইন ইন', 'Sign in')}
           </Link>
         </p>
