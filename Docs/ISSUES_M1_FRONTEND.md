@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 24 | 0 | 24 |
+| High (`M1-01`–`M1-24`) | 23 | 1 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **55** | **0** | **55** |
+| **Total** | **54** | **1** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -24,7 +24,7 @@
 
 | Status | ID | Severity | Area | Summary | Primary Files | Commit / Notes |
 |---|---|---|---|---|---|---|
-| [ ] | M1-01 | High | Security / Headers | `Permissions-Policy: camera=()` blocks verification selfie camera | `frontend/vercel.json`, `frontend/src/pages/VerificationPage.tsx` | |
+| [x] | M1-01 | High | Security / Headers | `Permissions-Policy: camera=()` blocks verification selfie camera | `frontend/vercel.json`, `frontend/src/pages/VerificationPage.tsx` | `camera=(self)`; microphone, payment, geolocation still blocked |
 | [ ] | M1-02 | High | Security / CSP | `style-src-elem 'self'` blocks Radix Dialog scroll-lock `<style>` injection | `frontend/vercel.json`, `frontend/src/components/ui/dialog.tsx` | |
 | [ ] | M1-03 | High | Verification | Verification submission omits Turnstile widget and `turnstileToken` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/api/account.ts` | |
 | [ ] | M1-04 | High | Verification | Verification renewal (`renewal_due`) flow is unreachable | `frontend/src/pages/VerificationPage.tsx` | |
@@ -84,10 +84,11 @@
 
 ## Section 1: High Severity (`M1-01` – `M1-24`)
 
-### `[ ]` M1-01 — `Permissions-Policy: camera=()` blocks Verification selfie camera in production
+### `[x]` M1-01 — `Permissions-Policy: camera=()` blocks Verification selfie camera in production
 - **Where:** `frontend/vercel.json:37`, `frontend/src/pages/VerificationPage.tsx:81-93`
 - **Detail:** `vercel.json` sends `Permissions-Policy: camera=(), microphone=(), payment=(), geolocation=()`, while `CameraCapture` calls `navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })` on the selfie step.
 - **Impact:** Production deploys reject camera access even for same-origin verification selfies (`camera=(self)` is needed).
+- **Fix (5 Dec 2026):** `vercel.json` now sends `camera=(self)`: only this site may use the camera, no embedded frame can. Microphone, payment and geolocation stay blocked (`CameraCapture` asks for video only, `audio: false`).
 
 ### `[ ]` M1-02 — `style-src-elem 'self'` blocks Radix Dialog's `react-remove-scroll` `<style>` injection
 - **Where:** `frontend/vercel.json:40`, `frontend/src/components/ui/dialog.tsx`
