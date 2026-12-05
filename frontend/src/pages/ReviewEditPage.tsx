@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Upload } from 'lucide-react';
 import { ApiError } from '../api/client';
@@ -17,14 +17,22 @@ import { canEdit, valuesFromDetail } from '../utils/reviewAuthor';
 import { countExistingMedia, photoMetadataComplete } from '../utils/reviewPhotos';
 import { SignInLink } from '../components/common/SignInLink';
 
-/** Edit one of the signed-in author's unpublished reviews (PENDING or CHANGES_REQUESTED). */
+/**
+ * Edit one of the signed-in author's unpublished reviews (PENDING or CHANGES_REQUESTED). Keyed by the
+ * review id (M1-20): moving to another review's edit page starts afresh, so photos picked for one
+ * review, its notices and their previews never carry over to the next.
+ */
 export const ReviewEditPage: React.FC = () => {
+  const { id = '' } = useParams();
+  return <ReviewEditor key={id} id={id} />;
+};
+
+const ReviewEditor: React.FC<{ id: string }> = ({ id }) => {
   const { t } = useLanguage();
   const online = useOnlineStatus();
   // A retried action reuses its Idempotency-Key, so a lost response is replayed, not repeated (R16).
   const editKeys = useIdempotencyKeys();
   const { session, status: sessionStatus, status, refresh } = useSession();
-  const { id = '' } = useParams();
   const navigate = useNavigate();
   const [detail, setDetail] = useState<ReviewDetail | null>(null);
   const [media, setMedia] = useState<OwnerMedia[]>([]);
@@ -36,17 +44,21 @@ export const ReviewEditPage: React.FC = () => {
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);
 
+  // Only the latest load may change the page: an earlier, slower answer is dropped (M1-20).
+  const loads = useRef(0);
   const load = useCallback(async () => {
+    const run = ++loads.current;
     setLoading(true);
     setError(null);
     try {
       const review = await getReview(id);
+      if (run !== loads.current) return;
       setDetail(review);
       setMedia(review.media);
     } catch (err: unknown) {
-      setError(err);
+      if (run === loads.current) setError(err);
     } finally {
-      setLoading(false);
+      if (run === loads.current) setLoading(false);
     }
   }, [id]);
 
@@ -54,10 +66,26 @@ export const ReviewEditPage: React.FC = () => {
     if (session.kind === 'member') void load();
   }, [session.kind, load]);
 
+  // Nothing left to upload: the "upload or remove them first" message has done its job.
+  useEffect(() => {
+    if (newMedia.length === 0) setMediaValidationError(null);
+  }, [newMedia.length]);
+
   const original = useMemo(() => (detail ? valuesFromDetail(detail) : null), [detail]);
 
   const save = async (changes: ReviewEditChanges) => {
     if (!detail) return;
+    // Saving leaves this page: photos not uploaded yet would be lost without a word (M1-20).
+    if (newMedia.length > 0 || uploadingMedia) {
+      setMediaValidationError(
+        t(
+          'সংরক্ষণের আগে নিচের ছবি ও ভিডিও আপলোড করুন বা সরিয়ে দিন।',
+          'Upload the photos and video below, or remove them, before saving.',
+        ),
+      );
+      document.getElementById('edit-media-heading')?.focus();
+      return;
+    }
     const key = editKeys.keyFor({ review: detail.id, version: detail.version, changes });
     const result = await editMemberReview(detail.id, detail.version, changes, key);
     editKeys.reset();
@@ -197,7 +225,7 @@ export const ReviewEditPage: React.FC = () => {
             }
           />
           <section className="tonal-card p-6 flex flex-col gap-4" aria-labelledby="edit-media-heading">
-            <h2 id="edit-media-heading" className="text-base font-bold font-title">
+            <h2 id="edit-media-heading" tabIndex={-1} className="text-base font-bold font-title outline-none">
               {t('ছবি ও ভিডিও', 'Photos and video')}
             </h2>
             {media.length > 0 && (
@@ -210,7 +238,7 @@ export const ReviewEditPage: React.FC = () => {
                 ))}
               </ul>
             )}
-            <ReviewPhotos photos={newMedia} onChange={setNewMedia} existingCounts={countExistingMedia(media)} />
+            <ReviewPhotos photos={newMedia} onChange={setNewMedia} existingCounts={countExistingMedia(media)} disabled={uploadingMedia} />
             {mediaValidationError && (
               <p role="alert" className="text-xs text-error-alert dark:text-red-400">
                 {mediaValidationError}

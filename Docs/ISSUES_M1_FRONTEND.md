@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 5 | 19 | 24 |
+| High (`M1-01`–`M1-24`) | 4 | 20 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **36** | **19** | **55** |
+| **Total** | **35** | **20** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -43,7 +43,7 @@
 | [x] | M1-17 | High | Drafts | Rapid destination switching silently overwrites saved draft onto wrong destination | `frontend/src/hooks/useReviewDraft.ts` | Autosave waits for the draft lookup |
 | [x] | M1-18 | High | Drafts | `SavedDrafts` hides Export/warning for 1 draft, omits active draft from Export, "Clear all" deletes active draft | `frontend/src/pages/ReviewsPage.tsx`, `frontend/src/components/reviews/SavedDrafts.tsx` | All drafts in Export/Clear all; bar under form |
 | [x] | M1-19 | High | Reviews / Edit | Guest edit version-conflict "Reload" never clears conflict or closes non-editable form | `frontend/src/components/reviews/ReceiptStatusPanel.tsx`, `frontend/src/components/reviews/ReviewEditForm.tsx` | Reload clears conflict; closes if not editable |
-| [ ] | M1-20 | High | Reviews / Media | `ReviewEditPage` leaks `newMedia`/notices across `:id`; `ReviewPhotos.addFiles` uses stale closure; edit Save drops pending media | `frontend/src/pages/ReviewEditPage.tsx`, `frontend/src/components/reviews/ReviewPhotos.tsx` | |
+| [x] | M1-20 | High | Reviews / Media | `ReviewEditPage` leaks `newMedia`/notices across `:id`; `ReviewPhotos.addFiles` uses stale closure; edit Save drops pending media | `frontend/src/pages/ReviewEditPage.tsx`, `frontend/src/components/reviews/ReviewPhotos.tsx` | Keyed by id; latest list; locked upload; save guard |
 | [ ] | M1-21 | High | Reviews / Feed | `ReviewFeedSection` leaks items/filters across destination changes & traps offline users | `frontend/src/components/reviews/ReviewFeedSection.tsx` | |
 | [ ] | M1-22 | High | Notifications | `NotificationsPage` races, unhandled `markAllRead`, Unread tab keeps read items, external links & bell out of sync, Email prefs spins on error | `frontend/src/pages/NotificationsPage.tsx` | |
 | [ ] | M1-23 | High | Bilingual / i18n | Raw English backend enum identifiers & strings rendered in Bangla UI | `AppealsPage.tsx`, `ReviewDetailPage.tsx`, `ReviewEditPage.tsx`, `MyReviewsPage.tsx`, `dialog.tsx` | |
@@ -203,13 +203,14 @@
 - **Impact:** Guests cannot recover from version conflicts inside the edit form.
 - **Fix (5 Dec 2026):** `ReviewEditForm`'s Reload now awaits `onReload`, which may return whether it worked; on success the conflict notice clears and the typed changes stay (as the notice promises), ready to save against the new version. `ReceiptStatusPanel.refreshStatus` returns that result and, if the reloaded review is no longer editable, closes the form with "can no longer be edited"; the form also renders only while `canEdit(status.status)`. The member edit page keeps its behaviour (its new `original` resets the form). Checked in headless Chrome against a stand-in API: a conflict at version 3, Reload, Save sends version 4 and succeeds with the typed title; with the review published meanwhile, Reload closes the form with the notice.
 
-### `[ ]` M1-20 — `ReviewEditPage` leaks `newMedia`/notices across `:id` changes; `ReviewPhotos.addFiles` uses stale closure; Save drops un-uploaded media
+### `[x]` M1-20 — `ReviewEditPage` leaks `newMedia`/notices across `:id` changes; `ReviewPhotos.addFiles` uses stale closure; Save drops un-uploaded media
 - **Where:** `frontend/src/pages/ReviewEditPage.tsx:27-67, 213`, `frontend/src/components/reviews/ReviewPhotos.tsx:113-139`
 - **Detail:**
   1. Navigating `/account/reviews/A/edit` → `/account/reviews/B/edit` keeps `newMedia`, `mediaNotice`, and `mediaValidationError` (and doesn't revoke preview URLs), risking uploading Review A's photos onto Review B. `load()` also lacks cancellation.
   2. `ReviewPhotos.addFiles` spreads `[...photos, ...added]` after `await pixelCount` / `await videoSeconds` instead of `latest.current`, overwriting concurrent removals/alt-text/checkbox edits made during async checks.
   3. `<ReviewPhotos>` stays mutable during `uploadingMedia`, and clicking form Save navigates away even if `newMedia.length > 0` is still un-uploaded.
 - **Impact:** Wrong photos can attach to the wrong review or silently resurrect/get lost.
+- **Fix (5 Dec 2026):** (1) `ReviewEditPage` renders its editor keyed by the review id, so another review's edit page starts with no photos, notices or previews from the last (`ReviewPhotos` revokes its previews on unmount); `load()` drops answers from an earlier, slower load. (2) `ReviewPhotos.addFiles` adds to `latest.current`, the list as it is after the async checks. (3) `ReviewPhotos` takes `disabled` (a disabled fieldset) while uploading, and Save, while photos are not uploaded, stays on the page with "Upload the photos and video below, or remove them, before saving" and moves focus to the photos heading; the message clears once none are pending. Checked in headless Chrome against a stand-in API: a picked photo blocks Save with the message and focus; moving to another review's edit page shows its title and no photos. Parts 2 and the upload lock were not exercised in the browser.
 
 ### `[ ]` M1-21 — `ReviewFeedSection` leaks items/filters across destination changes and traps users offline
 - **Where:** `frontend/src/components/reviews/ReviewFeedSection.tsx:42-100, 134`

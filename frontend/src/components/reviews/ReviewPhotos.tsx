@@ -77,7 +77,9 @@ export const ReviewPhotos: React.FC<{
   photos: ReviewPhoto[];
   onChange: (next: ReviewPhoto[]) => void;
   existingCounts?: { images: number; videos: number };
-}> = ({ photos, onChange, existingCounts }) => {
+  /** Locks the list, e.g. while it is being uploaded (M1-20). */
+  disabled?: boolean;
+}> = ({ photos, onChange, existingCounts, disabled = false }) => {
   const { t } = useLanguage();
   const { session } = useSession();
   const [problems, setProblems] = useState<string[]>([]);
@@ -135,7 +137,9 @@ export const ReviewPhotos: React.FC<{
       added.push({ id: crypto.randomUUID(), kind, file, previewUrl, altText: '', caption: '', ownershipDeclared: false });
     }
     setProblems(messages);
-    onChange([...photos, ...added]);
+    // M1-20: the list as it is now, not as it was before the checks above (a photo may have been
+    // removed or described while they ran).
+    onChange([...latest.current, ...added]);
   };
 
   const update = (id: string, patch: Partial<ReviewPhoto>) =>
@@ -153,7 +157,7 @@ export const ReviewPhotos: React.FC<{
   ].join(',');
 
   return (
-    <fieldset className="flex flex-col gap-3">
+    <fieldset disabled={disabled} className="flex flex-col gap-3 disabled:opacity-60">
       <legend className="text-xs font-bold text-on-surface-variant dark:text-on-dark-muted">
         {t(
           `ছবি ও ভিডিও (ঐচ্ছিক: সর্বোচ্চ ${MAX_PHOTOS_PER_REVIEW}টি ছবি, ১টি ভিডিও ৬০ সেকেন্ড পর্যন্ত)`,
