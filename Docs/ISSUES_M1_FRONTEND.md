@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 1 | 23 | 24 |
+| High (`M1-01`–`M1-24`) | 0 | 24 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **32** | **23** | **55** |
+| **Total** | **31** | **24** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -47,7 +47,7 @@
 | [x] | M1-21 | High | Reviews / Feed | `ReviewFeedSection` leaks items/filters across destination changes & traps offline users | `frontend/src/components/reviews/ReviewFeedSection.tsx` | Show more cancellable; reset per destination; no filters offline |
 | [x] | M1-22 | High | Notifications | `NotificationsPage` races, unhandled `markAllRead`, Unread tab keeps read items, external links & bell out of sync, Email prefs spins on error | `frontend/src/pages/NotificationsPage.tsx` | Load guard, safe mark-all, unread tab, bell sync, prefs error |
 | [x] | M1-23 | High | Bilingual / i18n | Raw English backend enum identifiers & strings rendered in Bangla UI | `AppealsPage.tsx`, `ReviewDetailPage.tsx`, `ReviewEditPage.tsx`, `MyReviewsPage.tsx`, `dialog.tsx` | Codes shown as words in both languages |
-| [ ] | M1-24 | High | Accessibility | Broken `role="radiogroup"` keyboard nav on stars; `ReceiptStatusPanel` live-region spam | `frontend/src/components/reviews/CategoryRatings.tsx`, `frontend/src/components/reviews/ReceiptStatusPanel.tsx` | |
+| [x] | M1-24 | High | Accessibility | Broken `role="radiogroup"` keyboard nav on stars; `ReceiptStatusPanel` live-region spam | `frontend/src/components/reviews/CategoryRatings.tsx`, `frontend/src/components/reviews/ReceiptStatusPanel.tsx` | Roving stars with arrow keys; one live line |
 | [ ] | M1-25 | Medium | Contrast | WCAG AA contrast failures across dark and light modes | `VerificationPage.tsx`, `NotificationBell.tsx`, `RatingSummary.tsx`, `ReviewFeedSection.tsx` | |
 | [ ] | M1-26 | Medium | Bilingual / Typography | Latin digits in Bangla mode & `.font-en` stripping Bangla font on dates/counters | 14 files across `components/`, `pages/` | |
 | [ ] | M1-27 | Medium | Bilingual / A11y | Fallback bilingual content via `pick()` lacks fallback `lang` attribute (L5) | `frontend/src/utils/format.ts` & callers | |
@@ -238,12 +238,13 @@
 - **Impact:** Untranslated machine strings exposed directly in Bangla (and end-user) UI and screen readers.
 - **Fix (5 Dec 2026):** `AppealsPage` turns the API's machine `label` (`review rejected`, `review hidden`, `verification rejected`, `enforcement taken_down` / `removed` / `open`, the full set in backend `admin/cases.py`) into a sentence in the page language, falling back to the kind of decision. `reviewLabels.ts` gained `mediaStateLabel` (`awaiting_upload`, `pending`, `approved`, `rejected`, `removed`) and `revisionStatusLabel` (`PENDING`, `PUBLISHED`, `REJECTED`, `TOMBSTONED`, `SUPERSEDED`), used on `ReviewDetailPage` and `ReviewEditPage`; unknown values say "State not known" instead of the code. `MyReviewsPage` shows "Reference: <id>" like `ErrorState`, and the dialog's screen-reader Close is translated. Checked in headless Chrome in Bangla against a stand-in API: the appeals, review detail and edit pages show only Bangla words for these, and none of the raw codes appear. (Revision numbers there still use Latin digits: M1-26.)
 
-### `[ ]` M1-24 — Broken `role="radiogroup"` keyboard navigation & `ReceiptStatusPanel` live-region spam
+### `[x]` M1-24 — Broken `role="radiogroup"` keyboard navigation & `ReceiptStatusPanel` live-region spam
 - **Where:** `frontend/src/components/reviews/CategoryRatings.tsx:74-99`, `frontend/src/components/reviews/ReceiptStatusPanel.tsx:183`
 - **Detail:**
   1. `CategoryRatings` uses `<div role="radiogroup">` + 5 `role="radio"` buttons per category with no arrow-key `onKeyDown` handler and no roving `tabIndex` (35 Tab stops across 7 categories).
   2. `ReceiptStatusPanel` wraps the entire interactive status, `ReviewEditForm`, and appeal `<textarea>`/`#appeal-count` inside `<div role="status">`, causing screen readers to announce the entire block on every keystroke.
 - **Impact:** Major keyboard and screen-reader usability barriers.
+- **Fix (5 Dec 2026):** (1) `CategoryRatings`: each category's stars are one Tab stop (the chosen star, or the first when none is chosen); ArrowRight/Up and ArrowLeft/Down move the choice with wrap-around, Home and End pick 1 and 5, and focus follows the choice, as with native radio buttons. (2) `ReceiptStatusPanel`: the block is no longer `role="status"`; only the status line is, so the edit form and appeal box inside it are no longer read out again on every keystroke (the notice line keeps its own `role="status"`). Checked in headless Chrome on the write form: 7 Tab stops instead of 35; Right, Right ×2, Left, End, Home give 1, 3, 2, 5, 1 with focus following; Tab moves to the next category. The live-region change was checked in code only (no screen reader in the test).
 
 ---
 

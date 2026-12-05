@@ -191,8 +191,10 @@ export const ReceiptStatusPanel: React.FC = () => {
       )}
 
       {status && (
-        <div role="status" className="p-4 rounded-xl bg-surface-container/60 dark:bg-dark-surface-2 flex flex-col gap-2 text-sm">
-          <p className="font-bold font-title text-on-surface dark:text-on-dark">{t(...STATUS_LABEL[status.status])}</p>
+        // M1-24: only the status line is a live region; the edit form and the appeal box below it used
+        // to be inside one, so a screen reader read the whole block again on every keystroke.
+        <div className="p-4 rounded-xl bg-surface-container/60 dark:bg-dark-surface-2 flex flex-col gap-2 text-sm">
+          <p role="status" className="font-bold font-title text-on-surface dark:text-on-dark">{t(...STATUS_LABEL[status.status])}</p>
           {status.published_at && (
             <p className="text-xs text-on-surface-variant dark:text-on-dark-muted">
               {t('প্রকাশ', 'Published')}: {formatTimestamp(status.published_at, language)}
