@@ -202,14 +202,57 @@ export const VerificationPage: React.FC = () => {
 
   // `jump`: move to the first unfinished step (on opening the page and after a step is completed).
   // A save that does not finish its step (a code sent, document details before the photos) stays put.
+  // M1-05: fill the form from what the server already saved, once per case, so reopening a draft or a
+  // case that needs clarification shows the saved answers. Only once: later reloads (after each save)
+  // must not overwrite what is being typed. The full document and phone numbers are never sent back
+  // (only the last four digits), so those two stay empty.
+  const hydratedCase = useRef<string | null>(null);
+  const hydrate = useCallback((mine: VerificationMine) => {
+    const saved = mine.case;
+    if (!saved || hydratedCase.current === saved.id) return;
+    hydratedCase.current = saved.id;
+    const p = saved.personal;
+    setPersonal((current) => ({
+      legal_name_en: p.legal_name_en ?? current.legal_name_en,
+      legal_name_bn: p.legal_name_bn ?? current.legal_name_bn,
+      date_of_birth: p.date_of_birth ?? current.date_of_birth,
+      gender: p.gender ?? current.gender,
+      home_district: p.home_district ?? current.home_district,
+      current_area: p.current_area ?? current.current_area,
+      occupation: p.occupation ?? current.occupation,
+    }));
+    if (saved.document) {
+      const document = saved.document;
+      setDoc((current) => ({ ...current, doc_type: document.doc_type, doc_expiry: document.expiry ?? '' }));
+    }
+    if (saved.student) {
+      const studentSaved = saved.student;
+      setStudent((current) => ({
+        ...current,
+        institution_id: studentSaved.institution_id ?? '',
+        institution_other: studentSaved.institution_id ? '' : (studentSaved.institution_name ?? ''),
+        study_end: studentSaved.study_end ?? '',
+      }));
+    }
+    if (mine.emergency_contact) {
+      const contact = mine.emergency_contact;
+      setEmergency((current) => ({ ...current, name: contact.name, relationship: contact.relationship, phone: contact.phone }));
+    }
+    if (saved.steps.eligibility) {
+      setAges(true);
+      setConsents(true);
+    }
+  }, []);
+
   const load = useCallback(async (jump = true) => {
     const mine = await getMyVerification();
     setData(mine);
+    hydrate(mine);
     if (jump && mine.case && OPEN.has(mine.case.state)) {
       const incomplete = STEPS.findIndex((item) => item.key !== 'review' && mine.case?.required_steps.includes(item.key) && !mine.case.steps[item.key]);
       setStep(incomplete < 0 ? 7 : incomplete);
     }
-  }, []);
+  }, [hydrate]);
   useEffect(() => {
     if (session.kind !== 'member') return;
     void Promise.all([load(), getVerificationDistricts(), getVerificationInstitutions()])
@@ -394,7 +437,7 @@ export const VerificationPage: React.FC = () => {
             </select>
           </LabeledField>
           <LabeledField id="ver-doc-number" label={t('পরিচয়পত্রের নম্বর', 'Document number')}>
-            <input id="ver-doc-number" className={field} placeholder={t('নম্বর লিখুন', 'Enter document number')} value={doc.doc_number} onChange={(e) => setDoc({ ...doc, doc_number: e.target.value })} />
+            <input id="ver-doc-number" className={field} placeholder={current.document ? t(`সংরক্ষিত, শেষ ${current.document.last4}; বদলাতে চাইলে পুরো নম্বর লিখুন`, `Saved, ending ${current.document.last4}; enter the full number only to change it`) : t('নম্বর লিখুন', 'Enter document number')} value={doc.doc_number} onChange={(e) => setDoc({ ...doc, doc_number: e.target.value })} />
           </LabeledField>
           {(doc.doc_type === 'PASSPORT' || doc.doc_type === 'DRIVING_LICENCE') && (
             <LabeledField id="ver-doc-expiry" label={t('মেয়াদ উত্তীর্ণের তারিখ', 'Expiry date')}>

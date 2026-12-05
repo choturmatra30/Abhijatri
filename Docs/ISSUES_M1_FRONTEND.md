@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 20 | 4 | 24 |
+| High (`M1-01`–`M1-24`) | 19 | 5 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **51** | **4** | **55** |
+| **Total** | **50** | **5** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -28,7 +28,7 @@
 | [x] | M1-02 | High | Security / CSP | `style-src-elem 'self'` blocks Radix Dialog scroll-lock `<style>` injection | `frontend/vercel.json`, `frontend/src/components/ui/dialog.tsx` | Native `<dialog>`; no injected `<style>` |
 | [x] | M1-03 | High | Verification | Verification submission omits Turnstile widget and `turnstileToken` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/api/account.ts` | Widget + token on submit; fresh challenge per attempt |
 | [x] | M1-04 | High | Verification | Verification renewal (`renewal_due`) flow is unreachable | `frontend/src/pages/VerificationPage.tsx` | Renewal notice + button on the Verified Member screen |
-| [ ] | M1-05 | High | Verification | Wizard never hydrates saved draft data into form inputs | `frontend/src/pages/VerificationPage.tsx` | |
+| [x] | M1-05 | High | Verification | Wizard never hydrates saved draft data into form inputs | `frontend/src/pages/VerificationPage.tsx` | Form filled from the saved case, once per case |
 | [ ] | M1-06 | High | Verification | Passport "Continue" enters forbidden `student` step & exposes non-required steps | `frontend/src/pages/VerificationPage.tsx` | |
 | [ ] | M1-07 | High | Verification | Emergency Contact step skipped by auto-advance, omitted on Review, and drops partial input | `frontend/src/pages/VerificationPage.tsx` | |
 | [ ] | M1-08 | High | Verification | Language toggle refetches & resets wizard step; polling never refreshes `SessionContext` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/context/LanguageContext.tsx` | |
@@ -108,10 +108,11 @@
 - **Impact:** Members in `renewal_due` cannot initiate verification renewal.
 - **Fix (5 Dec 2026):** the Verified Member screen itself now offers renewal when `verification.state` is `renewal_due`: a notice with the due date (`renewal_due_at`, shown as a date in Dhaka time), any cooldown, and a "Start renewal" button that calls `requestVerification('renewal')` under the same email-verified / cooldown / restriction rules as "Start application". Once the renewal draft exists the page shows the renewal steps (eligibility, document, selfie). Checked in headless Chrome with a stand-in API answering `renewal_due`: notice "due for renewal (10 Dec 2026)" and the button shown; pressing it sent `POST /verifications {"purpose":"renewal"}`.
 
-### `[ ]` M1-05 — Verification wizard never hydrates saved draft data into form inputs
+### `[x]` M1-05 — Verification wizard never hydrates saved draft data into form inputs
 - **Where:** `frontend/src/pages/VerificationPage.tsx:188-207`
 - **Detail:** State hooks (`personal`, `doc`, `student`, `emergency`, `ages`, `consents`) initialize to empty/default strings and `load()` calls `setData(mine)` without populating form inputs from `mine.case` or `mine.emergency_contact`.
 - **Impact:** Reloading or reopening a draft / `needs_clarification` case shows blank fields and resets selects to defaults (`doc_type: 'NID'`, `gender: 'FEMALE'`, `occupation: 'EMPLOYED'`). For a saved `PASSPORT` or `DRIVING_LICENCE`, the expiry field and Passport "Continue" button vanish while an invalid `DOC_BACK` picker appears (backend rejects with `NOT_NEEDED`).
+- **Fix (5 Dec 2026):** `load()` fills the form from the saved case once per case (`hydrate`): personal details, document type and expiry, student institution and study end, the emergency contact, and both eligibility boxes when that step is done. Only once per case, so the reload after each save never overwrites what is being typed. The full document and phone numbers are not returned by the API (last four digits only), so the document number stays empty with the hint "Saved, ending 4321; enter the full number only to change it". Checked in headless Chrome with a stand-in draft (passport, expiry 2030-05-31): every saved field showed, the expiry field was present and no back-of-document picker appeared.
 
 ### `[ ]` M1-06 — Passport "Continue" enters forbidden `student` step & `visibleSteps` exposes non-required steps
 - **Where:** `frontend/src/pages/VerificationPage.tsx:293, 388, 417`
