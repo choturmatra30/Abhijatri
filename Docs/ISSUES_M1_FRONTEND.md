@@ -12,9 +12,9 @@
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
 | High (`M1-01`–`M1-24`) | 0 | 24 | 24 |
-| Medium (`M1-25`–`M1-47`) | 18 | 5 | 23 |
+| Medium (`M1-25`–`M1-47`) | 17 | 6 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **26** | **29** | **55** |
+| **Total** | **25** | **30** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -53,7 +53,7 @@
 | [x] | M1-27 | Medium | Bilingual / A11y | Fallback bilingual content via `pick()` lacks fallback `lang` attribute (L5) | `frontend/src/utils/format.ts` & callers | pickLang() tags fallback text |
 | [x] | M1-28 | Medium | Bilingual / Typography | Missing `lang` attribute on user review title/body (`ReviewDetailPage`, `MyReviewsPage`) | `frontend/src/pages/ReviewDetailPage.tsx`, `frontend/src/pages/MyReviewsPage.tsx` | lang from the review's language |
 | [x] | M1-29 | Medium | Reviews / i18n | Hardcoded review enum labels instead of server `/review-parameters` | `GuestReviewForm.tsx`, `ReviewEditForm.tsx`, `ReviewDetailPage.tsx` | Choices from /review-parameters |
-| [ ] | M1-30 | Medium | Layout / A11y | `Navbar` overflows horizontally at 420–455px for signed-in members & empty `role="status"` live region | `frontend/src/components/layout/Navbar.tsx` | |
+| [x] | M1-30 | Medium | Layout / A11y | `Navbar` overflows horizontally at 420–455px for signed-in members & empty `role="status"` live region | `frontend/src/components/layout/Navbar.tsx` | Fits from 360 px; live region with text |
 | [ ] | M1-31 | Medium | Destinations | `OverviewPage` hides Community Rating completely when destination has no local photo | `frontend/src/pages/OverviewPage.tsx` | |
 | [ ] | M1-32 | Medium | Destinations / Boot | `DestinationDetailPage` renders no `<h1>` on 404/error/offline-uncached views, stalling `BootCurtain` 2.5s | `frontend/src/pages/DestinationDetailPage.tsx`, `frontend/src/components/common/BootCurtain.tsx` | |
 | [ ] | M1-33 | Medium | Map / i18n | `DestinationMap` shows English Leaflet zoom controls in Bangla mode & never resets `failed` | `frontend/src/components/destination/DestinationMap.tsx` | |
@@ -279,9 +279,10 @@
 - **Detail:** Forms fetch `getReviewParameters()` (and cache it) yet ignore its `traveller_types`, `comfort_tiers`, and `languages`, rendering hardcoded maps from `reviewLabels.ts`. `ReviewDetailPage` ignores `/review-parameters` completely.
 - **Fix (5 Dec 2026):** New `serverOptions(server, local)` in `reviewLabels.ts` turns the server's `traveller_types`, `comfort_tiers` and `languages` into the select choices and labels, falling back to the local lists while the parameters are not loaded (e.g. offline with nothing stored). `GuestReviewForm` and `ReviewEditForm` use it for all three selects; `ReviewDetailPage` now loads the (cached) parameters too and uses them for those three labels and the category names. Checked in headless Chrome in Bangla against a stand-in API with marked server labels: the write form's three selects and the detail page show the server's labels.
 
-### `[ ]` M1-30 — `Navbar` horizontal overflow at `420–455px` for signed-in members & empty `role="status"` live region
+### `[x]` M1-30 — `Navbar` horizontal overflow at `420–455px` for signed-in members & empty `role="status"` live region
 - **Where:** `frontend/src/components/layout/Navbar.tsx:50-89`
 - **Detail:** At `min-[420px]`, `অভিযাত্রী` appears alongside the `shrink-0` right bar (`status` + `NotificationBell` + `PreferenceToggles` + `UserMenu` ≈ 423px total inside 388px inner width). Also `role="status"` uses `aria-label` while marking inner text `aria-hidden="true"`, preventing reliable live-region announcements.
+- **Fix (5 Dec 2026):** The brand name beside the logo shows from 448 px (was 420) and the server-state pill has `px-1.5` below `sm` (was `px-3`), so a member's bar fits. The pill's `role="status"` now contains the full state as screen-reader text instead of an `aria-label` (live regions announce their content); the dot and the short visible word are `aria-hidden`. Checked in headless Chrome for a signed-in member, Bangla and English, at 360–800 px: before, Bangla overflowed at 420–440 px and lost its right padding up to 455 px; now no width overflows and the 16 px padding holds everywhere; the status element's text is "Server online".
 
 ### `[ ]` M1-31 — `OverviewPage` hides Community Rating when a destination has no local photo
 - **Where:** `frontend/src/pages/OverviewPage.tsx:134-160`
