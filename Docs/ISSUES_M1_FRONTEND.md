@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 17 | 7 | 24 |
+| High (`M1-01`–`M1-24`) | 16 | 8 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **48** | **7** | **55** |
+| **Total** | **47** | **8** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -31,7 +31,7 @@
 | [x] | M1-05 | High | Verification | Wizard never hydrates saved draft data into form inputs | `frontend/src/pages/VerificationPage.tsx` | Form filled from the saved case, once per case |
 | [x] | M1-06 | High | Verification | Passport "Continue" enters forbidden `student` step & exposes non-required steps | `frontend/src/pages/VerificationPage.tsx` | Steps limited to what the server allows; Continue uses them |
 | [x] | M1-07 | High | Verification | Emergency Contact step skipped by auto-advance, omitted on Review, and drops partial input | `frontend/src/pages/VerificationPage.tsx` | Offered before Review, listed in Review, partial input kept |
-| [ ] | M1-08 | High | Verification | Language toggle refetches & resets wizard step; polling never refreshes `SessionContext` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/context/LanguageContext.tsx` | |
+| [x] | M1-08 | High | Verification | Language toggle refetches & resets wizard step; polling never refreshes `SessionContext` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/context/LanguageContext.tsx` | No refetch on language switch; session refreshed on approval |
 | [ ] | M1-09 | High | Auth / Session | `SessionContext` auth races (`signIn`, `refresh` vs `signOut`, expired-session `signOut`) | `frontend/src/context/SessionContext.tsx` | |
 | [ ] | M1-10 | High | Auth / Routing | `SignInPage` self-redirect / stuck `"Please wait…"` loop & lost return URL / `?next=` | `frontend/src/pages/SignInPage.tsx`, `frontend/src/components/common/SignInLink.tsx` | |
 | [ ] | M1-11 | High | Auth / Reset | `ResetPasswordPage` leaves stale member session in `SessionContext` | `frontend/src/pages/ResetPasswordPage.tsx` | |
@@ -126,12 +126,13 @@
 - **Impact:** Applicants never see Emergency Contact during normal flow or Review, and partial emergency info can be silently discarded.
 - **Fix (5 Dec 2026):** after the last required step a draft goes to Emergency contact before Review, unless a contact is already saved or it was saved or skipped on this visit; Review lists every step the case uses (emergency included), so its emergency line now renders; the step is skipped only when all three fields are blank, otherwise name, relationship and phone are sent as typed and the server reports the missing field; the button reads "Skip for now" only when all three are blank. Checked in headless Chrome with a stand-in draft whose required steps were done: it opened on Emergency contact, a phone alone switched the button to "Save and continue" and sent `{"name":"","relationship":"","phone":"01811111111"}`, then Review listed Emergency contact.
 
-### `[ ]` M1-08 — Language toggle on `VerificationPage` refetches & resets wizard step; approval polling never refreshes `SessionContext`
+### `[x]` M1-08 — Language toggle on `VerificationPage` refetches & resets wizard step; approval polling never refreshes `SessionContext`
 - **Where:** `frontend/src/pages/VerificationPage.tsx:200-225, 264`
 - **Detail:**
   1. `useEffect` (line 216) depends on `t` from `useLanguage()`, which changes on every BN/EN toggle, triggering `load(true)` and jumping the user back to the first incomplete step (or Review).
   2. `load()` never calls `refresh()` from `useSession()` when `mine.verified_member` flips `true`.
 - **Impact:** Toggling language interrupts editing; approved members stay unverified in `SessionContext` when navigating to `/tours` until a full reload or SSE reconnect.
+- **Fix (5 Dec 2026):** the first-load effect no longer depends on `t` (the latest translate function is read through a ref), so switching BN/EN neither fetches again nor moves the step; `load()` calls the session's `refresh()` when the server reports `verified_member` but the session does not, so an approval seen by the 30-second polling unlocks the badge and Tours at once. Checked in headless Chrome with a stand-in: on Personal details a language switch kept the step and made no new `/verifications/mine` request; a load answering `verified_member: true` to an unverified session made extra session checks (4 against 2 in development, where effects run twice).
 
 ### `[ ]` M1-09 — `SessionContext` auth races (`signIn`, `refresh` vs `signOut`, expired-session `signOut`)
 - **Where:** `frontend/src/context/SessionContext.tsx:89-98, 110-140, 154-160, 178-188`

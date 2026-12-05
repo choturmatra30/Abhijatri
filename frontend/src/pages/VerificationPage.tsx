@@ -179,7 +179,11 @@ function FilePicker({ kind, busy, done, onFile }: { kind: VerificationEvidenceKi
 
 export const VerificationPage: React.FC = () => {
   const { language, t } = useLanguage();
-  const { session, status, refresh } = useSession();
+  const { session, status, refresh, isVerifiedMember } = useSession();
+  // M1-08: the latest translate function without making the first load depend on it, so switching
+  // language does not fetch again and jump back to the first unfinished step.
+  const tRef = useRef(t);
+  tRef.current = t;
   const [data, setData] = useState<VerificationMine | null>(null);
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -245,10 +249,15 @@ export const VerificationPage: React.FC = () => {
     }
   }, []);
 
+  // M1-08: when the server reports the member as verified but the session does not know it yet (an
+  // approval seen by the polling below), refresh the session so the badge and Tours unlock at once.
+  const sessionVerified = useRef(isVerifiedMember);
+  sessionVerified.current = isVerifiedMember;
   const load = useCallback(async (jump = true) => {
     const mine = await getMyVerification();
     setData(mine);
     hydrate(mine);
+    if (mine.verified_member && !sessionVerified.current) void refresh();
     if (jump && mine.case && OPEN.has(mine.case.state)) {
       const incomplete = STEPS.findIndex((item) => item.key !== 'review' && mine.case?.required_steps.includes(item.key) && !mine.case.steps[item.key]);
       // M1-07: the optional emergency contact is offered before Review in a draft, unless a contact is
@@ -258,7 +267,7 @@ export const VerificationPage: React.FC = () => {
       const reviewIndex = STEPS.findIndex((item) => item.key === 'review');
       setStep(incomplete >= 0 ? incomplete : offerEmergency ? emergencyIndex : reviewIndex);
     }
-  }, [hydrate]);
+  }, [hydrate, refresh]);
   useEffect(() => {
     if (session.kind !== 'member') return;
     void Promise.all([load(), getVerificationDistricts(), getVerificationInstitutions()])
@@ -266,8 +275,8 @@ export const VerificationPage: React.FC = () => {
         setDistricts(districtData.divisions.flatMap((item) => item.districts));
         setInstitutions(institutionData.items);
       })
-      .catch((error) => setNotice({ tone: 'error', text: accountErrorMessage(error, t) }));
-  }, [session.kind, load, t]);
+      .catch((error) => setNotice({ tone: 'error', text: accountErrorMessage(error, tRef.current) }));
+  }, [session.kind, load]);
 
   const pending = Boolean(data?.case && PENDING.has(data.case.state));
   useEffect(() => {
