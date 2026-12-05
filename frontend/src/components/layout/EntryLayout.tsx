@@ -23,6 +23,7 @@ import { useEnterApp } from '../common/HandoffCurtain';
 import { NetworkBanner, SessionExpiredBanner } from '../common/StatusBanners';
 import { PackNotices } from '../offline/PackNotices';
 import { PreferenceToggles } from './PreferenceToggles';
+import { useMedia } from '../../hooks/useMedia';
 import Velaris from '@/components/ui/velaris';
 import { allDestinationImages } from '../../data/destinationImages';
 import { buttonVariants } from '@/components/ui/button';
@@ -92,17 +93,6 @@ const CapabilityList: React.FC<{ items: Capability[] }> = ({ items }) => {
     </ul>
   );
 };
-
-function useMedia(query: string): boolean {
-  const [match, setMatch] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const list = window.matchMedia(query);
-    const changed = () => setMatch(list.matches);
-    list.addEventListener('change', changed);
-    return () => list.removeEventListener('change', changed);
-  }, [query]);
-  return match;
-}
 
 /**
  * The photos change by themselves (owner decision, 22 Nov 2026: no controls in the hero). They stay

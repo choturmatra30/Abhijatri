@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 10 | 14 | 24 |
+| High (`M1-01`–`M1-24`) | 9 | 15 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **41** | **14** | **55** |
+| **Total** | **40** | **15** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -38,7 +38,7 @@
 | [x] | M1-12 | High | Offline / Destinations | `AdvisoriesPanel` bypasses offline packs via network-only `getDestination()` | `frontend/src/components/destination/AdvisoriesPanel.tsx` | Uses loadDestination (pack-aware) |
 | [x] | M1-13 | High | Bilingual / Mobile | Mobile landing (`/`) hides Language & Theme toggles off-screen (violates L1) | `frontend/src/components/layout/EntryLayout.tsx` | Switches on the phone hero |
 | [x] | M1-14 | High | Layout / Mobile | `NotificationBell` dropdown & flash toast clip off left edge on 360–390px viewports | `frontend/src/components/layout/NotificationBell.tsx`, `frontend/src/components/layout/Navbar.tsx` | Pinned to the screen below sm |
-| [ ] | M1-15 | High | Layout / A11y | Closed mobile `Sidebar` stays keyboard-focusable off-screen, lacks Escape/focus, clips without scroll | `frontend/src/components/layout/Sidebar.tsx` | |
+| [x] | M1-15 | High | Layout / A11y | Closed mobile `Sidebar` stays keyboard-focusable off-screen, lacks Escape/focus, clips without scroll | `frontend/src/components/layout/Sidebar.tsx` | Inert when closed; Escape, focus, scroll |
 | [ ] | M1-16 | High | Offline Packs | `OfflinePacksPage` `SaveDestinations` swallows loading/error/retry while empty state points below | `frontend/src/pages/OfflinePacksPage.tsx` | |
 | [ ] | M1-17 | High | Drafts | Rapid destination switching silently overwrites saved draft onto wrong destination | `frontend/src/hooks/useReviewDraft.ts` | |
 | [ ] | M1-18 | High | Drafts | `SavedDrafts` hides Export/warning for 1 draft, omits active draft from Export, "Clear all" deletes active draft | `frontend/src/pages/ReviewsPage.tsx`, `frontend/src/components/reviews/SavedDrafts.tsx` | |
@@ -173,10 +173,11 @@
 - **Impact:** Roughly half of the notification header, unread dots, text, and links clip off-screen on mobile phones.
 - **Fix (5 Dec 2026):** Below `sm` the dropdown and the flash toast are `fixed inset-x-3 top-[4.25rem]` (the header has no transform, so this is the screen), full width less 12 px a side under the 64 px header; from `sm` up they keep `absolute right-0 top-12` with `w-80` / `w-72`. Checked in headless Chrome: the dropdown spans 12–348 px at 360 px and 12–378 px at 390 px, and is unchanged at 1280 px. The toast uses the same classes; not opened in the test (needs a live notification).
 
-### `[ ]` M1-15 — Closed mobile `Sidebar` stays keyboard-focusable off-screen, lacks Escape/focus handling, and clips vertically
+### `[x]` M1-15 — Closed mobile `Sidebar` stays keyboard-focusable off-screen, lacks Escape/focus handling, and clips vertically
 - **Where:** `frontend/src/components/layout/Sidebar.tsx:98-102`
 - **Detail:** Uses `-translate-x-full` without `inert` / `aria-hidden` / `invisible` when closed on `< 1024px`, has no `Escape` key or focus management when opened, and `<aside className="fixed top-0 bottom-0 ...">` lacks `overflow-y-auto`.
 - **Impact:** Keyboard users Tab through ~11 hidden links before reaching the page; expanding Reviews or viewing at short heights / 200% zoom clips sign-out and legal links off-screen.
+- **Fix (5 Dec 2026):** Below `lg` the closed drawer is `inert` and `aria-hidden` (wide screens untouched, via the shared `hooks/useMedia.ts`, moved out of `EntryLayout`). Opening it moves focus to the first menu item; Escape closes it; on closing, however it closed, focus returns to the menu button. The `<aside>` is `overflow-y-auto overscroll-contain`. Checked in headless Chrome at 360×420: Tab goes menu button → bell → switches → user card with nothing from the drawer; open focuses "Overview"; Escape closes and focuses the menu button; the drawer scrolls (582 px of content in 420 px); at 1280 px it is not inert.
 
 ### `[ ]` M1-16 — `OfflinePacksPage` `SaveDestinations` swallows loading/error states while empty state points "below"
 - **Where:** `frontend/src/pages/OfflinePacksPage.tsx:202-222, 251-261`
