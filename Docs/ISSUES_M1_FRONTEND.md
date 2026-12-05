@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 4 | 20 | 24 |
+| High (`M1-01`–`M1-24`) | 3 | 21 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **35** | **20** | **55** |
+| **Total** | **34** | **21** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -44,7 +44,7 @@
 | [x] | M1-18 | High | Drafts | `SavedDrafts` hides Export/warning for 1 draft, omits active draft from Export, "Clear all" deletes active draft | `frontend/src/pages/ReviewsPage.tsx`, `frontend/src/components/reviews/SavedDrafts.tsx` | All drafts in Export/Clear all; bar under form |
 | [x] | M1-19 | High | Reviews / Edit | Guest edit version-conflict "Reload" never clears conflict or closes non-editable form | `frontend/src/components/reviews/ReceiptStatusPanel.tsx`, `frontend/src/components/reviews/ReviewEditForm.tsx` | Reload clears conflict; closes if not editable |
 | [x] | M1-20 | High | Reviews / Media | `ReviewEditPage` leaks `newMedia`/notices across `:id`; `ReviewPhotos.addFiles` uses stale closure; edit Save drops pending media | `frontend/src/pages/ReviewEditPage.tsx`, `frontend/src/components/reviews/ReviewPhotos.tsx` | Keyed by id; latest list; locked upload; save guard |
-| [ ] | M1-21 | High | Reviews / Feed | `ReviewFeedSection` leaks items/filters across destination changes & traps offline users | `frontend/src/components/reviews/ReviewFeedSection.tsx` | |
+| [x] | M1-21 | High | Reviews / Feed | `ReviewFeedSection` leaks items/filters across destination changes & traps offline users | `frontend/src/components/reviews/ReviewFeedSection.tsx` | Show more cancellable; reset per destination; no filters offline |
 | [ ] | M1-22 | High | Notifications | `NotificationsPage` races, unhandled `markAllRead`, Unread tab keeps read items, external links & bell out of sync, Email prefs spins on error | `frontend/src/pages/NotificationsPage.tsx` | |
 | [ ] | M1-23 | High | Bilingual / i18n | Raw English backend enum identifiers & strings rendered in Bangla UI | `AppealsPage.tsx`, `ReviewDetailPage.tsx`, `ReviewEditPage.tsx`, `MyReviewsPage.tsx`, `dialog.tsx` | |
 | [ ] | M1-24 | High | Accessibility | Broken `role="radiogroup"` keyboard nav on stars; `ReceiptStatusPanel` live-region spam | `frontend/src/components/reviews/CategoryRatings.tsx`, `frontend/src/components/reviews/ReceiptStatusPanel.tsx` | |
@@ -212,10 +212,11 @@
 - **Impact:** Wrong photos can attach to the wrong review or silently resurrect/get lost.
 - **Fix (5 Dec 2026):** (1) `ReviewEditPage` renders its editor keyed by the review id, so another review's edit page starts with no photos, notices or previews from the last (`ReviewPhotos` revokes its previews on unmount); `load()` drops answers from an earlier, slower load. (2) `ReviewPhotos.addFiles` adds to `latest.current`, the list as it is after the async checks. (3) `ReviewPhotos` takes `disabled` (a disabled fieldset) while uploading, and Save, while photos are not uploaded, stays on the page with "Upload the photos and video below, or remove them, before saving" and moves focus to the photos heading; the message clears once none are pending. Checked in headless Chrome against a stand-in API: a picked photo blocks Save with the message and focus; moving to another review's edit page shows its title and no photos. Parts 2 and the upload lock were not exercised in the browser.
 
-### `[ ]` M1-21 — `ReviewFeedSection` leaks items/filters across destination changes and traps users offline
+### `[x]` M1-21 — `ReviewFeedSection` leaks items/filters across destination changes and traps users offline
 - **Where:** `frontend/src/components/reviews/ReviewFeedSection.tsx:42-100, 134`
 - **Detail:** `loadMore()` lacks abort/destination guard (appending previous destination's reviews + cursor if switched mid-request). `filters` and `moreError` persist across destination switches. Offline (`snapshot` truthy), line 134 hides the filter `<form>` while line 100 still applies previously selected filters.
 - **Impact:** Cross-destination review pollution and an inescapable *"No loaded review matches these filters"* state offline.
+- **Fix (5 Dec 2026):** `loadMore()` runs under an `AbortController` that a destination change, a reload of the feed or unmounting cancels, and an aborted answer is dropped. A destination change clears the items, cursor, filters, "more" error and busy state. The offline pack copy (no filter form) ignores the filters, so it can no longer be stuck on "No loaded review matches these filters". Checked in headless Chrome against a stand-in API: 5-star filter and a slow "Show more" on X, then client-side to Y, shows only Y's two reviews with filters reset. Note: today `DestinationDetailPage` unmounts the feed while the next destination loads, so the old code passed this test too; the fix makes the component safe by itself. The offline filter change was checked in code only (needs a downloaded pack offline).
 
 ### `[ ]` M1-22 — `NotificationsPage` races, unhandled `markAllRead`, Unread tab keeps read items, external links & Email prefs bugs
 - **Where:** `frontend/src/pages/NotificationsPage.tsx:43-64, 96-108, 138-147, 194-203, 234-236`
