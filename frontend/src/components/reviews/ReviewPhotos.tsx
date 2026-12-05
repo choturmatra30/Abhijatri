@@ -76,7 +76,8 @@ function videoSeconds(url: string): Promise<number | null> {
 export const ReviewPhotos: React.FC<{
   photos: ReviewPhoto[];
   onChange: (next: ReviewPhoto[]) => void;
-}> = ({ photos, onChange }) => {
+  existingCounts?: { images: number; videos: number };
+}> = ({ photos, onChange, existingCounts }) => {
   const { t } = useLanguage();
   const { session } = useSession();
   const [problems, setProblems] = useState<string[]>([]);
@@ -106,8 +107,8 @@ export const ReviewPhotos: React.FC<{
     );
   }
 
-  const images = photos.filter((p) => p.kind === 'image').length;
-  const videos = photos.length - images;
+  const images = (existingCounts?.images ?? 0) + photos.filter((p) => p.kind === 'image').length;
+  const videos = (existingCounts?.videos ?? 0) + photos.filter((p) => p.kind === 'video').length;
 
   const addFiles = async (list: FileList | null) => {
     if (!list) return;
@@ -166,7 +167,7 @@ export const ReviewPhotos: React.FC<{
         )}
       </p>
 
-      {canAdd && (
+      {canAdd ? (
         <label className="self-start inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-surface-sage dark:bg-dark-surface-2 text-forest-primary dark:text-neon-lime text-xs font-bold font-title cursor-pointer focus-within:ring-2 focus-within:ring-forest-primary">
           <ImagePlus size={16} aria-hidden="true" />
           {t('ছবি বা ভিডিও যোগ করুন', 'Add photos or video')}
@@ -181,7 +182,14 @@ export const ReviewPhotos: React.FC<{
             }}
           />
         </label>
-      )}
+      ) : photos.length === 0 ? (
+        <p className="text-xs text-on-surface-variant dark:text-on-dark-muted">
+          {t(
+            'এই রিভিউতে সর্বোচ্চ সংখ্যক ছবি ও ভিডিও ইতিমধ্যে যোগ করা হয়েছে।',
+            'This review already has the maximum number of photos and video.',
+          )}
+        </p>
+      ) : null}
 
       {problems.length > 0 && (
         <ul role="alert" className="text-xs text-error-alert dark:text-red-400 list-disc pl-5">

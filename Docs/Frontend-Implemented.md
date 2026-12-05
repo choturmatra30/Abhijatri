@@ -732,6 +732,16 @@ Files: `frontend/src/offline/serverReachability.ts` (new), `frontend/src/offline
 
 Evidence (5 Dec 2026): `npm test` — 31 test files, 281 tests pass (including 4 new tests in `serverReachability.test.ts` covering state transitions, recovery listener unsubscription, `NETWORK_ERROR`/`503` → `200` recovery, and ensuring `X-Abhijatri-Saved-Copy` responses never trigger recovery); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (55 precached entries, 984.33 KiB).
 
+## 5z.23 Photo and video upload on the review edit screen (R09) (5 December 2026)
+
+Added member photo and video upload to the edit screen (`pages/ReviewEditPage.tsx`) for editable (`PENDING` and `CHANGES_REQUESTED`) reviews:
+- Added `LIVE_MEDIA_STATES` and `countExistingMedia()` in `utils/reviewPhotos.ts` (ignoring `removed` and `rejected` items, matching backend `LIVE_STATES`), and `existingCounts` support in `components/reviews/ReviewPhotos.tsx` so newly chosen files cannot exceed the per-review limits (`5` photos, `1` video).
+- `ReviewEditPage` shows any already-attached media with their states and lets the signed-in member attach and upload new photos or a video sequentially through `uploadReviewMedia`, removing succeeded items from the pending picker (and revoking object URLs) while preserving any unsaved text/rating edits in `ReviewEditForm` (refreshing only `media` instead of resetting `detail`).
+
+Files: `frontend/src/utils/reviewPhotos.ts`, `frontend/src/utils/reviewPhotos.test.ts`, `frontend/src/components/reviews/ReviewPhotos.tsx`, `frontend/src/pages/ReviewEditPage.tsx`.
+
+Evidence (5 Dec 2026): `npm test` — 31 test files, 282 tests pass (including 1 new test in `reviewPhotos.test.ts` for `countExistingMedia`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (55 precached entries, 988.50 KiB). **Not checked:** live browser media upload from the edit screen.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |
@@ -795,7 +805,7 @@ Guide: `Docs/Review-Edit-Appeal-UIUX.md`. Test cases: `Docs/Review-Frontend-Manu
 **Still open**
 - A person has not yet run the 92 manual cases on real devices, with a screen reader, or on Safari and Firefox.
 - The online run was done as the signed-in superadmin (14 checks pass); the supplied member password was refused, and publishing, the guest appeal and a member request-changes round trip were not run online (they pass locally).
-- Photo and video upload from the edit screen is not built (upload remains on the create form).
+- ~~Photo and video upload from the edit screen is not built (upload remains on the create form).~~ **Built on `abd` (5 Dec 2026, section 5z.23).**
 - Public list filters are client-side; a server-side filter needs an API change.
 - In development over HTTP/1.1, six open tabs can stall requests because each holds a notification stream (not an issue behind the HTTP/2 production proxy).
 
