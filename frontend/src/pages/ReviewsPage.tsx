@@ -22,10 +22,10 @@ const PageHeader: React.FC<{ icon: typeof MessageSquareText; eyebrow: [string, s
   title,
   summary,
 }) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   return (
     <div>
-      <div className="flex items-center gap-2 text-forest-primary dark:text-neon-lime text-xs font-bold uppercase tracking-wider mb-1">
+      <div className={`flex items-center gap-2 text-forest-primary dark:text-neon-lime text-xs font-bold mb-1${language === 'en' ? ' uppercase tracking-wider' : ''}`}>
         <Icon size={16} aria-hidden="true" />
         <span>{t(...eyebrow)}</span>
       </div>

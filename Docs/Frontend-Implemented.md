@@ -754,6 +754,17 @@ Files: `frontend/src/components/common/LegalDocument.tsx` (new), `frontend/src/c
 
 Evidence (5 Dec 2026): `npm test` — 32 test files, 284 tests pass (including 2 new tests in `LegalDocument.test.ts`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (59 precached entries, 1011.94 KiB).
 
+## 5z.25 Reviews page eyebrow typography in Bangla (F03 / U16) (5 December 2026)
+
+Fixed the remaining bilingual Bangla heading/eyebrow using `uppercase tracking-wider` (`Docs/UI-Architecture.md` section 5 / U16):
+- Scoped `uppercase tracking-wider` on `ReviewsPage` (`PageHeader`) to `language === 'en'` so Bangla eyebrows never receive uppercase or wide letter-spacing.
+- Added a defensive `:lang(bn).uppercase { text-transform: none !important; }` rule beside the existing `:lang(bn)[class*='tracking-']` rule in `frontend/src/global.css`. Dev-only English diagnostic headings in `HealthCheckPage.tsx` retain `font-en`.
+- Added regression checks in `frontend/src/utils/banglaTypography.test.ts`.
+
+Files: `frontend/src/pages/ReviewsPage.tsx`, `frontend/src/global.css`, `frontend/src/utils/banglaTypography.test.ts` (new).
+
+Evidence (5 Dec 2026): `npm test` — 33 test files, 286 tests pass (including 2 new tests in `banglaTypography.test.ts`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (59 precached entries, 1012.02 KiB).
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

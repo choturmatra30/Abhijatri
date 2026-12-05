@@ -202,6 +202,10 @@
   letter-spacing: normal !important;
 }
 
+:lang(bn).uppercase {
+  text-transform: none !important;
+}
+
 /* Accessibility: one visible focus ring everywhere, in the theme's ring colour. */
 :focus-visible {
   outline: 2px solid var(--ring);
