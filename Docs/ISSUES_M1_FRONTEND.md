@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 3 | 21 | 24 |
+| High (`M1-01`–`M1-24`) | 2 | 22 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **34** | **21** | **55** |
+| **Total** | **33** | **22** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -45,7 +45,7 @@
 | [x] | M1-19 | High | Reviews / Edit | Guest edit version-conflict "Reload" never clears conflict or closes non-editable form | `frontend/src/components/reviews/ReceiptStatusPanel.tsx`, `frontend/src/components/reviews/ReviewEditForm.tsx` | Reload clears conflict; closes if not editable |
 | [x] | M1-20 | High | Reviews / Media | `ReviewEditPage` leaks `newMedia`/notices across `:id`; `ReviewPhotos.addFiles` uses stale closure; edit Save drops pending media | `frontend/src/pages/ReviewEditPage.tsx`, `frontend/src/components/reviews/ReviewPhotos.tsx` | Keyed by id; latest list; locked upload; save guard |
 | [x] | M1-21 | High | Reviews / Feed | `ReviewFeedSection` leaks items/filters across destination changes & traps offline users | `frontend/src/components/reviews/ReviewFeedSection.tsx` | Show more cancellable; reset per destination; no filters offline |
-| [ ] | M1-22 | High | Notifications | `NotificationsPage` races, unhandled `markAllRead`, Unread tab keeps read items, external links & bell out of sync, Email prefs spins on error | `frontend/src/pages/NotificationsPage.tsx` | |
+| [x] | M1-22 | High | Notifications | `NotificationsPage` races, unhandled `markAllRead`, Unread tab keeps read items, external links & bell out of sync, Email prefs spins on error | `frontend/src/pages/NotificationsPage.tsx` | Load guard, safe mark-all, unread tab, bell sync, prefs error |
 | [ ] | M1-23 | High | Bilingual / i18n | Raw English backend enum identifiers & strings rendered in Bangla UI | `AppealsPage.tsx`, `ReviewDetailPage.tsx`, `ReviewEditPage.tsx`, `MyReviewsPage.tsx`, `dialog.tsx` | |
 | [ ] | M1-24 | High | Accessibility | Broken `role="radiogroup"` keyboard nav on stars; `ReceiptStatusPanel` live-region spam | `frontend/src/components/reviews/CategoryRatings.tsx`, `frontend/src/components/reviews/ReceiptStatusPanel.tsx` | |
 | [ ] | M1-25 | Medium | Contrast | WCAG AA contrast failures across dark and light modes | `VerificationPage.tsx`, `NotificationBell.tsx`, `RatingSummary.tsx`, `ReviewFeedSection.tsx` | |
@@ -218,7 +218,7 @@
 - **Impact:** Cross-destination review pollution and an inescapable *"No loaded review matches these filters"* state offline.
 - **Fix (5 Dec 2026):** `loadMore()` runs under an `AbortController` that a destination change, a reload of the feed or unmounting cancels, and an aborted answer is dropped. A destination change clears the items, cursor, filters, "more" error and busy state. The offline pack copy (no filter form) ignores the filters, so it can no longer be stuck on "No loaded review matches these filters". Checked in headless Chrome against a stand-in API: 5-star filter and a slow "Show more" on X, then client-side to Y, shows only Y's two reviews with filters reset. Note: today `DestinationDetailPage` unmounts the feed while the next destination loads, so the old code passed this test too; the fix makes the component safe by itself. The offline filter change was checked in code only (needs a downloaded pack offline).
 
-### `[ ]` M1-22 — `NotificationsPage` races, unhandled `markAllRead`, Unread tab keeps read items, external links & Email prefs bugs
+### `[x]` M1-22 — `NotificationsPage` races, unhandled `markAllRead`, Unread tab keeps read items, external links & Email prefs bugs
 - **Where:** `frontend/src/pages/NotificationsPage.tsx:43-64, 96-108, 138-147, 194-203, 234-236`
 - **Detail:**
   1. Switching tabs (`All`/`Unread`/`Archived`) or clicking Load more has no cancellation/version guard.
@@ -226,6 +226,7 @@
   3. External staff links (`target.external`) lack `onClick` to mark read; reading here never updates header `NotificationBell`.
   4. Initial `getNotificationPreferences()` catches and ignores errors, leaving `prefs === null` and spinning `<LoadingState />` forever.
 - **Impact:** Wrong-tab overwrites, unhandled rejections, broken Unread tab & stuck spinner.
+- **Fix (5 Dec 2026):** (1) Each tab load is numbered; answers for an older load (another tab, or "Load more" started before the switch) are dropped, and "Load more" has a busy guard and drops duplicates. (2) "Mark all read" has a busy state and shows an error on failure; on the Unread tab it empties the list. A single Mark read on the Unread tab removes the item. (3) The staff-dashboard link marks the item read like the in-app link (both only when unread), and the page sends `abhijatri:notifications-changed` after any change, which makes `NotificationBell` reload. (4) The email settings show `ErrorState` with Try again when they fail to load. Checked in headless Chrome against a stand-in API: Unread then All quickly shows the All list; Mark read on Unread removes it and the bell goes 2 → 1; the staff link marks read and the bell goes to 0; a failing Mark all read shows an error with no uncaught rejection; failing settings show Try again.
 
 ### `[ ]` M1-23 — Raw English backend enum identifiers & strings rendered in Bangla UI
 - **Where:** `frontend/src/pages/AppealsPage.tsx:80`, `frontend/src/pages/ReviewDetailPage.tsx:165, 174`, `frontend/src/pages/ReviewEditPage.tsx:208`, `frontend/src/pages/MyReviewsPage.tsx:219`, `frontend/src/components/ui/dialog.tsx:76`

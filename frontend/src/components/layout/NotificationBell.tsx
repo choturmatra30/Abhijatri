@@ -6,7 +6,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useSession } from '../../context/SessionContext';
 import type { AppNotification } from '../../types';
 import { formatTimestamp } from '../../utils/format';
-import { linkTarget, mergeNewest } from '../../utils/notifications';
+import { NOTIFICATIONS_CHANGED, linkTarget, mergeNewest } from '../../utils/notifications';
 
 export const STAFF_BASE_URL: string = (import.meta.env.VITE_STAFF_BASE_URL || 'http://localhost:5175').replace(/\/+$/, '');
 
@@ -53,6 +53,13 @@ export const NotificationBell: React.FC = () => {
       },
     });
   }, [member, refresh, load]);
+
+  // The inbox page changed something (read, archived, all read): show the same here (M1-22).
+  useEffect(() => {
+    if (!member) return undefined;
+    window.addEventListener(NOTIFICATIONS_CHANGED, load);
+    return () => window.removeEventListener(NOTIFICATIONS_CHANGED, load);
+  }, [member, load]);
 
   useEffect(() => {
     if (!flash) return undefined;
