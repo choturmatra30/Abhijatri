@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 11 | 13 | 24 |
+| High (`M1-01`–`M1-24`) | 10 | 14 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **42** | **13** | **55** |
+| **Total** | **41** | **14** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -37,7 +37,7 @@
 | [x] | M1-11 | High | Auth / Reset | `ResetPasswordPage` leaves stale member session in `SessionContext` | `frontend/src/pages/ResetPasswordPage.tsx` | Session re-read after reset |
 | [x] | M1-12 | High | Offline / Destinations | `AdvisoriesPanel` bypasses offline packs via network-only `getDestination()` | `frontend/src/components/destination/AdvisoriesPanel.tsx` | Uses loadDestination (pack-aware) |
 | [x] | M1-13 | High | Bilingual / Mobile | Mobile landing (`/`) hides Language & Theme toggles off-screen (violates L1) | `frontend/src/components/layout/EntryLayout.tsx` | Switches on the phone hero |
-| [ ] | M1-14 | High | Layout / Mobile | `NotificationBell` dropdown & flash toast clip off left edge on 360–390px viewports | `frontend/src/components/layout/NotificationBell.tsx`, `frontend/src/components/layout/Navbar.tsx` | |
+| [x] | M1-14 | High | Layout / Mobile | `NotificationBell` dropdown & flash toast clip off left edge on 360–390px viewports | `frontend/src/components/layout/NotificationBell.tsx`, `frontend/src/components/layout/Navbar.tsx` | Pinned to the screen below sm |
 | [ ] | M1-15 | High | Layout / A11y | Closed mobile `Sidebar` stays keyboard-focusable off-screen, lacks Escape/focus, clips without scroll | `frontend/src/components/layout/Sidebar.tsx` | |
 | [ ] | M1-16 | High | Offline Packs | `OfflinePacksPage` `SaveDestinations` swallows loading/error/retry while empty state points below | `frontend/src/pages/OfflinePacksPage.tsx` | |
 | [ ] | M1-17 | High | Drafts | Rapid destination switching silently overwrites saved draft onto wrong destination | `frontend/src/hooks/useReviewDraft.ts` | |
@@ -167,10 +167,11 @@
 - **Impact:** Mobile visitors landing on `/` only see Bangla UI and a Bangla-only pill toggle with no one-tap switch to English (`UI-Architecture.md` L1).
 - **Fix (5 Dec 2026):** The hero's brand row also holds `<PreferenceToggles />` below `lg` (`lg:hidden`), so the first phone screen has the one-tap language and theme switches; wide screens keep them on the choice side as before. Checked in headless Chrome at 360 px: "English" switches the page to English; on a 1440 px screen the hero shows no extra switches.
 
-### `[ ]` M1-14 — `NotificationBell` dropdown & flash toast clip ~130–160px off the left edge on mobile (360–390px)
+### `[x]` M1-14 — `NotificationBell` dropdown & flash toast clip ~130–160px off the left edge on mobile (360–390px)
 - **Where:** `frontend/src/components/layout/NotificationBell.tsx:102, 109`, `frontend/src/components/layout/Navbar.tsx:87-89`
 - **Detail:** `<NotificationBell />` sits ~200px left of the viewport's right edge (left of `PreferenceToggles` + `UserMenu`), yet its `w-80` dropdown and `w-72` flash toast use `absolute right-0`.
 - **Impact:** Roughly half of the notification header, unread dots, text, and links clip off-screen on mobile phones.
+- **Fix (5 Dec 2026):** Below `sm` the dropdown and the flash toast are `fixed inset-x-3 top-[4.25rem]` (the header has no transform, so this is the screen), full width less 12 px a side under the 64 px header; from `sm` up they keep `absolute right-0 top-12` with `w-80` / `w-72`. Checked in headless Chrome: the dropdown spans 12–348 px at 360 px and 12–378 px at 390 px, and is unchanged at 1280 px. The toast uses the same classes; not opened in the test (needs a live notification).
 
 ### `[ ]` M1-15 — Closed mobile `Sidebar` stays keyboard-focusable off-screen, lacks Escape/focus handling, and clips vertically
 - **Where:** `frontend/src/components/layout/Sidebar.tsx:98-102`

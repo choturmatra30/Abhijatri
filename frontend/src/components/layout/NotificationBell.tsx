@@ -98,15 +98,17 @@ export const NotificationBell: React.FC = () => {
         )}
       </button>
 
+      {/* M1-14: on a phone the bell sits far from the right edge, so a box hung from it would run off the
+          left side; below sm both boxes are pinned to the screen under the 64 px header instead. */}
       {flash && !open && (
-        <div role="status" className="absolute right-0 top-12 w-72 p-3 rounded-md bg-card border border-surface-muted text-xs z-40">
+        <div role="status" className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-72 p-3 rounded-md bg-card border border-surface-muted text-xs z-40">
           <p className="font-bold text-on-surface dark:text-on-dark">{flash.title[lang]}</p>
           <p className="text-on-surface-variant dark:text-on-dark-muted">{flash.body[lang]}</p>
         </div>
       )}
 
       {open && (
-        <div className="absolute right-0 top-12 w-80 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-auto rounded-md bg-card border border-surface-muted z-40">
+        <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-80 max-h-[70vh] overflow-auto rounded-md bg-card border border-surface-muted z-40">
           <div className="flex items-center justify-between px-4 py-3 border-b border-surface-muted/30 dark:border-dark-surface-2">
             <span className="text-sm font-bold font-title text-on-surface dark:text-on-dark">{t('বিজ্ঞপ্তি', 'Notifications')}</span>
             {unread > 0 && (
