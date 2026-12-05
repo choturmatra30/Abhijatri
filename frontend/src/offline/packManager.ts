@@ -5,6 +5,7 @@ import { batches, planFreshness } from './freshness';
 import { downloadPack, type DownloadFailure } from './packs';
 import { deletePack, listPacks, markChecked } from './packStore';
 import { forgetImages, offlineImageUrls, saveImagesForOffline } from './offlineImages';
+import { reportServerUnreachable } from './serverReachability';
 
 /*
  * One shared view of the device's packs (R13; Offline-Frontend-Guideline 5.3, 5.7), so the Download
@@ -129,7 +130,8 @@ export async function checkFreshness(): Promise<void> {
       try {
         answer = await getPackFreshness(group);
       } catch {
-        return; // network failure, 429 or 503: keep every pack and try on the next reconnect
+        reportServerUnreachable();
+        return; // network failure, 429 or 503: keep every pack and try on the next reconnect or recovery
       }
       for (const action of planFreshness(stored.value, answer.items)) {
         if (action.kind === 'unchanged') {

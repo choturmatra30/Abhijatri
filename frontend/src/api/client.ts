@@ -7,6 +7,7 @@
 
 import type { ApiErrorBody, FieldError } from '../types';
 import { SAVED_COPY_HEADER } from '../offline/cacheNames';
+import { reportServerReachable, reportServerUnreachable } from '../offline/serverReachability';
 
 /**
  * In a production build the app calls `/api/...` on its own address and Vercel forwards it to the
@@ -145,18 +146,32 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
     });
   } catch (error) {
     if (timedOut) {
+      reportServerUnreachable();
       throw new ApiError(0, TIMEOUT_ERROR, `No response within ${Math.round((timeoutMs ?? 0) / 1000)} s`);
     }
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
+    reportServerUnreachable();
     throw new ApiError(0, NETWORK_ERROR, error instanceof Error ? error.message : 'Network request failed');
   } finally {
     if (timer !== undefined) globalThis.clearTimeout(timer);
     callerSignal?.removeEventListener('abort', onCallerAbort);
   }
 
-  if (!response.ok) throw await toApiError(response);
-  if (refuseSavedCopy && response.headers.get(SAVED_COPY_HEADER)) {
-    throw new ApiError(0, SAVED_COPY, 'Saved copy from the service worker; a downloaded pack answers instead');
+  if (!response.ok) {
+    if (response.status === 502 || response.status === 503 || response.status === 504) {
+      reportServerUnreachable();
+    }
+    throw await toApiError(response);
+  }
+  const savedCopy = Boolean(response.headers.get(SAVED_COPY_HEADER));
+  if (savedCopy) {
+    // The service worker returns a saved copy only when the network failed or answered 5xx.
+    reportServerUnreachable();
+    if (refuseSavedCopy) {
+      throw new ApiError(0, SAVED_COPY, 'Saved copy from the service worker; a downloaded pack answers instead');
+    }
+  } else {
+    reportServerReachable();
   }
 
   if (response.status === 204) return undefined as T;

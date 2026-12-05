@@ -721,6 +721,17 @@ Files: `frontend/public/fonts/*` (new), `frontend/public/boot.js` (new), `fronte
 
 Evidence (5 Dec 2026): `npm test` — 30 test files, 277 tests pass (including 4 new tests in `cspAndFonts.test.ts` verifying WOFF2 headers, zero Google Fonts / inline blocks in `index.html`, `/fonts/` caching in `sw.ts`, and CSP directives in `vercel.json`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (55 precached entries, 983.61 KiB).
 
+## 5z.22 Pack freshness on server recovery (F3 closed) (5 December 2026)
+
+Closed `Handoff-Backend.md` F3 so offline packs also re-check freshness when the API server recovers after an outage while the browser stayed online (`navigator.onLine === true`):
+- Added `offline/serverReachability.ts` (`getServerReachability`, `reportServerUnreachable`, `reportServerReachable`, `onServerRecovered`) to track whether live API calls are failing or succeeding.
+- Wired `api/client.ts` (`apiRequest`), `api/health.ts` (`checkBackendHealth` for the default API only), and `offline/packManager.ts` (`checkFreshness`) so network errors, timeouts, `502`/`503`/`504` responses, and `X-Abhijatri-Saved-Copy` service-worker cache fallbacks mark the server `unreachable`, while a live `200` (or `ok` health probe) marks it `reachable` and emits recovery once on the `unreachable -> reachable` transition.
+- Updated `useReconnectPackCheck()` in `hooks/useOfflinePacks.ts` to trigger the debounced `checkFreshness()` not only on mount and `offline -> online`, but also on `onServerRecovered` (when not already checking) and when returning to an idle tab (`visibilitychange` to `visible`) while the server was last recorded `unreachable`.
+
+Files: `frontend/src/offline/serverReachability.ts` (new), `frontend/src/offline/serverReachability.test.ts` (new), `frontend/src/api/client.ts`, `frontend/src/api/health.ts`, `frontend/src/offline/packManager.ts`, `frontend/src/hooks/useOfflinePacks.ts`.
+
+Evidence (5 Dec 2026): `npm test` — 31 test files, 281 tests pass (including 4 new tests in `serverReachability.test.ts` covering state transitions, recovery listener unsubscription, `NETWORK_ERROR`/`503` → `200` recovery, and ensuring `X-Abhijatri-Saved-Copy` responses never trigger recovery); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (55 precached entries, 984.33 KiB).
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

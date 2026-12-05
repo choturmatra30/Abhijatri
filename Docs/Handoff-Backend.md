@@ -22,7 +22,7 @@
 | [DOC1](#doc1-offline-frontend-guideline-section-1-is-out-of-date) | `Offline-Frontend-Guideline.md` section 1 status table is out of date | Muhtasim (document owner) | Nothing; misleads readers | Low | **Done 8 Nov 2026** (section 1 and the R16 line of section 11) |
 | [F1](#f1-to-f3-found-in-the-chrome-run-8-november-2026) | Expired pack: advisory badge still says "Current" | Abdullah | P12, Security 7.4 | **High** | **Fixed 8 Nov 2026**, re-tested in Chrome (`Backend-Implemented.md` 7) |
 | [F2](#f1-to-f3-found-in-the-chrome-run-8-november-2026) | Server down while `navigator.onLine` is true: the older opened-page copy wins over a newer pack | Abdullah | Guideline 10 "the pack wins" | Medium | **Fixed 8 Nov 2026**, re-tested in Chrome (`Backend-Implemented.md` 7) |
-| [F3](#f1-to-f3-found-in-the-chrome-run-8-november-2026) | Freshness runs only on an `offline` to `online` change, not when the server comes back | Abdullah | Guideline 5.3 | Low | **Open (8 Nov 2026)** |
+| [F3](#f1-to-f3-found-in-the-chrome-run-8-november-2026) | Freshness runs only on an `offline` to `online` change, not when the server comes back | Abdullah | Guideline 5.3 | Low | **Fixed 5 Dec 2026:** server reachability tracker (`offline/serverReachability.ts`) triggers debounced pack freshness when the API recovers while online (`Frontend-Implemented.md` 5z.22) |
 | [F4](#f4-first-visit-offline-blank-page-9-november-2026) | First visit: offline navigation to a page not loaded yet shows a blank page | Abdullah | R12 offline shell | Low | **Fixed 2 Dec 2026:** `sw.ts` claims clients on activate, and `RouteErrorBoundary` renders a bilingual Reload/offline fallback instead of a blank screen (`Frontend-Implemented.md` 5z.19) |
 
 ---
@@ -191,6 +191,8 @@ Run: backend on a local database (`abhijatri_local` on `127.0.0.1:54322`, all mi
 **F2 (Medium): with the server down but the device "online", the opened-page copy beats a newer pack.** `loadDestination` and `ReviewFeedSection` read the pack first only when `navigator.onLine === false`. Otherwise they call the network; the service worker answers from its 7-day opened-page cache, which is a success, so the pack is never read. Seen: the review feed showed "No published reviews yet" (old cached copy) while the pack held 3 reviews. Real airplane mode is not affected. It does affect a dead or captive Wi-Fi and a server outage. Fix idea: when both exist, show whichever is newer (`generated_at` against the cached response's `Date`), or prefer the pack whenever the answer came from the service worker cache.
 
 **F3 (Low): the freshness check runs only when `navigator.onLine` changes from false to true** (`useReconnectPackCheck`), and on app start. When the server comes back while the device stayed online, packs are not checked until the next start. Acceptable for M1; recorded in `Handoff-Testing.md` known limits.
+
+**Fixed (5 December 2026):** `frontend/src/offline/serverReachability.ts` tracks live API reachability across `apiRequest`, `checkBackendHealth`, and `checkFreshness` (treating network errors, timeouts, `502`–`504`, and `X-Abhijatri-Saved-Copy` responses as unreachable), and `useReconnectPackCheck()` runs debounced `checkFreshness()` on `unreachable -> reachable` recovery and on tab focus (`visibilitychange`) if still unreachable (`Frontend-Implemented.md` 5z.22; 281 Vitest tests and `npm run build` pass).
 
 ## F4: first-visit offline blank page (9 November 2026)
 
