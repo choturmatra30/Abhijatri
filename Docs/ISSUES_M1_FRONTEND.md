@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 14 | 10 | 24 |
+| High (`M1-01`–`M1-24`) | 13 | 11 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **45** | **10** | **55** |
+| **Total** | **44** | **11** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -34,7 +34,7 @@
 | [x] | M1-08 | High | Verification | Language toggle refetches & resets wizard step; polling never refreshes `SessionContext` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/context/LanguageContext.tsx` | No refetch on language switch; session refreshed on approval |
 | [x] | M1-09 | High | Auth / Session | `SessionContext` auth races (`signIn`, `refresh` vs `signOut`, expired-session `signOut`) | `frontend/src/context/SessionContext.tsx` | Generation counter; sign-in sets ready; quiet sign-out |
 | [x] | M1-10 | High | Auth / Routing | `SignInPage` self-redirect / stuck `"Please wait…"` loop & lost return URL / `?next=` | `frontend/src/pages/SignInPage.tsx`, `frontend/src/components/common/SignInLink.tsx` | Safe return path (state.from, ?next=); never an account page |
-| [ ] | M1-11 | High | Auth / Reset | `ResetPasswordPage` leaves stale member session in `SessionContext` | `frontend/src/pages/ResetPasswordPage.tsx` | |
+| [x] | M1-11 | High | Auth / Reset | `ResetPasswordPage` leaves stale member session in `SessionContext` | `frontend/src/pages/ResetPasswordPage.tsx` | Session re-read after reset |
 | [ ] | M1-12 | High | Offline / Destinations | `AdvisoriesPanel` bypasses offline packs via network-only `getDestination()` | `frontend/src/components/destination/AdvisoriesPanel.tsx` | |
 | [ ] | M1-13 | High | Bilingual / Mobile | Mobile landing (`/`) hides Language & Theme toggles off-screen (violates L1) | `frontend/src/components/layout/EntryLayout.tsx` | |
 | [ ] | M1-14 | High | Layout / Mobile | `NotificationBell` dropdown & flash toast clip off left edge on 360–390px viewports | `frontend/src/components/layout/NotificationBell.tsx`, `frontend/src/components/layout/Navbar.tsx` | |
@@ -149,10 +149,11 @@
 - **Impact:** Users become stuck on `"Please wait…"` after signing in or lose their post-login redirect target.
 - **Fix (5 Dec 2026):** new `utils/returnTo.ts`: after sign-in go to `state.from`, else `?next=`, else `/overview`; only same-site paths are accepted (no other site, no `//host`, no backslash) and never a sign-in or account page, which ends the "Please wait…" loop. `SignInLink` on an account page (the session-expired banner on `/login`) hands on the original return path instead of the account page. The signed-in "Continue" uses the return path instead of `/overview`. Links between Sign in, Register and Forgot password carry the return path. 4 new tests (`utils/returnTo.test.ts`). Checked in headless Chrome with a stand-in: `/login?next=/destinations` landed on `/destinations`; `/login` with `state.from=/login` landed on `/overview` and was not stuck; when already signed in, "Continue" pointed to `/destinations`.
 
-### `[ ]` M1-11 — `ResetPasswordPage` leaves stale member session in `SessionContext`
+### `[x]` M1-11 — `ResetPasswordPage` leaves stale member session in `SessionContext`
 - **Where:** `frontend/src/pages/ResetPasswordPage.tsx:35-38, 65-80`
 - **Detail:** After `confirmPasswordReset()` revokes all server sessions and displays *"For safety every device was signed out. Sign in with your new password."*, `ResetPasswordPage` neither refreshes nor clears `SessionContext`.
 - **Impact:** Clicking *"Sign in"* hits `SignInPage`'s `session.kind === 'member'` guard and shows *"You are signed in as…"* instead of the login form.
+- **Fix (5 Dec 2026):** after `confirmPasswordReset()` succeeds the page calls the session's `refresh()`; the server has revoked every session, so the app drops to the guest view and "Sign in" shows the form. Checked in headless Chrome as a signed-in member with a stand-in reset: after "Password changed", Sign in opened `/login` with the password field, not "You are signed in as…".
 
 ### `[ ]` M1-12 — `AdvisoriesPanel` bypasses offline packs via network-only `getDestination()`
 - **Where:** `frontend/src/components/destination/AdvisoriesPanel.tsx:4, 71-80`
