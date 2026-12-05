@@ -23,6 +23,7 @@ import { ApiError, NETWORK_ERROR } from '../api/client';
 import { Notice, accountErrorMessage, linkClass, primaryButtonClass } from '../components/auth/AccountUi';
 import { AccountNeedsConnection, LoadingState } from '../components/common/StatusViews';
 import { SignInLink } from '../components/common/SignInLink';
+import { TURNSTILE_SITE_KEY, TurnstileWidget } from '../components/reviews/TurnstileWidget';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import type { VerificationEvidenceKind, VerificationMine, VerificationStep } from '../types';
@@ -192,6 +193,10 @@ export const VerificationPage: React.FC = () => {
   const [student, setStudent] = useState({ institution_id: '', institution_other: '', study_end: '', email: '', code: '' });
   const [emergency, setEmergency] = useState({ name: '', relationship: '', phone: '', skip: false });
   const [declaration, setDeclaration] = useState(false);
+  // Submitting an application needs a Turnstile token when the server has Turnstile on (M1-03). A token
+  // is single-use: every attempt gets a fresh challenge.
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [challengeKey, setChallengeKey] = useState(0);
   const [ages, setAges] = useState(false);
   const [consents, setConsents] = useState(false);
 
@@ -462,7 +467,24 @@ export const VerificationPage: React.FC = () => {
           </dl>
           {current.decision_note && <Notice tone="info">{current.decision_note}</Notice>}
           <label className="flex gap-3 items-start"><input type="checkbox" checked={declaration} onChange={(e) => setDeclaration(e.target.checked)} /><span>{t('আমি ঘোষণা করছি যে তথ্য ও ছবি আমার নিজের এবং সত্য।', 'I declare that the information and images are mine and accurate.')}</span></label>
-          <button disabled={busy || !declaration || current.required_steps.some((name) => !current.steps[name])} className={`${primaryButtonClass} px-6 self-start`} onClick={() => void run(() => current.state === 'needs_clarification' ? respondToVerification(current.id) : submitVerification(current.id, declaration), t('আবেদন জমা হয়েছে।', 'Application submitted.'))}>{current.state === 'needs_clarification' ? t('উত্তর জমা দিন', 'Submit clarification') : t('আবেদন জমা দিন', 'Submit application')}</button>
+          {current.state !== 'needs_clarification' && TURNSTILE_SITE_KEY && (
+            <TurnstileWidget key={challengeKey} action="verification_submit" onToken={setTurnstileToken} />
+          )}
+          <button
+            disabled={busy || !declaration || current.required_steps.some((name) => !current.steps[name]) || (current.state !== 'needs_clarification' && Boolean(TURNSTILE_SITE_KEY) && !turnstileToken)}
+            className={`${primaryButtonClass} px-6 self-start`}
+            onClick={() => {
+              if (current.state === 'needs_clarification') {
+                void run(() => respondToVerification(current.id), t('আবেদন জমা হয়েছে।', 'Application submitted.'));
+                return;
+              }
+              const token = turnstileToken ?? undefined;
+              // Used once: clear it and load a fresh challenge for any next attempt.
+              setTurnstileToken(null);
+              setChallengeKey((key) => key + 1);
+              void run(() => submitVerification(current.id, declaration, token), t('আবেদন জমা হয়েছে।', 'Application submitted.'));
+            }}
+          >{current.state === 'needs_clarification' ? t('উত্তর জমা দিন', 'Submit clarification') : t('আবেদন জমা দিন', 'Submit application')}</button>
         </>}
       </section>
       <button type="button" disabled={busy} className="text-sm text-error-alert self-start" onClick={() => void run(() => withdrawVerification(current.id), t('আবেদন প্রত্যাহার করা হয়েছে।', 'Application withdrawn.'))}>{t('খসড়া/আবেদন প্রত্যাহার', 'Withdraw application')}</button>

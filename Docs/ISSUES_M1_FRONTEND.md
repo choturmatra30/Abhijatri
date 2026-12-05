@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 22 | 2 | 24 |
+| High (`M1-01`–`M1-24`) | 21 | 3 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **53** | **2** | **55** |
+| **Total** | **52** | **3** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -26,7 +26,7 @@
 |---|---|---|---|---|---|---|
 | [x] | M1-01 | High | Security / Headers | `Permissions-Policy: camera=()` blocks verification selfie camera | `frontend/vercel.json`, `frontend/src/pages/VerificationPage.tsx` | `camera=(self)`; microphone, payment, geolocation still blocked |
 | [x] | M1-02 | High | Security / CSP | `style-src-elem 'self'` blocks Radix Dialog scroll-lock `<style>` injection | `frontend/vercel.json`, `frontend/src/components/ui/dialog.tsx` | Native `<dialog>`; no injected `<style>` |
-| [ ] | M1-03 | High | Verification | Verification submission omits Turnstile widget and `turnstileToken` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/api/account.ts` | |
+| [x] | M1-03 | High | Verification | Verification submission omits Turnstile widget and `turnstileToken` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/api/account.ts` | Widget + token on submit; fresh challenge per attempt |
 | [ ] | M1-04 | High | Verification | Verification renewal (`renewal_due`) flow is unreachable | `frontend/src/pages/VerificationPage.tsx` | |
 | [ ] | M1-05 | High | Verification | Wizard never hydrates saved draft data into form inputs | `frontend/src/pages/VerificationPage.tsx` | |
 | [ ] | M1-06 | High | Verification | Passport "Continue" enters forbidden `student` step & exposes non-required steps | `frontend/src/pages/VerificationPage.tsx` | |
@@ -96,10 +96,11 @@
 - **Impact:** Production CSP blocks the scroll-lock stylesheet injection and logs CSP errors when opening confirmation/export dialogs.
 - **Fix (5 Dec 2026):** `components/ui/dialog.tsx` is rebuilt on the browser's native modal `<dialog>` with the same API, so the four users are unchanged. The browser makes the page inert and traps focus; Escape and a backdrop click close it; focus returns to the opener; a `global.css` rule (`html:has(dialog:modal) { overflow: hidden }`) stops background scrolling. No `<style>` is injected, so `style-src-elem 'self'` stays strict, and `react-remove-scroll` is no longer in the build. Checked in Chrome on the Delete draft dialog: 0 `<style>` elements added on open, modal with its title as its name, page scroll locked, Escape / backdrop / Cancel close it and focus returns to the button, Delete still deletes.
 
-### `[ ]` M1-03 — Verification submission always fails in production when Turnstile is enabled
+### `[x]` M1-03 — Verification submission always fails in production when Turnstile is enabled
 - **Where:** `frontend/src/pages/VerificationPage.tsx:465`, `frontend/src/api/account.ts:39-42` (`backend/app/verification/routes.py:187`)
 - **Detail:** `VerificationPage` never renders `<TurnstileWidget action="verification_submit" />` and never passes a `turnstileToken` argument to `submitVerification(current.id, declaration)`.
 - **Impact:** Whenever `TURNSTILE_ENABLED=true`, every verification submission fails with `403 CHALLENGE_FAILED`.
+- **Fix (5 Dec 2026):** the review step renders `<TurnstileWidget action="verification_submit" />` (the action the backend checks) when a site key is configured; "Submit application" stays disabled until a token arrives and passes it to `submitVerification`. Tokens are single-use, so each attempt clears it and loads a fresh challenge. "Submit clarification" (`/respond`) needs no token and shows no widget. New test: the token reaches the request body (`api/account.test.ts`). Not checked in a browser (needs a member with an open case and a Turnstile key).
 
 ### `[ ]` M1-04 — Verification renewal (`renewal_due`) flow is unreachable
 - **Where:** `frontend/src/pages/VerificationPage.tsx:249-254` vs `289` (`backend/app/verification/service.py:1072`)
