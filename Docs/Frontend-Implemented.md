@@ -709,6 +709,18 @@ Files: `frontend/src/utils/verificationLabels.ts` (new), `frontend/src/utils/ver
 
 Evidence (3 Dec 2026): `npm test` — 29 test files, 273 tests pass (including 2 new tests in `verificationLabels.test.ts`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (53 precached entries, 983.04 KiB). **Not checked:** live browser click-through of the 7-step verification form.
 
+## 5z.21 Self-hosted fonts and Content Security Policy (F03 / R12 / PF 16.3) (5 December 2026)
+
+Removed Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`) and all inline `<script>` / `<style>` blocks from `index.html`, and shipped a strict Content Security Policy in `frontend/vercel.json`:
+- **Self-hosted OFL-1.1 WOFF2 fonts (`public/fonts/`):** `hind-siliguri-bengali-400.woff2` (71,076 bytes / 69.4 KiB), `hind-siliguri-bengali-700.woff2` (72,956 bytes / 71.2 KiB), `inter-latin-variable.woff2` (48,256 bytes / 47.1 KiB), plus `OFL.txt`, declared with `font-display: swap` in `src/global.css`. Hind Siliguri's full Bengali OpenType shaping tables sit above the nominal 40 KiB target, so fonts load non-blocking with `swap` and are excluded from the Workbox precache (`vite.config.ts`) to keep the app-shell precache under 1 MiB (`983.61 KiB`).
+- **Externalized boot assets:** moved the pre-paint theme/language script and `#boot-curtain` styles from `index.html` into `public/boot.js` and `public/boot.css` (precached with the app shell) so `script-src` and `style-src-elem` need no `'unsafe-inline'`.
+- **Service worker (`src/sw.ts`):** replaced the Google Fonts routes with a same-origin `CacheFirst` route on `/fonts/` (1-year TTL), added `/^\/fonts\//` to the navigation denylist, and purges legacy `abj-fonts-css-*` caches on activation.
+- **CSP & font cache headers (`vercel.json`):** added immutable caching for `/fonts/(.*)` and a `Content-Security-Policy` on `/(.*)` (`default-src 'none'`, `script-src 'self' https://challenges.cloudflare.com`, `style-src 'self' 'unsafe-inline'`, `style-src-elem 'self'`, `style-src-attr 'unsafe-inline'`, `font-src 'self'`, `img-src 'self' data: blob: https://tile.openstreetmap.org https://*.supabase.co`, `media-src 'self' blob: https://*.supabase.co`, `connect-src 'self' https://abhijatri-backend.up.railway.app https://challenges.cloudflare.com https://tile.openstreetmap.org https://*.supabase.co`, `frame-src https://challenges.cloudflare.com`, `worker-src 'self'`, `manifest-src 'self'`, `frame-ancestors 'none'`, `base-uri 'none'`, `object-src 'none'`, `form-action 'self'`).
+
+Files: `frontend/public/fonts/*` (new), `frontend/public/boot.js` (new), `frontend/public/boot.css` (new), `frontend/index.html`, `frontend/src/global.css`, `frontend/vite.config.ts`, `frontend/src/sw.ts`, `frontend/vercel.json`, `frontend/src/security/cspAndFonts.test.ts` (new).
+
+Evidence (5 Dec 2026): `npm test` — 30 test files, 277 tests pass (including 4 new tests in `cspAndFonts.test.ts` verifying WOFF2 headers, zero Google Fonts / inline blocks in `index.html`, `/fonts/` caching in `sw.ts`, and CSP directives in `vercel.json`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (55 precached entries, 983.61 KiB).
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

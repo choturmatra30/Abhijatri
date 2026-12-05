@@ -5,7 +5,7 @@
  * Caches, by allowlist only:
  *   1. the application shell and versioned build assets (precache, injected at build time);
  *   2. public destination data: GET /api/v1/destinations, /destinations/{id}, /destinations/{id}/reviews;
- *   3. the Google Fonts stylesheet and font files (CORS responses only, never opaque ones);
+ *   3. self-hosted WOFF2 fonts under /fonts/ (Decisions 2026-12-05);
  *   4. the self-hosted, licensed destination and place photos under /images/ (Decisions 2026-12-01),
  *      when they are shown or when their destination is saved as an offline pack;
  *   5. OpenStreetMap tiles the reader has viewed, so the parts of a map seen online open offline.
@@ -16,7 +16,7 @@
  */
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
-import { CacheFirst, NetworkFirst, StaleWhileRevalidate } from 'workbox-strategies';
+import { CacheFirst, NetworkFirst } from 'workbox-strategies';
 import { ExpirationPlugin } from 'workbox-expiration';
 import { CacheableResponsePlugin } from 'workbox-cacheable-response';
 import type { WorkboxPlugin } from 'workbox-core/types';
@@ -41,7 +41,7 @@ precacheAndRoute(self.__WB_MANIFEST);
 cleanupOutdatedCaches();
 
 // Every in-app address opens the cached shell offline; API and static files are not navigations.
-registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/api\//, /^\/images\//, /^\/icons\//] }));
+registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html'), { denylist: [/^\/api\//, /^\/images\//, /^\/icons\//, /^\/fonts\//] }));
 
 /** Refuses anything the server did not mark cacheable (Security.md 7.4: honour no-store). */
 const honourCacheControl: WorkboxPlugin = {
@@ -95,16 +95,15 @@ registerRoute(
   }),
 );
 
-// 3. Fonts. The stylesheet is requested with crossorigin="anonymous" (index.html), so both are CORS.
+// 3. Self-hosted WOFF2 fonts (Inter & Hind Siliguri). Filenames are immutable, so CacheFirst works offline.
 registerRoute(
-  ({ url }) => url.origin === 'https://fonts.googleapis.com',
-  new StaleWhileRevalidate({ cacheName: `abj-fonts-css-${VERSION}`, plugins: [new CacheableResponsePlugin({ statuses: [200] })] }),
-);
-registerRoute(
-  ({ url }) => url.origin === 'https://fonts.gstatic.com',
+  ({ url, request, sameOrigin }) => sameOrigin && request.method === 'GET' && url.pathname.startsWith('/fonts/'),
   new CacheFirst({
     cacheName: `abj-fonts-${VERSION}`,
-    plugins: [new CacheableResponsePlugin({ statuses: [200] }), new ExpirationPlugin({ maxEntries: 30, maxAgeSeconds: 365 * 24 * 60 * 60 })],
+    plugins: [
+      new CacheableResponsePlugin({ statuses: [200] }),
+      new ExpirationPlugin({ maxEntries: 16, maxAgeSeconds: 365 * 24 * 60 * 60, purgeOnQuotaError: true }),
+    ],
   }),
 );
 
@@ -144,10 +143,12 @@ self.addEventListener('message', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      // Remove our runtime caches from older rule versions (precache cleanup is handled above).
+      // Remove our runtime caches from older rule versions and legacy Google Fonts CSS caches.
       const names = await caches.keys();
       await Promise.all(
-        names.filter((n) => n.startsWith('abj-') && !n.endsWith(`-${VERSION}`)).map((n) => caches.delete(n)),
+        names
+          .filter((n) => n.startsWith('abj-fonts-css-') || (n.startsWith('abj-') && !n.endsWith(`-${VERSION}`)))
+          .map((n) => caches.delete(n)),
       );
       // Earlier builds cached the list; drop it so offline lists come only from saved pages.
       const api = await caches.open(PUBLIC_API_CACHE);
