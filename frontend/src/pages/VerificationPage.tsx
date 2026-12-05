@@ -207,6 +207,7 @@ export const VerificationPage: React.FC = () => {
   // must not overwrite what is being typed. The full document and phone numbers are never sent back
   // (only the last four digits), so those two stay empty.
   const hydratedCase = useRef<string | null>(null);
+  const emergencyHandled = useRef(false);
   const hydrate = useCallback((mine: VerificationMine) => {
     const saved = mine.case;
     if (!saved || hydratedCase.current === saved.id) return;
@@ -250,7 +251,12 @@ export const VerificationPage: React.FC = () => {
     hydrate(mine);
     if (jump && mine.case && OPEN.has(mine.case.state)) {
       const incomplete = STEPS.findIndex((item) => item.key !== 'review' && mine.case?.required_steps.includes(item.key) && !mine.case.steps[item.key]);
-      setStep(incomplete < 0 ? 7 : incomplete);
+      // M1-07: the optional emergency contact is offered before Review in a draft, unless a contact is
+      // already saved or it was saved or skipped on this visit (a skip leaves no record on the server).
+      const offerEmergency = mine.case.state === 'draft' && !mine.emergency_contact && !emergencyHandled.current;
+      const emergencyIndex = STEPS.findIndex((item) => item.key === 'emergency');
+      const reviewIndex = STEPS.findIndex((item) => item.key === 'review');
+      setStep(incomplete >= 0 ? incomplete : offerEmergency ? emergencyIndex : reviewIndex);
     }
   }, [hydrate]);
   useEffect(() => {
@@ -512,13 +518,20 @@ export const VerificationPage: React.FC = () => {
           <LabeledField id="ver-emergency-phone" label={t('ফোন নম্বর', 'Phone number')}>
             <input id="ver-emergency-phone" className={field} inputMode="tel" placeholder="01XXXXXXXXX" value={emergency.phone} onChange={(e) => setEmergency({ ...emergency, phone: e.target.value, skip: false })} />
           </LabeledField>
-          <button disabled={busy} className={`${primaryButtonClass} px-5 self-start`} onClick={() => void run(() => saveVerificationStep(current.id, 'emergency', emergency.name ? emergency : { skip: true }), t('জরুরি যোগাযোগ ধাপ সম্পন্ন।', 'Emergency contact step complete.'), true)}>{emergency.name ? t('সংরক্ষণ ও পরবর্তী', 'Save and continue') : t('এখন বাদ দিন', 'Skip for now')}</button>
+          <button disabled={busy} className={`${primaryButtonClass} px-5 self-start`} onClick={() => {
+            // M1-07: skip only when nothing was typed; a partly filled contact is sent as typed so the
+            // server can point at the missing field instead of the page dropping it.
+            const blank = !emergency.name.trim() && !emergency.relationship.trim() && !emergency.phone.trim();
+            emergencyHandled.current = true;
+            void run(() => saveVerificationStep(current.id, 'emergency', blank ? { skip: true } : { name: emergency.name, relationship: emergency.relationship, phone: emergency.phone }), t('জরুরি যোগাযোগ ধাপ সম্পন্ন।', 'Emergency contact step complete.'), true);
+          }}>{emergency.name.trim() || emergency.relationship.trim() || emergency.phone.trim() ? t('সংরক্ষণ ও পরবর্তী', 'Save and continue') : t('এখন বাদ দিন', 'Skip for now')}</button>
         </>}
 
         {active === 'review' && <>
           <h2 className="text-xl font-bold">{t('পর্যালোচনা ও জমা', 'Review & submit')}</h2>
           <dl className="text-sm grid sm:grid-cols-2 gap-3">
-            {current.required_steps.map((name) => {
+            {/* Every step this case uses, the optional emergency contact included (M1-07). */}
+            {visibleSteps.flatMap((item) => (item.key === 'review' ? [] : [item.key as VerificationStep])).map((name) => {
               const meta = STEPS.find((item) => item.key === name);
               const index = STEPS.findIndex((item) => item.key === name);
               const p = current.personal;

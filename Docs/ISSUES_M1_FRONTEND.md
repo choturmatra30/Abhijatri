@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 18 | 6 | 24 |
+| High (`M1-01`–`M1-24`) | 17 | 7 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **49** | **6** | **55** |
+| **Total** | **48** | **7** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -30,7 +30,7 @@
 | [x] | M1-04 | High | Verification | Verification renewal (`renewal_due`) flow is unreachable | `frontend/src/pages/VerificationPage.tsx` | Renewal notice + button on the Verified Member screen |
 | [x] | M1-05 | High | Verification | Wizard never hydrates saved draft data into form inputs | `frontend/src/pages/VerificationPage.tsx` | Form filled from the saved case, once per case |
 | [x] | M1-06 | High | Verification | Passport "Continue" enters forbidden `student` step & exposes non-required steps | `frontend/src/pages/VerificationPage.tsx` | Steps limited to what the server allows; Continue uses them |
-| [ ] | M1-07 | High | Verification | Emergency Contact step skipped by auto-advance, omitted on Review, and drops partial input | `frontend/src/pages/VerificationPage.tsx` | |
+| [x] | M1-07 | High | Verification | Emergency Contact step skipped by auto-advance, omitted on Review, and drops partial input | `frontend/src/pages/VerificationPage.tsx` | Offered before Review, listed in Review, partial input kept |
 | [ ] | M1-08 | High | Verification | Language toggle refetches & resets wizard step; polling never refreshes `SessionContext` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/context/LanguageContext.tsx` | |
 | [ ] | M1-09 | High | Auth / Session | `SessionContext` auth races (`signIn`, `refresh` vs `signOut`, expired-session `signOut`) | `frontend/src/context/SessionContext.tsx` | |
 | [ ] | M1-10 | High | Auth / Routing | `SignInPage` self-redirect / stuck `"Please wait…"` loop & lost return URL / `?next=` | `frontend/src/pages/SignInPage.tsx`, `frontend/src/components/common/SignInLink.tsx` | |
@@ -120,10 +120,11 @@
 - **Impact:** Submitting those unpermitted steps fails with `422 TRANSITION_NOT_ALLOWED`.
 - **Fix (5 Dec 2026):** the wizard shows only the steps the server lets the case save (`_editable` in `backend/app/verification/service.py`): for a draft its `required_steps` plus the optional emergency contact, for `needs_clarification` only `clarification_steps`; then Review. Both "Continue" buttons (passport, student card) use `goNext`, which moves to the next of those steps; a stale step index falls back to the first usable step, and the step list marks the active step by key. Checked in headless Chrome with stand-in drafts: initial non-student — Eligibility, Personal, Phone, Document, Selfie, Emergency, Review, and the passport "Continue" went from Document to Live selfie (no Student step); renewal — Eligibility, Document, Selfie, Emergency, Review; student update — Eligibility, Student, Emergency, Review.
 
-### `[ ]` M1-07 — Emergency Contact step skipped by auto-advance, omitted from Review, and drops partial input
+### `[x]` M1-07 — Emergency Contact step skipped by auto-advance, omitted from Review, and drops partial input
 - **Where:** `frontend/src/pages/VerificationPage.tsx:203-206, 439, 445-454`
 - **Detail:** `'emergency'` is never in `current.required_steps` (and `steps.emergency` starts `true`). Auto-advance (`STEPS.findIndex(... required_steps.includes(item.key) && !steps[item.key])`) jumps from Selfie straight to Review (`step 7`), and Review iterates only `current.required_steps` (making line 454 dead code). Additionally, line 439 (`emergency.name ? emergency : { skip: true }`) silently discards `relationship`/`phone` if `name` is empty.
 - **Impact:** Applicants never see Emergency Contact during normal flow or Review, and partial emergency info can be silently discarded.
+- **Fix (5 Dec 2026):** after the last required step a draft goes to Emergency contact before Review, unless a contact is already saved or it was saved or skipped on this visit; Review lists every step the case uses (emergency included), so its emergency line now renders; the step is skipped only when all three fields are blank, otherwise name, relationship and phone are sent as typed and the server reports the missing field; the button reads "Skip for now" only when all three are blank. Checked in headless Chrome with a stand-in draft whose required steps were done: it opened on Emergency contact, a phone alone switched the button to "Save and continue" and sent `{"name":"","relationship":"","phone":"01811111111"}`, then Review listed Emergency contact.
 
 ### `[ ]` M1-08 — Language toggle on `VerificationPage` refetches & resets wizard step; approval polling never refreshes `SessionContext`
 - **Where:** `frontend/src/pages/VerificationPage.tsx:200-225, 264`
