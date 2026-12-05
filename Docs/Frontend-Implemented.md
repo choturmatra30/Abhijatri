@@ -698,6 +698,17 @@ Files: `frontend/src/components/common/RouteErrorBoundary.tsx` (new), `frontend/
 
 Evidence (2 Dec 2026): `npm test` — 28 test files, 271 tests pass (including 9 new unit tests in `RouteErrorBoundary.test.ts` for chunk-error detection, offline/online/unexpected classification, and `BoundaryCore.getDerivedStateFromError`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (53 precached entries, 977.39 KiB). **Not checked:** browser simulation of a failed chunk import.
 
+## 5z.20 Verification page bilingual labels and accessibility (R05) (3 December 2026)
+
+Replaced remaining hardcoded English strings, locale-unaware dates, and placeholder-only inputs in `pages/VerificationPage.tsx` (R05 / F03):
+- Added bilingual label mappings and `labelOf` helper in `utils/verificationLabels.ts` for document types (`DOC_TYPE_LABEL`), genders (`GENDER_LABEL`), occupations (`OCCUPATION_LABEL`), and evidence upload kinds (`EVIDENCE_LABEL`).
+- Paired every input and `<select>` across the personal, phone, document, student, and emergency-contact steps with an explicit `<label htmlFor=...>` (`LabeledField`), added `min-h-11` (44 px touch targets) to fields, step pills, file pickers and review edit buttons, added `focus-within:ring-2` and screen-reader upload status to `FilePicker`, added `aria-current="step"` on the active step button, `role="alert"` on camera errors, and `aria-label` on review Edit buttons.
+- Translated `CameraCapture` prompts/errors, step buttons, student/document/emergency placeholders and success notices, institution names (`pick(language, name_bn, name_en)`), review summary enum values, and timestamps/dates (`formatDateTime`, `formatCalendarDate`) for both Bangla and English.
+
+Files: `frontend/src/utils/verificationLabels.ts` (new), `frontend/src/utils/verificationLabels.test.ts` (new), `frontend/src/pages/VerificationPage.tsx`.
+
+Evidence (3 Dec 2026): `npm test` — 29 test files, 273 tests pass (including 2 new tests in `verificationLabels.test.ts`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (53 precached entries, 983.04 KiB). **Not checked:** live browser click-through of the 7-step verification form.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |
