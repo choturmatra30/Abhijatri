@@ -27,7 +27,7 @@ import { TURNSTILE_SITE_KEY, TurnstileWidget } from '../components/reviews/Turns
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import type { VerificationEvidenceKind, VerificationMine, VerificationStep } from '../types';
-import { formatCalendarDate, formatDateTime, pick } from '../utils/format';
+import { formatCalendarDate, formatDateTime, formatTimestamp, pick } from '../utils/format';
 import { DOC_TYPE_LABEL, EVIDENCE_LABEL, GENDER_LABEL, OCCUPATION_LABEL, labelOf } from '../utils/verificationLabels';
 
 const STEPS: { key: VerificationStep | 'review'; bn: string; en: string }[] = [
@@ -254,6 +254,20 @@ export const VerificationPage: React.FC = () => {
   if (data?.verified_member && (!current || !OPEN.has(current.state))) return (
     <div className="max-w-2xl flex flex-col gap-5 pb-12">
       <div className="tonal-card p-6 flex gap-3"><BadgeCheck size={30} className="text-forest-primary" aria-hidden="true" /><div><h1 className="text-2xl font-bold">{t('আপনি যাচাইকৃত সদস্য', 'You are a Verified Member')}</h1><p>{t('ট্যুর ও ট্যুরমেটস এখন আপনার জন্য খোলা।', 'Tours and TourMates are now available to you.')}</p></div></div>
+      {/* M1-04: a Verified Member whose status is due for renewal can start it here; this screen used to
+          return before the renewal button could ever show. */}
+      {data.verification?.state === 'renewal_due' && <>
+        <Notice tone="info">
+          {t('আপনার যাচাইকৃত সদস্যপদ নবায়নের সময় হয়েছে', 'Your Verified Member status is due for renewal')}
+          {data.verification.renewal_due_at ? ` (${formatTimestamp(data.verification.renewal_due_at, language)})` : ''}
+          {t('। পরিচয়পত্র ও সেলফি আবার দিন।', '. Provide your ID document and a selfie again.')}
+        </Notice>
+        {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
+        {data.cooldown_until && <Notice tone="info">{t('পুনরায় আবেদনের সময়: ', 'You can apply again after: ')}{formatDateTime(data.cooldown_until, language)}</Notice>}
+        <button type="button" disabled={busy || !data.email_verified || Boolean(data.cooldown_until || data.banned_until)} onClick={() => void run(() => requestVerification('renewal'), t('নবায়নের আবেদন শুরু হয়েছে।', 'Renewal started.'))} className={`${primaryButtonClass} px-6 self-start`}>
+          {t('নবায়ন শুরু করুন', 'Start renewal')}
+        </button>
+      </>}
       <Link to="/tours" className={`${primaryButtonClass} px-6 self-start`}>{t('আমার ট্যুর খুলুন', 'Open my tours')}</Link>
     </div>
   );

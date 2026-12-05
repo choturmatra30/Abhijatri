@@ -11,10 +11,10 @@
 
 | Severity | Open | Fixed | Total |
 |---|---:|---:|---:|
-| High (`M1-01`–`M1-24`) | 21 | 3 | 24 |
+| High (`M1-01`–`M1-24`) | 20 | 4 | 24 |
 | Medium (`M1-25`–`M1-47`) | 23 | 0 | 23 |
 | Low (`M1-48`–`M1-55`) | 8 | 0 | 8 |
-| **Total** | **52** | **3** | **55** |
+| **Total** | **51** | **4** | **55** |
 
 **Legend:** `[ ]` Open · `[~]` In progress · `[x]` Fixed & verified
 
@@ -27,7 +27,7 @@
 | [x] | M1-01 | High | Security / Headers | `Permissions-Policy: camera=()` blocks verification selfie camera | `frontend/vercel.json`, `frontend/src/pages/VerificationPage.tsx` | `camera=(self)`; microphone, payment, geolocation still blocked |
 | [x] | M1-02 | High | Security / CSP | `style-src-elem 'self'` blocks Radix Dialog scroll-lock `<style>` injection | `frontend/vercel.json`, `frontend/src/components/ui/dialog.tsx` | Native `<dialog>`; no injected `<style>` |
 | [x] | M1-03 | High | Verification | Verification submission omits Turnstile widget and `turnstileToken` | `frontend/src/pages/VerificationPage.tsx`, `frontend/src/api/account.ts` | Widget + token on submit; fresh challenge per attempt |
-| [ ] | M1-04 | High | Verification | Verification renewal (`renewal_due`) flow is unreachable | `frontend/src/pages/VerificationPage.tsx` | |
+| [x] | M1-04 | High | Verification | Verification renewal (`renewal_due`) flow is unreachable | `frontend/src/pages/VerificationPage.tsx` | Renewal notice + button on the Verified Member screen |
 | [ ] | M1-05 | High | Verification | Wizard never hydrates saved draft data into form inputs | `frontend/src/pages/VerificationPage.tsx` | |
 | [ ] | M1-06 | High | Verification | Passport "Continue" enters forbidden `student` step & exposes non-required steps | `frontend/src/pages/VerificationPage.tsx` | |
 | [ ] | M1-07 | High | Verification | Emergency Contact step skipped by auto-advance, omitted on Review, and drops partial input | `frontend/src/pages/VerificationPage.tsx` | |
@@ -102,10 +102,11 @@
 - **Impact:** Whenever `TURNSTILE_ENABLED=true`, every verification submission fails with `403 CHALLENGE_FAILED`.
 - **Fix (5 Dec 2026):** the review step renders `<TurnstileWidget action="verification_submit" />` (the action the backend checks) when a site key is configured; "Submit application" stays disabled until a token arrives and passes it to `submitVerification`. Tokens are single-use, so each attempt clears it and loads a fresh challenge. "Submit clarification" (`/respond`) needs no token and shows no widget. New test: the token reaches the request body (`api/account.test.ts`). Not checked in a browser (needs a member with an open case and a Turnstile key).
 
-### `[ ]` M1-04 — Verification renewal (`renewal_due`) flow is unreachable
+### `[x]` M1-04 — Verification renewal (`renewal_due`) flow is unreachable
 - **Where:** `frontend/src/pages/VerificationPage.tsx:249-254` vs `289` (`backend/app/verification/service.py:1072`)
 - **Detail:** The backend sets `verified_member: true` for both `active` and `renewal_due` states. Line 249 (`if (data?.verified_member && (!current || !OPEN.has(current.state)))`) returns early to *"You are a Verified Member"* before the renewal button on line 289 (`requestVerification(data?.verification?.state === 'renewal_due' ? 'renewal' : 'initial')`) can ever render.
 - **Impact:** Members in `renewal_due` cannot initiate verification renewal.
+- **Fix (5 Dec 2026):** the Verified Member screen itself now offers renewal when `verification.state` is `renewal_due`: a notice with the due date (`renewal_due_at`, shown as a date in Dhaka time), any cooldown, and a "Start renewal" button that calls `requestVerification('renewal')` under the same email-verified / cooldown / restriction rules as "Start application". Once the renewal draft exists the page shows the renewal steps (eligibility, document, selfie). Checked in headless Chrome with a stand-in API answering `renewal_due`: notice "due for renewal (10 Dec 2026)" and the button shown; pressing it sent `POST /verifications {"purpose":"renewal"}`.
 
 ### `[ ]` M1-05 — Verification wizard never hydrates saved draft data into form inputs
 - **Where:** `frontend/src/pages/VerificationPage.tsx:188-207`
