@@ -1516,5 +1516,7 @@ class ReviewMedia(Base):
     uploaded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
-# Tours and TourMates (registered here so Alembic and the tests see every table).
+# Tours and TourMates, and the cost planner catalogue, season calendar and saved trip briefs (E06, E09,
+# E10): registered here so Alembic and the tests see every table.
+from app.planner import models as _planner_models  # noqa: E402, F401
 from app.tours import models as _tour_models  # noqa: E402, F401

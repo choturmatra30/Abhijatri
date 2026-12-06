@@ -87,6 +87,254 @@
         "title": "Advisory",
         "type": "object"
       },
+      "AdvisoryCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "destination_id": {
+            "format": "uuid",
+            "title": "Destination Id",
+            "type": "string"
+          },
+          "effective_on": {
+            "format": "date",
+            "title": "Effective On",
+            "type": "string"
+          },
+          "is_published": {
+            "default": false,
+            "title": "Is Published",
+            "type": "boolean"
+          },
+          "licence": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Licence",
+            "type": "string"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "publisher": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Publisher",
+            "type": "string"
+          },
+          "researcher": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Researcher",
+            "type": "string"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AdvisorySeverity"
+          },
+          "source_ref": {
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Source Ref",
+            "type": "string"
+          },
+          "source_type": {
+            "$ref": "#/components/schemas/SourceType"
+          },
+          "text_bn": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text Bn",
+            "type": "string"
+          },
+          "text_en": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text En",
+            "type": "string"
+          },
+          "title_bn": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Title Bn",
+            "type": "string"
+          },
+          "title_en": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Title En",
+            "type": "string"
+          },
+          "valid_until": {
+            "format": "date",
+            "title": "Valid Until",
+            "type": "string"
+          },
+          "verified_on": {
+            "format": "date",
+            "title": "Verified On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "destination_id",
+          "severity",
+          "title_bn",
+          "title_en",
+          "text_bn",
+          "text_en",
+          "effective_on",
+          "valid_until",
+          "source_type",
+          "source_ref",
+          "publisher",
+          "verified_on",
+          "licence",
+          "researcher"
+        ],
+        "title": "AdvisoryCreate",
+        "type": "object"
+      },
+      "AdvisoryOut": {
+        "properties": {
+          "destination_id": {
+            "format": "uuid",
+            "title": "Destination Id",
+            "type": "string"
+          },
+          "effective_on": {
+            "format": "date",
+            "title": "Effective On",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_published": {
+            "title": "Is Published",
+            "type": "boolean"
+          },
+          "licence": {
+            "title": "Licence",
+            "type": "string"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "researcher": {
+            "title": "Researcher",
+            "type": "string"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AdvisorySeverity"
+          },
+          "source_ref": {
+            "title": "Source Ref",
+            "type": "string"
+          },
+          "source_type": {
+            "$ref": "#/components/schemas/SourceType"
+          },
+          "text_bn": {
+            "title": "Text Bn",
+            "type": "string"
+          },
+          "text_en": {
+            "title": "Text En",
+            "type": "string"
+          },
+          "title_bn": {
+            "title": "Title Bn",
+            "type": "string"
+          },
+          "title_en": {
+            "title": "Title En",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "valid_until": {
+            "format": "date",
+            "title": "Valid Until",
+            "type": "string"
+          },
+          "verified_on": {
+            "format": "date",
+            "title": "Verified On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "destination_id",
+          "severity",
+          "title_bn",
+          "title_en",
+          "text_bn",
+          "text_en",
+          "effective_on",
+          "valid_until",
+          "source_type",
+          "source_ref",
+          "publisher",
+          "verified_on",
+          "next_review_on",
+          "licence",
+          "researcher",
+          "reviewer",
+          "is_published",
+          "updated_at"
+        ],
+        "title": "AdvisoryOut",
+        "type": "object"
+      },
       "AdvisorySeverity": {
         "enum": [
           "INFO",
@@ -96,6 +344,198 @@
         ],
         "title": "AdvisorySeverity",
         "type": "string"
+      },
+      "AdvisoryUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "effective_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective On"
+          },
+          "is_published": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Published"
+          },
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          },
+          "severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdvisorySeverity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text_bn": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Bn"
+          },
+          "text_en": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text En"
+          },
+          "title_bn": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title Bn"
+          },
+          "title_en": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title En"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          }
+        },
+        "title": "AdvisoryUpdate",
+        "type": "object"
+      },
+      "AdvisoryVerify": {
+        "additionalProperties": false,
+        "properties": {
+          "next_review_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Review On"
+          },
+          "source_ref": {
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Source Ref",
+            "type": "string"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "verified_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified On"
+          }
+        },
+        "required": [
+          "source_ref"
+        ],
+        "title": "AdvisoryVerify",
+        "type": "object"
       },
       "AnonymousReportBody": {
         "additionalProperties": false,
@@ -245,6 +685,75 @@
         "title": "AssignBody",
         "type": "object"
       },
+      "Basis": {
+        "description": "What a ``per_group`` or ``per_day_night`` record is charged over (D10).",
+        "enum": [
+          "day",
+          "night",
+          "trip"
+        ],
+        "title": "Basis",
+        "type": "string"
+      },
+      "Bilingual": {
+        "properties": {
+          "bn": {
+            "title": "Bn",
+            "type": "string"
+          },
+          "en": {
+            "title": "En",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bn",
+          "en"
+        ],
+        "title": "Bilingual",
+        "type": "object"
+      },
+      "BriefContact": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "pattern": "^\\+?[0-9 ()-]{6,20}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "BriefContact",
+        "type": "object"
+      },
       "BulkBody": {
         "additionalProperties": false,
         "properties": {
@@ -331,6 +840,20 @@
         "title": "BulkItem",
         "type": "object"
       },
+      "Category": {
+        "enum": [
+          "intercity_transport",
+          "accommodation",
+          "food",
+          "local_transport",
+          "entry_fee",
+          "guide_permit",
+          "activity",
+          "other"
+        ],
+        "title": "Category",
+        "type": "string"
+      },
       "CategoryAverage": {
         "properties": {
           "average": {
@@ -405,6 +928,67 @@
         "title": "ChoiceOption",
         "type": "object"
       },
+      "ChoicesIn": {
+        "additionalProperties": false,
+        "description": "One item key per choice group (``null`` = not needed) and any optional activities.",
+        "properties": {
+          "accommodation": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 2,
+                "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accommodation"
+          },
+          "activities": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 2,
+              "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Activities",
+            "type": "array"
+          },
+          "intercity_transport": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 2,
+                "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intercity Transport"
+          },
+          "local_transport": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 2,
+                "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Transport"
+          }
+        },
+        "title": "ChoicesIn",
+        "type": "object"
+      },
       "CodeBody": {
         "additionalProperties": false,
         "properties": {
@@ -477,6 +1061,36 @@
         ],
         "title": "CommunityRatingSummary",
         "type": "object"
+      },
+      "Confidence": {
+        "properties": {
+          "label": {
+            "$ref": "#/components/schemas/ConfidenceLabel"
+          },
+          "score": {
+            "title": "Score",
+            "type": "string"
+          },
+          "text": {
+            "$ref": "#/components/schemas/Bilingual"
+          }
+        },
+        "required": [
+          "score",
+          "label",
+          "text"
+        ],
+        "title": "Confidence",
+        "type": "object"
+      },
+      "ConfidenceLabel": {
+        "enum": [
+          "High",
+          "Medium",
+          "Low"
+        ],
+        "title": "ConfidenceLabel",
+        "type": "string"
       },
       "ConflictBody": {
         "additionalProperties": false,
@@ -963,6 +1577,24 @@
         "title": "DestinationProfile",
         "type": "object"
       },
+      "DestinationRef": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Bilingual"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "DestinationRef",
+        "type": "object"
+      },
       "DestinationSummary": {
         "properties": {
           "active_advisory_count": {
@@ -1076,6 +1708,29 @@
           "last_updated"
         ],
         "title": "DestinationSummary",
+        "type": "object"
+      },
+      "DisplayRange": {
+        "properties": {
+          "expected": {
+            "title": "Expected",
+            "type": "integer"
+          },
+          "high": {
+            "title": "High",
+            "type": "integer"
+          },
+          "low": {
+            "title": "Low",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "low",
+          "expected",
+          "high"
+        ],
+        "title": "DisplayRange",
         "type": "object"
       },
       "EmailBody": {
@@ -1295,6 +1950,302 @@
           "reason"
         ],
         "title": "EscalateBody",
+        "type": "object"
+      },
+      "EstimateLine": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "category_label": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "confidence": {
+            "description": "Line confidence C, 4 decimals",
+            "title": "Confidence",
+            "type": "string"
+          },
+          "confidence_components": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Confidence Components",
+            "type": "object"
+          },
+          "cost": {
+            "$ref": "#/components/schemas/MoneyRange"
+          },
+          "display": {
+            "$ref": "#/components/schemas/DisplayRange"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "item_key": {
+            "title": "Item Key",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "periods": {
+            "description": "Sum of season factors over the chargeable periods (Σs), exact",
+            "title": "Periods",
+            "type": "string"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "integer"
+          },
+          "record_id": {
+            "title": "Record Id",
+            "type": "string"
+          },
+          "shared": {
+            "title": "Shared",
+            "type": "boolean"
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "boolean"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PricingUnit"
+          },
+          "unit_label": {
+            "$ref": "#/components/schemas/Bilingual"
+          }
+        },
+        "required": [
+          "item_key",
+          "name",
+          "category",
+          "category_label",
+          "unit",
+          "unit_label",
+          "quantity",
+          "periods",
+          "shared",
+          "cost",
+          "display",
+          "record_id",
+          "source",
+          "stale",
+          "confidence",
+          "confidence_components",
+          "is_demo"
+        ],
+        "title": "EstimateLine",
+        "type": "object"
+      },
+      "EstimateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "choices": {
+            "$ref": "#/components/schemas/ChoicesIn"
+          },
+          "days": {
+            "maximum": 14.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "destination_id": {
+            "format": "uuid",
+            "title": "Destination Id",
+            "type": "string"
+          },
+          "meals_per_day": {
+            "default": 3,
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Meals Per Day",
+            "type": "integer"
+          },
+          "nights": {
+            "anyOf": [
+              {
+                "maximum": 14.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nights"
+          },
+          "party": {
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Party",
+            "type": "integer"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "tier": {
+            "$ref": "#/components/schemas/Tier"
+          },
+          "traveller_types": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TravellerTypes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vehicle_days": {
+            "anyOf": [
+              {
+                "maximum": 14.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle Days"
+          }
+        },
+        "required": [
+          "start_date",
+          "days",
+          "party",
+          "tier",
+          "destination_id"
+        ],
+        "title": "EstimateRequest",
+        "type": "object"
+      },
+      "EstimateResult": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "assumptions": {
+            "items": {
+              "$ref": "#/components/schemas/Notice"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "catalogue_version": {
+            "title": "Catalogue Version",
+            "type": "string"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/Confidence"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/DestinationRef"
+          },
+          "disclaimer": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "display_individual_expected": {
+            "title": "Display Individual Expected",
+            "type": "integer"
+          },
+          "display_per_person": {
+            "$ref": "#/components/schemas/DisplayRange"
+          },
+          "display_shared_expected": {
+            "title": "Display Shared Expected",
+            "type": "integer"
+          },
+          "display_total": {
+            "$ref": "#/components/schemas/DisplayRange"
+          },
+          "expired": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Expired",
+            "type": "array"
+          },
+          "individual_expected": {
+            "title": "Individual Expected",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/EstimateLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "no_data": {
+            "items": {
+              "$ref": "#/components/schemas/ItemRef"
+            },
+            "title": "No Data",
+            "type": "array"
+          },
+          "per_person": {
+            "$ref": "#/components/schemas/MoneyRange"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "shared_expected": {
+            "title": "Shared Expected",
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/MoneyRange"
+          },
+          "trip": {
+            "$ref": "#/components/schemas/TripEcho"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/Notice"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rules_version",
+          "catalogue_version",
+          "as_of",
+          "is_demo",
+          "destination",
+          "trip",
+          "lines",
+          "total",
+          "display_total",
+          "per_person",
+          "display_per_person",
+          "shared_expected",
+          "individual_expected",
+          "display_shared_expected",
+          "display_individual_expected",
+          "confidence",
+          "assumptions",
+          "expired",
+          "no_data",
+          "warnings",
+          "disclaimer"
+        ],
+        "title": "EstimateResult",
         "type": "object"
       },
       "EvidenceBody": {
@@ -1776,6 +2727,305 @@
           "lease_token"
         ],
         "title": "HidePendingBody",
+        "type": "object"
+      },
+      "ItemCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "choice_group": {
+            "anyOf": [
+              {
+                "enum": [
+                  "intercity_transport",
+                  "accommodation",
+                  "local_transport"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice Group"
+          },
+          "description_bn": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description Bn"
+          },
+          "description_en": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description En"
+          },
+          "destination_id": {
+            "format": "uuid",
+            "title": "Destination Id",
+            "type": "string"
+          },
+          "item_key": {
+            "maxLength": 64,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$",
+            "title": "Item Key",
+            "type": "string"
+          },
+          "name_bn": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Name Bn",
+            "type": "string"
+          },
+          "name_en": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Name En",
+            "type": "string"
+          },
+          "selection": {
+            "enum": [
+              "required",
+              "choice",
+              "optional"
+            ],
+            "title": "Selection",
+            "type": "string"
+          },
+          "sort_order": {
+            "default": 0,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Sort Order",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "destination_id",
+          "item_key",
+          "category",
+          "selection",
+          "name_bn",
+          "name_en"
+        ],
+        "title": "ItemCreate",
+        "type": "object"
+      },
+      "ItemOut": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "choice_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Choice Group"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description_bn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description Bn"
+          },
+          "description_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description En"
+          },
+          "destination_id": {
+            "format": "uuid",
+            "title": "Destination Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "item_key": {
+            "title": "Item Key",
+            "type": "string"
+          },
+          "name_bn": {
+            "title": "Name Bn",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "selection": {
+            "title": "Selection",
+            "type": "string"
+          },
+          "sort_order": {
+            "title": "Sort Order",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "destination_id",
+          "item_key",
+          "category",
+          "selection",
+          "choice_group",
+          "name_bn",
+          "name_en",
+          "description_bn",
+          "description_en",
+          "sort_order",
+          "is_active",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ItemOut",
+        "type": "object"
+      },
+      "ItemRef": {
+        "properties": {
+          "item_key": {
+            "title": "Item Key",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Bilingual"
+          }
+        },
+        "required": [
+          "item_key",
+          "name"
+        ],
+        "title": "ItemRef",
+        "type": "object"
+      },
+      "ItemUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "description_bn": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description Bn"
+          },
+          "description_en": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description En"
+          },
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "name_bn": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Bn"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "sort_order": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sort Order"
+          }
+        },
+        "title": "ItemUpdate",
         "type": "object"
       },
       "LeaseBody": {
@@ -2321,6 +3571,29 @@
         "title": "ModerationResult",
         "type": "object"
       },
+      "MoneyRange": {
+        "properties": {
+          "expected": {
+            "title": "Expected",
+            "type": "string"
+          },
+          "high": {
+            "title": "High",
+            "type": "string"
+          },
+          "low": {
+            "title": "Low",
+            "type": "string"
+          }
+        },
+        "required": [
+          "low",
+          "expected",
+          "high"
+        ],
+        "title": "MoneyRange",
+        "type": "object"
+      },
       "MyReviews": {
         "properties": {
           "items": {
@@ -2347,6 +3620,34 @@
           "next_cursor"
         ],
         "title": "MyReviews",
+        "type": "object"
+      },
+      "Notice": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "record_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Id"
+          },
+          "text": {
+            "$ref": "#/components/schemas/Bilingual"
+          }
+        },
+        "required": [
+          "code",
+          "text"
+        ],
+        "title": "Notice",
         "type": "object"
       },
       "NotificationPatch": {
@@ -2401,6 +3702,197 @@
           }
         },
         "title": "OpenBody",
+        "type": "object"
+      },
+      "OptionGroup": {
+        "properties": {
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OptionItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "label": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "selection": {
+            "title": "Selection",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group",
+          "selection",
+          "label",
+          "items"
+        ],
+        "title": "OptionGroup",
+        "type": "object"
+      },
+      "OptionItem": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "category_label": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Bilingual"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "item_key": {
+            "title": "Item Key",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/OptionTier"
+            },
+            "title": "Tiers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "item_key",
+          "name",
+          "description",
+          "category",
+          "category_label",
+          "tiers"
+        ],
+        "title": "OptionItem",
+        "type": "object"
+      },
+      "OptionTier": {
+        "properties": {
+          "display": {
+            "$ref": "#/components/schemas/DisplayRange"
+          },
+          "freshness": {
+            "title": "Freshness",
+            "type": "string"
+          },
+          "source_type": {
+            "enum": [
+              "official",
+              "verified_operator",
+              "community_report"
+            ],
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tier": {
+            "$ref": "#/components/schemas/Tier"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PricingUnit"
+          },
+          "unit_label": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "verified_on": {
+            "format": "date",
+            "title": "Verified On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tier",
+          "unit",
+          "unit_label",
+          "display",
+          "source_type",
+          "verified_on",
+          "freshness"
+        ],
+        "title": "OptionTier",
+        "type": "object"
+      },
+      "OptionsResponse": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "catalogue_version": {
+            "title": "Catalogue Version",
+            "type": "string"
+          },
+          "defaults": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Defaults",
+            "type": "object"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/DestinationRef"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/OptionGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "season_dates": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonDay"
+            },
+            "title": "Season Dates",
+            "type": "array"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/Tier"
+            },
+            "title": "Tiers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "destination",
+          "rules_version",
+          "catalogue_version",
+          "is_demo",
+          "tiers",
+          "groups",
+          "defaults",
+          "season_dates",
+          "as_of"
+        ],
+        "title": "OptionsResponse",
         "type": "object"
       },
       "OwnerMedia": {
@@ -3229,6 +4721,79 @@
         "title": "PhoneBody",
         "type": "object"
       },
+      "PlannerDestination": {
+        "properties": {
+          "catalogue_version": {
+            "title": "Catalogue Version",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Bilingual"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stale_records": {
+            "title": "Stale Records",
+            "type": "integer"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/Tier"
+            },
+            "title": "Tiers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "region",
+          "tiers",
+          "items",
+          "stale_records",
+          "is_demo",
+          "catalogue_version"
+        ],
+        "title": "PlannerDestination",
+        "type": "object"
+      },
+      "PlannerDestinationList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlannerDestination"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PlannerDestinationList",
+        "type": "object"
+      },
       "PreferencesBody": {
         "additionalProperties": false,
         "properties": {
@@ -3256,6 +4821,20 @@
         ],
         "title": "PreferencesBody",
         "type": "object"
+      },
+      "PricingUnit": {
+        "enum": [
+          "per_person",
+          "per_entry",
+          "per_room",
+          "per_vehicle",
+          "per_group",
+          "per_meal",
+          "per_day_night",
+          "per_trip"
+        ],
+        "title": "PricingUnit",
+        "type": "string"
       },
       "Provenance": {
         "description": "Public source metadata. Researcher and reviewer names stay internal.",
@@ -3546,6 +5125,22 @@
         "title": "RatingRules",
         "type": "object"
       },
+      "ReasonBody": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ReasonBody",
+        "type": "object"
+      },
       "ReauthRequest": {
         "additionalProperties": false,
         "properties": {
@@ -3571,6 +5166,32 @@
           "password"
         ],
         "title": "ReauthRequest",
+        "type": "object"
+      },
+      "RecalculateResult": {
+        "properties": {
+          "brief": {
+            "$ref": "#/components/schemas/TripBrief"
+          },
+          "changed": {
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "previous_catalogue_version": {
+            "title": "Previous Catalogue Version",
+            "type": "string"
+          },
+          "previous_display_total": {
+            "$ref": "#/components/schemas/DisplayRange"
+          }
+        },
+        "required": [
+          "brief",
+          "previous_display_total",
+          "previous_catalogue_version",
+          "changed"
+        ],
+        "title": "RecalculateResult",
         "type": "object"
       },
       "ReceiptStatus": {
@@ -3677,6 +5298,643 @@
           }
         },
         "title": "ReconcileBody",
+        "type": "object"
+      },
+      "RecordCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Basis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "maximum": 500.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "expected": {
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Expected",
+            "type": "integer"
+          },
+          "high": {
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "High",
+            "type": "integer"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "language": {
+            "default": "en",
+            "enum": [
+              "bn",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "licence": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Licence",
+            "type": "string"
+          },
+          "low": {
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Low",
+            "type": "integer"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "publisher": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Publisher",
+            "type": "string"
+          },
+          "reports": {
+            "default": 0,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Reports",
+            "type": "integer"
+          },
+          "researcher": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Researcher",
+            "type": "string"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          },
+          "source_ref": {
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Source Ref",
+            "type": "string"
+          },
+          "source_type": {
+            "enum": [
+              "official",
+              "verified_operator",
+              "community_report"
+            ],
+            "title": "Source Type",
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "status": {
+            "default": "draft",
+            "enum": [
+              "draft",
+              "published"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tier": {
+            "$ref": "#/components/schemas/Tier"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PricingUnit"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "verified_on": {
+            "format": "date",
+            "title": "Verified On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tier",
+          "unit",
+          "low",
+          "expected",
+          "high",
+          "source_type",
+          "source_ref",
+          "publisher",
+          "verified_on",
+          "licence",
+          "researcher",
+          "item_id"
+        ],
+        "title": "RecordCreate",
+        "type": "object"
+      },
+      "RecordOut": {
+        "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis"
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expected": {
+            "title": "Expected",
+            "type": "integer"
+          },
+          "freshness": {
+            "default": "fresh",
+            "title": "Freshness",
+            "type": "string"
+          },
+          "high": {
+            "title": "High",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "licence": {
+            "title": "Licence",
+            "type": "string"
+          },
+          "low": {
+            "title": "Low",
+            "type": "integer"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "reports": {
+            "title": "Reports",
+            "type": "integer"
+          },
+          "researcher": {
+            "title": "Researcher",
+            "type": "string"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          },
+          "source_ref": {
+            "title": "Source Ref",
+            "type": "string"
+          },
+          "source_type": {
+            "title": "Source Type",
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "tier": {
+            "title": "Tier",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "verified_on": {
+            "format": "date",
+            "title": "Verified On",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "item_id",
+          "tier",
+          "unit",
+          "capacity",
+          "basis",
+          "low",
+          "expected",
+          "high",
+          "source_type",
+          "source_ref",
+          "source_url",
+          "publisher",
+          "verified_on",
+          "valid_until",
+          "reports",
+          "language",
+          "licence",
+          "researcher",
+          "reviewer",
+          "notes",
+          "status",
+          "is_demo",
+          "version",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RecordOut",
+        "type": "object"
+      },
+      "RecordUpdate": {
+        "additionalProperties": false,
+        "description": "Partial update. The item and the demo flag never change; send the version in ``If-Match``.",
+        "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Basis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "maximum": 500.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "bn",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "licence": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "publisher": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publisher"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "reports": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reports"
+          },
+          "researcher": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Researcher"
+          },
+          "reviewer": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer"
+          },
+          "source_ref": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Ref"
+          },
+          "source_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "official",
+                  "verified_operator",
+                  "community_report"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Type"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Tier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PricingUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "verified_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified On"
+          }
+        },
+        "title": "RecordUpdate",
         "type": "object"
       },
       "RegisterRequest": {
@@ -4655,6 +6913,124 @@
         "title": "RuleBody",
         "type": "object"
       },
+      "RulesResponse": {
+        "properties": {
+          "authority": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Authority",
+            "type": "object"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "confidence_weights": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Confidence Weights",
+            "type": "object"
+          },
+          "display_step": {
+            "title": "Display Step",
+            "type": "integer"
+          },
+          "limits": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Limits",
+            "type": "object"
+          },
+          "refresh_months": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Refresh Months",
+            "type": "object"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "season_factors": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Season Factors",
+            "type": "object"
+          },
+          "thresholds": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Thresholds",
+            "type": "object"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/Tier"
+            },
+            "title": "Tiers",
+            "type": "array"
+          },
+          "units": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "title": "Units",
+            "type": "object"
+          },
+          "weekend": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Weekend",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rules_version",
+          "limits",
+          "tiers",
+          "units",
+          "categories",
+          "season_factors",
+          "weekend",
+          "confidence_weights",
+          "authority",
+          "thresholds",
+          "refresh_months",
+          "display_step"
+        ],
+        "title": "RulesResponse",
+        "type": "object"
+      },
       "SanctionBody": {
         "additionalProperties": false,
         "properties": {
@@ -4692,6 +7068,227 @@
           "kind"
         ],
         "title": "SanctionBody",
+        "type": "object"
+      },
+      "SeasonBand": {
+        "enum": [
+          "regular",
+          "weekend",
+          "peak",
+          "public_holiday"
+        ],
+        "title": "SeasonBand",
+        "type": "string"
+      },
+      "SeasonCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "band": {
+            "enum": [
+              "peak",
+              "public_holiday"
+            ],
+            "title": "Band",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "destination_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Id"
+          },
+          "label_bn": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Label Bn",
+            "type": "string"
+          },
+          "label_en": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Label En",
+            "type": "string"
+          },
+          "source_ref": {
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Source Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "band",
+          "label_bn",
+          "label_en",
+          "source_ref"
+        ],
+        "title": "SeasonCreate",
+        "type": "object"
+      },
+      "SeasonDay": {
+        "properties": {
+          "band": {
+            "$ref": "#/components/schemas/SeasonBand"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "label": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "nationwide": {
+            "title": "Nationwide",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "date",
+          "band",
+          "label",
+          "nationwide"
+        ],
+        "title": "SeasonDay",
+        "type": "object"
+      },
+      "SeasonOut": {
+        "properties": {
+          "band": {
+            "title": "Band",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "destination_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "label_bn": {
+            "title": "Label Bn",
+            "type": "string"
+          },
+          "label_en": {
+            "title": "Label En",
+            "type": "string"
+          },
+          "source_ref": {
+            "title": "Source Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "destination_id",
+          "day",
+          "band",
+          "label_bn",
+          "label_en",
+          "source_ref",
+          "is_demo",
+          "created_at"
+        ],
+        "title": "SeasonOut",
+        "type": "object"
+      },
+      "Source": {
+        "properties": {
+          "label": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "reference": {
+            "title": "Reference",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "official",
+              "verified_operator",
+              "community_report"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "verified_on": {
+            "format": "date",
+            "title": "Verified On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "label",
+          "reference",
+          "url",
+          "publisher",
+          "verified_on",
+          "valid_until"
+        ],
+        "title": "Source",
         "type": "object"
       },
       "SourceType": {
@@ -4840,6 +7437,15 @@
         "title": "TextParameter",
         "type": "object"
       },
+      "Tier": {
+        "enum": [
+          "economy",
+          "standard",
+          "premium"
+        ],
+        "title": "Tier",
+        "type": "string"
+      },
       "TravellerType": {
         "enum": [
           "SOLO",
@@ -4850,6 +7456,446 @@
         ],
         "title": "TravellerType",
         "type": "string"
+      },
+      "TravellerTypes": {
+        "additionalProperties": false,
+        "description": "Shown with the estimate; does not change a price in v1 (Cost-Planner.md D2).",
+        "properties": {
+          "adults": {
+            "default": 0,
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Adults",
+            "type": "integer"
+          },
+          "children": {
+            "default": 0,
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Children",
+            "type": "integer"
+          },
+          "students": {
+            "default": 0,
+            "maximum": 30.0,
+            "minimum": 0.0,
+            "title": "Students",
+            "type": "integer"
+          }
+        },
+        "title": "TravellerTypes",
+        "type": "object"
+      },
+      "TripBrief": {
+        "properties": {
+          "catalogue_changed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True when the current catalogue differs; null if it has no data now",
+            "title": "Catalogue Changed"
+          },
+          "catalogue_version": {
+            "title": "Catalogue Version",
+            "type": "string"
+          },
+          "confidence_label": {
+            "$ref": "#/components/schemas/ConfidenceLabel"
+          },
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/BriefContact"
+            },
+            "title": "Contacts",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/DestinationRef"
+          },
+          "display_per_person_expected": {
+            "title": "Display Per Person Expected",
+            "type": "integer"
+          },
+          "display_total_expected": {
+            "title": "Display Total Expected",
+            "type": "integer"
+          },
+          "estimate": {
+            "$ref": "#/components/schemas/EstimateResult"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "party": {
+            "title": "Party",
+            "type": "integer"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "tier": {
+            "$ref": "#/components/schemas/Tier"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "destination",
+          "start_date",
+          "days",
+          "party",
+          "tier",
+          "display_total_expected",
+          "display_per_person_expected",
+          "confidence_label",
+          "rules_version",
+          "catalogue_version",
+          "catalogue_changed",
+          "is_demo",
+          "version",
+          "created_at",
+          "updated_at",
+          "notes",
+          "contacts",
+          "estimate"
+        ],
+        "title": "TripBrief",
+        "type": "object"
+      },
+      "TripBriefCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "contacts": {
+            "items": {
+              "$ref": "#/components/schemas/BriefContact"
+            },
+            "maxItems": 5,
+            "title": "Contacts",
+            "type": "array"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "trip": {
+            "$ref": "#/components/schemas/EstimateRequest"
+          }
+        },
+        "required": [
+          "title",
+          "trip"
+        ],
+        "title": "TripBriefCreate",
+        "type": "object"
+      },
+      "TripBriefList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TripBriefSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "TripBriefList",
+        "type": "object"
+      },
+      "TripBriefSummary": {
+        "properties": {
+          "catalogue_changed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True when the current catalogue differs; null if it has no data now",
+            "title": "Catalogue Changed"
+          },
+          "catalogue_version": {
+            "title": "Catalogue Version",
+            "type": "string"
+          },
+          "confidence_label": {
+            "$ref": "#/components/schemas/ConfidenceLabel"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/DestinationRef"
+          },
+          "display_per_person_expected": {
+            "title": "Display Per Person Expected",
+            "type": "integer"
+          },
+          "display_total_expected": {
+            "title": "Display Total Expected",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "party": {
+            "title": "Party",
+            "type": "integer"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "tier": {
+            "$ref": "#/components/schemas/Tier"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "destination",
+          "start_date",
+          "days",
+          "party",
+          "tier",
+          "display_total_expected",
+          "display_per_person_expected",
+          "confidence_label",
+          "rules_version",
+          "catalogue_version",
+          "catalogue_changed",
+          "is_demo",
+          "version",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "TripBriefSummary",
+        "type": "object"
+      },
+      "TripBriefUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "contacts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BriefContact"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contacts"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "TripBriefUpdate",
+        "type": "object"
+      },
+      "TripEcho": {
+        "properties": {
+          "choices": {
+            "$ref": "#/components/schemas/ChoicesIn"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "meals_per_day": {
+            "title": "Meals Per Day",
+            "type": "integer"
+          },
+          "nights": {
+            "title": "Nights",
+            "type": "integer"
+          },
+          "party": {
+            "title": "Party",
+            "type": "integer"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "tier": {
+            "$ref": "#/components/schemas/Tier"
+          },
+          "tier_label": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "traveller_types": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TravellerTypes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vehicle_days": {
+            "title": "Vehicle Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date",
+          "days",
+          "nights",
+          "party",
+          "tier",
+          "tier_label",
+          "meals_per_day",
+          "vehicle_days",
+          "choices",
+          "traveller_types"
+        ],
+        "title": "TripEcho",
+        "type": "object"
       },
       "ValidationError": {
         "properties": {
@@ -5060,6 +8106,113 @@
         "title": "VerificationTransitionBody",
         "type": "object"
       },
+      "VerifyBody": {
+        "additionalProperties": false,
+        "description": "Re-check a price at its source: refreshes ``verified_on`` (default today) and optionally the amounts.",
+        "properties": {
+          "expected": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "reports": {
+            "anyOf": [
+              {
+                "maximum": 10000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reports"
+          },
+          "source_ref": {
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Source Ref",
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid Until"
+          },
+          "verified_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified On"
+          }
+        },
+        "required": [
+          "source_ref"
+        ],
+        "title": "VerifyBody",
+        "type": "object"
+      },
       "VerifyEmailRequest": {
         "additionalProperties": false,
         "properties": {
@@ -5113,6 +8266,251 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/advisories": {
+      "get": {
+        "operationId": "list_advisories_api_v1_admin_advisories_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdvisoryOut"
+                  },
+                  "title": "Response List Advisories Api V1 Admin Advisories Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Advisories",
+        "tags": [
+          "admin-planner"
+        ]
+      },
+      "post": {
+        "operationId": "create_advisory_api_v1_admin_advisories_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvisoryCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdvisoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Advisory",
+        "tags": [
+          "admin-planner"
+        ]
+      }
+    },
+    "/api/v1/admin/advisories/{advisory_id}": {
+      "patch": {
+        "operationId": "update_advisory_api_v1_admin_advisories__advisory_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "advisory_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Advisory Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvisoryUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdvisoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Advisory",
+        "tags": [
+          "admin-planner"
+        ]
+      }
+    },
+    "/api/v1/admin/advisories/{advisory_id}/expire": {
+      "post": {
+        "operationId": "expire_advisory_api_v1_admin_advisories__advisory_id__expire_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "advisory_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Advisory Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdvisoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Expire Advisory",
+        "tags": [
+          "admin-planner"
+        ]
+      }
+    },
+    "/api/v1/admin/advisories/{advisory_id}/verify": {
+      "post": {
+        "operationId": "verify_advisory_api_v1_admin_advisories__advisory_id__verify_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "advisory_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Advisory Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvisoryVerify"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdvisoryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Advisory",
+        "tags": [
+          "admin-planner"
+        ]
+      }
+    },
     "/api/v1/admin/appeals/{appeal_id}/decision": {
       "post": {
         "operationId": "decide_appeal_api_v1_admin_appeals__appeal_id__decision_post",
@@ -6621,6 +10019,863 @@
         "summary": "Activate Template Version",
         "tags": [
           "notification-admin"
+        ]
+      }
+    },
+    "/api/v1/admin/planner/coverage": {
+      "get": {
+        "description": "Every active item x tier with the state of its best published record: missing, expired, stale, demo, fresh.",
+        "operationId": "coverage_api_v1_admin_planner_coverage_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "destination_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Destination Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Coverage Api V1 Admin Planner Coverage Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Coverage",
+        "tags": [
+          "admin-planner"
+        ]
+      }
+    },
+    "/api/v1/admin/planner/items": {
+      "get": {
+        "operationId": "list_items_api_v1_admin_planner_items_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "destination_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Destination Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ItemOut"
+                  },
+                  "title": "Response List Items Api V1 Admin Planner Items Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Items",
+        "tags": [
+          "admin-planner"
+        ]
+      },
+      "post": {
+        "operationId": "create_item_api_v1_admin_planner_items_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Item",
+        "tags": [
+          "admin-planner"
+        ]
+      }
+    },
+    "/api/v1/admin/planner/items/{item_id}": {
+      "patch": {
+        "operationId": "update_item_api_v1_admin_planner_items__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Item",
+        "tags": [
+          "admin-planner"
+        ]
+      }
+    },
+    "/api/v1/admin/planner/records": {
+      "get": {
+        "operationId": "list_records_api_v1_admin_planner_records_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "destination_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Destination Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "item_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Item Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tier",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Tier"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tier"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(draft|published|retired)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "freshness",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(fresh|stale|expired)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Freshness"
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_demo",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is Demo"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecordOut"
+                  },
+                  "title": "Response List Records Api V1 Admin Planner Records Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Records",
+        "tags": [
+          "admin-planner"
+        ]
+      },
+      "post": {
+        "operationId": "create_record_api_v1_admin_planner_records_post",
+        "parameters": [
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Record",
+        "tags": [
+          "admin-planner"
+        ]
+      }
+    },
+    "/api/v1/admin/planner/records/{record_id}": {
+      "patch": {
+        "operationId": "update_record_api_v1_admin_planner_records__record_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Record Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Record",
+        "tags": [
+          "admin-planner"
+        ]
+      }
+    },
+    "/api/v1/admin/planner/records/{record_id}/publish": {
+      "post": {
+        "operationId": "publish_record_api_v1_admin_planner_records__record_id__publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Record Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Publish Record",
+        "tags": [
+          "admin-planner"
+        ]
+      }
+    },
+    "/api/v1/admin/planner/records/{record_id}/retire": {
+      "post": {
+        "operationId": "retire_record_api_v1_admin_planner_records__record_id__retire_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Record Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retire Record",
+        "tags": [
+          "admin-planner"
+        ]
+      }
+    },
+    "/api/v1/admin/planner/records/{record_id}/verify": {
+      "post": {
+        "operationId": "verify_record_api_v1_admin_planner_records__record_id__verify_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "record_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Record Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Record",
+        "tags": [
+          "admin-planner"
+        ]
+      }
+    },
+    "/api/v1/admin/planner/season-dates": {
+      "get": {
+        "operationId": "list_season_api_v1_admin_planner_season_dates_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "destination_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Destination Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SeasonOut"
+                  },
+                  "title": "Response List Season Api V1 Admin Planner Season Dates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Season",
+        "tags": [
+          "admin-planner"
+        ]
+      },
+      "post": {
+        "operationId": "add_season_api_v1_admin_planner_season_dates_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeasonCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeasonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Season",
+        "tags": [
+          "admin-planner"
+        ]
+      }
+    },
+    "/api/v1/admin/planner/season-dates/{season_id}": {
+      "delete": {
+        "operationId": "remove_season_api_v1_admin_planner_season_dates__season_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "season_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Season Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove Season",
+        "tags": [
+          "admin-planner"
         ]
       }
     },
@@ -10837,6 +15092,136 @@
         ]
       }
     },
+    "/api/v1/planner/destinations": {
+      "get": {
+        "description": "Published destinations that have published prices, with the tiers covered.",
+        "operationId": "planner_destinations_api_v1_planner_destinations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlannerDestinationList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Planner Destinations",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/destinations/{destination_id}/options": {
+      "get": {
+        "description": "What can be chosen for a trip, per tier, with indicative unit prices and the season calendar.",
+        "operationId": "planner_options_api_v1_planner_destinations__destination_id__options_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Planner Options",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/estimates": {
+      "post": {
+        "description": "Calculate an itemised, source-dated estimate. Nothing is stored.",
+        "operationId": "create_estimate_api_v1_planner_estimates_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstimateResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Estimate",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/rules": {
+      "get": {
+        "description": "The frozen rule set (version, limits, units, season factors, confidence constants).",
+        "operationId": "planner_rules_api_v1_planner_rules_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Planner Rules",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
     "/api/v1/public/removal-requests": {
       "post": {
         "description": "The author lost the receipt. A moderator checks ownership out of band using the contact given here.",
@@ -14763,6 +19148,396 @@
         "summary": "Tour Summary",
         "tags": [
           "tours"
+        ]
+      }
+    },
+    "/api/v1/trip-briefs": {
+      "get": {
+        "description": "The member's own briefs, newest change first, with keyset paging.",
+        "operationId": "list_trip_briefs_api_v1_trip_briefs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripBriefList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Trip Briefs",
+        "tags": [
+          "trip-briefs"
+        ]
+      },
+      "post": {
+        "description": "Calculate the estimate on the server and save it with the notes and contacts.",
+        "operationId": "create_trip_brief_api_v1_trip_briefs_post",
+        "parameters": [
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripBriefCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripBrief"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Trip Brief",
+        "tags": [
+          "trip-briefs"
+        ]
+      }
+    },
+    "/api/v1/trip-briefs/{brief_id}": {
+      "delete": {
+        "description": "Delete permanently, contacts included.",
+        "operationId": "delete_trip_brief_api_v1_trip_briefs__brief_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brief_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brief Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Trip Brief",
+        "tags": [
+          "trip-briefs"
+        ]
+      },
+      "get": {
+        "description": "One brief with its full estimate snapshot (store it on the device to read it offline).",
+        "operationId": "get_trip_brief_api_v1_trip_briefs__brief_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brief_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brief Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripBrief"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Trip Brief",
+        "tags": [
+          "trip-briefs"
+        ]
+      },
+      "patch": {
+        "description": "Change the title, notes or contacts. Send ``If-Match`` with the ETag to avoid overwriting a newer edit.",
+        "operationId": "update_trip_brief_api_v1_trip_briefs__brief_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brief_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brief Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripBriefUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripBrief"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Trip Brief",
+        "tags": [
+          "trip-briefs"
+        ]
+      }
+    },
+    "/api/v1/trip-briefs/{brief_id}/copy": {
+      "post": {
+        "description": "Duplicate a brief (same snapshot, notes and contacts) to plan a variant.",
+        "operationId": "copy_trip_brief_api_v1_trip_briefs__brief_id__copy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brief_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brief Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripBrief"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Copy Trip Brief",
+        "tags": [
+          "trip-briefs"
+        ]
+      }
+    },
+    "/api/v1/trip-briefs/{brief_id}/recalculate": {
+      "post": {
+        "description": "Re-run the saved trip against the current catalogue and keep the new snapshot.",
+        "operationId": "recalculate_trip_brief_api_v1_trip_briefs__brief_id__recalculate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brief_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Brief Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecalculateResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recalculate Trip Brief",
+        "tags": [
+          "trip-briefs"
         ]
       }
     },

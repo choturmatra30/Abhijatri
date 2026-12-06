@@ -1,6 +1,6 @@
 # Backend Implementation Record
 
-**Status:** Current as of 11 November 2026 (E01 cost planner rule specification frozen; section 10). Earlier: 20 October 2026 (category ratings and the guest welcome counter; section 5).
+**Status:** Current as of 2 December 2026. Section 14 summarises everything built in the backend so far; sections 11 to 13 cover the M2 cost planner backend, the work of 12 November to 1 December, and the test register. Earlier: 11 November 2026 (E01 cost planner rule specification frozen; section 10). Earlier: 20 October 2026 (category ratings and the guest welcome counter; section 5).
 **Scope of this file:** what the backend actually does today, how it was built, and the evidence for each claim. The headline section is **R02**, the destination, advisory and contact data services. The sections after it record the shared backend work that was built alongside R02 because the approved API contract (`Docs/api/API.md`) required it.
 **Rule:** this file claims only what the repository contains and a test or migration check demonstrates. Anything not yet built is listed under "Not implemented" and in `Docs/Implemented.md`.
 **Related documents:** `Docs/api/API.md` (contract), `Docs/Schema.md` (tables), `Docs/Architecture.md` (environment variables), `Docs/Decisions.md` (decisions and reasons), `Docs/Implemented.md` (project-wide status).
@@ -1674,3 +1674,172 @@ Scope agreed for this task: the specification, a versioned constants module and 
 ### 10.6 Not built
 
 Price research E02 to E05 (real prices and sources); catalogue tables, units and freshness model E06; rule engine and confidence calculation E07; estimator API and screens E07, E08; admin price maintenance E10; saved brief E09; held-out trips and baseline E11; engine test execution E12. **Approval by Shahriar Islam and review by Irfan are pending** (Cost-Planner.md 17), so E01 is frozen and evidenced but not yet signed off in the Gantt.
+
+## 11. M2 cost planner backend: E06, E07, E09, E10 (2 December 2026)
+
+### 11.1 Scope
+
+Everything the estimator needs on the server, built on the frozen E01 rules (`Features/Cost-Planner.md`, `planner-rules-1.0.0`): the catalogue (E06), the rule engine and public API (E07), Saved Trip Briefs (E09, backend part), staff price, season and advisory maintenance (E10, backend part), the seed loader for the E02 to E05 research with demo data for testing, and the accuracy-validation tool for E11 and E12. **No frontend change**: `PlannerPage.tsx` and `SavedTripsPage.tsx` stay placeholders until E08; the contract they use is `Docs/api/API.md` section 5.24.
+
+### 11.2 What was delivered
+
+| File | Purpose |
+|---|---|
+| `app/planner/engine.py` | Pure rule engine (spec sections 3 to 12): input limits, record contract, record choice (D9), quantities, season factors (highest band, D11; check-in date for nights, D13), staleness and expiry against `as_of` (D14 warning when a price ends before the trip), cost, totals, confidence (section 9, D4 to D7), display rounding (D3). No database or web import (PLN-E01-07 now checks it too). |
+| `app/planner/models.py`, `migrations/versions/0025_planner_catalogue.py` | `planner_items`, `planner_price_records`, `planner_season_dates`, `trip_briefs` with the section 4 CHECKs, RLS on, no browser-role grants. Upgrade, `alembic check` and downgrade are clean. |
+| `app/planner/catalogue.py` | Database to engine: published records of active items of published destinations only; `catalogue_version` (SHA-256 of everything that can change an estimate); trip choices to requested items; coverage report. |
+| `app/planner/service.py`, `schemas.py`, `texts.py`, `routes.py` | Public API: `GET /planner/rules`, `GET /planner/destinations`, `GET /planner/destinations/{id}/options` (public cache, ETag, 304) and `POST /planner/estimates` (no-store, 30 a minute). Bilingual text for every label, warning and assumption. |
+| `app/planner/briefs.py`, `brief_routes.py` | Saved Trip Briefs: create (server-side calculation, `Idempotency-Key`), list (keyset paging), read, update (`If-Match`), recalculate, copy, delete. Contacts sealed with `app/fieldcrypt.py`. At most 50 per member. |
+| `app/planner/admin.py`, `admin_routes.py` | Staff maintenance of items, price records (create, edit, publish, retire, verify), season dates, coverage, and destination advisories (create, edit, verify, expire). Every write audited with before and after values. |
+| `app/planner/seed.py`, `scripts/seed_planner.py`, `scripts/planner_seed/*.json` | Seed format `abhijatri-planner-seed-1`, full validation, idempotent loader, `--validate-only`, `--demo`, `--remove-demo`. One empty template per destination for E02 to E05, and `demo.json` (115 placeholder records, 38 items, 22 season dates). |
+| `app/planner/validation.py`, `scripts/planner_validation.py` | Spec section 14: per-category and total error, MAPE, coverage, per-person-per-day baseline, acceptance (MAPE below the baseline, coverage at least 70%). |
+| `app/errors.py` | New codes `PLANNER_NO_CATALOGUE` (404), `TRIP_BRIEF_LIMIT` (409), `EDIT_CONFLICT` (409). |
+| `app/audit_actions.py`, `app/idempotency.py` | Audit actions `planner_item.*`, `planner_record.*`, `planner_season.*`, `advisory.*`; idempotency endpoints `trip_briefs.create`, `admin.planner.records.create`. |
+
+### 11.3 Endpoints
+
+Public: `GET /planner/rules`, `GET /planner/destinations`, `GET /planner/destinations/{destination_id}/options`, `POST /planner/estimates`. Member: `GET`/`POST /trip-briefs`, `GET`/`PATCH`/`DELETE /trip-briefs/{brief_id}`, `POST /trip-briefs/{brief_id}/recalculate`, `POST /trip-briefs/{brief_id}/copy`. Staff: `/admin/planner/items`, `/admin/planner/records` (with `publish`, `retire`, `verify`), `/admin/planner/season-dates`, `/admin/planner/coverage`, `/admin/advisories` (with `verify`, `expire`). Shapes in `Docs/api/API.md` 5.24; the OpenAPI snapshot is regenerated, and no existing path or schema changed.
+
+### 11.4 Tests
+
+| File | Test IDs | What it proves |
+|---|---|---|
+| `tests/test_planner_engine.py` | PLN-E07-01 to 10 | The engine reproduces all 12 hand examples and agrees exactly with the independent oracle; 300 random catalogues keep every invariant and give the same result in any record order; D11, D13, D14, staleness boundaries, month clamping, every input limit, the record contract. |
+| `tests/test_planner_http.py` | PLN-E07-20 to 34 | Public routes: cache headers and 304; only published prices; the default trip matches a hand calculation (total 19,400 / 26,000 / 32,600, confidence 0.8002 High); season dates and weekend reach the estimate; no tier fallback; stale and expired paths; every 422 field code; the date window; no personal data; the rate limit; determinism and catalogue versioning. |
+| `tests/test_trip_briefs.py` | PLN-E09-01 to 10 | Sign-in and CSRF; server-side calculation; contacts sealed at rest and absent from the idempotency table; replay; owner only (404 for others); `If-Match` conflicts; recalculate; copy; delete; paging; the 50-brief limit; validation. |
+| `tests/test_planner_admin.py` | PLN-E10-01 to 10 | Access (401 anonymous, 404 member); draft, published, priced; audit rows with actor, before and after; the record contract as field errors; version conflicts; retire and verify change the next estimate; season dates; coverage; items; advisories visible in the public profile and expirable; idempotent create. |
+| `tests/test_planner_seed.py` | PLN-SEED-01 to 07 | Templates and demo valid; the demo covers every tier and unit; bad records reported with their location; idempotent load; production refusal and removal of demo data; sync of research files. |
+| `tests/test_planner_validation.py` | PLN-VAL-01 to 03 | MAPE, coverage, the baseline and the acceptance rule, worked by hand. |
+| `tests/test_audit_log.py` | (existing) | Every new state-changing staff route is listed with its audit action. |
+
+Local evidence, 2 December 2026, PostgreSQL 16: `ruff` and strict `mypy` clean; migration upgrade, `alembic check` (no drift), downgrade and upgrade again clean; demo seed loaded twice (the second run changes nothing); the validation script ran on a two-trip sample. **Full backend suite: 1,073 passed, 1 skipped, 0 failed.**
+
+### 11.5 How to run it locally
+
+```
+cd backend
+uv run alembic upgrade head
+uv run python scripts/seed_destinations.py
+uv run python scripts/seed_planner.py --demo        # demo prices; refused in production
+# then: GET /api/v1/planner/destinations, GET .../options, POST /api/v1/planner/estimates
+```
+
+### 11.6 Still open
+
+- **E02 to E05 price research**: the five files in `backend/scripts/planner_seed/` are empty templates. Until they are filled, only demo prices exist, and every estimate says so. Remove the demo data (`--remove-demo`) before real prices go live.
+- **E01 approval** by Shahriar Islam (Cost-Planner.md 17) is still pending; the engine follows the frozen text.
+- **E08 frontend** (estimator screens) and the frontend halves of E09 (keeping a brief on the device) and E10 (staff screens) are not built.
+- **E11/E12**: held-out trips are not collected; the validation tool is ready for them.
+
+## 12. Backend work between 12 November and 1 December 2026
+
+Sections 8 to 11 do not record this work. The decisions are in `Docs/Decisions.md` (2026-11-12 and 2026-12-01), and the requests came from `Docs/Handoff-Phase1-Updates.md`.
+
+### 12.1 Phase 1 updates: P2, P4a to P4d, P5 (12 November 2026, commit `c693e2c`)
+
+| Item | What the backend does now | Where | Tests |
+|---|---|---|---|
+| **P2** overall rating | The server calculates the overall rating: the mean of the seven required category ratings, rounded to the nearest whole number (the same formula as `overallFromCategories` in the web client). A sent `overall_rating` is accepted only when it equals that value, otherwise `422` on the field `overall_rating`, so deployed clients and saved offline drafts keep working. Fewer than seven categories, `category_ratings: {}`, and a lone `overall_rating` on `PATCH` are refused. Stored reviews are never recalculated, including by the nightly reconciliation. `GET /review-parameters` marks the categories as required and the overall rating as calculated. | `app/review_parameters.py` (single source), `app/schemas.py`, `app/services.py`; API.md 5.2, 5.5, 5.15 | `test_category_ratings.py` (`test_overall_is_the_rounded_mean_of_the_seven`, `test_a_sent_overall_that_differs_from_the_calculated_one_is_refused`), `test_review_crud.py::test_server_calculates_the_overall_rating_for_members`, `test_review_parameters.py::test_overall_rating_and_note_are_required` |
+| **P4a** a guest's own reviews | `POST /reviews/guest/mine` with the guest scope secret in the JSON body, never in the URL. The response has the same summary shape and filters as `GET /reviews/mine`. The secret is a **read credential for status only**: edit, withdraw and appeal still need the receipt, and receipts are still never stored on the device (PF 13.5). Needs Shahriar's sign-off as the security scope owner. | `app/api.py` (`/reviews/guest/mine`); API.md 5.5a | `test_review_crud.py::test_guest_lists_own_reviews_by_scope_secret_without_id_or_receipt` |
+| **P4b** keyword search | `q` on `GET /reviews/mine`, and on the guest list: matches the title or text of the current revision, case-insensitive, 1 to 100 characters after trimming. | `app/api.py`, `app/services.py`; API.md 5.10 | `test_review_crud.py::test_my_reviews_keyword_search_and_short_note` |
+| **P4c** reported reviews | Each item carries `reported`, and `reported=true` filters by it. It shows only after a moderator decided the report (`actioned` or `dismissed`). The reporter and the reason are never shown. | `app/api.py`, `app/services.py`; API.md 5.10 | `test_review_crud.py::test_my_reviews_reported_filter_only_after_a_moderator_decided` |
+| **P4d** short notes | `NOTE_MIN` is 1: the note is still required but may be short. The appeal statement keeps its own minimum of 20. | `app/review_parameters.py`; API.md 5.2, 5.15 | `test_my_reviews_keyword_search_and_short_note`, review-parameter parity test |
+| **P5** staff side menu | `backend/app/staff_site` rebuilt with the hamburger side menu of the staff app. `STAFF_HEADERS` (CSP) needed no change. | `backend/app/staff_site/` | Staff app tests (`staff/src/*.test.ts`) |
+| **P1** places | **Not built.** It needs a decision on rating places and a new schema (Handoff-Phase1-Updates P1). | | |
+
+`Docs/api/API.md` and `openapi-v1.json` were updated in the same commit.
+
+### 12.2 Verification: phone step without SMS, and the Verified Member badge (12 November 2026)
+
+- **Phone step.** `PHONE_AUTO_VERIFY=true` (the default, in `app/config.py` and `.env.example`) makes "Send code" mark the phone as verified at once. No SMS is sent, and the audit entry `verification.phone_verified` carries `auto: true`. A number already verified on another account, or banned, is still refused. **Temporary:** set it to `false` once a real SMS gateway works; the code-entry flow is unchanged and tested. Code: `app/verification/service.py`. Test: `test_verification_application.py::test_phone_auto_verify_marks_the_phone_verified_when_the_code_is_requested`.
+- **Badge rule.** A member counts as verified for the badge (`/auth/session` `verified_member`) and for `/verifications/mine` only with an active approval **and** the identity details of an approved application (`verification_attributes`). This is the same rule as Tours. An approval without them has state `incomplete`, and the member may apply again. The Community Rating eligibility rule (`eligibility.py`) is unchanged.
+
+### 12.3 Destination seed: one guide entry per place (1 December 2026, commit `4c64b60`)
+
+`backend/scripts/destination_seed_content.py` splits the six combined guide entries into 15, one per place. Each uses only the original text and keeps the original source (Decisions 2026-12-01, "One place per guide entry"). Databases keep the old entries until `uv run python scripts/seed_destinations.py` runs. Production needs `--force`. The script replaces each destination's guide items, advisories and contacts, and keeps destinations, reviews and rating rows. Offline packs pick up the change on their next build.
+
+### 12.4 Map and place photos (1 December 2026): no backend change
+
+`Handoff-Phase1-Updates.md` asked the backend for a destination map and a photo per guide entry. Both were solved in the frontend (Decisions 2026-12-01, "Map and offline photos"), so the API is unchanged:
+- **Map.** OpenStreetMap through Leaflet, drawn from the `latitude` and `longitude` the profile already returns for the destination and its contacts.
+- **Photos.** Self-hosted, licensed photos under `frontend/public/images/places/`.
+
+A per-entry `image_url` in the API is still optional future work. If it is added, its field names must be agreed with the frontend first.
+
+### 12.5 Production deployment (1 December 2026)
+
+The API moved to a new Railway project (service `abhijatri-api`, region Singapore) at the same public address. It deploys from `main` with `backend/Dockerfile`, and the container runs the Alembic migrations at start-up. A read-only smoke run over HTTPS checked the API through the Vercel `/api` rewrite and directly on Railway, plus Supabase, the database and Redis; everything passed. The checks and results are in `Docs/QA-Phase1-Manual-Test-Cases.md` section 13 (13.12 for the smoke run).
+
+## 13. Test register and run log (2 December 2026)
+
+Every local backend test run is recorded in `Docs/Testing/`, and the member app and staff app runs are recorded there too:
+
+| File | What it holds |
+|---|---|
+| `Docs/Testing/Test-Cases.md` | The register. Every test suite (test file) and every test case, each with a stable ID such as `BE-PLANNER-HTTP-004`. Each case shows a description (from the docstring or the name), its type (unit or integration), the date it was added and its last result. Deleted tests move to a "Removed" section, and IDs are never reused. |
+| `Docs/Testing/Test-Runs.md` | The run log, newest first. Each entry has: date and time (Dhaka), branch and commit, who ran it, full or partial run, counts, duration, new and removed test cases, and each failure with its ID and message. |
+| `Docs/Testing/test-register.json` | The data both pages are built from. |
+
+How it works:
+- `backend/tests/conftest.py` registers the pytest plugin `tools/test-records/pytest_recorder.py`. The writer is `tools/test-records/testrecords.py` (standard library only). The Vitest reporter `tools/test-records/vitest-recorder.mjs` is used by `npm test` in `frontend/` and `staff/`.
+- `uv run pytest` records the run on its own. So do `make test-backend` and `make test`.
+- Runs on CI and runs with `ABHIJATRI_TEST_RECORD=0` are not recorded.
+- A filtered or single-file run is logged as partial and only updates the tests it ran.
+- Recording never changes a test result. Credentials in failure messages are masked.
+
+Instructions: `tools/test-records/README.md`. The first recorded runs, 2 December 2026:
+
+| Run | Suite | Result |
+|---|---|---|
+| R0001 | Staff app | 46 passed |
+| R0002 | Member app | 262 passed |
+| R0003 | Backend, full suite on PostgreSQL 16 | 1,073 passed, 1 skipped, 0 failed (695 test cases in 55 files) |
+| R0004 | Backend, one file (partial) | 33 passed |
+
+## 14. Everything built in the backend so far (state on 2 December 2026)
+
+This is the one-page summary. Each row points to the section with the detail and evidence.
+
+### 14.1 By area
+
+| Area | What exists | Section |
+|---|---|---|
+| Platform | FastAPI on Railway (Docker), Supabase PostgreSQL through the transaction pooler, Alembic migrations `0001` to `0025` with row-level security on every table, Upstash Redis, Supabase private Storage, bilingual error contract, CORS, body-size and timeout limits, trusted client address, production fails closed on missing secrets | 2.1, 6.1, 6.2, 7.2 |
+| Destinations (R01, R02) | Five seeded bilingual destinations, profile, guide entries (one per place since 1 Dec), advisories with freshness states, emergency contacts, provenance on every record, public cache with ETag | 1, 2.5, 12.3 |
+| Guest identity and visits | Guest tag, anonymous visit counting, System Monitoring (ops) dashboard API | 5.11, 5.13 |
+| Receipts and abuse controls | Client-generated receipts with a keyring (digests only), Turnstile, durable counters, pending ceilings, kill switch, leaked-password check | 2.2, 2.3, 5.12, 5.25 |
+| Accounts (R04) | Registration, email confirmation, sign-in, reset, HttpOnly session cookies, CSRF, staff roles with TOTP, bootstrap and MFA-reset commands, Gmail delivery | 5.14, 5.20 |
+| Reviews (R07) | Guest and Member submission, seven required category ratings with a server-calculated overall rating, photos and one video, edit, withdraw, appeal, ownership, paging, "My reviews" with keyword search and the reported filter, guest list by scope secret | 5.2, 5.8, 5.9, 5.16, 5.18, 12.1 |
+| Ratings (R08) | Guest Feedback average, Bayesian Community score over eligible Verified Member reviews, exclusion rules, nightly reconciliation | 5.21 |
+| Moderation (R10, R11) | Task queue with leases, decisions, reports and removal requests, enforcement cases, sanctions, appeals, append-only audit log, staff app served at `/staff` | 5.14, 5.15, 5.22, 9, 12.1 |
+| Notifications | Outbox, in-app and email delivery worker, server-sent events, retention | 5.17, 5.19 |
+| Verified Members | Seven-step application, OTP (auto-verify while there is no SMS gateway), liveness, sealed evidence, duplicate checks, cooldowns and bans, renewal and lapse jobs, badge rule | 8, 12.2 |
+| Tours and TourMates | Verified and adult gates, drafts and publishing, discovery, approvals, membership, invitations, chat, itinerary, budget, encrypted safety check-ins and SOS, reports, audited Tour Operations | 8, 9 |
+| Offline (R14, R16) | Versioned, hash-checked destination packs with freshness; `Idempotency-Key` replay on review writes; client draft IDs | 5.23, 5.24, 7 |
+| Cost planner (M2: E01, E06, E07, E09, E10) | Frozen rules, pure engine, price catalogue, public estimator API, saved Trip Briefs with sealed contacts, staff price, season and advisory maintenance, seed loader with demo data, accuracy-validation tool | 10, 11 |
+| Scheduled jobs | Retention (daily), visit roll-up and rating reconciliation (nightly), verification renewal and lapse | 6.8, 8 |
+| Quality gates | CI: ruff, strict mypy, unit and PostgreSQL integration tests, migration round trip, Docker build, pip-audit, committed-secrets check, gitleaks. Locally: the test register and run log | 6.9, 5.25, 13 |
+
+### 14.2 By Gantt task (updates 6.10)
+
+| Gantt | Backend state on 2 December 2026 | Section |
+|---|---|---|
+| R01, R02, R04, R07, R08, R11, R14, R16 | Done and live | 6.10 |
+| Phase 1 updates P2, P4a to P4d, P5 | Done (12 Nov); P4a waits for the security sign-off | 12.1 |
+| P1 places in a destination | Not built (decision needed) | 12.1 |
+| Verified Members, Tours | P0/P1 done; P2/P3 items listed in section 8 not built | 8 |
+| E01 | Frozen; approval by Shahriar pending | 10 |
+| E06, E07 | Done in the backend (catalogue, engine, public API) | 11 |
+| E02 to E05 | Seed templates and loader ready; **real prices not researched**, demo prices only | 11.6 |
+| E09, E10 | Backend done; screens not built | 11 |
+| E08 | Frontend task, not started | 11.6 |
+| E11, E12 | Validation tool ready; held-out trips not collected | 11.6 |
+
+### 14.3 Still open in the backend
+
+- **Planner data.** Research real prices for the five destinations (E02 to E05), load them with `scripts/seed_planner.py`, and run `--remove-demo` before the planner goes live. Get the E01 approval.
+- **Sign-offs.** P4a: the guest scope secret as a read credential needs Shahriar's sign-off.
+- **Places.** P1 needs a decision on rating places before any schema work.
+- **Verification.** Set `PHONE_AUTO_VERIFY=false` once a real SMS gateway works. KMS or Vault, ClamAV, OCR and partner checks are not built (section 8).
+- **Seed.** Re-run `scripts/seed_destinations.py` on each database for the 1 December guide entries (12.3).
+- **Release testing.** R17 to R20 (QA and release) and the manual passes in `QA-Phase1-Manual-Test-Cases.md`; record each pass in the run log (section 13).

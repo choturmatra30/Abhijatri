@@ -45,7 +45,7 @@ EMAIL ?=
 ROLE ?= moderator
 LIVE_API ?= https://abhijatri-backend.up.railway.app
 
-.PHONY: help backend frontend staff staff-open staff-live staff-bundle list-staff superadmin moderator revoke-role bootstrap reset-mfa gmail-token test-mail
+.PHONY: help backend frontend staff staff-open staff-live staff-bundle list-staff superadmin moderator revoke-role bootstrap reset-mfa gmail-token test-mail test test-backend test-frontend test-staff test-records
 
 help:
 	@echo "make backend                         start the API on :8000 (local)"
@@ -64,6 +64,9 @@ help:
 	@echo "make reset-mfa EMAIL=a@b.c [PROD=1]  let a staff member enrol a new authenticator"
 	@echo "make gmail-token                     get a new Gmail refresh token"
 	@echo "make test-mail EMAIL=a@b.c           send a test email with the provider in backend/.env"
+	@echo "make test                            run all three test suites; each run is stacked in Docs/Testing"
+	@echo "make test-backend | test-frontend | test-staff   one suite (backend needs TEST_DATABASE_URL for integration)"
+	@echo "make test-records                    rebuild Docs/Testing/Test-Cases.md and Test-Runs.md from the register"
 
 backend:
 	cd backend && $(UVICORN) app.main:app --reload
@@ -127,3 +130,18 @@ gmail-token:
 test-mail:
 	@test -n "$(EMAIL)" || (echo "Usage: make test-mail EMAIL=person@example.com" && exit 1)
 	cd backend && $(PY) -m app.jobs.send_test_email --to $(EMAIL)
+
+# --- tests: every local run is stacked in Docs/Testing (register + run log); see tools/test-records/README.md ---
+test: test-backend test-frontend test-staff
+
+test-backend:
+	cd backend && $(PY) -m pytest
+
+test-frontend:
+	cd frontend && npm test
+
+test-staff:
+	cd staff && npm test
+
+test-records:
+	cd backend && $(PY) ../tools/test-records/testrecords.py render
