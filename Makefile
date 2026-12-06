@@ -53,6 +53,8 @@ help:
 	@echo "make staff                           start the staff app (moderator + superadmin) on :5175"
 	@echo "make staff-open                      open the LIVE staff dashboard (superadmin / moderator) in your browser"
 	@echo "make staff-live                      staff app on http://localhost:5175 using the PRODUCTION API (opens the browser)"
+	@echo "make ops                             start the ops dashboard on :5174 (needs make backend; token in backend/.env)"
+	@echo "make ops-open                        open the LIVE ops dashboard (paste the production ops token)"
 	@echo "make staff-bundle                    build the staff app into the API (served at /staff after you commit and deploy)"
 	@echo "make list-staff [PROD=1]             who holds a staff role"
 	@echo "make superadmin EMAIL=a@b.c [PROD=1] give that verified account the superadmin role"
@@ -74,6 +76,13 @@ staff:
 
 staff-open:
 	$(OPEN) $(LIVE_API)/staff/
+
+.PHONY: ops ops-open
+ops:
+	cd ops && npm run dev -- --port 5174
+
+ops-open:
+	$(OPEN) https://abhijatri-ops-44afee.vercel.app
 
 # Local page, production data: for signing in as the real superadmin or moderator. Change LIVE_API if the API host changes.
 
