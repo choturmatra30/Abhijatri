@@ -49,6 +49,7 @@ const NotificationsPage = page(() => import('./pages/NotificationsPage'), 'Notif
 const PlannerPage = page(() => import('./pages/PlannerPage'), 'PlannerPage');
 const OfflinePacksPage = page(() => import('./pages/OfflinePacksPage'), 'OfflinePacksPage');
 const SavedTripsPage = page(() => import('./pages/SavedTripsPage'), 'SavedTripsPage');
+const TripBriefPage = page(() => import('./pages/SavedTripsPage'), 'TripBriefPage');
 // The server check page is a development aid for staff only (owner, 30 Nov 2026): it is not part of a
 // production build (`/health` there falls through to the front page), and in development it opens only
 // for a signed-in moderator or superadmin (StaffOnly).
@@ -100,6 +101,7 @@ export const App: React.FC = () => {
                 <Route path="planner" element={<PlannerPage />} />
                 <Route path="offline-packs" element={<OfflinePacksPage />} />
                 <Route path="trips" element={<SavedTripsPage />} />
+                <Route path="trips/:briefId" element={<TripBriefPage />} />
                 <Route path="reviews" element={<ReviewsRedirect />} />
                 <Route path="reviews/write" element={<WriteReviewPage />} />
                 <Route path="reviews/receipt" element={<ReviewReceiptPage />} />

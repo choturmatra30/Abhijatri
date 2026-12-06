@@ -90,7 +90,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
       to: '/trips',
       labelBn: 'সংরক্ষিত ভ্রমণ',
       labelEn: 'Saved Trips',
-      soon: true,
     },
     {
       to: '/tours',

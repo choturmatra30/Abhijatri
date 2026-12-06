@@ -172,3 +172,49 @@ export interface Estimate {
   warnings: PlannerNotice[];
   disclaimer: BilingualText;
 }
+
+/** Saved Trip Briefs (E09, API.md 5.24.3). */
+export interface BriefContact {
+  name: string;
+  phone?: string | null;
+  note?: string | null;
+}
+
+export interface TripBriefSummary {
+  id: string;
+  title: string;
+  destination: { id: string; name: BilingualText };
+  start_date: string;
+  days: number;
+  party: number;
+  tier: PlannerTier;
+  display_total_expected: number;
+  display_per_person_expected: number;
+  confidence_label: Estimate['confidence']['label'];
+  rules_version: string;
+  catalogue_version: string;
+  /** True when today's prices differ from the snapshot's; null when the destination has no prices now. */
+  catalogue_changed: boolean | null;
+  is_demo: boolean;
+  version: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TripBrief extends TripBriefSummary {
+  notes: string | null;
+  contacts: BriefContact[];
+  estimate: Estimate;
+}
+
+export interface TripBriefList {
+  items: TripBriefSummary[];
+  next_cursor: string | null;
+}
+
+export interface RecalculateResult {
+  brief: TripBrief;
+  previous_display_total: MoneyRange;
+  previous_catalogue_version: string;
+  changed: boolean;
+}

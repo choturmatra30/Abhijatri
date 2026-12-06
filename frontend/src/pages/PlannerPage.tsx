@@ -8,10 +8,12 @@ import { ApiError } from '../api/client';
 import { createEstimate, getPlannerOptions, listPlannerDestinations } from '../api/planner';
 import { EmptyState, ErrorState, LoadingState, SlowNetworkHint, describeError } from '../components/common/StatusViews';
 import { EstimateResult } from '../components/planner/EstimateResult';
+import { SaveBriefPanel } from '../components/planner/SaveBriefPanel';
 import { currentDisplayDate, formatCalendarDate, formatNumber, localDigits, pick, pickLang } from '../utils/format';
 import {
   CHOICE_GROUPS,
   PLANNER_LIMITS,
+  TIER_NAMES,
   addDays,
   buildEstimateRequest,
   emptyPlannerForm,
@@ -23,7 +25,7 @@ import {
   type PlannerField,
   type PlannerForm,
 } from '../utils/planner';
-import type { BilingualText, Estimate, PlannerChoiceGroup, PlannerOptionItem, PlannerOptions, PlannerTier } from '../types/planner';
+import type { BilingualText, Estimate, EstimateRequest, PlannerChoiceGroup, PlannerOptionItem, PlannerOptions, PlannerTier } from '../types/planner';
 import { Button } from '@/components/ui/button';
 
 const inputClass =
@@ -32,9 +34,9 @@ const labelClass = 'text-xs font-bold text-on-surface-variant dark:text-on-dark-
 const muted = 'text-on-surface-variant dark:text-on-dark-muted';
 
 const TIER_TEXT: Record<PlannerTier, { name: [string, string]; hint: [string, string] }> = {
-  economy: { name: ['সাশ্রয়ী', 'Economy'], hint: ['কম খরচে, সাধারণ ব্যবস্থা', 'Lower cost, basic options'] },
-  standard: { name: ['মাঝারি', 'Standard'], hint: ['আরামদায়ক, মাঝারি খরচ', 'Comfortable, mid-range'] },
-  premium: { name: ['প্রিমিয়াম', 'Premium'], hint: ['বেশি আরাম, বেশি খরচ', 'More comfort, higher cost'] },
+  economy: { name: TIER_NAMES.economy, hint: ['কম খরচে, সাধারণ ব্যবস্থা', 'Lower cost, basic options'] },
+  standard: { name: TIER_NAMES.standard, hint: ['আরামদায়ক, মাঝারি খরচ', 'Comfortable, mid-range'] },
+  premium: { name: TIER_NAMES.premium, hint: ['বেশি আরাম, বেশি খরচ', 'More comfort, higher cost'] },
 };
 
 /** The order fields are focused in when a calculation is refused. */
@@ -148,6 +150,7 @@ export const PlannerPage: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [estimateFor, setEstimateFor] = useState<string | null>(null);
+  const [estimateRequest, setEstimateRequest] = useState<EstimateRequest | null>(null);
   const [focusRequest, setFocusRequest] = useState(0);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -227,6 +230,7 @@ export const PlannerPage: React.FC = () => {
       if (controller.signal.aborted) return;
       setEstimate(result);
       setEstimateFor(key);
+      setEstimateRequest(request);
       requestAnimationFrame(() => resultHeading.current?.focus());
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -630,6 +634,7 @@ export const PlannerPage: React.FC = () => {
             </p>
           )}
           <EstimateResult ref={resultHeading} estimate={estimate} outdated={outdated} />
+          {estimateRequest && <SaveBriefPanel estimate={estimate} request={estimateRequest} outdated={outdated} />}
         </>
       )}
     </div>

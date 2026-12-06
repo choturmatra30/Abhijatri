@@ -57,7 +57,8 @@ App shell (AppLayout: sidebar, top bar, session card)
 ├── /reviews[?destination=:id]    Redirects to /reviews/write
 ├── /planner[?destination=:id]    Cost planner: trip input and itemised estimate (E08)
 ├── /offline-packs                Offline packs: saved packs, states, update, delete, storage status (R13)
-├── /trips                        Prototype (E09)
+├── /trips                        Saved trip briefs: server list, device copies offline (E09)
+├── /trips/:briefId               Trip brief: estimate, notes, contacts; edit, recalculate, copy, delete (E09)
 └── /health                       System status (diagnostic; development builds only since 30 Nov 2026)
 
 Staff build (separate, admin.<owned-domain>; not in this app; Gate A item)
@@ -129,7 +130,7 @@ Each component owns its bilingual behaviour; pages compose them. Status: **Built
 | Pages | Landing, GuestEntry, SignIn, Overview, Destinations, DestinationDetail, Reviews | Route screens | Compose the above | Built |
 | Pages | HealthCheck | Diagnostics | Mostly English (U6) | Partial |
 | Pages | Planner | Trip input and itemised estimate with sources, dates, confidence (E08) | Paired text; API text in the page language with Bangla digits | Built (E08) |
-| Pages | SavedTrips | Not available yet (honest placeholder until E09) | Paired text | Placeholder |
+| Pages | SavedTrips | Built 6 Dec 2026 (E09): list and brief pages, kept on the device | Paired text | Built |
 | Pages | OfflinePacks | Saved packs with state, size, snapshot and expiry dates; Open, Update, Delete (with confirmation); storage status | Paired text; Bangla digits in sizes and dates | Built (R13) |
 | Offline | `PackDownloadButton`, `PackBanner`, `PackNotices` (`components/offline/`) | Save for offline with size; offline-copy and Out of date banners; removed-pack notice | Paired text; failure reasons in `packText.ts`; Bangla digits | Built (R13) |
 | Planned | `AccountForms` (register, verify email, reset) | R05 | Paired validation; paste allowed in password fields (PF 20) | Planned |

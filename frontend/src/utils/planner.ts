@@ -214,3 +214,10 @@ export function noticeLine(notice: PlannerNotice, lines: EstimateLine[]): Estima
 export function formatTaka(value: number, format: (n: number) => string): string {
   return `৳${format(value)}`;
 }
+
+/** Comfort tier names in both languages (the API sends `tier_label` only inside an estimate). */
+export const TIER_NAMES: Record<PlannerTier, [string, string]> = {
+  economy: ['সাশ্রয়ী', 'Economy'],
+  standard: ['মাঝারি', 'Standard'],
+  premium: ['প্রিমিয়াম', 'Premium'],
+};
