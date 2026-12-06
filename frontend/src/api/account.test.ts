@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { notificationsQuery, saveNotificationPreferences, updateNotification } from './account';
+import { notificationsQuery, saveNotificationPreferences, submitVerification, updateNotification } from './account';
 import { forgetCsrfToken } from './auth';
 
 type Call = [string, RequestInit];
@@ -38,5 +38,14 @@ describe('notification calls (API.md 5.21)', () => {
     expect(patch[1].method).toBe('PATCH');
     expect(JSON.parse(String(patch[1].body))).toEqual({ archived: true });
     expect(notificationsQuery({ cursor: 'abc', archived: true, limit: 5 })).toBe('/api/v1/notifications?limit=5&cursor=abc&archived=true');
+  });
+});
+
+describe('verification submit (M1-03)', () => {
+  it('sends the Turnstile token with the declaration', async () => {
+    await submitVerification('case-1', true, 'tok-123');
+    const post = calls().find(([url]) => url.includes('/verifications/case-1/submit'))!;
+    expect(post[1].method).toBe('POST');
+    expect(JSON.parse(String(post[1].body))).toEqual({ declaration: true, turnstile_token: 'tok-123' });
   });
 });

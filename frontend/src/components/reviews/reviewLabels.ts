@@ -54,6 +54,13 @@ export const REVIEW_LANGUAGES: [ReviewLanguage, Pair][] = [
   ['MIXED', ['বাংলা-ইংরেজি মিশ্র', 'Mixed Bangla and English']],
 ];
 
+/**
+ * The `lang` for a review's title and body from its declared language (M1-28): `MIXED` (or unknown)
+ * inherits the page language.
+ */
+export const reviewTextLang = (language: string | null | undefined): 'bn' | 'en' | undefined =>
+  language === 'BN' ? 'bn' : language === 'EN' ? 'en' : undefined;
+
 export const STATUS_LABEL: Record<ReviewStatus, Pair> = {
   PENDING: ['মডারেশনের অপেক্ষায়', 'Waiting for moderation'],
   UNDER_REVIEW: ['মডারেশন চলছে', 'Being moderated'],
@@ -77,3 +84,34 @@ export const FIELD_ERROR_LABEL: Record<string, Pair> = {
   INVALID_VALUE: ['মানটি গ্রহণযোগ্য নয়।', 'This value is not accepted.'],
   UNKNOWN_FIELD: ['অপ্রত্যাশিত তথ্য পাঠানো হয়েছে।', 'An unexpected field was sent.'],
 };
+
+/** States of a review's photo or video (backend `ck_review_media_state`), never shown as raw codes (M1-23). */
+const MEDIA_STATE_LABEL: Record<string, Pair> = {
+  awaiting_upload: ['আপলোডের অপেক্ষায়', 'Waiting for upload'],
+  pending: ['মডারেটরের অপেক্ষায়', 'Waiting for a moderator'],
+  approved: ['অনুমোদিত', 'Approved'],
+  rejected: ['প্রত্যাখ্যাত', 'Rejected'],
+  removed: ['সরানো হয়েছে', 'Removed'],
+};
+export const mediaStateLabel = (state: string): Pair => MEDIA_STATE_LABEL[state] ?? ['অবস্থা জানা নেই', 'State not known'];
+
+/** States of one revision of a review (backend `RevisionStatus`) (M1-23). */
+const REVISION_STATUS_LABEL: Record<string, Pair> = {
+  PENDING: ['মডারেশনের অপেক্ষায়', 'Waiting for moderation'],
+  PUBLISHED: ['প্রকাশিত', 'Published'],
+  REJECTED: ['প্রত্যাখ্যাত', 'Rejected'],
+  TOMBSTONED: ['মুছে ফেলা হয়েছে', 'Deleted'],
+  SUPERSEDED: ['পরের সংস্করণে বদলানো', 'Replaced by a later version'],
+};
+export const revisionStatusLabel = (status: string): Pair => REVISION_STATUS_LABEL[status] ?? ['অবস্থা জানা নেই', 'State not known'];
+
+/**
+ * The choices for a review select as the server's `/review-parameters` lists them (labels in both
+ * languages), or the local list while those are not loaded, e.g. offline with nothing stored (M1-29).
+ */
+export function serverOptions<T extends string>(
+  server: { value: T; label: { bn: string; en: string } }[] | undefined,
+  local: [T, Pair][],
+): [T, Pair][] {
+  return server && server.length > 0 ? server.map((option) => [option.value, [option.label.bn, option.label.en]]) : local;
+}

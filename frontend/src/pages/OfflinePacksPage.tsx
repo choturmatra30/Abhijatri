@@ -11,9 +11,9 @@ import type { DestinationSummary } from '../types';
 import { isPackExpired } from '../offline/packAdapter';
 import { readStorageStatus, type StorageStatus } from '../offline/storageStatus';
 import type { StoredPack } from '../offline/db';
-import { LoadingState } from '../components/common/StatusViews';
+import { ErrorState, LoadingState } from '../components/common/StatusViews';
 import { FAILURE_TEXT, formatSize } from '../components/offline/packText';
-import { formatNumber, formatTimestamp, pick } from '../utils/format';
+import { formatNumber, formatTimestamp, pick, pickLang } from '../utils/format';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Dialog,
@@ -82,7 +82,7 @@ const PackRow: React.FC<{ stored: StoredPack }> = ({ stored }) => {
     <li className="tonal-card p-5 flex flex-col gap-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <Link to={`/destinations/${stored.destination_id}`} className="text-lg font-bold font-title text-foreground hover:text-primary [overflow-wrap:anywhere]">
+          <Link to={`/destinations/${stored.destination_id}`} lang={pickLang(language, pack.destination.name_bn, pack.destination.name_en)} className="text-lg font-bold font-title text-foreground hover:text-primary [overflow-wrap:anywhere]">
             {name}
           </Link>
           <p className="text-xs text-muted-foreground">
@@ -166,10 +166,10 @@ const SaveRow: React.FC<{ destination: DestinationSummary }> = ({ destination })
     <li className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <Link to={`/destinations/${destination.id}`} className="text-sm font-bold font-title text-foreground hover:text-primary [overflow-wrap:anywhere]">
+          <Link to={`/destinations/${destination.id}`} lang={pickLang(language, destination.name_bn, destination.name_en)} className="text-sm font-bold font-title text-foreground hover:text-primary [overflow-wrap:anywhere]">
             {pick(language, destination.name_bn, destination.name_en)}
           </Link>
-          <p className="text-xs text-muted-foreground">{pick(language, destination.region_bn, destination.region_en)}</p>
+          <p lang={pickLang(language, destination.region_bn, destination.region_en)} className="text-xs text-muted-foreground">{pick(language, destination.region_bn, destination.region_en)}</p>
         </div>
         {busy ? (
           <div role="status" aria-live="polite" className="flex items-center gap-2">
@@ -201,15 +201,61 @@ const SaveRow: React.FC<{ destination: DestinationSummary }> = ({ destination })
  */
 const SaveDestinations: React.FC<{ saved: Set<string> }> = ({ saved }) => {
   const { t } = useLanguage();
-  const { data } = useDestinationCatalog();
+  const { data, error, loading, reload } = useDestinationCatalog();
   const unsaved = (data && !data.saved ? data.items : []).filter((d) => !saved.has(d.id));
-  if (unsaved.length === 0) return null;
+  // M1-16: the empty state above points "below", so while the list loads, or if it fails, this section
+  // says so (with Try again) instead of showing nothing.
+  const listMissing = !data || data.saved;
+  if (!listMissing && unsaved.length === 0 && saved.size > 0) return null; // everything is saved already
+  const heading = (
+    <h2 id="save-heading" className="inline-flex items-center gap-2 text-sm font-bold font-title text-foreground">
+      <DownloadCloud size={16} className="text-primary" aria-hidden="true" />
+      {t('গন্তব্য সংরক্ষণ করুন', 'Save a destination')}
+    </h2>
+  );
+  if (listMissing && loading) {
+    return (
+      <section aria-labelledby="save-heading" className="flex flex-col gap-3">
+        {heading}
+        <LoadingState label={t('গন্তব্যের তালিকা লোড হচ্ছে…', 'Loading destinations…')} />
+      </section>
+    );
+  }
+  if (listMissing && error !== null) {
+    return (
+      <section aria-labelledby="save-heading" className="flex flex-col gap-3">
+        {heading}
+        <ErrorState error={error} onRetry={reload} />
+      </section>
+    );
+  }
+  if (listMissing) {
+    // The server did not answer, so the catalogue fell back to what this device has saved: nothing new
+    // to save from that, so say the list could not load and offer Try again.
+    return (
+      <section aria-labelledby="save-heading" role="alert" className="tonal-card p-5 flex flex-col items-start gap-3">
+        {heading}
+        <p className="text-sm text-foreground">
+          {t('সার্ভারে পৌঁছানো যায়নি, তাই গন্তব্যের তালিকা আনা যায়নি।', 'The server could not be reached, so the destination list did not load.')}
+        </p>
+        <Button type="button" size="sm" onClick={reload}>
+          <RefreshCw aria-hidden="true" />
+          {t('আবার চেষ্টা করুন', 'Try again')}
+        </Button>
+      </section>
+    );
+  }
+  if (unsaved.length === 0) {
+    return (
+      <section aria-labelledby="save-heading" className="tonal-card p-5 flex flex-col gap-3">
+        {heading}
+        <p className="text-sm text-muted-foreground">{t('এখন সংরক্ষণের মতো কোনো গন্তব্য নেই।', 'There are no destinations to save right now.')}</p>
+      </section>
+    );
+  }
   return (
     <section aria-labelledby="save-heading" className="tonal-card p-5 flex flex-col gap-3">
-      <h2 id="save-heading" className="inline-flex items-center gap-2 text-sm font-bold font-title text-foreground">
-        <DownloadCloud size={16} className="text-primary" aria-hidden="true" />
-        {t('গন্তব্য সংরক্ষণ করুন', 'Save a destination')}
-      </h2>
+      {heading}
       <ul className="flex flex-col divide-y divide-border">
         {[...unsaved]
           .sort((a, b) => a.name_en.localeCompare(b.name_en))

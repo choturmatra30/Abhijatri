@@ -23,6 +23,7 @@ import { useEnterApp } from '../common/HandoffCurtain';
 import { NetworkBanner, SessionExpiredBanner } from '../common/StatusBanners';
 import { PackNotices } from '../offline/PackNotices';
 import { PreferenceToggles } from './PreferenceToggles';
+import { useMedia } from '../../hooks/useMedia';
 import Velaris from '@/components/ui/velaris';
 import { allDestinationImages } from '../../data/destinationImages';
 import { buttonVariants } from '@/components/ui/button';
@@ -92,17 +93,6 @@ const CapabilityList: React.FC<{ items: Capability[] }> = ({ items }) => {
     </ul>
   );
 };
-
-function useMedia(query: string): boolean {
-  const [match, setMatch] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const list = window.matchMedia(query);
-    const changed = () => setMatch(list.matches);
-    list.addEventListener('change', changed);
-    return () => list.removeEventListener('change', changed);
-  }, [query]);
-  return match;
-}
 
 /**
  * The photos change by themselves (owner decision, 22 Nov 2026: no controls in the hero). They stay
@@ -287,12 +277,19 @@ export const EntryLayout: React.FC = () => {
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black/45 to-transparent" />
 
             <div className="flex-1 min-h-0 flex flex-col gap-6 px-7 pt-7 pb-24 sm:px-10 sm:pt-10 lg:p-[clamp(1.75rem,5.5vh,3.5rem)] lg:gap-[clamp(1rem,3vh,2rem)]">
-              {/* Brand only, not a link (owner, 30 Nov 2026: no logo leads anywhere). */}
-              <div className="self-start inline-flex items-center gap-3 min-h-11">
-                <span className="w-10 h-10 rounded-full border-2 border-white/90 flex items-center justify-center">
-                  <Compass size={20} aria-hidden="true" />
-                </span>
-                <span className="font-title text-xl font-bold">অভিযাত্রী</span>
+              <div className="flex items-center justify-between gap-3">
+                {/* Brand only, not a link (owner, 30 Nov 2026: no logo leads anywhere). */}
+                <div className="inline-flex items-center gap-3 min-h-11">
+                  <span className="w-10 h-10 rounded-full border-2 border-white/90 flex items-center justify-center">
+                    <Compass size={20} aria-hidden="true" />
+                  </span>
+                  <span className="font-title text-xl font-bold">অভিযাত্রী</span>
+                </div>
+                {/* M1-13: on a phone the hero is the first screen and the choice side (with its switches) is
+                    slid away, so the language and theme switches show here too (UI-Architecture L1). */}
+                <div className="lg:hidden">
+                  <PreferenceToggles />
+                </div>
               </div>
 
               <div className="mt-auto flex flex-col gap-4 lg:gap-[clamp(0.75rem,2.2vh,1.25rem)] max-w-xl">

@@ -5,12 +5,14 @@ import { ApiError } from '../api/client';
 import { confirmPasswordReset } from '../api/auth';
 import { Field, Notice, PasswordInput, accountErrorMessage, linkClass, primaryButtonClass, problemMessage } from '../components/auth/AccountUi';
 import { useLanguage } from '../context/LanguageContext';
+import { useSession } from '../context/SessionContext';
 import { passwordProblem } from '../utils/authValidation';
 import { SlowNetworkHint } from '../components/common/StatusViews';
 
 /** The page behind the emailed reset link (`/reset-password?token_hash=...&type=recovery`). */
 export const ResetPasswordPage: React.FC = () => {
   const { t } = useLanguage();
+  const { refresh } = useSession();
   const [params] = useSearchParams();
   const tokenHash = params.get('token_hash');
   const [password, setPassword] = useState('');
@@ -34,6 +36,9 @@ export const ResetPasswordPage: React.FC = () => {
     setBusy(true);
     try {
       await confirmPasswordReset(tokenHash, password);
+      // M1-11: the reset signed every device out on the server; read the session again so this page
+      // also drops to the guest view and "Sign in" shows the form, not "You are signed in as…".
+      await refresh();
       setDone(true);
     } catch (error) {
       const same = error instanceof ApiError && error.fieldErrors.some((f) => f.field === 'password' && f.code === 'SAME_PASSWORD');

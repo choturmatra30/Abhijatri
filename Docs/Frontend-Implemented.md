@@ -698,6 +698,73 @@ Files: `frontend/src/components/common/RouteErrorBoundary.tsx` (new), `frontend/
 
 Evidence (2 Dec 2026): `npm test` — 28 test files, 271 tests pass (including 9 new unit tests in `RouteErrorBoundary.test.ts` for chunk-error detection, offline/online/unexpected classification, and `BoundaryCore.getDerivedStateFromError`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (53 precached entries, 977.39 KiB). **Not checked:** browser simulation of a failed chunk import.
 
+## 5z.20 Verification page bilingual labels and accessibility (R05) (3 December 2026)
+
+Replaced remaining hardcoded English strings, locale-unaware dates, and placeholder-only inputs in `pages/VerificationPage.tsx` (R05 / F03):
+- Added bilingual label mappings and `labelOf` helper in `utils/verificationLabels.ts` for document types (`DOC_TYPE_LABEL`), genders (`GENDER_LABEL`), occupations (`OCCUPATION_LABEL`), and evidence upload kinds (`EVIDENCE_LABEL`).
+- Paired every input and `<select>` across the personal, phone, document, student, and emergency-contact steps with an explicit `<label htmlFor=...>` (`LabeledField`), added `min-h-11` (44 px touch targets) to fields, step pills, file pickers and review edit buttons, added `focus-within:ring-2` and screen-reader upload status to `FilePicker`, added `aria-current="step"` on the active step button, `role="alert"` on camera errors, and `aria-label` on review Edit buttons.
+- Translated `CameraCapture` prompts/errors, step buttons, student/document/emergency placeholders and success notices, institution names (`pick(language, name_bn, name_en)`), review summary enum values, and timestamps/dates (`formatDateTime`, `formatCalendarDate`) for both Bangla and English.
+
+Files: `frontend/src/utils/verificationLabels.ts` (new), `frontend/src/utils/verificationLabels.test.ts` (new), `frontend/src/pages/VerificationPage.tsx`.
+
+Evidence (3 Dec 2026): `npm test` — 29 test files, 273 tests pass (including 2 new tests in `verificationLabels.test.ts`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (53 precached entries, 983.04 KiB). **Not checked:** live browser click-through of the 7-step verification form.
+
+## 5z.21 Self-hosted fonts and Content Security Policy (F03 / R12 / PF 16.3) (5 December 2026)
+
+Removed Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`) and all inline `<script>` / `<style>` blocks from `index.html`, and shipped a strict Content Security Policy in `frontend/vercel.json`:
+- **Self-hosted OFL-1.1 WOFF2 fonts (`public/fonts/`):** `hind-siliguri-bengali-400.woff2` (71,076 bytes / 69.4 KiB), `hind-siliguri-bengali-700.woff2` (72,956 bytes / 71.2 KiB), `inter-latin-variable.woff2` (48,256 bytes / 47.1 KiB), plus `OFL.txt`, declared with `font-display: swap` in `src/global.css`. Hind Siliguri's full Bengali OpenType shaping tables sit above the nominal 40 KiB target, so fonts load non-blocking with `swap` and are excluded from the Workbox precache (`vite.config.ts`) to keep the app-shell precache under 1 MiB (`983.61 KiB`).
+- **Externalized boot assets:** moved the pre-paint theme/language script and `#boot-curtain` styles from `index.html` into `public/boot.js` and `public/boot.css` (precached with the app shell) so `script-src` and `style-src-elem` need no `'unsafe-inline'`.
+- **Service worker (`src/sw.ts`):** replaced the Google Fonts routes with a same-origin `CacheFirst` route on `/fonts/` (1-year TTL), added `/^\/fonts\//` to the navigation denylist, and purges legacy `abj-fonts-css-*` caches on activation.
+- **CSP & font cache headers (`vercel.json`):** added immutable caching for `/fonts/(.*)` and a `Content-Security-Policy` on `/(.*)` (`default-src 'none'`, `script-src 'self' https://challenges.cloudflare.com`, `style-src 'self' 'unsafe-inline'`, `style-src-elem 'self'`, `style-src-attr 'unsafe-inline'`, `font-src 'self'`, `img-src 'self' data: blob: https://tile.openstreetmap.org https://*.supabase.co`, `media-src 'self' blob: https://*.supabase.co`, `connect-src 'self' https://abhijatri-backend.up.railway.app https://challenges.cloudflare.com https://tile.openstreetmap.org https://*.supabase.co`, `frame-src https://challenges.cloudflare.com`, `worker-src 'self'`, `manifest-src 'self'`, `frame-ancestors 'none'`, `base-uri 'none'`, `object-src 'none'`, `form-action 'self'`).
+
+Files: `frontend/public/fonts/*` (new), `frontend/public/boot.js` (new), `frontend/public/boot.css` (new), `frontend/index.html`, `frontend/src/global.css`, `frontend/vite.config.ts`, `frontend/src/sw.ts`, `frontend/vercel.json`, `frontend/src/security/cspAndFonts.test.ts` (new).
+
+Evidence (5 Dec 2026): `npm test` — 30 test files, 277 tests pass (including 4 new tests in `cspAndFonts.test.ts` verifying WOFF2 headers, zero Google Fonts / inline blocks in `index.html`, `/fonts/` caching in `sw.ts`, and CSP directives in `vercel.json`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (55 precached entries, 983.61 KiB).
+
+## 5z.22 Pack freshness on server recovery (F3 closed) (5 December 2026)
+
+Closed `Handoff-Backend.md` F3 so offline packs also re-check freshness when the API server recovers after an outage while the browser stayed online (`navigator.onLine === true`):
+- Added `offline/serverReachability.ts` (`getServerReachability`, `reportServerUnreachable`, `reportServerReachable`, `onServerRecovered`) to track whether live API calls are failing or succeeding.
+- Wired `api/client.ts` (`apiRequest`), `api/health.ts` (`checkBackendHealth` for the default API only), and `offline/packManager.ts` (`checkFreshness`) so network errors, timeouts, `502`/`503`/`504` responses, and `X-Abhijatri-Saved-Copy` service-worker cache fallbacks mark the server `unreachable`, while a live `200` (or `ok` health probe) marks it `reachable` and emits recovery once on the `unreachable -> reachable` transition.
+- Updated `useReconnectPackCheck()` in `hooks/useOfflinePacks.ts` to trigger the debounced `checkFreshness()` not only on mount and `offline -> online`, but also on `onServerRecovered` (when not already checking) and when returning to an idle tab (`visibilitychange` to `visible`) while the server was last recorded `unreachable`.
+
+Files: `frontend/src/offline/serverReachability.ts` (new), `frontend/src/offline/serverReachability.test.ts` (new), `frontend/src/api/client.ts`, `frontend/src/api/health.ts`, `frontend/src/offline/packManager.ts`, `frontend/src/hooks/useOfflinePacks.ts`.
+
+Evidence (5 Dec 2026): `npm test` — 31 test files, 281 tests pass (including 4 new tests in `serverReachability.test.ts` covering state transitions, recovery listener unsubscription, `NETWORK_ERROR`/`503` → `200` recovery, and ensuring `X-Abhijatri-Saved-Copy` responses never trigger recovery); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (55 precached entries, 984.33 KiB).
+
+## 5z.23 Photo and video upload on the review edit screen (R09) (5 December 2026)
+
+Added member photo and video upload to the edit screen (`pages/ReviewEditPage.tsx`) for editable (`PENDING` and `CHANGES_REQUESTED`) reviews:
+- Added `LIVE_MEDIA_STATES` and `countExistingMedia()` in `utils/reviewPhotos.ts` (ignoring `removed` and `rejected` items, matching backend `LIVE_STATES`), and `existingCounts` support in `components/reviews/ReviewPhotos.tsx` so newly chosen files cannot exceed the per-review limits (`5` photos, `1` video).
+- `ReviewEditPage` shows any already-attached media with their states and lets the signed-in member attach and upload new photos or a video sequentially through `uploadReviewMedia`, removing succeeded items from the pending picker (and revoking object URLs) while preserving any unsaved text/rating edits in `ReviewEditForm` (refreshing only `media` instead of resetting `detail`).
+
+Files: `frontend/src/utils/reviewPhotos.ts`, `frontend/src/utils/reviewPhotos.test.ts`, `frontend/src/components/reviews/ReviewPhotos.tsx`, `frontend/src/pages/ReviewEditPage.tsx`.
+
+Evidence (5 Dec 2026): `npm test` — 31 test files, 282 tests pass (including 1 new test in `reviewPhotos.test.ts` for `countExistingMedia`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (55 precached entries, 988.50 KiB). **Not checked:** live browser media upload from the edit screen.
+
+## 5z.24 Bilingual Privacy, Terms, and Notice-and-Takedown pages (F03 / Security 3.4 & 10.2) (5 December 2026)
+
+Added versioned (`LEGAL_VERSION = '2026-12-05'`), equal-prominence Bangla and English legal pages inside `AppLayout`, matching `Docs/Security.md` 3.4 and 10.2 and `Docs/UI-Architecture.md` 2.1:
+- Shared frame `components/common/LegalDocument.tsx` with top navigation between `/privacy`, `/terms`, and `/takedown`, version/effective-date line formatted in the active language, and structured bilingual sections.
+- Expanded `pages/PrivacyPage.tsx` (what is collected, cookies/Turnstile/IndexedDB/Redis, retention windows, user controls).
+- Added `pages/TermsPage.tsx` (`/terms`: advisory/guide disclaimers, moderation and separated ratings, offline pack inclusion, 18+ Verified Member/Tour rules, media ownership & licence attribution) and `pages/TakedownPage.tsx` (`/takedown`: reporting, withdrawal links to `/reviews/receipt`, `/account/reviews`, `/account/appeals`, human moderation & 30-day appeals, and the embedded `RemovalRequestForm` for lost guest receipts).
+- Updated `App.tsx` (lazy routes `/terms`, `/takedown`) and `components/layout/Sidebar.tsx` (compact bilingual `<nav>` linking Privacy, Terms, and Takedown above the copyright line).
+
+Files: `frontend/src/components/common/LegalDocument.tsx` (new), `frontend/src/components/common/LegalDocument.test.ts` (new), `frontend/src/pages/PrivacyPage.tsx`, `frontend/src/pages/TermsPage.tsx` (new), `frontend/src/pages/TakedownPage.tsx` (new), `frontend/src/App.tsx`, `frontend/src/components/layout/Sidebar.tsx`.
+
+Evidence (5 Dec 2026): `npm test` — 32 test files, 284 tests pass (including 2 new tests in `LegalDocument.test.ts`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (59 precached entries, 1011.94 KiB).
+
+## 5z.25 Reviews page eyebrow typography in Bangla (F03 / U16) (5 December 2026)
+
+Fixed the remaining bilingual Bangla heading/eyebrow using `uppercase tracking-wider` (`Docs/UI-Architecture.md` section 5 / U16):
+- Scoped `uppercase tracking-wider` on `ReviewsPage` (`PageHeader`) to `language === 'en'` so Bangla eyebrows never receive uppercase or wide letter-spacing.
+- Added a defensive `:lang(bn).uppercase { text-transform: none !important; }` rule beside the existing `:lang(bn)[class*='tracking-']` rule in `frontend/src/global.css`. Dev-only English diagnostic headings in `HealthCheckPage.tsx` retain `font-en`.
+- Added regression checks in `frontend/src/utils/banglaTypography.test.ts`.
+
+Files: `frontend/src/pages/ReviewsPage.tsx`, `frontend/src/global.css`, `frontend/src/utils/banglaTypography.test.ts` (new).
+
+Evidence (5 Dec 2026): `npm test` — 33 test files, 286 tests pass (including 2 new tests in `banglaTypography.test.ts`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (59 precached entries, 1012.02 KiB).
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |
@@ -761,7 +828,7 @@ Guide: `Docs/Review-Edit-Appeal-UIUX.md`. Test cases: `Docs/Review-Frontend-Manu
 **Still open**
 - A person has not yet run the 92 manual cases on real devices, with a screen reader, or on Safari and Firefox.
 - The online run was done as the signed-in superadmin (14 checks pass); the supplied member password was refused, and publishing, the guest appeal and a member request-changes round trip were not run online (they pass locally).
-- Photo and video upload from the edit screen is not built (upload remains on the create form).
+- ~~Photo and video upload from the edit screen is not built (upload remains on the create form).~~ **Built on `abd` (5 Dec 2026, section 5z.23).**
 - Public list filters are client-side; a server-side filter needs an API change.
 - In development over HTTP/1.1, six open tabs can stall requests because each holds a notification stream (not an issue behind the HTTP/2 production proxy).
 

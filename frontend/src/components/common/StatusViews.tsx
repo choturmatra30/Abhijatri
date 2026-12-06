@@ -115,8 +115,8 @@ export const ErrorState: React.FC<{
       </p>
       {kind === 'offline' && offlineAction}
       {error instanceof ApiError && error.requestId && (
-        <p className="text-[11px] font-en text-on-surface-variant dark:text-on-dark-muted">
-          {t('রেফারেন্স', 'Reference')}: {error.requestId}
+        <p className="text-[11px] text-on-surface-variant dark:text-on-dark-muted">
+          {t('রেফারেন্স', 'Reference')}: <span className="font-en">{error.requestId}</span>
         </p>
       )}
       {kind === 'signin' && (

@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { ImageOff, Images, PlayCircle } from 'lucide-react';
 import { useImagePolicy } from '../../hooks/useNetworkState';
+import { formatNumber, localDigits } from '../../utils/format';
 import { useLanguage } from '../../context/LanguageContext';
 import type { PublicMedia } from '../../types';
 
-function duration(ms: number | null): string | null {
+function duration(ms: number | null, language: 'bn' | 'en'): string | null {
   if (ms === null) return null;
   const seconds = Math.round(ms / 1000);
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  return localDigits(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`, language);
 }
 
 /**
@@ -18,7 +19,7 @@ function duration(ms: number | null): string | null {
  * reader asks for it (PF 19.3, no eager user media).
  */
 export const ReviewMediaGallery: React.FC<{ media?: PublicMedia[] }> = ({ media }) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const policy = useImagePolicy();
   const [requested, setRequested] = useState(false);
   if (!media || media.length === 0) return null;
@@ -29,7 +30,7 @@ export const ReviewMediaGallery: React.FC<{ media?: PublicMedia[] }> = ({ media 
     return (
       <p className="inline-flex items-center gap-1.5 text-xs text-on-surface-variant dark:text-on-dark-muted">
         <ImageOff size={14} aria-hidden="true" />
-        {t(`${media.length}টি ছবি বা ভিডিও ইন্টারনেট সংযোগ ফিরলে দেখা যাবে`, `${media.length} photo or video item(s) will show when you are back online`)}
+        {t(`${formatNumber(media.length, 'bn')}টি ছবি বা ভিডিও ইন্টারনেট সংযোগ ফিরলে দেখা যাবে`, `${media.length} photo or video item(s) will show when you are back online`)}
       </p>
     );
   }
@@ -41,7 +42,7 @@ export const ReviewMediaGallery: React.FC<{ media?: PublicMedia[] }> = ({ media 
         className="self-start inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full border border-border text-xs font-semibold text-on-surface dark:text-on-dark hover:bg-muted"
       >
         <Images size={14} aria-hidden="true" />
-        {t(`${media.length}টি ছবি বা ভিডিও দেখুন (ডেটা লাগবে)`, `Show ${media.length} photo or video item(s) (uses data)`)}
+        {t(`${formatNumber(media.length, 'bn')}টি ছবি বা ভিডিও দেখুন (ডেটা লাগবে)`, `Show ${media.length} photo or video item(s) (uses data)`)}
       </button>
     );
   }
@@ -83,7 +84,7 @@ export const ReviewMediaGallery: React.FC<{ media?: PublicMedia[] }> = ({ media 
           <figcaption className="inline-flex items-center gap-1 text-[11px] text-on-surface-variant dark:text-on-dark-muted">
             <PlayCircle size={12} aria-hidden="true" />
             {t('ভিডিও', 'Video')}
-            {duration(video.duration_ms) && ` · ${duration(video.duration_ms)}`}
+            {duration(video.duration_ms, language) && ` · ${duration(video.duration_ms, language)}`}
             {video.caption && ` · ${video.caption}`}
           </figcaption>
         </figure>

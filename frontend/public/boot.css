@@ -1,0 +1,26 @@
+#boot-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f7f6f2;
+  color: #111111;
+  font: 600 1.125rem/1.4 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', 'Nirmala UI', system-ui, sans-serif;
+  transition: opacity 0.35s ease;
+}
+html.dark #boot-curtain {
+  background: #0f0f0f;
+  color: #efefef;
+}
+#boot-curtain.boot-done {
+  opacity: 0;
+  pointer-events: none;
+}
+#boot-curtain [lang] { display: none; }
+html[lang='bn'] #boot-curtain [lang='bn'],
+html[lang='en'] #boot-curtain [lang='en'] { display: inline; }
+@media (prefers-reduced-motion: reduce) {
+  #boot-curtain { transition: none; }
+}

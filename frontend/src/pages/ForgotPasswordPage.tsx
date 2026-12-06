@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { MailCheck, Send } from 'lucide-react';
 import { requestPasswordReset } from '../api/auth';
 import { Field, Notice, accountErrorMessage, inputClass, linkClass, primaryButtonClass, problemMessage } from '../components/auth/AccountUi';
+import { carriedState } from '../utils/returnTo';
 import { TURNSTILE_SITE_KEY, TurnstileWidget } from '../components/reviews/TurnstileWidget';
 import { useLanguage } from '../context/LanguageContext';
 import { emailProblem, normalizeEmail } from '../utils/authValidation';
@@ -10,6 +11,8 @@ import { SlowNetworkHint } from '../components/common/StatusViews';
 
 /** Ask for a reset link. The answer is the same for every address, so it never says who has an account. */
 export const ForgotPasswordPage: React.FC = () => {
+  // M1-10: keep the post sign-in return path across the account pages.
+  const location = useLocation();
   const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | undefined>();
@@ -54,7 +57,7 @@ export const ForgotPasswordPage: React.FC = () => {
               'If an account exists for this address, we sent a reset link. It works for 1 hour.',
             )}
           </p>
-          <Link to="/login" className={linkClass}>
+          <Link to="/login" state={carriedState(location.state)} className={linkClass}>
             {t('সাইন ইন পাতায় ফিরুন', 'Back to sign in')}
           </Link>
         </div>
@@ -79,7 +82,7 @@ export const ForgotPasswordPage: React.FC = () => {
           {busy ? t('অপেক্ষা করুন…', 'Please wait…') : t('রিসেট লিংক পাঠান', 'Send reset link')}
         </button>
         <SlowNetworkHint active={busy} />
-        <Link to="/login" className={`${linkClass} text-xs`}>
+        <Link to="/login" state={carriedState(location.state)} className={`${linkClass} text-xs`}>
           {t('সাইন ইন পাতায় ফিরুন', 'Back to sign in')}
         </Link>
       </form>

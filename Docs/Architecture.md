@@ -158,7 +158,7 @@ Add the exact Vercel origin to the API's `CORS_ALLOWED_ORIGINS` (comma-separated
 **Known limits of the interim deployment**
 
 - Production Guest submission needs the Turnstile widget, which is not built yet (`Docs/Frontend-Implemented.md` section 8). Against an API with `TURNSTILE_ENABLED=true`, submission returns `CHALLENGE_FAILED`; reading works.
-- No Content Security Policy yet: fonts still load from Google Fonts and prototype pages still hotlink images. CSP lands with self-hosted fonts (PF 16.3).
+- Self-hosted fonts (`Hind Siliguri`, `Inter`) and the public `Content-Security-Policy` header are configured in `frontend/vercel.json` (Decisions 2026-12-05).
 - `vercel.app` is a public suffix, like `onrender.com` (PF 5.2). Member and staff cookies (R04) need the frontend and API on one owned domain, so this deployment is for Guest features and demonstrations only until the domain is in place.
 
 ## 6. Trust boundaries

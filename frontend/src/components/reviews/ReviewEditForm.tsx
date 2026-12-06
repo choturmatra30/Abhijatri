@@ -5,12 +5,12 @@ import { ApiError } from '../../api/client';
 import { getReviewParameters } from '../../api/reviewParameters';
 import { useApiResource } from '../../hooks/useApiResource';
 import type { ComfortTier, ReviewEditChanges, ReviewLanguage, TravellerType } from '../../types';
-import { currentDisplayMonth } from '../../utils/format';
+import { currentDisplayMonth, formatNumber } from '../../utils/format';
 import { codePoints, diffEdit, hasChanges, type EditableValues } from '../../utils/reviewAuthor';
 import { describeError, SlowNetworkHint } from '../common/StatusViews';
 import { CategoryRatings } from './CategoryRatings';
 import { overallFromCategories } from '../../api/reviews';
-import { COMFORT_TIERS, FIELD_ERROR_LABEL, REVIEW_LANGUAGES, TRAVELLER_TYPES } from './reviewLabels';
+import { COMFORT_TIERS, FIELD_ERROR_LABEL, REVIEW_LANGUAGES, TRAVELLER_TYPES, serverOptions } from './reviewLabels';
 
 const inputClass =
   'w-full px-3.5 min-h-[44px] rounded-xl bg-surface-sage/40 dark:bg-dark-surface-2 border border-surface-muted/50 dark:border-dark-surface-2 text-sm text-on-surface dark:text-on-dark aria-invalid:border-error-alert';
@@ -30,15 +30,23 @@ export const ReviewEditForm: React.FC<{
   original: EditableValues;
   onSave: (changes: ReviewEditChanges) => Promise<void>;
   onCancel: () => void;
-  /** Called after a version conflict so the page can reload the latest version. */
-  onReload?: () => void;
+  /**
+   * Called after a version conflict so the page can reload the latest version. It may return whether
+   * the reload worked; when it did, the conflict notice goes and the typed changes stay, ready to save
+   * against the new version (M1-19: a guest's form has no new original to start from).
+   */
+  onReload?: () => void | Promise<boolean>;
   /** Shown above the form, for example the moderator's reason. */
   intro?: React.ReactNode;
 }> = ({ mode, original, onSave, onCancel, onReload, intro }) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const guest = mode === 'guest';
   const maxMonth = currentDisplayMonth();
   const { data: parameters } = useApiResource(() => getReviewParameters(), []);
+  // The choices and their labels come from the server's review parameters when loaded (M1-29).
+  const travellerOptions = serverOptions(parameters?.traveller_types, TRAVELLER_TYPES);
+  const comfortOptions = serverOptions(parameters?.comfort_tiers, COMFORT_TIERS);
+  const languageOptions = serverOptions(parameters?.languages, REVIEW_LANGUAGES);
   const titleMin = parameters?.title.min_length ?? 3;
   const titleMax = parameters?.title.max_length ?? 160;
   const noteMin = parameters?.note.min_length ?? 1;
@@ -109,9 +117,9 @@ export const ReviewEditForm: React.FC<{
   const validate = (): Record<string, string> => {
     const errors: Record<string, string> = {};
     if ('title' in changes && (codePoints(changes.title ?? '') < titleMin || codePoints(changes.title ?? '') > titleMax))
-      errors.title = t(`শিরোনাম ${titleMin} থেকে ${titleMax} অক্ষরের হতে হবে।`, `Title must be ${titleMin} to ${titleMax} characters.`);
+      errors.title = t(`শিরোনাম ${formatNumber(titleMin, 'bn')} থেকে ${formatNumber(titleMax, 'bn')} অক্ষরের হতে হবে।`, `Title must be ${titleMin} to ${titleMax} characters.`);
     if ('body' in changes && (codePoints(changes.body ?? '') < noteMin || codePoints(changes.body ?? '') > noteMax))
-      errors.body = t(`নোট ${noteMin} থেকে ${noteMax} অক্ষরের হতে হবে।`, `The note must be ${noteMin} to ${noteMax} characters.`);
+      errors.body = t(`নোট ${formatNumber(noteMin, 'bn')} থেকে ${formatNumber(noteMax, 'bn')} অক্ষরের হতে হবে।`, `The note must be ${noteMin} to ${noteMax} characters.`);
     if ('visit_month' in changes && (!/^\d{4}-\d{2}$/.test(values.visitMonth) || values.visitMonth > maxMonth))
       errors.visit_month = t('ভ্রমণের মাস ভবিষ্যতের হতে পারবে না।', 'The visit month cannot be in the future.');
     if ('category_ratings' in changes && calculated === null)
@@ -160,6 +168,14 @@ export const ReviewEditForm: React.FC<{
     }
   };
 
+  const reload = async () => {
+    if (!onReload) return;
+    const ok = await onReload();
+    if (ok === false) return;
+    setConflict(false);
+    setFormError(null);
+  };
+
   const errorFor = (field: string) =>
     fieldErrors[field] ? (
       <p id={`edit-${field}-error`} className="text-xs text-error-alert dark:text-red-400">
@@ -192,8 +208,8 @@ export const ReviewEditForm: React.FC<{
       <div className="flex flex-col gap-1.5">
         <label htmlFor="edit-body" className={labelClass}>{t('আপনার নোট', 'Your note')}</label>
         <textarea id="edit-body" rows={6} value={values.body} maxLength={noteMax} onChange={(e) => set('body', e.target.value)} aria-invalid={Boolean(fieldErrors.body)} aria-describedby={`edit-body-count${fieldErrors.body ? ' edit-body-error' : ''}`} className={`${inputClass} py-3 font-body`} />
-        <p id="edit-body-count" className="text-[11px] text-on-surface-variant dark:text-on-dark-muted font-en">
-          {codePoints(values.body)} / {noteMax}
+        <p id="edit-body-count" className="text-[11px] text-on-surface-variant dark:text-on-dark-muted">
+          {formatNumber(codePoints(values.body), language)} / {formatNumber(noteMax, language)}
         </p>
         {errorFor('body')}
       </div>
@@ -201,25 +217,25 @@ export const ReviewEditForm: React.FC<{
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="edit-month" className={labelClass}>{t('ভ্রমণের মাস', 'Month of visit')}</label>
-          <input id="edit-month" type="month" value={values.visitMonth} max={maxMonth} onChange={(e) => set('visitMonth', e.target.value)} aria-invalid={Boolean(fieldErrors.visit_month)} aria-describedby={describedBy('visit_month')} className={`${inputClass} font-en`} />
+          <input id="edit-month" type="month" value={values.visitMonth} max={maxMonth} onChange={(e) => set('visitMonth', e.target.value)} aria-invalid={Boolean(fieldErrors.visit_month)} aria-describedby={describedBy('visit_month')} className={inputClass} />
           {errorFor('visit_month')}
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="edit-language" className={labelClass}>{t('রিভিউয়ের ভাষা', 'Review language')}</label>
           <select id="edit-language" value={values.language} onChange={(e) => set('language', e.target.value as ReviewLanguage)} className={inputClass}>
-            {REVIEW_LANGUAGES.map(([value, label]) => (<option key={value} value={value}>{t(...label)}</option>))}
+            {languageOptions.map(([value, label]) => (<option key={value} value={value}>{t(...label)}</option>))}
           </select>
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="edit-traveller" className={labelClass}>{t('ভ্রমণকারীর ধরন', 'Traveller type')}</label>
           <select id="edit-traveller" value={values.travellerType} onChange={(e) => set('travellerType', e.target.value as TravellerType)} className={inputClass}>
-            {TRAVELLER_TYPES.map(([value, label]) => (<option key={value} value={value}>{t(...label)}</option>))}
+            {travellerOptions.map(([value, label]) => (<option key={value} value={value}>{t(...label)}</option>))}
           </select>
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="edit-comfort" className={labelClass}>{t('খরচের ধরন', 'Comfort tier')}</label>
           <select id="edit-comfort" value={values.comfortTier} onChange={(e) => set('comfortTier', e.target.value as ComfortTier)} className={inputClass}>
-            {COMFORT_TIERS.map(([value, label]) => (<option key={value} value={value}>{t(...label)}</option>))}
+            {comfortOptions.map(([value, label]) => (<option key={value} value={value}>{t(...label)}</option>))}
           </select>
         </div>
       </div>
@@ -241,7 +257,7 @@ export const ReviewEditForm: React.FC<{
         <div role="alert" tabIndex={-1} className="p-3 rounded-xl bg-error-container text-sm text-red-900 dark:bg-red-950/40 dark:text-red-200 flex flex-wrap items-center gap-3">
           <span>{formError}</span>
           {conflict && onReload && (
-            <button type="button" onClick={onReload} className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-red-700 text-xs font-bold">
+            <button type="button" onClick={() => void reload()} className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-red-700 text-xs font-bold">
               <RefreshCw size={14} aria-hidden="true" />
               {t('রিলোড', 'Reload')}
             </button>

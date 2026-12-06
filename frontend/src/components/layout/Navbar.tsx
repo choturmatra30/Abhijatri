@@ -46,8 +46,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarOpen }
           {/* Below 380 px the header needs the room for its buttons (user menu added 30 Nov 2026); the sidebar names the app. */}
           <div className="hidden min-[380px]:flex lg:hidden items-center gap-2">
             <Compass className="text-forest-primary dark:text-neon-lime" size={24} aria-hidden="true" />
-            {/* Below 420 px the three action buttons need the room; the logo icon stays and the sidebar names the app. */}
-            <span className="hidden min-[420px]:inline font-title font-bold text-lg text-forest-primary dark:text-neon-lime">
+            {/* Below 448 px the action buttons need the room (a member's bar with "English" overflowed at
+                420–440 px, M1-30); the logo icon stays and the sidebar names the app. */}
+            <span className="hidden min-[448px]:inline font-title font-bold text-lg text-forest-primary dark:text-neon-lime">
               অভিযাত্রী
             </span>
           </div>
@@ -58,19 +59,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarOpen }
         {/* Right: Actions */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           {/* Server state only: not a link any more, the check page is for development (owner, 30 Nov 2026). */}
-          <span
-            role="status"
-            className="flex items-center gap-2 px-3 min-h-[44px] text-xs text-muted-foreground"
-            aria-label={
-              apiOnline === true
+          {/* A live region needs text inside it, not an aria-label (M1-30): the full state is read from
+              the screen-reader text; the short word beside the dot is for sighted users. */}
+          <span role="status" className="flex items-center gap-2 px-1.5 sm:px-3 min-h-[44px] text-xs text-muted-foreground">
+            <span className="sr-only">
+              {apiOnline === true
                 ? t('সার্ভার চালু আছে', 'Server online')
                 : apiOnline === false
                   ? t('সার্ভারে সংযোগ নেই', 'Server unreachable')
-                  : t('সার্ভার যাচাই হচ্ছে', 'Checking the server')
-            }
-          >
+                  : t('সার্ভার যাচাই হচ্ছে', 'Checking the server')}
+            </span>
             {/* A still dot: the pulsing ring and the icon were decoration (owner's UI checks, 30 Nov 2026). */}
             <span
+              aria-hidden="true"
               className={`inline-flex rounded-full h-2 w-2 shrink-0 ${
                 apiOnline === true ? 'bg-primary' : apiOnline === false ? 'bg-error-alert' : 'bg-muted-foreground'
               }`}

@@ -32,3 +32,9 @@ export function linkTarget(link: string | null, staffBase: string): { internal: 
   if (link.startsWith('staff:')) return { external: `${staffBase.replace(/\/+$/, '')}${link.slice('staff:'.length)}` };
   return link.startsWith('/') ? { internal: link } : null;
 }
+
+/** Sent when the inbox page reads, archives or marks all read, so the header bell reloads (M1-22). */
+export const NOTIFICATIONS_CHANGED = 'abhijatri:notifications-changed';
+export const announceNotificationsChanged = (): void => {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
+};
