@@ -43,23 +43,28 @@ export const AppLayout: React.FC = () => {
   return (
     <div className="min-h-screen text-on-surface dark:text-on-dark flex [--card-radius:0.375rem]">
       {/* Sidebar Navigation */}
-      <Sidebar 
-        isOpen={isSidebarOpen} 
-        onClose={() => setIsSidebarOpen(false)} 
-        unsentDrafts={unsent.length}
-      />
+      {/* Hidden in print: an exported trip brief prints only the page (E13). */}
+      <div className="contents print:hidden">
+        <Sidebar
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
+          unsentDrafts={unsent.length}
+        />
+      </div>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col lg:pl-[263px] min-w-0">
-        <Navbar 
-          onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
-          isSidebarOpen={isSidebarOpen}
-        />
-        <NetworkBanner />
-        <SessionExpiredBanner />
-        <PackNotices />
-        <PendingDraftsBanner count={unsent.length} />
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+      <div className="flex-1 flex flex-col lg:pl-[263px] print:pl-0 min-w-0">
+        <div className="contents print:hidden">
+          <Navbar
+            onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
+            isSidebarOpen={isSidebarOpen}
+          />
+          <NetworkBanner />
+          <SessionExpiredBanner />
+          <PackNotices />
+          <PendingDraftsBanner count={unsent.length} />
+        </div>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 print:p-0 max-w-7xl w-full mx-auto">
           <div
             key={shownPath}
             className={fadingOut ? 'opacity-0 transition-opacity duration-150' : morphing ? '' : 'motion-safe:animate-in motion-safe:fade-in duration-200'}

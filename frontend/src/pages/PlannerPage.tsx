@@ -9,6 +9,7 @@ import { createEstimate, getPlannerOptions, listPlannerDestinations } from '../a
 import { EmptyState, ErrorState, LoadingState, SlowNetworkHint, describeError } from '../components/common/StatusViews';
 import { EstimateResult } from '../components/planner/EstimateResult';
 import { SaveBriefPanel } from '../components/planner/SaveBriefPanel';
+import { TripLinks } from '../components/planner/TripLinks';
 import { currentDisplayDate, formatCalendarDate, formatNumber, localDigits, pick, pickLang } from '../utils/format';
 import {
   CHOICE_GROUPS,
@@ -635,6 +636,7 @@ export const PlannerPage: React.FC = () => {
           )}
           <EstimateResult ref={resultHeading} estimate={estimate} outdated={outdated} />
           {estimateRequest && <SaveBriefPanel estimate={estimate} request={estimateRequest} outdated={outdated} />}
+          <TripLinks destination={estimate.destination} />
         </>
       )}
     </div>

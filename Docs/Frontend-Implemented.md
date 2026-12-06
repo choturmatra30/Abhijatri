@@ -797,6 +797,19 @@ Evidence (6 Dec 2026): `npx vitest run` 38 files, 323 tests pass; `npm run build
 
 Local development note: the API's CORS list lacks `If-Match`, so edit and delete fail cross-origin (`localhost:5173` to `localhost:8000`); production is same-origin through Vercel. Reported to the backend owner with the 5z.26 items.
 
+## 5z.28 Planner integration (E13) (6 December 2026)
+
+Gantt E13 (owner Abdullah): "Integrate estimator, saved brief, review and offline flows". Acceptance: "One continuous user journey passes"; "No regression in M1". Gate 3 (`Features/Execution.md` 4): destination, review, rating, estimate and saved-brief flows work together. Choices confirmed by Abdullah: export is the browser's print dialog (print or Save as PDF); editing, copying and deleting a brief stay online-only; a brief offers its destination's offline pack.
+
+- **Destination to planner**: the destination page shows a "Trip cost" card with "Plan the cost" (`/planner?destination=<id>`), only when the destination has a price list (`GET /planner/destinations`) and the device is online (`PlanCostCard.tsx`).
+- **Planner and brief to the trip** (`TripLinks.tsx`): under an estimate and on a saved brief, links to the destination's guide, advisories, contacts and reviews, and "Write a review after your trip" (`/reviews/write?destination=<id>`, destination preselected). On a brief it also shows the destination's offline pack (`PackDownloadButton`: size, save, saved state, update), so the guide is readable on the trip without internet next to the brief.
+- **Export**: "Export (print or PDF)" on the brief opens the print dialog. It works offline from the device copy. In print the navigation, banners, buttons and links are hidden (`print:hidden` in `AppLayout` and the page), a footer gives the export date and "prices can change", and the page prints light even in dark mode (the `dark` class is removed between `beforeprint` and `afterprint`).
+- **Known limitation**: editing, recalculating, copying and deleting a brief need a connection (the brief is stored on the server, API.md 5.24.3); the page says so. `Features/Execution.md` asks for copy and delete offline as well; not built by decision.
+
+Files: `frontend/src/components/planner/PlanCostCard.tsx`, `components/planner/TripLinks.tsx` (new), `pages/DestinationDetailPage.tsx`, `pages/PlannerPage.tsx`, `pages/SavedTripsPage.tsx`, `components/layout/AppLayout.tsx`.
+
+Evidence (6 Dec 2026): `npx vitest run` 38 files, 323 tests pass; `npm run build` clean (67 precached entries, 1068.55 KiB). One continuous journey in headless Chrome against the `main` API (test sign-in, demo catalogue, local PostgreSQL): as a guest, destinations list (5) → Cox's Bazar page shows "Trip cost" → "Plan the cost" opens the planner with Cox's Bazar chosen → the estimate shows the guide and review links and "sign in to save"; signed in, the same path → save → the brief shows its trip links and "Save for offline use (14 KB)" → the pack is stored → Export opens the print dialog; print media hides navigation, buttons and links and shows the footer; dark mode is off during print and restored after → offline, the brief opens from the device with Export on and Copy off, the pack shows as saved, and the destination page opens from the pack without the cost card → online, "Write a review after your trip" opens the form with Cox's Bazar chosen. M1 pages (overview, destinations, offline packs, my reviews, trip briefs) load; no horizontal overflow at 390 px; Bangla labels shown; the only console message is the existing `fetchPriority` warning on the entry layout image.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |

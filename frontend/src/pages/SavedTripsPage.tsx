@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, BookMarked, CloudOff, Copy, FlaskConical, Loader2, Pencil, Phone, RefreshCw, Smartphone, Trash2 } from 'lucide-react';
+import { ArrowLeft, BookMarked, CloudOff, Copy, FlaskConical, Loader2, Pencil, Phone, Printer, RefreshCw, Smartphone, Trash2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useBriefOwner } from '../hooks/useBriefOwner';
 import { ApiError } from '../api/client';
@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, LoadingState, describeError, failureKind } from
 import { SignInLink } from '../components/common/SignInLink';
 import { EstimateResult } from '../components/planner/EstimateResult';
 import { BriefEditor } from '../components/planner/BriefEditor';
+import { TripLinks } from '../components/planner/TripLinks';
 import { formatCalendarDate, formatDateTime, formatNumber, localDigits, pick, pickLang } from '../utils/format';
 import { TIER_NAMES, formatTaka } from '../utils/planner';
 import { briefBody, tripEnd, type BriefDraft } from '../utils/tripBriefs';
@@ -372,8 +373,30 @@ export const TripBriefPage: React.FC = () => {
     }
   };
 
+  // Export (E13): the browser's print dialog, where "Save as PDF" is one of the printers. It prints the
+  // copy on screen, so it works offline. The page prints light whatever the theme (AppLayout hides the
+  // navigation in print).
+  useEffect(() => {
+    const root = document.documentElement;
+    let wasDark = false;
+    const before = () => {
+      wasDark = root.classList.contains('dark');
+      root.classList.remove('dark');
+    };
+    const after = () => {
+      if (wasDark) root.classList.add('dark');
+    };
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  }, []);
+  const exportBrief = () => window.print();
+
   const back = (
-    <Link to="/trips" className="self-start inline-flex items-center gap-1.5 min-h-11 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+    <Link to="/trips" className="self-start print:hidden inline-flex items-center gap-1.5 min-h-11 text-sm font-semibold text-primary underline-offset-4 hover:underline">
       <ArrowLeft size={14} aria-hidden="true" />
       {t('সব ভ্রমণ সংক্ষেপ', 'All trip briefs')}
     </Link>
@@ -435,9 +458,13 @@ export const TripBriefPage: React.FC = () => {
         </p>
       </div>
 
-      {fromDevice && <OfflineCopyNotice />}
+      {fromDevice && (
+        <div className="print:hidden">
+          <OfflineCopyNotice />
+        </div>
+      )}
       {message && (
-        <p role={message.tone === 'error' ? 'alert' : 'status'} className={message.tone === 'error' ? errorNotice : `${noticeClass} bg-primary/10 border-primary/30`}>
+        <p role={message.tone === 'error' ? 'alert' : 'status'} className={`${message.tone === 'error' ? errorNotice : `${noticeClass} bg-primary/10 border-primary/30`} print:hidden`}>
           {message.text}
         </p>
       )}
@@ -454,7 +481,11 @@ export const TripBriefPage: React.FC = () => {
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 print:hidden">
+        <Button type="button" variant="outline" disabled={editing} onClick={exportBrief}>
+          <Printer aria-hidden="true" />
+          {t('এক্সপোর্ট (প্রিন্ট বা PDF)', 'Export (print or PDF)')}
+        </Button>
         <Button type="button" variant="outline" disabled={!canChange || busy !== null} onClick={() => setEditing(true)}>
           <Pencil aria-hidden="true" />
           {t('নাম, নোট ও যোগাযোগ বদলান', 'Edit title, notes and contacts')}
@@ -500,7 +531,11 @@ export const TripBriefPage: React.FC = () => {
           </DialogContent>
         </Dialog>
       </div>
-      {!canChange && <p className={`text-xs ${muted}`}>{t('বদলানো, আবার হিসাব, কপি ও মোছার জন্য ইন্টারনেট লাগবে।', 'Editing, recalculating, copying and deleting need a connection.')}</p>}
+      {!canChange && (
+        <p className={`text-xs ${muted} print:hidden`}>
+          {t('বদলানো, আবার হিসাব, কপি ও মোছার জন্য ইন্টারনেট লাগবে। এক্সপোর্ট ইন্টারনেট ছাড়াও হয়।', 'Editing, recalculating, copying and deleting need a connection. Export works without one.')}
+        </p>
+      )}
 
       <section aria-labelledby="brief-notes-heading" className="tonal-card p-6 flex flex-col gap-4">
         <h2 id="brief-notes-heading" className="text-base font-bold font-title text-on-surface dark:text-on-dark">
@@ -538,6 +573,10 @@ export const TripBriefPage: React.FC = () => {
       </section>
 
       <EstimateResult estimate={brief.estimate} outdated={false} />
+      <TripLinks destination={brief.destination} offlinePack />
+      <p className={`hidden print:block text-xs ${muted}`}>
+        {t(`অভিযাত্রী থেকে এক্সপোর্ট করা, ${formatDateTime(new Date().toISOString(), language)}। দাম বদলাতে পারে; ভ্রমণের আগে মিলিয়ে নিন।`, `Exported from Abhijatri on ${formatDateTime(new Date().toISOString(), language)}. Prices can change; check them before you travel.`)}
+      </p>
     </div>
   );
 };

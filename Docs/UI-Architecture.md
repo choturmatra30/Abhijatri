@@ -58,7 +58,7 @@ App shell (AppLayout: sidebar, top bar, session card)
 ├── /planner[?destination=:id]    Cost planner: trip input and itemised estimate (E08)
 ├── /offline-packs                Offline packs: saved packs, states, update, delete, storage status (R13)
 ├── /trips                        Saved trip briefs: server list, device copies offline (E09)
-├── /trips/:briefId               Trip brief: estimate, notes, contacts; edit, recalculate, copy, delete (E09)
+├── /trips/:briefId               Trip brief: estimate, notes, contacts; edit, recalculate, copy, delete (E09); export, guide, review and offline-pack links (E13)
 └── /health                       System status (diagnostic; development builds only since 30 Nov 2026)
 
 Staff build (separate, admin.<owned-domain>; not in this app; Gate A item)
