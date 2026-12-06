@@ -55,7 +55,7 @@ App shell (AppLayout: sidebar, top bar, session card)
 ├── /reviews/write[?destination=:id]  Review form (drafts saved on the device, usable offline), receipt shown once
 ├── /reviews/receipt             Receipt status, withdrawal, removal request
 ├── /reviews[?destination=:id]    Redirects to /reviews/write
-├── /planner                      Prototype (E08)
+├── /planner[?destination=:id]    Cost planner: trip input and itemised estimate (E08)
 ├── /offline-packs                Offline packs: saved packs, states, update, delete, storage status (R13)
 ├── /trips                        Prototype (E09)
 └── /health                       System status (diagnostic; development builds only since 30 Nov 2026)
@@ -128,7 +128,8 @@ Each component owns its bilingual behaviour; pages compose them. Status: **Built
 | Reviews | `ReviewFeedSection` | Published reviews with paging; offline, the pack's review snapshot with its date (filters, paging and Report hidden) | L6: each review needs its own `lang` (U3); star label digits (U14) | Partial |
 | Pages | Landing, GuestEntry, SignIn, Overview, Destinations, DestinationDetail, Reviews | Route screens | Compose the above | Built |
 | Pages | HealthCheck | Diagnostics | Mostly English (U6) | Partial |
-| Pages | Planner, SavedTrips | Not available yet (honest placeholder until E08, E09) | Paired text | Placeholder |
+| Pages | Planner | Trip input and itemised estimate with sources, dates, confidence (E08) | Paired text; API text in the page language with Bangla digits | Built (E08) |
+| Pages | SavedTrips | Not available yet (honest placeholder until E09) | Paired text | Placeholder |
 | Pages | OfflinePacks | Saved packs with state, size, snapshot and expiry dates; Open, Update, Delete (with confirmation); storage status | Paired text; Bangla digits in sizes and dates | Built (R13) |
 | Offline | `PackDownloadButton`, `PackBanner`, `PackNotices` (`components/offline/`) | Save for offline with size; offline-copy and Out of date banners; removed-pack notice | Paired text; failure reasons in `packText.ts`; Bangla digits | Built (R13) |
 | Planned | `AccountForms` (register, verify email, reset) | R05 | Paired validation; paste allowed in password fields (PF 20) | Planned |

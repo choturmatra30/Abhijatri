@@ -1,0 +1,216 @@
+/**
+ * Cost planner form logic (E08), kept free of React so it can be tested on its own.
+ * The limits mirror Features/Cost-Planner.md section 3 and the API (5.24.2); the server checks them
+ * again and its 422 answer is shown on the same fields.
+ */
+
+import { ApiError } from '../api/client';
+import type {
+  EstimateLine,
+  EstimateRequest,
+  PlannerChoiceGroup,
+  PlannerNotice,
+  PlannerOptionItem,
+  PlannerOptionTier,
+  PlannerTier,
+  TravellerTypes,
+} from '../types/planner';
+
+type Translate = (bn: string, en: string) => string;
+
+export const PLANNER_LIMITS = {
+  party: [1, 30],
+  days: [1, 14],
+  meals: [0, 3],
+  defaultMeals: 3,
+  maxDaysAhead: 730,
+} as const;
+
+export const CHOICE_GROUPS: PlannerChoiceGroup[] = ['intercity_transport', 'accommodation', 'local_transport'];
+
+/** Numbers are kept as typed text so a half-typed value ("") is not turned into 0 under the cursor. */
+export interface PlannerForm {
+  destinationId: string;
+  startDate: string;
+  days: string;
+  /** '' means the default: days - 1. */
+  nights: string;
+  party: string;
+  tier: PlannerTier;
+  meals: string;
+  /** '' means the default: every day of the trip. */
+  vehicleDays: string;
+  /** '' means "not needed" for that group. */
+  choices: Record<PlannerChoiceGroup, string>;
+  activities: string[];
+  /** Optional and for the record only: never changes a price (Cost-Planner.md D2). */
+  travellers: { adults: string; students: string; children: string };
+}
+
+export type PlannerField =
+  | 'destination_id'
+  | 'start_date'
+  | 'days'
+  | 'nights'
+  | 'party'
+  | 'tier'
+  | 'meals_per_day'
+  | 'vehicle_days'
+  | 'traveller_types'
+  | PlannerChoiceGroup
+  | 'activities';
+
+export type PlannerErrors = Partial<Record<PlannerField, string>>;
+
+/** `YYYY-MM-DD` plus `days` calendar days, with no time-zone drift. */
+export function addDays(isoDate: string, days: number): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d + days));
+  return date.toISOString().slice(0, 10);
+}
+
+export function emptyPlannerForm(destinationId = ''): PlannerForm {
+  return {
+    destinationId,
+    startDate: '',
+    days: '3',
+    nights: '',
+    party: '2',
+    tier: 'standard',
+    meals: String(PLANNER_LIMITS.defaultMeals),
+    vehicleDays: '',
+    choices: { intercity_transport: '', accommodation: '', local_transport: '' },
+    activities: [],
+    travellers: { adults: '', students: '', children: '' },
+  };
+}
+
+const isWhole = (text: string) => /^\d+$/.test(text.trim());
+const num = (text: string) => Number(text.trim());
+
+function travellerTypes(form: PlannerForm): TravellerTypes | null {
+  const { adults, students, children } = form.travellers;
+  const types = { adults: num(adults || '0'), students: num(students || '0'), children: num(children || '0') };
+  // All empty or all zero means "not given", as the server reads a total of 0.
+  return types.adults + types.students + types.children === 0 ? null : types;
+}
+
+/** Problems the page can tell before asking the server. `today` is the Asia/Dhaka date. */
+export function validatePlannerForm(form: PlannerForm, today: string, t: Translate): PlannerErrors {
+  const errors: PlannerErrors = {};
+  const range = (field: PlannerField, text: string, [min, max]: readonly [number, number], label: [string, string]) => {
+    if (!isWhole(text) || num(text) < min || num(text) > max) {
+      errors[field] = t(`${label[0]} ${min} থেকে ${max} এর মধ্যে দিন।`, `Enter ${label[1]} from ${min} to ${max}.`);
+    }
+  };
+  if (!form.destinationId) errors.destination_id = t('একটি গন্তব্য বেছে নিন।', 'Choose a destination.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(form.startDate)) {
+    errors.start_date = t('যাত্রা শুরুর তারিখ দিন।', 'Enter the start date.');
+  } else if (form.startDate < today) {
+    errors.start_date = t('আজ বা পরের কোনো তারিখ দিন।', 'Choose today or a later date.');
+  } else if (form.startDate > addDays(today, PLANNER_LIMITS.maxDaysAhead)) {
+    errors.start_date = t('দুই বছরের মধ্যের কোনো তারিখ দিন।', 'Choose a date within two years.');
+  }
+  range('days', form.days, PLANNER_LIMITS.days, ['দিনের সংখ্যা', 'the number of days']);
+  range('party', form.party, PLANNER_LIMITS.party, ['যাত্রীর সংখ্যা', 'the number of travellers']);
+  range('meals_per_day', form.meals, PLANNER_LIMITS.meals, ['দিনে খাবারের সংখ্যা', 'meals a day']);
+  const days = isWhole(form.days) ? num(form.days) : null;
+  if (form.nights.trim() !== '' && days !== null) range('nights', form.nights, [0, days], ['রাতের সংখ্যা', 'the number of nights']);
+  if (form.vehicleDays.trim() !== '' && days !== null) range('vehicle_days', form.vehicleDays, [1, days], ['গাড়ির দিনের সংখ্যা', 'vehicle days']);
+  const { adults, students, children } = form.travellers;
+  if ([adults, students, children].some((v) => v.trim() !== '' && !isWhole(v))) {
+    errors.traveller_types = t('শুধু পূর্ণ সংখ্যা দিন।', 'Use whole numbers only.');
+  } else {
+    const types = travellerTypes(form);
+    if (types && isWhole(form.party) && types.adults + types.students + types.children !== num(form.party)) {
+      errors.traveller_types = t('যাত্রীর ধরনগুলোর যোগফল মোট যাত্রীর সমান হতে হবে।', 'The traveller types must add up to the number of travellers.');
+    }
+  }
+  return errors;
+}
+
+/** The API request for a valid form. Empty optional fields are left out so the server's defaults apply. */
+export function buildEstimateRequest(form: PlannerForm): EstimateRequest {
+  const request: EstimateRequest = {
+    destination_id: form.destinationId,
+    start_date: form.startDate,
+    days: num(form.days),
+    party: num(form.party),
+    tier: form.tier,
+    meals_per_day: num(form.meals),
+    choices: {
+      intercity_transport: form.choices.intercity_transport || null,
+      accommodation: form.choices.accommodation || null,
+      local_transport: form.choices.local_transport || null,
+      activities: [...form.activities],
+    },
+  };
+  if (form.nights.trim() !== '') request.nights = num(form.nights);
+  if (form.vehicleDays.trim() !== '' && form.choices.local_transport) request.vehicle_days = num(form.vehicleDays);
+  const types = travellerTypes(form);
+  if (types) request.traveller_types = types;
+  return request;
+}
+
+/** Server field names (`choices.accommodation`, `traveller_types.adults`) to the form's fields. */
+function formField(apiField: string): PlannerField | null {
+  const [head, sub] = apiField.split('.');
+  if (head === 'choices') return sub === 'activities' ? 'activities' : CHOICE_GROUPS.includes(sub as PlannerChoiceGroup) ? (sub as PlannerChoiceGroup) : null;
+  const known: PlannerField[] = ['destination_id', 'start_date', 'days', 'nights', 'party', 'tier', 'meals_per_day', 'vehicle_days', 'traveller_types'];
+  return known.includes(head as PlannerField) ? (head as PlannerField) : null;
+}
+
+/**
+ * Field errors from a 422 (`{field, code}` only, API.md 2), in the reader's language. The one
+ * form-wide check of the API, traveller types adding up to the party, arrives as field `body`.
+ * Anything else that names no form field is returned as `rest` for the banner.
+ */
+export function plannerFieldErrors(error: unknown, t: Translate): { fields: PlannerErrors; rest: string[] } {
+  const fields: PlannerErrors = {};
+  const rest: string[] = [];
+  if (!(error instanceof ApiError)) return { fields, rest };
+  for (const fe of error.fieldErrors) {
+    const field = fe.field === 'body' ? 'traveller_types' : formField(fe.field);
+    const message =
+      field === 'traveller_types' && fe.field === 'body'
+        ? t('যাত্রীর ধরনগুলোর যোগফল মোট যাত্রীর সমান হতে হবে।', 'The traveller types must add up to the number of travellers.')
+        : codeMessage(fe.code, t);
+    if (field && !fields[field]) fields[field] = message;
+    else if (!field) rest.push(message);
+  }
+  return { fields, rest };
+}
+
+function codeMessage(code: string, t: Translate): string {
+  switch (code) {
+    case 'IN_PAST':
+      return t('আজ বা পরের কোনো তারিখ দিন।', 'Choose today or a later date.');
+    case 'TOO_FAR':
+      return t('দুই বছরের মধ্যের কোনো তারিখ দিন।', 'Choose a date within two years.');
+    case 'OUT_OF_RANGE':
+      return t('এটি ভ্রমণের দিনের সংখ্যার বেশি হতে পারবে না।', 'This cannot be more than the number of days.');
+    case 'INVALID_CHOICE':
+      return t('এই বিকল্পটি এই গন্তব্যে নেই। অন্য একটি বেছে নিন।', 'This option is not available for this destination. Choose another.');
+    case 'TOO_SMALL':
+      return t('মানটি খুব ছোট।', 'This value is too small.');
+    case 'TOO_LARGE':
+      return t('মানটি খুব বড়।', 'This value is too large.');
+    default:
+      return t('এই তথ্যটি দেখে আবার চেষ্টা করুন।', 'Check this value and try again.');
+  }
+}
+
+/** The price of an option for the chosen tier, or null when the catalogue has none (no fallback, D8). */
+export function optionTier(item: PlannerOptionItem, tier: PlannerTier): PlannerOptionTier | null {
+  return item.tiers.find((entry) => entry.tier === tier) ?? null;
+}
+
+/** The line a notice is about (stale, validity before the trip), for naming the item in the warning. */
+export function noticeLine(notice: PlannerNotice, lines: EstimateLine[]): EstimateLine | null {
+  return notice.record_id ? (lines.find((line) => line.record_id === notice.record_id) ?? null) : null;
+}
+
+/** "BDT 51,700" in the page language's digits; the taka sign reads well in both languages. */
+export function formatTaka(value: number, format: (n: number) => string): string {
+  return `৳${format(value)}`;
+}

@@ -80,7 +80,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
       to: '/planner',
       labelBn: 'খরচ পরিকল্পনা',
       labelEn: 'Cost Planner',
-      soon: true,
     },
     {
       to: '/offline-packs',

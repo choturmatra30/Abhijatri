@@ -765,6 +765,22 @@ Files: `frontend/src/pages/ReviewsPage.tsx`, `frontend/src/global.css`, `fronten
 
 Evidence (5 Dec 2026): `npm test` — 33 test files, 286 tests pass (including 2 new tests in `banglaTypography.test.ts`); `npm run build` (`tsc -b && tsc -p tsconfig.sw.json && vite build`) clean (59 precached entries, 1012.02 KiB).
 
+## 5z.26 Cost planner screens (E08) (6 December 2026)
+
+Gantt E08 (owner Abdullah): "Build traveller-context input and itemized result screens". Acceptance: "Shows assumptions, sources, dates and confidence"; "Works in Bangla and English". Built on the E07 API (`Docs/api/API.md` 5.24) merged from `main` on 6 Dec 2026.
+
+- **Input** (`/planner`, `?destination=<id>` preselects): destination (only those with a price list, `GET /planner/destinations`), start date (today to 730 days ahead, Asia/Dhaka), travellers (1 to 30), days (1 to 14), nights (empty = days - 1), comfort tier, one radio list per choice group from `GET /planner/destinations/{id}/options` with "Not needed" (a missing choice means not needed), optional activities, meals a day (0 to 3), vehicle days (only with local transport; empty = every day), and traveller types (optional, for the record only, must add up to the party; Cost-Planner.md D2). Each option shows its price for the chosen tier, or "No price for this tier" (no fallback, D8). Peak and holiday dates inside the trip are listed above the tier.
+- **Checks**: the section 3 limits are checked on the device first; the server's 422 field errors land on the same fields (`choices.<group>` on that group, the form-wide `body` error on traveller types). Focus moves to the first field with a problem. 429 says how long to wait (`Retry-After`); `PLANNER_NO_CATALOGUE` asks for another destination and reloads the list.
+- **Calculation** only on "Calculate cost" (the estimate endpoint allows 30 a minute per network). A result kept after the inputs change is dimmed and marked "calculate again"; changing them back clears the mark.
+- **Result** (`EstimateResult.tsx`): expected total and per person with their likely ranges; shared and individual costs; confidence label, percentage and text; a "check before you rely on this" card for warnings (stale, validity before the trip, incomplete, low confidence; each names its item) and items with no price; one row per line with category, unit, quantity × periods, shared or per traveller, expected and range, source type, publisher, checked date, valid-until, confidence and the source link; assumptions; the disclaimer; rules version, price-list version and calculation date. A demo-price banner shows when `is_demo`.
+- **Language**: every API text is shown with `pick`, tagged with `lang` when it falls back, and Bangla text gets Bangla numerals (some server texts carry Latin digits, e.g. "দিনে 3 বেলা"). The sidebar's "Soon" tag is removed from Cost Planner (Saved Trips keeps it until E09).
+
+Files: `frontend/src/pages/PlannerPage.tsx` (replaces the placeholder), `components/planner/EstimateResult.tsx`, `api/planner.ts`, `types/planner.ts`, `utils/planner.ts` (new), `utils/planner.test.ts` (new), `components/layout/Sidebar.tsx`.
+
+Evidence (6 Dec 2026): `npx vitest run` 36 files, 308 tests pass (14 new); `npm run build` clean (60 precached entries, 1027.58 KiB). Headless Chrome against the `main` API with the demo catalogue on a local PostgreSQL: empty submit shows destination and date errors and focuses the destination; Cox's Bazar, 14 Jan 2027, 3 days, 4 travellers, standard, bus, hotel, CNG, parasailing gives ৳51,700 total and ৳12,930 per person with 7 lines in 108 ms, focus on the result heading; changing travellers marks the result outdated, changing back clears it; nights 9 for 3 days is refused on the field; Bangla run lists Victory Day and the winter peak inside the trip and shows ৳১০,১৬০ with Bangla digits in the assumptions; 390 px no horizontal overflow; no console errors.
+
+Reported to the backend owner, not changed here: production has no planner routes yet (redeploy with migration 0025); the CORS list lacks `If-Match`, so a cross-origin dev client cannot send the trip-brief and tour `PATCH` (production is same-origin through Vercel); the traveller-types error arrives as field `body`; the vehicle-days assumption is listed when no vehicle was chosen; some Bangla texts use Latin digits.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | # | Finding | Owner | Detail |
@@ -807,7 +823,7 @@ All runs were local against an embedded PostgreSQL 16 server (the project target
 | Self-hosted fonts (CSP `style-src 'self'`, 40 KiB Bangla font budget) | F03 or R12 |
 | Frontend lint in CI (unit tests now run through `npm test`) | PF 27 item 2 |
 | Sending `category_ratings`; uploading photos through media intents | R07 and the media pipeline (Review.md A1, A2) |
-| Planner, offline packs and saved trips (placeholders since 28 Oct 2026) | E06–E08, R12–R13, E09 |
+| Saved trips (placeholder since 28 Oct 2026; the planner is built, 5z.26) | E09 |
 | Public deployment. `frontend/vercel.json` is ready; deploying and adding the Vercel origin to the API's `CORS_ALLOWED_ORIGINS` is with Shahriar Islam (`Architecture.md` section 5). | Interim Vercel deploy |
 
 ## R07/R09 review author controls, list and filters (30 October 2026)
