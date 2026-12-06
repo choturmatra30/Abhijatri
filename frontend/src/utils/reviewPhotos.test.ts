@@ -3,6 +3,7 @@ import {
   MAX_PHOTO_BYTES,
   MAX_VIDEO_BYTES,
   checkMediaFiles,
+  countExistingMedia,
   exceedsPixelLimit,
   exceedsVideoLength,
   photoMetadataComplete,
@@ -73,5 +74,19 @@ describe('media metadata', () => {
     expect(photoMetadataComplete({ altText: 'Clouds over Konglak', ownershipDeclared: true })).toBe(true);
     expect(photoMetadataComplete({ altText: '   ', ownershipDeclared: true })).toBe(false);
     expect(photoMetadataComplete({ altText: 'Clouds', ownershipDeclared: false })).toBe(false);
+  });
+
+  it('counts live existing media towards the quota and ignores removed or rejected items', () => {
+    expect(
+      countExistingMedia([
+        { kind: 'image', state: 'approved' },
+        { kind: 'image', state: 'pending' },
+        { kind: 'image', state: 'awaiting_upload' },
+        { kind: 'image', state: 'removed' },
+        { kind: 'image', state: 'rejected' },
+        { kind: 'video', state: 'approved' },
+        { kind: 'video', state: 'removed' },
+      ]),
+    ).toEqual({ images: 3, videos: 1 });
   });
 });

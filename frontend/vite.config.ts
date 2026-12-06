@@ -19,10 +19,11 @@ export default defineConfig(({ mode }) => {
         registerType: 'prompt',
         injectRegister: false,
         injectManifest: {
-          // App shell only: code, styles and icons. Destination photos are excluded (PF 18.1, 19.3).
-          // Manifest icons are added by the plugin itself (includeManifestIcons); only the Apple icon is listed.
+          // App shell only: code, styles, boot assets and icons. Destination photos and self-hosted
+          // fonts are excluded here (PF 18.1, 19.3) and cached at runtime in src/sw.ts so the precache
+          // stays under 1 MiB. Manifest icons are added by the plugin itself (includeManifestIcons).
           globPatterns: ['**/*.{js,css,html,woff2}', 'icons/apple-touch-icon-180.png'],
-          globIgnores: ['images/**'],
+          globIgnores: ['images/**', 'fonts/**'],
           maximumFileSizeToCacheInBytes: 1024 * 1024,
         },
         manifest: {

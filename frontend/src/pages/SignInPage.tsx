@@ -6,6 +6,7 @@ import { ArrowRight, LogIn } from 'lucide-react';
 import { ApiError } from '../api/client';
 import { resendVerification } from '../api/auth';
 import { Field, Notice, PasswordInput, accountErrorMessage, inputClass, linkClass, primaryButtonClass, problemMessage } from '../components/auth/AccountUi';
+import { carriedState, returnTarget } from '../utils/returnTo';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import { emailProblem, normalizeEmail } from '../utils/authValidation';
@@ -21,7 +22,8 @@ export const SignInPage: React.FC = () => {
   const { session, signIn } = useSession();
   const navigate = useNavigate();
   const location = useLocation();
-  const target = (location.state as { from?: string } | null)?.from ?? '/overview';
+  // M1-10: the page the person came from, a `?next=` path or the dashboard; never an account page.
+  const target = returnTarget(location.state, location.search);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -75,7 +77,7 @@ export const SignInPage: React.FC = () => {
         <Notice tone="success">
           {t(`আপনি ${session.displayName} হিসেবে সাইন ইন করা আছেন।`, `You are signed in as ${session.displayName}.`)}
         </Notice>
-        <Link to="/overview" onClick={enterApp()} className={`${primaryButtonClass} px-6 self-start`}>
+        <Link to={target} onClick={enterApp(target)} className={`${primaryButtonClass} px-6 self-start`}>
           {t('চালিয়ে যান', 'Continue')}
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
@@ -138,10 +140,10 @@ export const SignInPage: React.FC = () => {
         </button>
         <SlowNetworkHint active={busy} />
         <div className="flex flex-wrap justify-between gap-2 text-xs">
-          <Link to="/forgot-password" className={linkClass}>
+          <Link to="/forgot-password" state={carriedState(location.state)} className={linkClass}>
             {t('পাসওয়ার্ড ভুলে গেছেন?', 'Forgot your password?')}
           </Link>
-          <Link to="/register" className={linkClass}>
+          <Link to="/register" state={carriedState(location.state)} className={linkClass}>
             {t('নতুন অ্যাকাউন্ট খুলুন', 'Create an account')}
           </Link>
         </div>

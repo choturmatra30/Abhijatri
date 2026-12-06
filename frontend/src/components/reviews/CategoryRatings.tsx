@@ -39,6 +39,26 @@ export const CategoryRatings: React.FC<{
   const firstUnrated = rows.find((row) => rated[row.code] === undefined)?.code;
   const total = formatNumber(REVIEW_CATEGORIES.length, language);
 
+  // M1-24: each group is one Tab stop (the chosen star, or the first), and the arrow keys, Home and End
+  // move the choice, as with native radio buttons.
+  const onKey = (category: ReviewCategory, current: number | undefined, event: React.KeyboardEvent<HTMLDivElement>) => {
+    const from = current ?? 0;
+    const next =
+      event.key === 'ArrowRight' || event.key === 'ArrowUp'
+        ? (from % 5) + 1
+        : event.key === 'ArrowLeft' || event.key === 'ArrowDown'
+          ? from <= 1 ? 5 : from - 1
+          : event.key === 'Home'
+            ? 1
+            : event.key === 'End'
+              ? 5
+              : null;
+    if (next === null) return;
+    event.preventDefault();
+    onChange({ ...value, [category]: next });
+    event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[next - 1]?.focus();
+  };
+
   return (
     <fieldset className="flex flex-col gap-3">
       <legend className="text-xs font-bold text-on-surface-variant dark:text-on-dark-muted">
@@ -77,6 +97,7 @@ export const CategoryRatings: React.FC<{
                 aria-labelledby={`cat-${category}`}
                 aria-invalid={error && current === undefined ? true : undefined}
                 aria-describedby={error && category === firstUnrated ? errorId : undefined}
+                onKeyDown={(event) => onKey(category as ReviewCategory, current, event)}
                 className="flex flex-wrap items-center gap-0.5 sm:shrink-0"
               >
                 {[1, 2, 3, 4, 5].map((star) => (
@@ -85,6 +106,7 @@ export const CategoryRatings: React.FC<{
                     type="button"
                     role="radio"
                     aria-checked={current === star}
+                    tabIndex={(current ?? 1) === star ? 0 : -1}
                     aria-label={t(`${name}: ${formatNumber(star, 'bn')} তারকা`, `${name}: ${star} star${star === 1 ? '' : 's'}`)}
                     onClick={() => onChange({ ...value, [category as ReviewCategory]: star })}
                     className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full"

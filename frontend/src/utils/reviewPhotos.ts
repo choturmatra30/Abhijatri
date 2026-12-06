@@ -17,6 +17,8 @@ export const ACCEPTED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as
 export const ACCEPTED_VIDEO_TYPES = ['video/mp4'] as const;
 export const ALT_TEXT_MAX = 250;
 export const CAPTION_MAX = 300;
+/** States that count towards a review's live media quota (backend app/media.py::LIVE_STATES). */
+export const LIVE_MEDIA_STATES = new Set(['awaiting_upload', 'pending', 'approved']);
 
 export type MediaKind = 'image' | 'video';
 export type PhotoProblem = 'TYPE' | 'TOO_LARGE' | 'TOO_MANY' | 'TOO_MANY_PIXELS' | 'TOO_LONG';
@@ -73,4 +75,18 @@ export function exceedsVideoLength(seconds: number): boolean {
 export function photoMetadataComplete(photo: { altText: string; ownershipDeclared: boolean }): boolean {
   const alt = photo.altText.trim();
   return alt.length > 0 && alt.length <= ALT_TEXT_MAX && photo.ownershipDeclared;
+}
+
+/** Counts already-attached images and videos that still occupy the per-review quota. */
+export function countExistingMedia(
+  media: readonly { kind: MediaKind; state: string }[],
+): { images: number; videos: number } {
+  let images = 0;
+  let videos = 0;
+  for (const item of media) {
+    if (!LIVE_MEDIA_STATES.has(item.state)) continue;
+    if (item.kind === 'image') images += 1;
+    else if (item.kind === 'video') videos += 1;
+  }
+  return { images, videos };
 }

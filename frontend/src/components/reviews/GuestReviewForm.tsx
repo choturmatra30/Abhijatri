@@ -16,7 +16,7 @@ import {
 import { sendDraft } from '../../offline/submitDraft';
 import { mustWait, sendFailureText } from './draftText';
 import type { CategoryRatings as Ratings, ComfortTier, DestinationSummary, GuestReviewCreated, ReviewLanguage, TravellerType } from '../../types';
-import { currentDisplayMonth, formatTimestamp, pick } from '../../utils/format';
+import { currentDisplayMonth, formatNumber, formatTimestamp, pick } from '../../utils/format';
 import { photoMetadataComplete } from '../../utils/reviewPhotos';
 import { describeError, SlowNetworkHint } from '../common/StatusViews';
 import { CategoryRatings } from './CategoryRatings';
@@ -31,7 +31,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 
 /** Must match the API's expected Turnstile action (backend app/turnstile.py). */
 const TURNSTILE_ACTION = 'guest-review';
-import { COMFORT_TIERS, FIELD_ERROR_LABEL, REVIEW_LANGUAGES, TRAVELLER_TYPES } from './reviewLabels';
+import { COMFORT_TIERS, FIELD_ERROR_LABEL, REVIEW_LANGUAGES, TRAVELLER_TYPES, serverOptions } from './reviewLabels';
 
 export interface SubmittedReview extends GuestReviewCreated {
   receipt: string;
@@ -76,6 +76,10 @@ export const GuestReviewForm: React.FC<{
   const maxMonth = currentDisplayMonth();
   // Limits and category prompts come from the API (API.md 5.15); local values are the fallback.
   const { data: parameters } = useApiResource(() => getReviewParameters(), []);
+  // The choices and their labels come from the server's review parameters when loaded (M1-29).
+  const travellerOptions = serverOptions(parameters?.traveller_types, TRAVELLER_TYPES);
+  const comfortOptions = serverOptions(parameters?.comfort_tiers, COMFORT_TIERS);
+  const languageOptions = serverOptions(parameters?.languages, REVIEW_LANGUAGES);
   const noteMin = parameters?.note.min_length ?? 1;
   const noteMax = parameters?.note.max_length ?? 6000;
   const titleMin = parameters?.title.min_length ?? 3;
@@ -210,7 +214,7 @@ export const GuestReviewForm: React.FC<{
     if (!destinationId) errors.destination_id = t('একটি গন্তব্য বেছে নিন।', 'Choose a destination.');
     if (!isMember && (length(displayName) < 1 || length(displayName) > nameMax))
       errors.guest_display_name = t(
-        `প্রদর্শন নাম ১ থেকে ${nameMax} অক্ষরের হতে হবে।`,
+        `প্রদর্শন নাম ১ থেকে ${formatNumber(nameMax, 'bn')} অক্ষরের হতে হবে।`,
         `Display name must be 1 to ${nameMax} characters.`,
       );
     if (rating < 1)
@@ -219,12 +223,12 @@ export const GuestReviewForm: React.FC<{
       errors.visit_month = t('ভ্রমণের মাস ভবিষ্যতের হতে পারবে না।', 'The visit month cannot be in the future.');
     if (length(title) < titleMin || length(title) > titleMax)
       errors.title = t(
-        `শিরোনাম ${titleMin} থেকে ${titleMax} অক্ষরের হতে হবে।`,
+        `শিরোনাম ${formatNumber(titleMin, 'bn')} থেকে ${formatNumber(titleMax, 'bn')} অক্ষরের হতে হবে।`,
         `Title must be ${titleMin} to ${titleMax} characters.`,
       );
     if (length(body) < noteMin || length(body) > noteMax)
       errors.body = t(
-        `নোট আবশ্যক: ${noteMin} থেকে ${noteMax} অক্ষর লিখুন।`,
+        `নোট আবশ্যক: ${formatNumber(noteMin, 'bn')} থেকে ${formatNumber(noteMax, 'bn')} অক্ষর লিখুন।`,
         `A note is required: write ${noteMin} to ${noteMax} characters.`,
       );
     if (!consent) errors.consent = t('জমা দেওয়ার আগে নোটিশে সম্মতি দিন।', 'Agree to the notice before submitting.');
@@ -401,7 +405,7 @@ export const GuestReviewForm: React.FC<{
             onChange={(e) => setVisitMonth(e.target.value)}
             aria-invalid={Boolean(fieldErrors.visit_month)}
             aria-describedby={describedBy('visit_month')}
-            className={`${inputClass} font-en`}
+            className={inputClass}
           />
           {errorFor('visit_month')}
         </div>
@@ -424,7 +428,7 @@ export const GuestReviewForm: React.FC<{
             {t('ভ্রমণকারীর ধরন', 'Traveller type')}
           </label>
           <select id="review-traveller" value={travellerType} onChange={(e) => setTravellerType(e.target.value as TravellerType)} className={inputClass}>
-            {TRAVELLER_TYPES.map(([value, label]) => (
+            {travellerOptions.map(([value, label]) => (
               <option key={value} value={value}>
                 {t(...label)}
               </option>
@@ -436,7 +440,7 @@ export const GuestReviewForm: React.FC<{
             {t('খরচের ধরন', 'Comfort tier')}
           </label>
           <select id="review-comfort" value={comfortTier} onChange={(e) => setComfortTier(e.target.value as ComfortTier)} className={inputClass}>
-            {COMFORT_TIERS.map(([value, label]) => (
+            {comfortOptions.map(([value, label]) => (
               <option key={value} value={value}>
                 {t(...label)}
               </option>
@@ -454,7 +458,7 @@ export const GuestReviewForm: React.FC<{
             aria-describedby="review-language-hint"
             className={inputClass}
           >
-            {REVIEW_LANGUAGES.map(([value, label]) => (
+            {languageOptions.map(([value, label]) => (
               <option key={value} value={value}>
                 {t(...label)}
               </option>
@@ -506,9 +510,9 @@ export const GuestReviewForm: React.FC<{
           aria-describedby={`body-count${fieldErrors.body ? ' body-error' : ''}`}
           className={`${inputClass} py-3 font-body`}
         />
-        <p id="body-count" className="text-[11px] text-on-surface-variant dark:text-on-dark-muted font-en">
-          {length(body)} / {noteMax}{' '}
-          {length(body) < noteMin && t(`(কমপক্ষে ${noteMin})`, `(at least ${noteMin})`)}
+        <p id="body-count" className="text-[11px] text-on-surface-variant dark:text-on-dark-muted">
+          {formatNumber(length(body), language)} / {formatNumber(noteMax, language)}{' '}
+          {length(body) < noteMin && t(`(কমপক্ষে ${formatNumber(noteMin, 'bn')})`, `(at least ${noteMin})`)}
         </p>
         {errorFor('body')}
       </div>
@@ -641,7 +645,7 @@ export const GuestReviewForm: React.FC<{
       >
         <Send size={16} aria-hidden="true" />
         {uploadProgress
-          ? t(`আপলোড হচ্ছে ${uploadProgress.done + 1}/${uploadProgress.total}…`, `Uploading ${uploadProgress.done + 1} of ${uploadProgress.total}…`)
+          ? t(`আপলোড হচ্ছে ${formatNumber(uploadProgress.done + 1, 'bn')}/${formatNumber(uploadProgress.total, 'bn')}…`, `Uploading ${uploadProgress.done + 1} of ${uploadProgress.total}…`)
           : submitting
             ? t('জমা হচ্ছে…', 'Submitting…')
             : t('রিভিউ জমা দিন', 'Submit review')}

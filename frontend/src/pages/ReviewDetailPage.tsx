@@ -7,12 +7,14 @@ import { getReview, withdrawMemberReview } from '../api/reviews';
 import { useIdempotencyKeys } from '../hooks/useIdempotencyKeys';
 import { Notice, linkClass } from '../components/auth/AccountUi';
 import { ErrorState, LoadingState, describeError, AccountNeedsConnection } from '../components/common/StatusViews';
-import { CATEGORY_LABEL, COMFORT_TIERS, REVIEW_LANGUAGES, TRAVELLER_TYPES } from '../components/reviews/reviewLabels';
+import { CATEGORY_LABEL, COMFORT_TIERS, REVIEW_LANGUAGES, TRAVELLER_TYPES, mediaStateLabel, reviewTextLang, revisionStatusLabel, serverOptions } from '../components/reviews/reviewLabels';
+import { getReviewParameters } from '../api/reviewParameters';
+import { useApiResource } from '../hooks/useApiResource';
 import { StatusChip } from '../components/reviews/StatusChip';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import type { ReviewAppealState, ReviewCategory, ReviewDetail } from '../types';
-import { formatCalendarDate, formatTimestamp, pick } from '../utils/format';
+import { formatCalendarDate, formatNumber, formatTimestamp, pick } from '../utils/format';
 import { canEdit, canWithdraw } from '../utils/reviewAuthor';
 import { SignInLink } from '../components/common/SignInLink';
 
@@ -26,6 +28,8 @@ const APPEAL_TEXT: Record<ReviewAppealState, [string, string]> = {
 /** One review of the signed-in author, with its history and the controls that apply to its state. */
 export const ReviewDetailPage: React.FC = () => {
   const { t, language } = useLanguage();
+  // Labels for the review's choices and categories as the server names them (M1-29); local ones until loaded.
+  const { data: parameters } = useApiResource(() => getReviewParameters(), []);
   // A retried action reuses its Idempotency-Key, so a lost response is replayed, not repeated (R16).
   const withdrawKeys = useIdempotencyKeys();
   const { session, status: sessionStatus, status, refresh } = useSession();
@@ -118,41 +122,41 @@ export const ReviewDetailPage: React.FC = () => {
 
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2 justify-between">
-          <h1 className="text-2xl font-bold font-title">{detail.title}</h1>
+          <h1 lang={reviewTextLang(detail.language)} className="text-2xl font-bold font-title">{detail.title}</h1>
           <StatusChip status={detail.status} />
         </div>
         <p className="text-sm text-on-surface-variant dark:text-on-dark-muted">
-          {destinationName || detail.destination_id.slice(0, 8)} · <span className="font-en">{formatCalendarDate(detail.visit_month, language)}</span> · {t(`সংস্করণ ${detail.version}`, `Version ${detail.version}`)}
+          {destinationName || detail.destination_id.slice(0, 8)} · <span>{formatCalendarDate(detail.visit_month, language)}</span> · {t(`সংস্করণ ${formatNumber(detail.version, 'bn')}`, `Version ${detail.version}`)}
         </p>
       </header>
 
       {detail.status === 'CHANGES_REQUESTED' && (
         <Notice tone="info">
           {t('মডারেটর আপনার রিভিউ ফেরত পাঠিয়েছেন। সম্পাদনা করে আবার জমা দিন।', 'A moderator sent your review back. Edit it to send it again.')}
-          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-en font-semibold">{detail.decision_reason}</span></>}
+          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-semibold">{detail.decision_reason}</span></>}
         </Notice>
       )}
       {detail.status === 'REJECTED' && (
         <Notice tone="error">
           {t('রিভিউটি প্রকাশ করা হয়নি।', 'This review was not published.')}
-          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-en font-semibold">{detail.decision_reason}</span>.</>}
+          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-semibold">{detail.decision_reason}</span>.</>}
           {detail.appeal_deadline && <> {t('আপিলের শেষ সময়', 'Appeal deadline')}: {formatTimestamp(detail.appeal_deadline, language)}. <Link to="/account/appeals" className={linkClass}>{t('আপিল করুন', 'Appeal')}</Link></>}
         </Notice>
       )}
       {detail.appeal_state && <Notice tone="info">{t(...APPEAL_TEXT[detail.appeal_state])}</Notice>}
 
       <section className="tonal-card p-5 flex flex-col gap-3" aria-label={t('রিভিউর বিষয়বস্তু', 'Review content')}>
-        <p className="text-sm font-semibold" aria-label={t(`${detail.overall_rating} তারকা`, `${detail.overall_rating} out of 5 stars`)}><span className="font-en">{'★'.repeat(detail.overall_rating)}{'☆'.repeat(5 - detail.overall_rating)}</span></p>
-        <p className="whitespace-pre-line font-body text-sm leading-relaxed">{detail.body}</p>
+        <p className="text-sm font-semibold" aria-label={t(`${formatNumber(detail.overall_rating, 'bn')} তারকা`, `${detail.overall_rating} out of 5 stars`)}><span className="font-en">{'★'.repeat(detail.overall_rating)}{'☆'.repeat(5 - detail.overall_rating)}</span></p>
+        <p lang={reviewTextLang(detail.language)} className="whitespace-pre-line font-body text-sm leading-relaxed">{detail.body}</p>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-on-surface-variant dark:text-on-dark-muted">
-          <dt className="font-bold">{t('ভ্রমণকারীর ধরন', 'Traveller type')}</dt><dd>{label(TRAVELLER_TYPES, detail.traveller_type)}</dd>
-          <dt className="font-bold">{t('খরচের ধরন', 'Comfort tier')}</dt><dd>{label(COMFORT_TIERS, detail.comfort_tier)}</dd>
-          <dt className="font-bold">{t('ভাষা', 'Language')}</dt><dd>{label(REVIEW_LANGUAGES, detail.language)}</dd>
+          <dt className="font-bold">{t('ভ্রমণকারীর ধরন', 'Traveller type')}</dt><dd>{label(serverOptions(parameters?.traveller_types, TRAVELLER_TYPES), detail.traveller_type)}</dd>
+          <dt className="font-bold">{t('খরচের ধরন', 'Comfort tier')}</dt><dd>{label(serverOptions(parameters?.comfort_tiers, COMFORT_TIERS), detail.comfort_tier)}</dd>
+          <dt className="font-bold">{t('ভাষা', 'Language')}</dt><dd>{label(serverOptions(parameters?.languages, REVIEW_LANGUAGES), detail.language)}</dd>
         </dl>
         {Object.keys(detail.category_ratings).length > 0 && (
           <ul className="flex flex-wrap gap-2 text-xs">
             {(Object.entries(detail.category_ratings) as [ReviewCategory, number][]).map(([category, rating]) => (
-              <li key={category} className="px-2.5 py-1 rounded-full bg-surface-sage dark:bg-dark-surface-2">{t(...CATEGORY_LABEL[category].name)}: <span className="font-en">{rating}/5</span></li>
+              <li key={category} className="px-2.5 py-1 rounded-full bg-surface-sage dark:bg-dark-surface-2">{(() => { const named = parameters?.categories?.find((c) => c.code === category)?.name; return named ? named[language] : t(...CATEGORY_LABEL[category].name); })()}: <span>{formatNumber(rating ?? 0, language)}/{formatNumber(5, language)}</span></li>
             ))}
           </ul>
         )}
@@ -162,7 +166,7 @@ export const ReviewDetailPage: React.FC = () => {
         <section className="flex flex-col gap-2" aria-label={t('ছবি ও ভিডিও', 'Photos and video')}>
           <h2 className="text-sm font-bold">{t('ছবি ও ভিডিও', 'Photos and video')}</h2>
           <ul className="flex flex-col gap-1 text-xs">
-            {detail.media.map((m) => (<li key={m.id}>{m.kind === 'image' ? t('ছবি', 'Photo') : t('ভিডিও', 'Video')}: {m.alt_text} · <span className="font-en font-semibold">{m.state}</span></li>))}
+            {detail.media.map((m) => (<li key={m.id}>{m.kind === 'image' ? t('ছবি', 'Photo') : t('ভিডিও', 'Video')}: {m.alt_text} · <span className="font-semibold">{t(...mediaStateLabel(m.state))}</span></li>))}
           </ul>
         </section>
       )}
@@ -171,7 +175,7 @@ export const ReviewDetailPage: React.FC = () => {
         <h2 className="text-sm font-bold">{t('সংস্করণের ইতিহাস', 'Version history')}</h2>
         <ol className="flex flex-col gap-1 text-xs">
           {[...detail.revisions].reverse().map((rev) => (
-            <li key={rev.sequence}>{t(`সংস্করণ ${rev.sequence}`, `Version ${rev.sequence}`)} · <span className="font-en font-semibold">{rev.status}</span> · {formatTimestamp(rev.created_at, language)}</li>
+            <li key={rev.sequence}>{t(`সংস্করণ ${formatNumber(rev.sequence, 'bn')}`, `Version ${rev.sequence}`)} · <span className="font-semibold">{t(...revisionStatusLabel(rev.status))}</span> · {formatTimestamp(rev.created_at, language)}</li>
           ))}
         </ol>
       </section>

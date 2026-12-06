@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Archive, ArchiveRestore, BellRing, Check, Mail } from 'lucide-react';
 import {
@@ -14,8 +14,8 @@ import { STAFF_BASE_URL } from '../components/layout/NotificationBell';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import type { AppNotification, NotificationPreferences } from '../types';
-import { formatTimestamp } from '../utils/format';
-import { CATEGORY_LABEL, categoryOf, linkTarget } from '../utils/notifications';
+import { formatNumber, formatTimestamp } from '../utils/format';
+import { CATEGORY_LABEL, announceNotificationsChanged, categoryOf, linkTarget } from '../utils/notifications';
 import { SignInLink } from '../components/common/SignInLink';
 
 type View = 'all' | 'unread' | 'archived';
@@ -37,19 +37,28 @@ export const NotificationsPage: React.FC = () => {
   const [loadingMore, setLoadingMore] = useState(false);
   const [message, setMessage] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
   const [prefs, setPrefs] = useState<NotificationPreferences | null>(null);
+  const [prefsError, setPrefsError] = useState<unknown>(null);
   const [saving, setSaving] = useState(false);
+  const [markingAll, setMarkingAll] = useState(false);
   const lang = language === 'bn' ? 'bn' : 'en';
+  // M1-22: each load of a tab gets a number; an answer for an older one (another tab, or "Load more"
+  // started before the switch) is dropped instead of landing in the list on screen.
+  const loads = useRef(0);
 
   const load = useCallback(async () => {
+    const run = ++loads.current;
     setError(null);
     setItems(null);
+    setCursor(null);
+    setLoadingMore(false);
     try {
       const page = await getNotifications({ archived: view === 'archived', unreadOnly: view === 'unread' });
+      if (run !== loads.current) return;
       setItems(page.items);
       setCursor(page.next_cursor);
       setUnread(page.unread);
     } catch (failure) {
-      setError(failure);
+      if (run === loads.current) setError(failure);
     }
   }, [view]);
 
@@ -58,10 +67,15 @@ export const NotificationsPage: React.FC = () => {
     void load();
   }, [session.kind, load]);
 
+  // The email settings: a failure shows an error with Try again, not a spinner for ever (M1-22).
+  const loadPrefs = useCallback(() => {
+    setPrefsError(null);
+    getNotificationPreferences().then(setPrefs).catch(setPrefsError);
+  }, []);
   useEffect(() => {
     if (session.kind !== 'member') return;
-    getNotificationPreferences().then(setPrefs).catch(() => undefined);
-  }, [session.kind]);
+    loadPrefs();
+  }, [session.kind, loadPrefs]);
 
   if (status === 'loading') return <LoadingState />; // the session is still being read; do not ask to sign in yet
 
@@ -80,30 +94,63 @@ export const NotificationsPage: React.FC = () => {
   }
 
   const more = async () => {
-    if (!cursor) return;
+    if (!cursor || loadingMore) return;
+    const run = loads.current;
     setLoadingMore(true);
     try {
       const page = await getNotifications({ cursor, archived: view === 'archived', unreadOnly: view === 'unread' });
-      setItems((current) => [...(current ?? []), ...page.items]);
+      if (run !== loads.current) return; // another tab is showing now
+      setItems((current) => [...(current ?? []), ...page.items.filter((n) => !(current ?? []).some((c) => c.id === n.id))]);
       setCursor(page.next_cursor);
     } catch (failure) {
-      setMessage({ tone: 'error', text: accountErrorMessage(failure, t) });
+      if (run === loads.current) setMessage({ tone: 'error', text: accountErrorMessage(failure, t) });
     } finally {
-      setLoadingMore(false);
+      if (run === loads.current) setLoadingMore(false);
     }
   };
 
   const change = async (item: AppNotification, patch: { read?: boolean; archived?: boolean }) => {
+    const run = loads.current; // the tab on screen when this started
     try {
       const answer = await updateNotification(item.id, patch);
       setUnread(answer.unread);
-      setItems((current) => {
-        const next = (current ?? []).map((n) => (n.id === item.id ? { ...n, read: answer.read, archived: answer.archived } : n));
-        // An archived item leaves the normal list, and an unarchived one leaves the archive.
-        return patch.archived === undefined ? next : next.filter((n) => n.id !== item.id);
-      });
+      if (run === loads.current) {
+        setItems((current) => {
+          const next = (current ?? []).map((n) => (n.id === item.id ? { ...n, read: answer.read, archived: answer.archived } : n));
+          // An archived item leaves the normal list, and an unarchived one leaves the archive; on the
+          // Unread tab a read item leaves too (M1-22).
+          const leaves = patch.archived !== undefined || (view === 'unread' && answer.read);
+          return leaves ? next.filter((n) => n.id !== item.id) : next;
+        });
+      }
+      announceNotificationsChanged();
     } catch (failure) {
       setMessage({ tone: 'error', text: accountErrorMessage(failure, t) });
+    }
+  };
+
+  /** Opening an item marks it read (an unread one only). */
+  const opened = (item: AppNotification) => {
+    if (!item.read) void change(item, { read: true });
+  };
+
+  const readAll = async () => {
+    if (markingAll) return;
+    const run = loads.current;
+    setMarkingAll(true);
+    setMessage(null);
+    try {
+      await markAllRead();
+      setUnread(0);
+      if (run === loads.current) {
+        setItems((current) => (view === 'unread' ? [] : (current ?? []).map((n) => ({ ...n, read: true }))));
+        if (view === 'unread') setCursor(null);
+      }
+      announceNotificationsChanged();
+    } catch (failure) {
+      setMessage({ tone: 'error', text: accountErrorMessage(failure, t) });
+    } finally {
+      setMarkingAll(false);
     }
   };
 
@@ -124,7 +171,7 @@ export const NotificationsPage: React.FC = () => {
 
   const tabs: [View, string][] = [
     ['all', t('সব', 'All')],
-    ['unread', t(`অপঠিত (${unread})`, `Unread (${unread})`)],
+    ['unread', t(`অপঠিত (${formatNumber(unread, 'bn')})`, `Unread (${unread})`)],
     ['archived', t('আর্কাইভ', 'Archived')],
   ];
 
@@ -138,8 +185,9 @@ export const NotificationsPage: React.FC = () => {
         {unread > 0 && view !== 'archived' && (
           <button
             type="button"
-            className="inline-flex items-center gap-1 text-xs font-bold text-forest-primary dark:text-neon-lime"
-            onClick={() => void markAllRead().then(() => { setUnread(0); setItems((c) => (c ?? []).map((n) => ({ ...n, read: true }))); })}
+            className="inline-flex items-center gap-1 text-xs font-bold text-forest-primary dark:text-neon-lime disabled:opacity-50"
+            disabled={markingAll}
+            onClick={() => void readAll()}
           >
             <Check size={14} aria-hidden="true" />
             {t('সব পঠিত চিহ্নিত করুন', 'Mark all read')}
@@ -192,12 +240,12 @@ export const NotificationsPage: React.FC = () => {
                 <p className="text-sm text-on-surface-variant dark:text-on-dark-muted">{item.body[lang]}</p>
                 <div className="flex flex-wrap gap-4 text-xs">
                   {target && 'internal' in target && (
-                    <Link to={target.internal} onClick={() => void change(item, { read: true })} className={linkClass}>
+                    <Link to={target.internal} onClick={() => opened(item)} className={linkClass}>
                       {t('দেখুন', 'Open')}
                     </Link>
                   )}
                   {target && 'external' in target && (
-                    <a href={target.external} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    <a href={target.external} target="_blank" rel="noopener noreferrer" onClick={() => opened(item)} className={linkClass}>
                       {t('কর্মী ড্যাশবোর্ডে খুলুন', 'Open in the staff dashboard')}
                     </a>
                   )}
@@ -231,7 +279,9 @@ export const NotificationsPage: React.FC = () => {
             'Important and urgent notices (a rejected review, an appeal decision, an account action) are always emailed at once. The setting below is for the rest.',
           )}
         </p>
-        {prefs === null ? (
+        {prefs === null && prefsError !== null ? (
+          <ErrorState error={prefsError} onRetry={loadPrefs} />
+        ) : prefs === null ? (
           <LoadingState />
         ) : (
           <>

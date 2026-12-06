@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CloudOff, ImageOff, Loader2, MessageSquarePlus, Star } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
@@ -39,8 +39,26 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
   /** Offline with a downloaded pack: its review snapshot (RV 7.1; Offline-Frontend-Guideline 5.6). */
   const [snapshot, setSnapshot] = useState<{ generatedAt: string; media: Record<string, PackMedia[]> } | null>(null);
 
+  // "Show more reviews" in flight: cancelled when the destination changes or the feed loads again, so
+  // its answer never lands in another destination's list (M1-21).
+  const more = useRef<AbortController | null>(null);
+
+  // Another destination: nothing from the last one carries over (its reviews, filters, errors).
+  useEffect(() => {
+    more.current?.abort();
+    setItems([]);
+    setCursor(null);
+    setFilters(DEFAULT_FILTERS);
+    setMoreError(null);
+    setLoadingMore(false);
+  }, [destinationId]);
+  useEffect(() => () => more.current?.abort(), []);
+
   useEffect(() => {
     const controller = new AbortController();
+    more.current?.abort();
+    setLoadingMore(false);
+    setMoreError(null);
     setLoading(true);
     setError(null);
     setSnapshot(null);
@@ -84,20 +102,26 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
 
   const loadMore = async () => {
     if (!cursor) return;
+    more.current?.abort();
+    const controller = new AbortController();
+    more.current = controller;
     setLoadingMore(true);
     setMoreError(null);
     try {
-      const feed = await getReviewFeed(destinationId, { after: cursor, limit: PAGE_SIZE });
+      const feed = await getReviewFeed(destinationId, { after: cursor, limit: PAGE_SIZE, signal: controller.signal });
+      if (controller.signal.aborted) return;
       setItems((prev) => [...prev, ...feed.items.filter((item) => !prev.some((p) => p.id === item.id))]);
       setCursor(feed.next_cursor);
     } catch (err: unknown) {
-      setMoreError(err);
+      if (!controller.signal.aborted) setMoreError(err);
     } finally {
-      setLoadingMore(false);
+      if (!controller.signal.aborted) setLoadingMore(false);
     }
   };
 
-  const shown = applyReviewFilters(items, filters);
+  // The offline copy has no filter form, so no filter applies to it (M1-21: filters picked online used
+  // to keep hiding reviews offline, with no way to clear them).
+  const shown = snapshot ? items : applyReviewFilters(items, filters);
   const active = filtersActive(filters);
 
   return (
@@ -198,7 +222,7 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
                       key={n}
                       size={14}
                       aria-hidden="true"
-                      className={n <= review.overall_rating ? 'fill-foreground text-foreground' : 'text-surface-muted dark:text-dark-surface-2'}
+                      className={n <= review.overall_rating ? 'fill-foreground text-foreground' : 'text-surface-muted dark:text-on-dark-muted'}
                     />
                   ))}
                 </span>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, Compass } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
@@ -6,6 +6,7 @@ import { useSession } from '../../context/SessionContext';
 import { buttonVariants } from '@/components/ui/button';
 import { formatNumber } from '../../utils/format';
 import { useGuardedSignOut } from '../reviews/useGuardedSignOut';
+import { useMedia } from '../../hooks/useMedia';
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -28,6 +29,32 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
   useEffect(() => {
     if (inReviews) setReviewsOpen(true);
   }, [inReviews]);
+
+  // M1-15: below lg the sidebar is a drawer. Closed, it is out of reach (inert, hidden from screen
+  // readers) so Tab goes straight to the page; opened, focus moves into it, Escape closes it, and focus
+  // goes back to the control that opened it (the menu button).
+  const wide = useMedia('(min-width: 1024px)');
+  const drawerClosed = !wide && !isOpen;
+  const drawerOpen = !wide && Boolean(isOpen);
+  const aside = useRef<HTMLElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const close = useRef(onClose); // the layout passes a new function each render
+  close.current = onClose;
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+    opener.current = document.activeElement as HTMLElement | null;
+    aside.current?.querySelector<HTMLElement>('nav a, nav button')?.focus({ preventScroll: true });
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close.current?.();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      // Back to the menu button however it closed (Escape, the backdrop, a link): focus must not stay
+      // in the drawer once it is out of reach.
+      if (opener.current?.isConnected) opener.current.focus({ preventScroll: true });
+    };
+  }, [drawerOpen]);
 
   const handleSignOut = () => {
     void guardedSignOut.request(() => {
@@ -88,7 +115,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
     <>
       {/* Mobile Backdrop */}
       {isOpen && (
-        <div 
+        <div
+          aria-hidden="true"
           className="fixed inset-0 z-40 bg-black/50 lg:hidden"
           onClick={onClose}
         />
@@ -96,7 +124,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-[263px] bg-background border-r border-surface-muted/30 dark:border-dark-surface-2 flex flex-col justify-between py-6 px-4 transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        ref={aside}
+        {...(drawerClosed ? ({ inert: '', 'aria-hidden': true } as object) : {})}
+        className={`fixed top-0 bottom-0 left-0 z-50 w-[263px] overflow-y-auto overscroll-contain bg-background border-r border-surface-muted/30 dark:border-dark-surface-2 flex flex-col justify-between gap-6 py-6 px-4 transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -240,10 +270,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
             {session.kind === 'member' ? t('সাইন আউট', 'Sign out') : t('বের হোন', 'Exit')}
           </button>
           )}
-        {/* The privacy notice had no link inside the app once the front page footer went (owner's UI checks, 30 Nov 2026). */}
-        <Link to="/privacy" onClick={onClose} className="px-1 text-xs text-muted-foreground hover:text-foreground hover:underline underline-offset-4 self-start">
-          {t('গোপনীয়তা', 'Privacy')}
-        </Link>
+        {/* Versioned legal pages linked inside the app shell (Security.md 3.4, 10.2). */}
+        <nav aria-label={t('আইনি লিংক', 'Legal links')} className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-1 text-xs text-muted-foreground">
+          <Link to="/privacy" onClick={onClose} className="hover:text-foreground hover:underline underline-offset-4">
+            {t('গোপনীয়তা', 'Privacy')}
+          </Link>
+          <Link to="/terms" onClick={onClose} className="hover:text-foreground hover:underline underline-offset-4">
+            {t('শর্তাবলি', 'Terms')}
+          </Link>
+          <Link to="/takedown" onClick={onClose} className="hover:text-foreground hover:underline underline-offset-4">
+            {t('অপসারণ', 'Takedown')}
+          </Link>
+        </nav>
         {/* Copyright line under Privacy (owner, 30 Nov 2026); the team name is the same in both languages. */}
         <p className="-mt-2 px-1 text-[11px] text-muted-foreground" lang="en">© 2026 Team ChoturMatra</p>
         </div>

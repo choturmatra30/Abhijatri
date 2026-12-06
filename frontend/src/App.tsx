@@ -24,6 +24,8 @@ const page = <K extends string>(load: () => Promise<Record<K, React.ComponentTyp
   lazy(() => load().then((m) => ({ default: m[name] })));
 const SignInPage = page(() => import('./pages/SignInPage'), 'SignInPage');
 const PrivacyPage = page(() => import('./pages/PrivacyPage'), 'PrivacyPage');
+const TermsPage = page(() => import('./pages/TermsPage'), 'TermsPage');
+const TakedownPage = page(() => import('./pages/TakedownPage'), 'TakedownPage');
 const RegisterPage = page(() => import('./pages/RegisterPage'), 'RegisterPage');
 const VerifyEmailPage = page(() => import('./pages/VerifyEmailPage'), 'VerifyEmailPage');
 const ForgotPasswordPage = page(() => import('./pages/ForgotPasswordPage'), 'ForgotPasswordPage');
@@ -91,6 +93,8 @@ export const App: React.FC = () => {
                 <Route path="overview" element={<OverviewPage />} />
                 {/* In the app shell so the sidebar and header stay (owner, 30 Nov 2026). */}
                 <Route path="privacy" element={<PrivacyPage />} />
+                <Route path="terms" element={<TermsPage />} />
+                <Route path="takedown" element={<TakedownPage />} />
                 <Route path="destinations" element={<DestinationsPage />} />
                 <Route path="destinations/:id" element={<DestinationDetailPage />} />
                 <Route path="planner" element={<PlannerPage />} />

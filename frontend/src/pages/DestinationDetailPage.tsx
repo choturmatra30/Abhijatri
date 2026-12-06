@@ -21,7 +21,7 @@ import { PackBanner } from '../components/offline/PackBanner';
 import { buttonVariants } from '@/components/ui/button';
 import { googleMapsPlaceUrl, googleMapsUrl } from '../utils/destinationSort';
 import { backToDestinations, isPlainClick } from '../utils/pageMorph';
-import { formatCalendarDate, formatNumber, pick } from '../utils/format';
+import { formatCalendarDate, formatNumber, pick, pickLang } from '../utils/format';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -149,7 +149,7 @@ export const DestinationDetailPage: React.FC = () => {
                   <Calendar size={16} className="text-primary" aria-hidden="true" />
                   {t('ভ্রমণের সময়', 'When to go')}
                 </h2>
-                <p className="text-sm font-body leading-relaxed text-foreground">
+                <p lang={pickLang(language, destination.seasonality_bn, destination.seasonality_en)} className="text-sm font-body leading-relaxed text-foreground">
                   {pick(language, destination.seasonality_bn, destination.seasonality_en)}
                 </p>
               </div>
@@ -238,7 +238,7 @@ export const DestinationDetailPage: React.FC = () => {
                 {(destination.restrictions_bn || destination.restrictions_en) && (
                   <div className="flex flex-col gap-1.5 border-t border-border pt-3">
                     <h3 className="text-sm font-bold font-title text-foreground">{t('বিধিনিষেধ', 'Restrictions')}</h3>
-                    <p className="text-sm font-body leading-relaxed text-muted-foreground">
+                    <p lang={pickLang(language, destination.restrictions_bn, destination.restrictions_en)} className="text-sm font-body leading-relaxed text-muted-foreground">
                       {pick(language, destination.restrictions_bn, destination.restrictions_en)}
                     </p>
                   </div>
@@ -256,7 +256,7 @@ export const DestinationDetailPage: React.FC = () => {
                   <ul className="flex flex-col gap-4">
                     {destination.contacts.map((contact) => (
                       <li key={contact.id} className="flex flex-col gap-1">
-                        <span className="text-sm font-semibold text-foreground">{pick(language, contact.name_bn, contact.name_en)}</span>
+                        <span lang={pickLang(language, contact.name_bn, contact.name_en)} className="text-sm font-semibold text-foreground">{pick(language, contact.name_bn, contact.name_en)}</span>
                         <a href={`tel:${contact.phone.replace(/[\s-]/g, '')}`} className={buttonVariants({ size: 'sm', className: 'self-start font-en' })}>
                           <Phone size={14} aria-hidden="true" />
                           {contact.phone}

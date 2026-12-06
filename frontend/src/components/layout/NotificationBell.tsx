@@ -5,8 +5,8 @@ import { getNotifications, markAllRead, markRead, subscribeToNotifications } fro
 import { useLanguage } from '../../context/LanguageContext';
 import { useSession } from '../../context/SessionContext';
 import type { AppNotification } from '../../types';
-import { formatTimestamp } from '../../utils/format';
-import { linkTarget, mergeNewest } from '../../utils/notifications';
+import { formatNumber, formatTimestamp } from '../../utils/format';
+import { NOTIFICATIONS_CHANGED, linkTarget, mergeNewest } from '../../utils/notifications';
 
 export const STAFF_BASE_URL: string = (import.meta.env.VITE_STAFF_BASE_URL || 'http://localhost:5175').replace(/\/+$/, '');
 
@@ -54,6 +54,13 @@ export const NotificationBell: React.FC = () => {
     });
   }, [member, refresh, load]);
 
+  // The inbox page changed something (read, archived, all read): show the same here (M1-22).
+  useEffect(() => {
+    if (!member) return undefined;
+    window.addEventListener(NOTIFICATIONS_CHANGED, load);
+    return () => window.removeEventListener(NOTIFICATIONS_CHANGED, load);
+  }, [member, load]);
+
   useEffect(() => {
     if (!flash) return undefined;
     const timer = window.setTimeout(() => setFlash(null), 6000);
@@ -87,26 +94,28 @@ export const NotificationBell: React.FC = () => {
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        aria-label={t(`বিজ্ঞপ্তি, ${unread} টি অপঠিত`, `Notifications, ${unread} unread`)}
+        aria-label={t(`বিজ্ঞপ্তি, ${formatNumber(unread, 'bn')} টি অপঠিত`, `Notifications, ${unread} unread`)}
         className="relative min-w-11 min-h-11 flex items-center justify-center rounded-md text-on-surface dark:text-on-dark hover:bg-surface-sage dark:hover:bg-dark-surface-1"
       >
         <Bell size={18} aria-hidden="true" />
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-error-alert text-white text-[10px] font-bold leading-[18px] text-center">
-            {unread > 99 ? '99+' : unread}
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-error-alert dark:bg-red-700 text-white text-[10px] font-bold leading-[18px] text-center">
+            {unread > 99 ? `${formatNumber(99, language)}+` : formatNumber(unread, language)}
           </span>
         )}
       </button>
 
+      {/* M1-14: on a phone the bell sits far from the right edge, so a box hung from it would run off the
+          left side; below sm both boxes are pinned to the screen under the 64 px header instead. */}
       {flash && !open && (
-        <div role="status" className="absolute right-0 top-12 w-72 p-3 rounded-md bg-card border border-surface-muted text-xs z-40">
+        <div role="status" className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-72 p-3 rounded-md bg-card border border-surface-muted text-xs z-40">
           <p className="font-bold text-on-surface dark:text-on-dark">{flash.title[lang]}</p>
           <p className="text-on-surface-variant dark:text-on-dark-muted">{flash.body[lang]}</p>
         </div>
       )}
 
       {open && (
-        <div className="absolute right-0 top-12 w-80 max-w-[calc(100vw-2rem)] max-h-[70vh] overflow-auto rounded-md bg-card border border-surface-muted z-40">
+        <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-80 max-h-[70vh] overflow-auto rounded-md bg-card border border-surface-muted z-40">
           <div className="flex items-center justify-between px-4 py-3 border-b border-surface-muted/30 dark:border-dark-surface-2">
             <span className="text-sm font-bold font-title text-on-surface dark:text-on-dark">{t('বিজ্ঞপ্তি', 'Notifications')}</span>
             {unread > 0 && (
@@ -134,7 +143,7 @@ export const NotificationBell: React.FC = () => {
                     <span className="font-bold text-on-surface dark:text-on-dark">{item.title[lang]}</span>
                   </span>
                   <span className="block text-on-surface-variant dark:text-on-dark-muted">{item.body[lang]}</span>
-                  <span className="block text-[10px] text-on-surface-variant/70 dark:text-on-dark-muted mt-1">{formatTimestamp(item.created_at, language)}</span>
+                  <span className="block text-[10px] text-on-surface-variant dark:text-on-dark-muted mt-1">{formatTimestamp(item.created_at, language)}</span>
                 </>
               );
               const target = linkTarget(item.link, STAFF_BASE_URL);

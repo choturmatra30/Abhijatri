@@ -1,5 +1,6 @@
 import { HealthStatus } from '../types';
 import { API_BASE_URL } from './client';
+import { reportServerReachable, reportServerUnreachable } from '../offline/serverReachability';
 
 const HEALTH_TIMEOUT_MS = 10_000;
 
@@ -84,8 +85,10 @@ export async function checkBackendHealth(customUrl?: string): Promise<HealthStat
           // ignore secondary ready check failure
         }
 
+        const status = data.status || 'ok';
+        if (!customUrl && status === 'ok') reportServerReachable();
         return {
-          status: data.status || 'ok',
+          status,
           database: dbStatus,
           latencyMs: latency,
           timestamp: new Date().toISOString(),
@@ -101,6 +104,7 @@ export async function checkBackendHealth(customUrl?: string): Promise<HealthStat
   }
 
   const latency = Math.round(performance.now() - start);
+  if (!customUrl) reportServerUnreachable();
   return {
     status: 'unreachable',
     latencyMs: latency,

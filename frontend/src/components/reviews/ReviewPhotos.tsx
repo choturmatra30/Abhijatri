@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ImagePlus, Lock, Trash2 } from 'lucide-react';
+import { formatNumber } from '../../utils/format';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSession } from '../../context/SessionContext';
 import {
@@ -76,7 +77,10 @@ function videoSeconds(url: string): Promise<number | null> {
 export const ReviewPhotos: React.FC<{
   photos: ReviewPhoto[];
   onChange: (next: ReviewPhoto[]) => void;
-}> = ({ photos, onChange }) => {
+  existingCounts?: { images: number; videos: number };
+  /** Locks the list, e.g. while it is being uploaded (M1-20). */
+  disabled?: boolean;
+}> = ({ photos, onChange, existingCounts, disabled = false }) => {
   const { t } = useLanguage();
   const { session } = useSession();
   const [problems, setProblems] = useState<string[]>([]);
@@ -106,8 +110,8 @@ export const ReviewPhotos: React.FC<{
     );
   }
 
-  const images = photos.filter((p) => p.kind === 'image').length;
-  const videos = photos.length - images;
+  const images = (existingCounts?.images ?? 0) + photos.filter((p) => p.kind === 'image').length;
+  const videos = (existingCounts?.videos ?? 0) + photos.filter((p) => p.kind === 'video').length;
 
   const addFiles = async (list: FileList | null) => {
     if (!list) return;
@@ -134,7 +138,9 @@ export const ReviewPhotos: React.FC<{
       added.push({ id: crypto.randomUUID(), kind, file, previewUrl, altText: '', caption: '', ownershipDeclared: false });
     }
     setProblems(messages);
-    onChange([...photos, ...added]);
+    // M1-20: the list as it is now, not as it was before the checks above (a photo may have been
+    // removed or described while they ran).
+    onChange([...latest.current, ...added]);
   };
 
   const update = (id: string, patch: Partial<ReviewPhoto>) =>
@@ -152,10 +158,10 @@ export const ReviewPhotos: React.FC<{
   ].join(',');
 
   return (
-    <fieldset className="flex flex-col gap-3">
+    <fieldset disabled={disabled} className="flex flex-col gap-3 disabled:opacity-60">
       <legend className="text-xs font-bold text-on-surface-variant dark:text-on-dark-muted">
         {t(
-          `ছবি ও ভিডিও (ঐচ্ছিক: সর্বোচ্চ ${MAX_PHOTOS_PER_REVIEW}টি ছবি, ১টি ভিডিও ৬০ সেকেন্ড পর্যন্ত)`,
+          `ছবি ও ভিডিও (ঐচ্ছিক: সর্বোচ্চ ${formatNumber(MAX_PHOTOS_PER_REVIEW, 'bn')}টি ছবি, ১টি ভিডিও ৬০ সেকেন্ড পর্যন্ত)`,
           `Photos and video (optional: up to ${MAX_PHOTOS_PER_REVIEW} photos and 1 video of up to 60 seconds)`,
         )}
       </legend>
@@ -166,7 +172,7 @@ export const ReviewPhotos: React.FC<{
         )}
       </p>
 
-      {canAdd && (
+      {canAdd ? (
         <label className="self-start inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-surface-sage dark:bg-dark-surface-2 text-forest-primary dark:text-neon-lime text-xs font-bold font-title cursor-pointer focus-within:ring-2 focus-within:ring-forest-primary">
           <ImagePlus size={16} aria-hidden="true" />
           {t('ছবি বা ভিডিও যোগ করুন', 'Add photos or video')}
@@ -181,7 +187,14 @@ export const ReviewPhotos: React.FC<{
             }}
           />
         </label>
-      )}
+      ) : photos.length === 0 ? (
+        <p className="text-xs text-on-surface-variant dark:text-on-dark-muted">
+          {t(
+            'এই রিভিউতে সর্বোচ্চ সংখ্যক ছবি ও ভিডিও ইতিমধ্যে যোগ করা হয়েছে।',
+            'This review already has the maximum number of photos and video.',
+          )}
+        </p>
+      ) : null}
 
       {problems.length > 0 && (
         <ul role="alert" className="text-xs text-error-alert dark:text-red-400 list-disc pl-5">
@@ -202,7 +215,7 @@ export const ReviewPhotos: React.FC<{
             <div className="flex-1 flex flex-col gap-2">
               <label className="flex flex-col gap-1 text-xs font-bold text-on-surface-variant dark:text-on-dark-muted">
                 {photo.kind === 'image'
-                  ? t(`ছবি ${index + 1}-এর বিবরণ (দৃষ্টিপ্রতিবন্ধীদের জন্য, আবশ্যক)`, `Describe photo ${index + 1} (for screen readers, required)`)
+                  ? t(`ছবি ${formatNumber(index + 1, 'bn')}-এর বিবরণ (দৃষ্টিপ্রতিবন্ধীদের জন্য, আবশ্যক)`, `Describe photo ${index + 1} (for screen readers, required)`)
                   : t('ভিডিওর বিবরণ (আবশ্যক)', 'Describe the video (required)')}
                 <input
                   value={photo.altText}
@@ -235,7 +248,7 @@ export const ReviewPhotos: React.FC<{
             <button
               type="button"
               onClick={() => remove(photo.id)}
-              aria-label={photo.kind === 'image' ? t(`ছবি ${index + 1} সরান`, `Remove photo ${index + 1}`) : t('ভিডিও সরান', 'Remove the video')}
+              aria-label={photo.kind === 'image' ? t(`ছবি ${formatNumber(index + 1, 'bn')} সরান`, `Remove photo ${index + 1}`) : t('ভিডিও সরান', 'Remove the video')}
               className="self-start min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40"
             >
               <Trash2 size={16} aria-hidden="true" />

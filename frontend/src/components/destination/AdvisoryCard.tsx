@@ -2,7 +2,7 @@ import React from 'react';
 import { AlertOctagon, AlertTriangle, Clock, Info } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import type { Advisory, AdvisorySeverity, AdvisoryState } from '../../types';
-import { formatCalendarDate, pick } from '../../utils/format';
+import { formatCalendarDate, pick, pickLang } from '../../utils/format';
 import { ProvenanceNote } from './ProvenanceNote';
 
 const SEVERITY_STYLE: Record<AdvisorySeverity, { icon: typeof Info; box: string; ink: string }> = {
@@ -69,8 +69,8 @@ export const AdvisoryCard: React.FC<{ advisory: Advisory }> = ({ advisory }) => 
           {t('মেয়াদ', 'Valid until')}: {formatCalendarDate(advisory.valid_until, language)}
         </span>
       </header>
-      <h4 className={`text-sm font-bold font-title ${style.ink}`}>{pick(language, advisory.title_bn, advisory.title_en)}</h4>
-      <p className={`text-sm font-body leading-relaxed ${style.ink}`}>{pick(language, advisory.text_bn, advisory.text_en)}</p>
+      <h4 lang={pickLang(language, advisory.title_bn, advisory.title_en)} className={`text-sm font-bold font-title ${style.ink}`}>{pick(language, advisory.title_bn, advisory.title_en)}</h4>
+      <p lang={pickLang(language, advisory.text_bn, advisory.text_en)} className={`text-sm font-body leading-relaxed ${style.ink}`}>{pick(language, advisory.text_bn, advisory.text_en)}</p>
       <ProvenanceNote provenance={advisory.provenance} />
     </article>
   );

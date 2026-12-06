@@ -471,7 +471,7 @@ Sign in on the staff app. Do 6.1 and 6.2 as superadmin and again as moderator.
 - **Guest "My reviews"** works only on the browser that wrote the review; on a new device the guest still needs the receipt or an account.
 - **"Reported"** shows only after a moderator decided the report, by design.
 - **Older reviews** keep the overall rating their author typed.
-- F3 in `Handoff-Backend.md` is still open (F4 fixed on `abd`, 2 Dec 2026).
+- F3 and F4 in `Handoff-Backend.md` are both fixed on `abd` (F4: 2 Dec 2026, F3: 5 Dec 2026).
 
 ## 10. Bug report template
 

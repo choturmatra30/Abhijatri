@@ -144,7 +144,7 @@ For each test record: device and browser, pass or fail, a screenshot when it fai
 | H4.2 | Staff hides one of those reviews. Go offline, then back online, wait 5 seconds. | The hidden review is gone from the pack before it shows as current. | Pass (3 to 2) |
 | H4.3 | Staff archives the destination. Offline, then online. | Notice "Bandarban has been withdrawn, so its offline pack was removed"; the list is empty. | Pass |
 | H4.4 | Online with the server down (or `503`), then reconnect. | Packs are kept; nothing deleted on a failed check. | Pass |
-| H4.5 | Server comes back while the device stays online. | Packs are not checked until the next app start or offline-to-online change. | Known limit (F3) |
+| H4.5 | Server comes back while the device stays online. | Pack freshness runs again once live API calls (or returning to the tab) observe the server has recovered. | Fixed on `abd` (5 Dec 2026; was F3) |
 
 ### H5. Delete
 
@@ -213,7 +213,7 @@ Paste the snippet from `Offline-Frontend-Guideline.md` 9.6 in the Console before
 - `navigator.storage.persisted()` may be `false`; the browser decides. R13 shows it on the Offline packs page ("Storage on this device").
 - R13 packs and R15 part 1 drafts are live (PR #55). Section H covers them. R15 part 2 (sending saved drafts) is built on `abd` (9 Nov 2026) and not deployed; run H9 once it is live.
 - **F4 fixed on `abd` (2 Dec 2026):** `sw.ts` now calls `self.clients.claim()` on activation, and `RouteErrorBoundary` shows a bilingual Reload screen (plus a Destinations link offline) if a lazy-loaded page chunk fails to load (`Frontend-Implemented.md` 5z.19). Not on the live site until merged and deployed.
-- Pack freshness runs on app start and when the device goes from offline to online, not when only the server comes back (F3 in `Handoff-Backend.md`).
+- **F3 fixed on `abd` (5 Dec 2026):** `serverReachability.ts` + `useReconnectPackCheck` now re-check pack freshness when live API/health responses succeed after an outage while the browser stayed online (`Frontend-Implemented.md` 5z.22). Not on the live site until merged and deployed.
 
 ## Phase 1 updates (from 11 November 2026)
 

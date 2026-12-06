@@ -44,9 +44,9 @@ export const RatingSummary: React.FC<{ community: Rating; guest: Rating; compact
   return (
     <div className={`flex flex-wrap items-center gap-2 ${compact ? '' : 'text-xs'}`}>
       {score !== null ? (
-        <span className={`${pill} bg-muted text-primary`}>
+        <span className={`${pill} bg-muted text-forest-container`}>
           {t('কমিউনিটি রেটিং', 'Community Rating')} {formatNumber(score, language, 1)}
-          <span className="opacity-75">
+          <span>
             {t(
               `(${formatNumber(community.count, language)}টি যাচাইকৃত রিভিউ)`,
               `(${community.count} verified review${community.count === 1 ? '' : 's'})`,
@@ -64,7 +64,7 @@ export const RatingSummary: React.FC<{ community: Rating; guest: Rating; compact
           {/* Review.md 6.4 term; it is editorial, not a community ranking. */}
           {t('সম্পাদকীয় গন্তব্য নির্বাচন', 'Seeded Destination Selection')}
           {/* The count is always shown (Review.md 6.1), so a reader sees how far the destination is from a rating. */}
-          <span className="opacity-75">
+          <span>
             {t(
               `(${formatNumber(Math.min(community.count, COMMUNITY_RATING_THRESHOLD), language)}/${formatNumber(COMMUNITY_RATING_THRESHOLD, language)}টি যাচাইকৃত রিভিউ)`,
               `(${seededProgress(community.count)})`,
@@ -79,7 +79,7 @@ export const RatingSummary: React.FC<{ community: Rating; guest: Rating; compact
           <>
             <Star size={12} className="fill-foreground text-foreground" aria-hidden="true" />
             {formatNumber(guest.average, language, 1)}
-            <span className="opacity-75">
+            <span>
               {t(
                 `(${formatNumber(guest.count, language)}টি রিভিউ)`,
                 `(${guest.count} review${guest.count === 1 ? '' : 's'})`,
@@ -87,7 +87,7 @@ export const RatingSummary: React.FC<{ community: Rating; guest: Rating; compact
             </span>
           </>
         ) : (
-          <span className="opacity-75">{t('এখনো নেই', 'none yet')}</span>
+          <span>{t('এখনো নেই', 'none yet')}</span>
         )}
       </span>
     </div>

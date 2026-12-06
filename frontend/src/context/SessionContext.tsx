@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { getSession, login as loginRequest, logout as logoutRequest } from '../api/auth';
 import { AUTH_REQUIRED_EVENT } from '../api/client';
 import type { AuthSession, StaffRole } from '../types';
@@ -83,15 +83,24 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [status, setStatus] = useState<'loading' | 'ready' | 'unreachable'>('loading');
   const [sessionExpired, setSessionExpired] = useState(false);
 
+  // M1-09: every sign-in, sign-out or session expiry starts a new "generation"; a session read that
+  // began in an older generation (the first check, a refresh) is ignored when it answers, so a late
+  // answer can neither sign someone back in after sign-out nor mark a fresh sign-in unreachable.
+  const generation = useRef(0);
+  const accountRef = useRef(account);
+  accountRef.current = account;
+  // True while signing out on purpose: a 401 during that is expected, not "your session expired".
+  const signingOut = useRef(false);
+
   // Any API call answering 401 AUTH_REQUIRED while we believe a member is signed in means the
   // server session ended (idle or absolute timeout, sign-out elsewhere, revocation). Drop to the
   // guest view at once instead of failing every later request, and say why.
   useEffect(() => {
     const onAuthRequired = () => {
-      setAccount((current) => {
-        if (current) setSessionExpired(true);
-        return null;
-      });
+      if (!accountRef.current) return;
+      generation.current += 1;
+      if (!signingOut.current) setSessionExpired(true);
+      setAccount(null);
     };
     window.addEventListener(AUTH_REQUIRED_EVENT, onAuthRequired);
     return () => window.removeEventListener(AUTH_REQUIRED_EVENT, onAuthRequired);
@@ -107,17 +116,19 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     // Ask the server who this is. A signed-in member is counted by the server (GET /auth/session);
     // everyone else is counted once per Dhaka day as a guest (API.md 5.14). Both are best effort:
     // a failure is retried on the next load and never blocks the page.
+    const started = generation.current;
+    const current = () => active && generation.current === started;
     getSession()
       .then((answer) => {
-        if (!active) return;
+        if (!current()) return;
         if (answer.authenticated) setAccount(answer);
         else void recordDailyVisit().catch(() => undefined);
       })
       .then(() => {
-        if (active) setStatus('ready');
+        if (current()) setStatus('ready');
       })
       .catch((error: unknown) => {
-        if (!active) return;
+        if (!current()) return;
         // No answer at all (offline, timeout, server down): the sign-in is unknown, not "guest".
         if (isUnreachable(error)) return setStatus('unreachable');
         void recordDailyVisit().catch(() => undefined); // accounts unavailable: still a guest
@@ -130,11 +141,14 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   /** Re-reads the session, e.g. after a verification was approved or the connection came back. */
   const refresh = useCallback(async () => {
+    const started = generation.current;
     try {
       const answer = await getSession();
+      if (generation.current !== started) return; // signed in or out meanwhile: this answer is stale
       setAccount(answer.authenticated ? answer : null);
       setStatus('ready');
     } catch (error) {
+      if (generation.current !== started) return;
       if (isUnreachable(error)) setStatus((s) => (s === 'ready' ? s : 'unreachable'));
     }
   }, []);
@@ -154,7 +168,9 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const signIn = useCallback(async (email: string, password: string) => {
     const answer = await loginRequest(email, password);
     if (answer.authenticated) {
+      generation.current += 1;
       setAccount(answer);
+      setStatus('ready'); // the server just answered: the sign-in is known
       setSessionExpired(false);
     }
   }, []);
@@ -179,8 +195,16 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (account) {
       // End the server session; the page returns to the guest view whether or not the call succeeds.
       // Resolves once the guest view is in place, so callers can wait before moving on.
-      await logoutRequest().catch(() => undefined);
-      setAccount(null);
+      signingOut.current = true;
+      generation.current += 1;
+      try {
+        await logoutRequest().catch(() => undefined);
+      } finally {
+        generation.current += 1;
+        setAccount(null);
+        setSessionExpired(false);
+        signingOut.current = false;
+      }
       return;
     }
     signOutGuest();

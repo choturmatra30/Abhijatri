@@ -3,16 +3,16 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { FilePenLine, Flag, Loader2, PenSquare, Search, Undo2, WifiOff } from 'lucide-react';
 import { ApiError, NETWORK_ERROR } from '../api/client';
 import { sharedDestinationList } from '../hooks/useDestinationCatalog';
-import { getGuestReviews, getMyReviews, withdrawMemberReview } from '../api/reviews';
+import { detectReviewLanguage, getGuestReviews, getMyReviews, withdrawMemberReview } from '../api/reviews';
 import { useIdempotencyKeys } from '../hooks/useIdempotencyKeys';
 import { Notice, linkClass } from '../components/auth/AccountUi';
 import { EmptyState, LoadingState, describeError, AccountNeedsConnection } from '../components/common/StatusViews';
-import { STATUS_LABEL } from '../components/reviews/reviewLabels';
+import { STATUS_LABEL, reviewTextLang } from '../components/reviews/reviewLabels';
 import { StatusChip } from '../components/reviews/StatusChip';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import type { DestinationSummary, ReviewStatus, ReviewSummary } from '../types';
-import { formatCalendarDate, formatTimestamp, pick } from '../utils/format';
+import { formatCalendarDate, formatNumber, formatTimestamp, pick } from '../utils/format';
 import { canEdit, canWithdraw } from '../utils/reviewAuthor';
 
 const PAGE_SIZE = 20;
@@ -107,7 +107,7 @@ export const MyReviewsPage: React.FC = () => {
       const fresh = page.items.filter((item) => !items.some((have) => have.id === item.id));
       setItems((prev) => [...prev, ...fresh]);
       setCursor(page.next_cursor);
-      setAnnounce(t(`আরও ${fresh.length}টি রিভিউ লোড হয়েছে।`, `${fresh.length} more reviews loaded.`));
+      setAnnounce(t(`আরও ${formatNumber(fresh.length, 'bn')}টি রিভিউ লোড হয়েছে।`, `${fresh.length} more reviews loaded.`));
     } catch (err: unknown) {
       if (err instanceof ApiError && err.code === 'INVALID_CURSOR') setAttempt((n) => n + 1); // start the list again
       else setMoreError(err);
@@ -216,7 +216,7 @@ export const MyReviewsPage: React.FC = () => {
       {!loading && error !== null && (
         <div role="alert" className="p-4 rounded-xl border border-red-200 bg-red-50 text-red-900 dark:bg-red-950/30 dark:text-red-200 text-sm flex flex-col gap-2">
           <p>{offlineFailure ? t('সার্ভারের সাথে সংযোগ করা যায়নি।', 'Could not reach the server.') : describeError(error, t)}</p>
-          {error instanceof ApiError && error.requestId && <p className="text-[11px] font-mono">request_id: {error.requestId}</p>}
+          {error instanceof ApiError && error.requestId && <p className="text-[11px]">{t('রেফারেন্স', 'Reference')}: <span className="font-mono">{error.requestId}</span></p>}
           <button type="button" onClick={() => setAttempt((n) => n + 1)} className="self-start min-h-[44px] px-4 rounded-full border border-red-700 text-xs font-bold">{t('আবার চেষ্টা করুন', 'Retry')}</button>
         </div>
       )}
@@ -241,14 +241,15 @@ export const MyReviewsPage: React.FC = () => {
           {items.map((review) => (
             <li key={review.id} className="tonal-card p-4 flex flex-col gap-2" data-review-id={review.id}>
               <div className="flex flex-wrap items-center gap-2 justify-between">
-                <p className="text-sm font-bold font-title">{destinationName(review.destination_id)} · <span className="font-en font-normal">{formatCalendarDate(review.visit_month, language)}</span></p>
+                <p className="text-sm font-bold font-title">{destinationName(review.destination_id)} · <span className="font-normal">{formatCalendarDate(review.visit_month, language)}</span></p>
                 <span className="inline-flex items-center gap-2">
                   {review.reported && <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-1 rounded-full bg-amber-100 text-amber-900"><Flag size={12} aria-hidden="true" />{t('রিপোর্ট হয়েছিল', 'Was reported')}</span>}
                   <StatusChip status={review.status} />
                 </span>
               </div>
-              <p className="text-base font-semibold">{review.title}</p>
-              <p className="text-xs text-on-surface-variant dark:text-on-dark-muted font-en" aria-label={t(`${review.overall_rating} তারকা`, `${review.overall_rating} out of 5`)}>{'★'.repeat(review.overall_rating)}{'☆'.repeat(5 - review.overall_rating)} · {formatTimestamp(review.created_at, language)}</p>
+              {/* The list has no declared language, so the title's script decides (as in the public feed; M1-28). */}
+              <p lang={reviewTextLang(detectReviewLanguage(review.title))} className="text-base font-semibold">{review.title}</p>
+              <p className="text-xs text-on-surface-variant dark:text-on-dark-muted" aria-label={t(`${formatNumber(review.overall_rating, 'bn')} তারকা`, `${review.overall_rating} out of 5`)}>{'★'.repeat(review.overall_rating)}{'☆'.repeat(5 - review.overall_rating)} · {formatTimestamp(review.created_at, language)}</p>
               {review.status === 'REJECTED' && review.appeal_deadline && (
                 <p className="text-xs">{t('আপিলের শেষ সময়', 'Appeal deadline')}: {formatTimestamp(review.appeal_deadline, language)}</p>
               )}

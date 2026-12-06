@@ -8,6 +8,7 @@ import {
   reportFailure,
   requestRemoval,
 } from '../../api/reports';
+import { formatNumber } from '../../utils/format';
 import { useLanguage } from '../../context/LanguageContext';
 import { TURNSTILE_SITE_KEY, TurnstileWidget } from './TurnstileWidget';
 import { SlowNetworkHint } from '../common/StatusViews';
@@ -34,7 +35,7 @@ export const RemovalRequestForm: React.FC = () => {
     event.preventDefault();
     const next: Record<string, string> = {};
     if (!isReviewId(reviewId)) next.reviewId = t('রিভিউ আইডি একটি UUID হতে হবে।', 'The review ID must look like 3f2a1c0e-…');
-    if (statement.trim().length < REMOVAL_STATEMENT_MIN) next.statement = t(`অন্তত ${REMOVAL_STATEMENT_MIN} অক্ষরে লিখুন।`, `Write at least ${REMOVAL_STATEMENT_MIN} characters.`);
+    if (statement.trim().length < REMOVAL_STATEMENT_MIN) next.statement = t(`অন্তত ${formatNumber(REMOVAL_STATEMENT_MIN, 'bn')} অক্ষরে লিখুন।`, `Write at least ${REMOVAL_STATEMENT_MIN} characters.`);
     const problem = contactProblem(contact, true);
     if (problem) next.contact = problem === 'REQUIRED' ? t('যোগাযোগ দিন: ইমেইল বা ফোন।', 'Give a contact: an email or phone number.') : t('সঠিক ইমেইল বা ফোন নম্বর দিন।', 'Enter a valid email address or phone number.');
     if (TURNSTILE_SITE_KEY && !token) next.turnstile = t('নিরাপত্তা যাচাই সম্পূর্ণ করুন।', 'Complete the security check.');

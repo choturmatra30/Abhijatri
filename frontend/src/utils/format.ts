@@ -10,6 +10,16 @@ export function pick(language: Language, bn: string | null | undefined, en: stri
   return (language === 'bn' ? bn || en : en || bn) ?? '';
 }
 
+/**
+ * The language of what `pick` shows, only when it is not the page language (the fallback): put it on
+ * the element as `lang` so screen readers and `:lang()` rules treat it as that language (UI-Architecture
+ * L5; M1-27). `undefined` when the text is in the page language, so no attribute is added.
+ */
+export function pickLang(language: Language, bn: string | null | undefined, en: string | null | undefined): Language | undefined {
+  const shown: Language = language === 'bn' ? (bn ? 'bn' : en ? 'en' : 'bn') : en ? 'en' : bn ? 'bn' : 'en';
+  return shown === language ? undefined : shown;
+}
+
 export function formatNumber(value: number, language: Language, fractionDigits = 0): string {
   return new Intl.NumberFormat(locale(language), {
     minimumFractionDigits: fractionDigits,
@@ -68,4 +78,9 @@ export function currentDisplayMonth(now: Date = new Date()): string {
   const year = parts.find((p) => p.type === 'year')?.value;
   const month = parts.find((p) => p.type === 'month')?.value;
   return `${year}-${month}`;
+}
+
+/** Digits in a fixed-form string ("1:05") in the page language's numerals (M1-26). */
+export function localDigits(text: string, language: Language): string {
+  return language === 'bn' ? text.replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : text;
 }
