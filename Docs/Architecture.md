@@ -199,7 +199,7 @@ Rules: Guest and Member credentials are different cookie names and scopes; a Ver
 ```text
 Browser (Vite + React 18 + TypeScript)
   ├── Context Layer: LanguageContext (Bangla default / English), ThemeContext (Sage / Neon), SessionContext (guest until R04; interface only, never authorization)
-  ├── Route Layer: React Router v6. Public shell: / (landing), /login. App shell: /overview, /destinations, /destinations/:id, /planner, /offline-packs, /trips, /reviews, /health (development builds only)
+  ├── Route Layer: React Router v6. Public shell: / (landing), /login. App shell: /overview, /destinations, /destinations/:id, /planner, /offline-packs, /trips, /trips/:briefId, /reviews, /health (development builds only)
   ├── Styling: Tailwind CSS + global.css (Design tokens: Hind Siliguri, Noto Serif Bengali, Inter -0.06em)
   ├── Cache Layer: R12 service worker built (src/sw.ts: shell precache, public destination API network-first, 7-day limit, honours no-store); R13 IndexedDB packs built (src/offline/: download with SHA-256 check, offline reading, reconnect updates; not yet deployed, DEP2); R15 part 1 built (drafts saved on the device, form usable offline); R15 part 2 (sending queued drafts) waits for question Q1
   └── API Client: src/api/* calling /api/v1 on VITE_API_BASE_URL (Vite also proxies /api in dev)
@@ -214,9 +214,9 @@ Browser (Vite + React 18 + TypeScript)
 | `/overview` | `OverviewPage` | Live counts (destinations, advisories in effect, published Guest reviews) and destinations with advisories, from `GET /destinations` | Proposal Section 1 |
 | `/destinations` | `DestinationsPage` | Published destinations from `GET /destinations`, bilingual text filter, loading/error/empty states | O2, FR01, R03 |
 | `/destinations/:id` | `DestinationDetailPage` | Profile from `GET /destinations/{id}`: advisories with state and source, seasonality, guide items, restrictions, contacts, published review feed | FR01, FR15, R03 |
-| `/planner` | `PlannerPage` | **Not available yet** (E06 to E08): honest placeholder via `FeatureUnavailable`; no estimate is calculated or requested | O3, FR08, FR09 |
+| `/planner` | `PlannerPage` | Built (E08, 6 Dec 2026): trip input and itemised estimate; members can save it as a trip brief (E09) | O3, FR08, FR09 |
 | `/offline-packs` | `OfflinePacksPage` | **Not available yet** (R12, R13): placeholder; nothing is stored | O4, FR10, FR17 |
-| `/trips` | `SavedTripsPage` | **Not available yet** (E09): placeholder | FR11 |
+| `/trips`, `/trips/:briefId` | `SavedTripsPage`, `TripBriefPage` | Built (E09, 6 Dec 2026): saved trip briefs, kept on the device for offline use | FR11 |
 | `/reviews` | `ReviewsPage` | Guest review submission with client-generated receipt, receipt shown once, status and withdrawal | O5, FR04, FR13, R09 |
 | `/health` | `HealthCheckPage` | Real-time diagnostic console testing `GET /api/v1/health` & readiness | Acceptance testing |
 
