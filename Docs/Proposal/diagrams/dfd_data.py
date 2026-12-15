@@ -6,7 +6,7 @@ Each flow on a lower level names the parent flow it realises (`of=`), so balanci
 only by direction (make_diagrams.py).
 """
 
-from diagram_lib import DFD, Flow, Node
+from Docs.Proposal.diagrams.diagram_lib import DFD, Flow, Node
 
 N, F = Node, Flow
 

@@ -8,11 +8,11 @@ Usage: python build_dfd_tex.py && cd .. && pdflatex Abhijatri-DFD.tex (run twice
 
 from pathlib import Path
 
-import dfd_data
-from build_dfd_doc import ENTITIES, LOGICAL, PREFIX, SECTION, SHEETS, check_tables, ids, nm, sheet_of
-from diagram_lib import canon
-from dfd_data import STORE_TABLES
-from make_diagrams import run_checks
+import Docs.Proposal.diagrams.dfd_data as dfd_data
+from Docs.Proposal.diagrams.build_dfd_doc import ENTITIES, LOGICAL, PREFIX, SECTION, SHEETS, check_tables, ids, nm, sheet_of
+from Docs.Proposal.diagrams.diagram_lib import canon
+from Docs.Proposal.diagrams.dfd_data import STORE_TABLES
+from Docs.Proposal.diagrams.make_diagrams import run_checks
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "Abhijatri-DFD.tex"

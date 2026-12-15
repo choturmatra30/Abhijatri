@@ -130,12 +130,12 @@ The registrar account shall have MFA and transfer lock enabled, with two named r
 
 The final domain shall replace `<owned-domain>` in configuration and documentation.
 
-| Name | Type | Purpose |
-|---|---|---|
-| `app.<owned-domain>` | Web host | Public PWA |
-| `api.<owned-domain>` | Web host | FastAPI API |
-| `admin.<owned-domain>` | Web host | Staff interface |
-| `mail.<owned-domain>` | Email sending subdomain only | SPF, DKIM, DMARC and return-path records for Resend. It has no web host and no A or CNAME record for browsers. |
+| Name                   | Type                         | Purpose                                                                                                        |
+| ---------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `app.<owned-domain>`   | Web host                     | Public PWA                                                                                                     |
+| `api.<owned-domain>`   | Web host                     | FastAPI API                                                                                                    |
+| `admin.<owned-domain>` | Web host                     | Staff interface                                                                                                |
+| `mail.<owned-domain>`  | Email sending subdomain only | SPF, DKIM, DMARC and return-path records for Resend. It has no web host and no A or CNAME record for browsers. |
 
 The public and staff interfaces are separate builds. Staff assets and routes shall never be included in the public build or in a destination pack.
 
@@ -151,10 +151,10 @@ Render's Hobby workspace includes two custom domains. The three web hosts theref
 
 The API sets exactly two cookies, both host-only on `api.<owned-domain>`:
 
-| Cookie | Used by | `SameSite` |
-|---|---|---|
-| `__Host-abhijatri_session` | Member session | `Lax` |
-| `__Host-abhijatri_staff_session` | Staff session | `Strict` |
+| Cookie                           | Used by        | `SameSite` |
+| -------------------------------- | -------------- | ---------- |
+| `__Host-abhijatri_session`       | Member session | `Lax`      |
+| `__Host-abhijatri_staff_session` | Staff session  | `Strict`   |
 
 Both cookies shall use:
 
@@ -193,15 +193,15 @@ TLS 1.2 is the minimum and TLS 1.3 is preferred (`Security.md` 5.3).
 
 ### 5.5 Domain Schedule
 
-| Task | Deadline |
-|---|---:|
-| Choose the top-level domain | 17 October 2026 |
-| Acquire the domain; enable registrar MFA and transfer lock | 20 October 2026 |
-| Configure `app`, `api` and `admin` records | 21 October 2026 |
-| Verify Render custom domains and TLS; disable `onrender.com` subdomains | 22 October 2026 |
-| Verify the Resend sending subdomain (SPF, DKIM, DMARC) | 24 October 2026 |
-| Cookie, CORS and CSRF spike: a stub session endpoint on staging proves cookie scope, credentialed CORS and the CSRF token flow | 27 October 2026 |
-| Full cookie, CORS and CSRF validation with real authentication | 23 November 2026 (with authentication acceptance, Section 9) |
+| Task                                                                                                                           |                                                     Deadline |
+| ------------------------------------------------------------------------------------------------------------------------------ | -----------------------------------------------------------: |
+| Choose the top-level domain                                                                                                    |                                              17 October 2026 |
+| Acquire the domain; enable registrar MFA and transfer lock                                                                     |                                              20 October 2026 |
+| Configure `app`, `api` and `admin` records                                                                                     |                                              21 October 2026 |
+| Verify Render custom domains and TLS; disable `onrender.com` subdomains                                                        |                                              22 October 2026 |
+| Verify the Resend sending subdomain (SPF, DKIM, DMARC)                                                                         |                                              24 October 2026 |
+| Cookie, CORS and CSRF spike: a stub session endpoint on staging proves cookie scope, credentialed CORS and the CSRF token flow |                                              27 October 2026 |
+| Full cookie, CORS and CSRF validation with real authentication                                                                 | 23 November 2026 (with authentication acceptance, Section 9) |
 
 Failure to obtain a domain does not block local Destination development. It does block production authentication, transactional email and Gate B.
 
@@ -244,12 +244,12 @@ The `*.dump` and `*.age` rules keep backup files out of the repository (Section 
 
 ### 7.1 Environments
 
-| Environment | `APP_ENV` | Purpose | Database |
-|---|---|---|---|
-| Local | `development` | Individual development | Local PostgreSQL 17 container |
-| Test | `test` | Automated integration and migration tests | Disposable CI PostgreSQL 17 container |
-| Staging | `staging` | Shared acceptance and security testing; no production data | Supabase project `abhijatri-staging` |
-| Production or pilot | `production` | Approved pilot and final demonstration | Supabase project `abhijatri-prod` |
+| Environment         | `APP_ENV`     | Purpose                                                    | Database                              |
+| ------------------- | ------------- | ---------------------------------------------------------- | ------------------------------------- |
+| Local               | `development` | Individual development                                     | Local PostgreSQL 17 container         |
+| Test                | `test`        | Automated integration and migration tests                  | Disposable CI PostgreSQL 17 container |
+| Staging             | `staging`     | Shared acceptance and security testing; no production data | Supabase project `abhijatri-staging`  |
+| Production or pilot | `production`  | Approved pilot and final demonstration                     | Supabase project `abhijatri-prod`     |
 
 The existing Supabase project `abhijatri-dev` is renamed `abhijatri-staging`, and `Decisions.md` is updated to match.
 
@@ -367,9 +367,9 @@ Passwords use Argon2id. The parameters are recorded in `Decisions.md` and review
 The database stores the SHA-256 digest of each opaque session token, never the raw token. Session tokens contain at least 256 bits from a cryptographically secure generator.
 
 | Session | Idle timeout | Absolute lifetime |
-|---|---|---|
-| Member | 7 days | 30 days |
-| Staff | 30 minutes | 8 hours |
+| ------- | ------------ | ----------------- |
+| Member  | 7 days       | 30 days           |
+| Staff   | 30 minutes   | 8 hours           |
 
 Recent reauthentication (password and TOTP within the last 5 minutes) is required for:
 
@@ -424,14 +424,14 @@ Free-plan limits are 100 emails per day (reset at 00:00 UTC, which is 06:00 in D
 
 Authentication runs in parallel with the guest Destination and Review slice. Gate A requires only approval of its specification and interfaces, not a finished implementation.
 
-| Authentication deliverable | Target |
-|---|---:|
-| Domain selected and registered | 20 October 2026 |
-| `Features/Identity-Access-Verification.md` written and approved | 22 October 2026 |
-| Account, session and CSRF schema | 5 November 2026 |
-| Registration, verification, login and logout | 12 November 2026 |
-| Password reset and session revocation | 15 November 2026 |
-| Staff roles, TOTP, reauthentication and last-admin protection | 20 November 2026 |
+| Authentication deliverable                                                                                               |           Target |
+| ------------------------------------------------------------------------------------------------------------------------ | ---------------: |
+| Domain selected and registered                                                                                           |  20 October 2026 |
+| `Features/Identity-Access-Verification.md` written and approved                                                          |  22 October 2026 |
+| Account, session and CSRF schema                                                                                         |  5 November 2026 |
+| Registration, verification, login and logout                                                                             | 12 November 2026 |
+| Password reset and session revocation                                                                                    | 15 November 2026 |
+| Staff roles, TOTP, reauthentication and last-admin protection                                                            | 20 November 2026 |
 | Authentication security and integration acceptance, including the full cookie, CORS and CSRF validation from Section 5.5 | 23 November 2026 |
 
 Public Destination content and guest-review development may continue without member authentication.
@@ -450,12 +450,12 @@ The Supabase Data API shall be disabled in each project's dashboard. The CI test
 
 ### 10.2 Database Roles
 
-| Role | Login | Purpose | Where its credential lives |
-|---|---|---|---|
-| `abhijatri_migrator` | yes | Owns all objects in `app`; runs migrations | Protected GitHub Environment only |
-| `abhijatri_app` | yes | FastAPI runtime, including the in-process outbox worker | Render service environment |
-| `abhijatri_retention` | yes | Retention, tombstoning and expired-row cleanup jobs | Protected GitHub Environment only |
-| `abhijatri_backup` | yes | Logical backup reads | Protected GitHub Environment only |
+| Role                  | Login | Purpose                                                 | Where its credential lives        |
+| --------------------- | ----- | ------------------------------------------------------- | --------------------------------- |
+| `abhijatri_migrator`  | yes   | Owns all objects in `app`; runs migrations              | Protected GitHub Environment only |
+| `abhijatri_app`       | yes   | FastAPI runtime, including the in-process outbox worker | Render service environment        |
+| `abhijatri_retention` | yes   | Retention, tombstoning and expired-row cleanup jobs     | Protected GitHub Environment only |
+| `abhijatri_backup`    | yes   | Logical backup reads                                    | Protected GitHub Environment only |
 
 Rules:
 
@@ -622,9 +622,7 @@ Every error response, including validation errors, uses this structure:
     "code": "REVIEW_NOT_FOUND",
     "message": "A safe user-facing message",
     "request_id": "uuid",
-    "field_errors": [
-      { "field": "visit_month", "code": "FUTURE_MONTH" }
-    ]
+    "field_errors": [{ "field": "visit_month", "code": "FUTURE_MONTH" }]
   }
 }
 ```
@@ -788,16 +786,16 @@ Carrier-grade NAT means many legitimate users share an address. A network digest
 
 Limits are configuration values. The starting values below are recorded in `Decisions.md` and tuned by the Step 4 measurement (`Security.md` 6.2, as amended).
 
-| Action | Per-credential hard limit | Network hard limit | Additional control |
-|---|---|---|---|
-| Guest review submission | 3 new drafts per guest scope per 24 hours | 30 per network digest per hour and 100 per 24 hours | A fresh managed Turnstile token for every new draft |
-| Guest reports | 10 per guest scope per hour | 60 per network digest per hour | A fresh managed Turnstile token |
-| Guest removal requests | 3 per guest scope per 24 hours | 20 per network digest per 24 hours | A fresh managed Turnstile token |
-| Receipt operations | 20 per receipt digest per hour | 100 per network digest per hour | Progressive delay after repeated failures |
-| Verification and reset email | 3 per address digest per hour; 10 per account per day | 30 per network digest per hour | Equivalent responses for known and unknown addresses |
-| Login failures | Progressive delay per account | 100 failures per network digest per hour | Alert and temporary cooldown |
-| Pending guest reviews per destination | Not applicable | Configurable ceiling, default 50 | Administrator alert at 80 % |
-| Total pending guest reviews | Not applicable | Configurable ceiling, default 500 | Administrator alert at 80 % |
+| Action                                | Per-credential hard limit                             | Network hard limit                                  | Additional control                                   |
+| ------------------------------------- | ----------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------- |
+| Guest review submission               | 3 new drafts per guest scope per 24 hours             | 30 per network digest per hour and 100 per 24 hours | A fresh managed Turnstile token for every new draft  |
+| Guest reports                         | 10 per guest scope per hour                           | 60 per network digest per hour                      | A fresh managed Turnstile token                      |
+| Guest removal requests                | 3 per guest scope per 24 hours                        | 20 per network digest per 24 hours                  | A fresh managed Turnstile token                      |
+| Receipt operations                    | 20 per receipt digest per hour                        | 100 per network digest per hour                     | Progressive delay after repeated failures            |
+| Verification and reset email          | 3 per address digest per hour; 10 per account per day | 30 per network digest per hour                      | Equivalent responses for known and unknown addresses |
+| Login failures                        | Progressive delay per account                         | 100 failures per network digest per hour            | Alert and temporary cooldown                         |
+| Pending guest reviews per destination | Not applicable                                        | Configurable ceiling, default 50                    | Administrator alert at 80 %                          |
+| Total pending guest reviews           | Not applicable                                        | Configurable ceiling, default 500                   | Administrator alert at 80 %                          |
 
 The network ceilings are deliberately higher than per-credential limits to reduce harm to users behind carrier-grade NAT, but they are real hard limits because guest scopes are free to regenerate. The event allowance in Section 14.6 may temporarily raise a known shared-network ceiling for a supervised usability session.
 
@@ -899,12 +897,12 @@ https://app.<owned-domain>
 https://admin.<owned-domain>
 ```
 
-| Setting | Value |
-|---|---|
-| `allow_credentials` | `true` |
-| Allowed methods | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` (only the ones routes use) |
+| Setting                 | Value                                                                |
+| ----------------------- | -------------------------------------------------------------------- |
+| `allow_credentials`     | `true`                                                               |
+| Allowed methods         | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` (only the ones routes use)   |
 | Allowed request headers | `Content-Type`, `Idempotency-Key`, `X-CSRF-Token`, `Accept-Language` |
-| Preflight cache | `max_age` of 600 seconds |
+| Preflight cache         | `max_age` of 600 seconds                                             |
 
 Wildcard origins are never combined with credentials.
 
@@ -1084,15 +1082,15 @@ Destination pages are **prerendered to static HTML** at build time from the appr
 
 All sizes are compressed transfer sizes on a cold cache.
 
-| Budget | Limit |
-|---|---|
-| Critical path for first useful content (HTML, render-blocking CSS, render-blocking fonts) | ≤ 100 KiB |
-| Render-blocking JavaScript | 0 KiB (scripts are `defer` or `type=module`) |
-| Total JavaScript for the initial route | ≤ 200 KiB |
-| Total CSS | ≤ 50 KiB |
-| Bangla web font | One critical subset WOFF2 weight, ≤ 40 KiB, `font-display: swap`; any second weight loads after useful content and remains inside the route total |
-| Eager full-resolution user media | none |
-| Application shell cache | ≤ 1 MiB unless justified in `Decisions.md` |
+| Budget                                                                                    | Limit                                                                                                                                             |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Critical path for first useful content (HTML, render-blocking CSS, render-blocking fonts) | ≤ 100 KiB                                                                                                                                         |
+| Render-blocking JavaScript                                                                | 0 KiB (scripts are `defer` or `type=module`)                                                                                                      |
+| Total JavaScript for the initial route                                                    | ≤ 200 KiB                                                                                                                                         |
+| Total CSS                                                                                 | ≤ 50 KiB                                                                                                                                          |
+| Bangla web font                                                                           | One critical subset WOFF2 weight, ≤ 40 KiB, `font-display: swap`; any second weight loads after useful content and remains inside the route total |
+| Eager full-resolution user media                                                          | none                                                                                                                                              |
+| Application shell cache                                                                   | ≤ 1 MiB unless justified in `Decisions.md`                                                                                                        |
 
 CI fails when a budget is exceeded (Section 27).
 
@@ -1156,9 +1154,9 @@ Supabase documents that direct database connections use IPv6 unless the IPv4 add
 
 Before migration automation is finalized (by Gate A), the team tests each of the following combinations and records the results:
 
-| From | Roles tested |
-|---|---|
-| Render | `abhijatri_app` |
+| From             | Roles tested                                                    |
+| ---------------- | --------------------------------------------------------------- |
+| Render           | `abhijatri_app`                                                 |
 | GitHub-hosted CI | `abhijatri_migrator`, `abhijatri_retention`, `abhijatri_backup` |
 
 The tests prove that custom login roles authenticate through the session pooler (user name format `role.project-ref`).
@@ -1241,10 +1239,10 @@ The workflow shall:
 
 ### 23.2 Backup Storage and Retention
 
-| Copy | Location | Retention |
-|---|---|---|
-| Daily | Private GitHub Actions artifact | 35 days, set through `retention-days: 35` |
-| Weekly | Private team-controlled Google Drive folder, uploaded by Shahriar Islam and verified by Md. Irfan Iqbal | Deleted after 35 days |
+| Copy   | Location                                                                                                | Retention                                 |
+| ------ | ------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Daily  | Private GitHub Actions artifact                                                                         | 35 days, set through `retention-days: 35` |
+| Weekly | Private team-controlled Google Drive folder, uploaded by Shahriar Islam and verified by Md. Irfan Iqbal | Deleted after 35 days                     |
 
 The 35-day limit satisfies `Security.md` 3.7, which requires backups containing erased content to rotate out within 35 days. A backup is never kept longer, even for convenience.
 
@@ -1295,16 +1293,16 @@ Supabase recommends regular off-site logical exports for Free Plan projects. See
 
 Before real personal data is accepted, the processor and cross-border register (`Security.md` 3.8) shall list at least:
 
-| Processor | Service |
-|---|---|
-| Render | API and static hosting, platform logs |
-| Supabase | Database |
-| GitHub | Code, CI, backup artifacts |
-| Google Drive | Weekly backups |
-| Resend | Email |
-| Cloudflare | Turnstile |
-| Upstash | Redis: aggregate visit and request counters only, ap-southeast-1 (added 22 Oct 2026) |
-| Domain registrar and DNS provider | Domain and DNS |
+| Processor                         | Service                                                                              |
+| --------------------------------- | ------------------------------------------------------------------------------------ |
+| Render                            | API and static hosting, platform logs                                                |
+| Supabase                          | Database                                                                             |
+| GitHub                            | Code, CI, backup artifacts                                                           |
+| Google Drive                      | Weekly backups                                                                       |
+| Resend                            | Email                                                                                |
+| Cloudflare                        | Turnstile                                                                            |
+| Upstash                           | Redis: aggregate visit and request counters only, ap-southeast-1 (added 22 Oct 2026) |
+| Domain registrar and DNS provider | Domain and DNS                                                                       |
 
 ## 24. Free-Tier Readiness
 
@@ -1392,19 +1390,19 @@ Steps that need the frontend run as soon as `frontend/package.json` exists, and 
 
 Platform Foundation requirements use the identifiers `PF-01` to `PF-30`. They shall not reuse Gantt task identifiers such as `F01` or `R04`.
 
-| Range | Concern | Sections |
-|---|---|---|
-| PF-01 to PF-03 | Architecture, domain and environments | 3, 4, 5, 7.1 |
-| PF-04 to PF-06 | Credentials, secrets and configuration | 6, 7.2 |
-| PF-07 to PF-10 | Identity, sessions and staff authorization | 8, 9, 25 |
-| PF-11 to PF-14 | Database isolation | 10 |
-| PF-15 | Data standards | 11 |
-| PF-16 to PF-19 | API, receipts, abuse resistance and outbox | 12, 13, 14, 15 |
-| PF-20 to PF-21 | Browser security, provenance and licensing | 16, 17 |
-| PF-22 to PF-24 | Offline, bilingual and accessibility, performance | 18, 19, 20 |
-| PF-25 to PF-28 | Deployment, connectivity, backup and operations | 21, 22, 23, 24, 26 |
-| PF-29 | Continuous integration and traceability | 27, 28 |
-| PF-30 | Security deployment approval | 29, `Security.md` 10.2 |
+| Range          | Concern                                           | Sections               |
+| -------------- | ------------------------------------------------- | ---------------------- |
+| PF-01 to PF-03 | Architecture, domain and environments             | 3, 4, 5, 7.1           |
+| PF-04 to PF-06 | Credentials, secrets and configuration            | 6, 7.2                 |
+| PF-07 to PF-10 | Identity, sessions and staff authorization        | 8, 9, 25               |
+| PF-11 to PF-14 | Database isolation                                | 10                     |
+| PF-15          | Data standards                                    | 11                     |
+| PF-16 to PF-19 | API, receipts, abuse resistance and outbox        | 12, 13, 14, 15         |
+| PF-20 to PF-21 | Browser security, provenance and licensing        | 16, 17                 |
+| PF-22 to PF-24 | Offline, bilingual and accessibility, performance | 18, 19, 20             |
+| PF-25 to PF-28 | Deployment, connectivity, backup and operations   | 21, 22, 23, 24, 26     |
+| PF-29          | Continuous integration and traceability           | 27, 28                 |
+| PF-30          | Security deployment approval                      | 29, `Security.md` 10.2 |
 
 The traceability matrix (`Docs/Traceability.md`) maps each PF identifier to its tests and evidence. CI fails when a PF identifier has no test reference or when a test references an unknown identifier.
 
@@ -1425,22 +1423,22 @@ Due 20 October 2026. Gate Zero requires:
 
 **Window:** 22 to 29 October 2026
 
-| Requirement | Proposed owner |
-|---|---|
-| Gate Zero completed | Shahriar Islam |
-| Annex A amendments merged into `Security.md`, `Review.md`, `Architecture.md` and `API.md` | Shahriar Islam |
-| Backend package refactor (Section 3.2) | Syed Muhtasim Alam |
-| `app` schema, database roles and policy model (migration `0003`) | Syed Muhtasim Alam |
-| Database security test active in CI | Md. Irfan Iqbal |
-| Connectivity test from Render and CI recorded (Section 21) | Syed Muhtasim Alam |
-| Frontend public and staff skeletons building in CI | Abdullah Bin Sorwar Choudhury |
-| Bangla and English infrastructure working | Abdullah Bin Sorwar Choudhury |
-| PWA foundation building | Abdullah Bin Sorwar Choudhury |
-| FastAPI and PostgreSQL integration working | Syed Muhtasim Alam |
-| Identity specification approved | Shahriar Islam |
-| Domain acquired and custom domains verified | Shahriar Islam |
-| Trusted client address test passed on staging (Section 14.2) | Syed Muhtasim Alam |
-| Traceability matrix started | Md. Irfan Iqbal |
+| Requirement                                                                               | Proposed owner                |
+| ----------------------------------------------------------------------------------------- | ----------------------------- |
+| Gate Zero completed                                                                       | Shahriar Islam                |
+| Annex A amendments merged into `Security.md`, `Review.md`, `Architecture.md` and `API.md` | Shahriar Islam                |
+| Backend package refactor (Section 3.2)                                                    | Syed Muhtasim Alam            |
+| `app` schema, database roles and policy model (migration `0003`)                          | Syed Muhtasim Alam            |
+| Database security test active in CI                                                       | Md. Irfan Iqbal               |
+| Connectivity test from Render and CI recorded (Section 21)                                | Syed Muhtasim Alam            |
+| Frontend public and staff skeletons building in CI                                        | Abdullah Bin Sorwar Choudhury |
+| Bangla and English infrastructure working                                                 | Abdullah Bin Sorwar Choudhury |
+| PWA foundation building                                                                   | Abdullah Bin Sorwar Choudhury |
+| FastAPI and PostgreSQL integration working                                                | Syed Muhtasim Alam            |
+| Identity specification approved                                                           | Shahriar Islam                |
+| Domain acquired and custom domains verified                                               | Shahriar Islam                |
+| Trusted client address test passed on staging (Section 14.2)                              | Syed Muhtasim Alam            |
+| Traceability matrix started                                                               | Md. Irfan Iqbal               |
 
 Owners reflect the role allocation in the final proposal and accepted Gantt chart and shall be confirmed by the project leader by 20 October 2026. If any Gate A item will not be met by 29 October, the project leader records the slip and its new date in `Decisions.md` by 27 October.
 
@@ -1514,38 +1512,38 @@ An enhancement may be accepted only when it:
 
 ## 31. Acceptance Criteria
 
-| ID | Acceptance criterion |
-|---|---|
-| PF-01 | The modular-monolith package layout matches Section 3.2, with no packages for unapproved features. |
-| PF-02 | The owned domain, web hosts, sending subdomain, TLS, CAA and HSTS rollout are configured and verified. |
-| PF-03 | Local, test, staging and production boundaries are documented and enforced, on one PostgreSQL major version. |
-| PF-04 | Exposed credentials are rotated and revoked, with recorded evidence. |
-| PF-05 | No repository, image or build artifact contains an unapproved secret or backup file. |
-| PF-06 | Staging and production reject every unsafe configuration in Section 7.2, including example secrets and wildcard proxies. |
-| PF-07 | The identity specification and authentication track are approved and accepted. |
-| PF-08 | Password, session lifetime, rotation, CSRF and account-enumeration tests pass. |
-| PF-09 | Staff TOTP, replay protection, reauthentication, break-glass and last-admin protection pass. |
+| ID    | Acceptance criterion                                                                                                              |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------- |
+| PF-01 | The modular-monolith package layout matches Section 3.2, with no packages for unapproved features.                                |
+| PF-02 | The owned domain, web hosts, sending subdomain, TLS, CAA and HSTS rollout are configured and verified.                            |
+| PF-03 | Local, test, staging and production boundaries are documented and enforced, on one PostgreSQL major version.                      |
+| PF-04 | Exposed credentials are rotated and revoked, with recorded evidence.                                                              |
+| PF-05 | No repository, image or build artifact contains an unapproved secret or backup file.                                              |
+| PF-06 | Staging and production reject every unsafe configuration in Section 7.2, including example secrets and wildcard proxies.          |
+| PF-07 | The identity specification and authentication track are approved and accepted.                                                    |
+| PF-08 | Password, session lifetime, rotation, CSRF and account-enumeration tests pass.                                                    |
+| PF-09 | Staff TOTP, replay protection, reauthentication, break-glass and last-admin protection pass.                                      |
 | PF-10 | Verification status is derived independently from authorization roles, and development identity is absent outside local and test. |
-| PF-11 | Application tables reside in the non-exposed `app` schema with no Supabase-role grants. |
-| PF-12 | Migrator, runtime, retention and backup roles are separated, and none has `BYPASSRLS`. |
-| PF-13 | All application tables use enabled and forced RLS under the documented role-level policy model. |
-| PF-14 | Audit, backup and retention permissions pass the database security test. |
-| PF-15 | Identifier, time, Unicode and money standards have passing tests. |
-| PF-16 | Versioned API, error format and OpenAPI snapshot contracts pass. |
-| PF-17 | Idempotency and client-generated receipts (format, digest, key rotation, no reissue, custody) pass. |
-| PF-18 | Guest endpoints enforce the trusted client address, challenge, limits, order of checks and pending ceilings. |
-| PF-19 | Outbox encryption, lease claiming, provider idempotency, retry and scrubbing pass. |
-| PF-20 | CORS, CSRF, CSP and security-header tests pass for the API and both static sites. |
-| PF-21 | Provenance metadata is required for maintained records, and image licensing is recorded. |
-| PF-22 | Approved destination content works offline, and private or `no-store` data is never cached. |
-| PF-23 | Bangla-first presentation, Unicode tests and WCAG 2.2 AA evidence are recorded. |
-| PF-24 | Asset budgets pass in CI, and the Slow 3G, device and Lighthouse evidence is recorded. |
-| PF-25 | Migrations run before deployment only through the protected workflow, and containers never migrate. |
-| PF-26 | Pooler connectivity for every role, and the connection budget, are verified and recorded. |
-| PF-27 | An encrypted backup and a dated restore test with deletion-ledger reapplication succeed. |
-| PF-28 | Logging exclusions, audit records, retention jobs and the free-tier readiness procedure are in place. |
-| PF-29 | CI, OpenAPI and traceability checks pass on the release revision. |
-| PF-30 | All applicable `Security.md` deployment gates have recorded evidence. |
+| PF-11 | Application tables reside in the non-exposed `app` schema with no Supabase-role grants.                                           |
+| PF-12 | Migrator, runtime, retention and backup roles are separated, and none has `BYPASSRLS`.                                            |
+| PF-13 | All application tables use enabled and forced RLS under the documented role-level policy model.                                   |
+| PF-14 | Audit, backup and retention permissions pass the database security test.                                                          |
+| PF-15 | Identifier, time, Unicode and money standards have passing tests.                                                                 |
+| PF-16 | Versioned API, error format and OpenAPI snapshot contracts pass.                                                                  |
+| PF-17 | Idempotency and client-generated receipts (format, digest, key rotation, no reissue, custody) pass.                               |
+| PF-18 | Guest endpoints enforce the trusted client address, challenge, limits, order of checks and pending ceilings.                      |
+| PF-19 | Outbox encryption, lease claiming, provider idempotency, retry and scrubbing pass.                                                |
+| PF-20 | CORS, CSRF, CSP and security-header tests pass for the API and both static sites.                                                 |
+| PF-21 | Provenance metadata is required for maintained records, and image licensing is recorded.                                          |
+| PF-22 | Approved destination content works offline, and private or `no-store` data is never cached.                                       |
+| PF-23 | Bangla-first presentation, Unicode tests and WCAG 2.2 AA evidence are recorded.                                                   |
+| PF-24 | Asset budgets pass in CI, and the Slow 3G, device and Lighthouse evidence is recorded.                                            |
+| PF-25 | Migrations run before deployment only through the protected workflow, and containers never migrate.                               |
+| PF-26 | Pooler connectivity for every role, and the connection budget, are verified and recorded.                                         |
+| PF-27 | An encrypted backup and a dated restore test with deletion-ledger reapplication succeed.                                          |
+| PF-28 | Logging exclusions, audit records, retention jobs and the free-tier readiness procedure are in place.                             |
+| PF-29 | CI, OpenAPI and traceability checks pass on the release revision.                                                                 |
+| PF-30 | All applicable `Security.md` deployment gates have recorded evidence.                                                             |
 
 ## 32. Explicit Deferrals
 
@@ -1609,13 +1607,13 @@ Replace the bullet list under "Guest receipt requirements" with:
 
 Replace the identity table with:
 
-> | Identity | Minimum privilege |
-> |---|---|
-> | `abhijatri_app` | Required application DML through per-table RLS policies, including the in-process outbox worker; no DDL; insert-only access to audit storage plus narrowly required `SELECT`. |
-> | `abhijatri_migrator` | Owns schema `app`; migrations only; credential exists only in protected GitHub Environments. |
-> | `abhijatri_retention` | `EXECUTE` on declared retention and cleanup functions only. |
-> | `abhijatri_backup` | `SELECT` through RLS policies for `pg_dump --enable-row-security`; no modification. |
-> | Read-only operations and audit-reader roles | Deferred until a staff reporting feature requires them; audit is read through `can()`-protected staff endpoints. |
+> | Identity                                    | Minimum privilege                                                                                                                                                             |
+> | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+> | `abhijatri_app`                             | Required application DML through per-table RLS policies, including the in-process outbox worker; no DDL; insert-only access to audit storage plus narrowly required `SELECT`. |
+> | `abhijatri_migrator`                        | Owns schema `app`; migrations only; credential exists only in protected GitHub Environments.                                                                                  |
+> | `abhijatri_retention`                       | `EXECUTE` on declared retention and cleanup functions only.                                                                                                                   |
+> | `abhijatri_backup`                          | `SELECT` through RLS policies for `pg_dump --enable-row-security`; no modification.                                                                                           |
+> | Read-only operations and audit-reader roles | Deferred until a staff reporting feature requires them; audit is read through `can()`-protected staff endpoints.                                                              |
 >
 > The outbox worker runs in-process under `abhijatri_app`, because a second credential in the same process would add no isolation. A separate worker identity is required if the worker moves out of process.
 
@@ -1661,15 +1659,14 @@ Update sections 4, 5 and 7 to match Sections 4, 14.2, 21 and 22 of this specific
 
 > ## 2026-10-16 (Platform Foundation revision 3)
 >
-> | Decision | Rule | Reason |
-> |---|---|---|
-> | Foundation adopted | `Docs/Platform-Foundation.md` revision 3 is adopted together with its companion amendments to `Security.md`, `Review.md`, `Architecture.md`, `API.md` and `Decisions.md`. `Features/Execution.md` controls dependency sequence only and cannot amend the Foundation. | Keeps shared platform rules separate from implementation ordering. |
-> | Schema changes | Supersedes 2026-10-15 "Schema changes": migrations run only from the protected GitHub workflow; containers never run `alembic upgrade head`; `MIGRATION_DATABASE_URL` is removed from Render. | Keeps the migrator credential out of the runtime (Foundation 22). |
-> | Deploy trigger | Supersedes 2026-10-15 "Deploy trigger": Render auto-deploy is Off; deploys use the deploy hook with the tested commit SHA. | Migrations must precede deploys of exactly the tested commit. |
-> | Environments | `abhijatri-dev` is renamed `abhijatri-staging`. | Matches Foundation 7.1. |
-> | Receipts | Client-generated, never reissued, keyed digest with `key_id`; guest scope digest uses the same keyring. | Removes receipt minting from the guest scope secret and survives key rotation. |
-> | Starting abuse limits | Values in Foundation 14.3, including higher but enforceable network ceilings, to be tuned by measured abuse and usability tests. | A client-generated guest scope is not an abuse boundary, and Turnstile interactivity cannot be forced by the application. |
-> | HMAC domain separation | Receipt and guest-scope digests use distinct fixed context labels even when they share a keyring. | Prevents a digest from one credential class being accepted as another. |
-> | Deployment order | Deploy and verify the API before building the public static site; deploy the staff site last. | Prerendered destination pages must use the new ready API and compatible schema. |
-> | Argon2id parameters | Record the chosen `time_cost`, `memory_cost` and `parallelism` here when the authentication schema lands (5 November 2026). | Security 4.2. |
-
+> | Decision               | Rule                                                                                                                                                                                                                                                                 | Reason                                                                                                                    |
+> | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+> | Foundation adopted     | `Docs/Platform-Foundation.md` revision 3 is adopted together with its companion amendments to `Security.md`, `Review.md`, `Architecture.md`, `API.md` and `Decisions.md`. `Features/Execution.md` controls dependency sequence only and cannot amend the Foundation. | Keeps shared platform rules separate from implementation ordering.                                                        |
+> | Schema changes         | Supersedes 2026-10-15 "Schema changes": migrations run only from the protected GitHub workflow; containers never run `alembic upgrade head`; `MIGRATION_DATABASE_URL` is removed from Render.                                                                        | Keeps the migrator credential out of the runtime (Foundation 22).                                                         |
+> | Deploy trigger         | Supersedes 2026-10-15 "Deploy trigger": Render auto-deploy is Off; deploys use the deploy hook with the tested commit SHA.                                                                                                                                           | Migrations must precede deploys of exactly the tested commit.                                                             |
+> | Environments           | `abhijatri-dev` is renamed `abhijatri-staging`.                                                                                                                                                                                                                      | Matches Foundation 7.1.                                                                                                   |
+> | Receipts               | Client-generated, never reissued, keyed digest with `key_id`; guest scope digest uses the same keyring.                                                                                                                                                              | Removes receipt minting from the guest scope secret and survives key rotation.                                            |
+> | Starting abuse limits  | Values in Foundation 14.3, including higher but enforceable network ceilings, to be tuned by measured abuse and usability tests.                                                                                                                                     | A client-generated guest scope is not an abuse boundary, and Turnstile interactivity cannot be forced by the application. |
+> | HMAC domain separation | Receipt and guest-scope digests use distinct fixed context labels even when they share a keyring.                                                                                                                                                                    | Prevents a digest from one credential class being accepted as another.                                                    |
+> | Deployment order       | Deploy and verify the API before building the public static site; deploy the staff site last.                                                                                                                                                                        | Prerendered destination pages must use the new ready API and compatible schema.                                           |
+> | Argon2id parameters    | Record the chosen `time_cost`, `memory_cost` and `parallelism` here when the authentication schema lands (5 November 2026).                                                                                                                                          | Security 4.2.                                                                                                             |

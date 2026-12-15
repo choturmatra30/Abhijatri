@@ -7,7 +7,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from docx_helpers import Doc
+from Docs.Proposal.diagrams.docx_helpers import Doc
 
 HERE = Path(__file__).resolve().parent
 DOCS = HERE.parent

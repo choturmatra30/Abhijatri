@@ -8,7 +8,7 @@ Usage: python make_other.py && python build_venn_tex.py && cd .. && pdflatex Abh
 
 from pathlib import Path
 
-from build_dfd_tex import PREAMBLE, esc
+from Docs.Proposal.diagrams.build_dfd_tex import PREAMBLE, esc
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "Abhijatri-Venn-Diagram.tex"

@@ -5,7 +5,7 @@ The drawing guide (tools, steps, TikZ snippet) is the internal document built by
 
 from pathlib import Path
 
-from docx_helpers import Doc
+from Docs.Proposal.diagrams.docx_helpers import Doc
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "Abhijatri-Venn-Diagram.docx"

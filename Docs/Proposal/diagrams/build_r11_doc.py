@@ -3,7 +3,7 @@
 
 from pathlib import Path
 
-from docx_helpers import Doc
+from Docs.Proposal.diagrams.docx_helpers import Doc
 
 OUT = Path(__file__).resolve().parent.parent / "R11-Reports-Moderation-Audit-Test-Cases.docx"
 GREEN, AMBER = "E3F3EA", "FFF4D6"

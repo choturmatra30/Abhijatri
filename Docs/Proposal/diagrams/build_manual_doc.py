@@ -4,7 +4,7 @@ and the full manual test cases for the review form, list, filters and author con
 import json
 from pathlib import Path
 
-from docx_helpers import Doc
+from Docs.Proposal.diagrams.docx_helpers import Doc
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "Review-Frontend-Manual-Test-Cases.docx"

@@ -6,8 +6,8 @@ A store used by only one process may first appear on that process's level 1 diag
 Large diagrams are drawn on several sheets; each process appears on one sheet with all of its flows.
 """
 
-from dfd_data import CONTEXT, L0_SHEETS
-from diagram_lib import DFD, Flow, Node, lanes
+from Docs.Proposal.diagrams.dfd_data import CONTEXT, L0_SHEETS
+from Docs.Proposal.diagrams.diagram_lib import DFD, Flow, Node, lanes
 
 N, F = Node, Flow
 SIZE = (14.4, 9.4)

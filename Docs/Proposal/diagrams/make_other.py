@@ -7,7 +7,7 @@ label or arrow, a Venn label outside its region). The script exits non-zero if a
 import sys
 from pathlib import Path
 
-from diagram_lib import _trim, PAL, draw_erd, draw_sequence, draw_states, draw_usecases, draw_venn3
+from Docs.Proposal.diagrams.diagram_lib import _trim, PAL, draw_erd, draw_sequence, draw_states, draw_usecases, draw_venn3
 
 OUT = Path(__file__).resolve().parent
 

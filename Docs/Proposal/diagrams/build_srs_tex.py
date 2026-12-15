@@ -10,9 +10,9 @@ import math
 import re
 from pathlib import Path
 
-import build_dfd_tex
-import erd_tikz
-from build_srs_doc import api_groups
+import Docs.Proposal.diagrams.build_dfd_tex as build_dfd_tex
+import Docs.Proposal.diagrams.erd_tikz as erd_tikz
+from Docs.Proposal.diagrams.build_srs_doc import api_groups
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "Abhijatri-SRS.tex"

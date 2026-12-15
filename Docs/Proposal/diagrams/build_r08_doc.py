@@ -3,7 +3,7 @@ evidence, and test cases a person can run (Gantt R08, Review.md 6.1 to 6.4)."""
 
 from pathlib import Path
 
-from docx_helpers import Doc
+from Docs.Proposal.diagrams.docx_helpers import Doc
 
 OUT = Path(__file__).resolve().parent.parent / "R08-Rating-Test-Cases.docx"
 GREEN, AMBER = "E3F3EA", "FFF4D6"

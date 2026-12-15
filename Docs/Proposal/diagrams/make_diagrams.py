@@ -11,7 +11,7 @@ Draws each sheet and runs four kinds of check, exiting non-zero if any fails:
 import sys
 from pathlib import Path
 
-from diagram_lib import check_balance, check_dfd, check_stores, draw_dfd, merge_sheets
+from Docs.Proposal.diagrams.diagram_lib import check_balance, check_dfd, check_stores, draw_dfd, merge_sheets
 
 OUT = Path(__file__).resolve().parent
 
@@ -33,7 +33,7 @@ def run_checks(sheets, draw=True, only=()):
 
 
 def main(only):
-    import dfd_levels
+    import Docs.Proposal.diagrams.dfd_levels as dfd_levels
 
     _, rule, layout = run_checks(dfd_levels.ALL, True, only)
     for p in rule:

@@ -29,20 +29,20 @@ Verified Member image upload is part of the mandatory release (amendment A1, sec
 
 ### 1.1 Resolved decisions
 
-| Decision | Final rule |
-|---|---|
-| Review storage | Review text and metadata remain in PostgreSQL until removed under policy. |
-| Media storage | PostgreSQL stores metadata and object keys; binary media is stored in object storage. |
-| Guest identity | A Guest has no account. The review stores a display-name snapshot and is labelled **Guest**. |
-| Verified badge | The public badge is **Verified Member**. It does not mean Verified Visit. |
-| Main destination rating | Only eligible Verified Member reviews contribute. |
-| Guest ratings | Published separately as Guest Feedback average and count. |
-| Offline deduplication | Permanent uniqueness of the client draft identity prevents duplicates; expiring idempotency records only replay recent responses. |
-| Rating updates | Rating sum and count are adjusted transactionally in O(1). Verification-abuse revocation and nightly reconciliation are the documented full-recompute exceptions. |
-| Bangla names | Store NFC-normalised text. Use a separate confusable skeleton only for impersonation checks. |
-| Offline media | Text drafts are durable locally. Media is attached or reattached when online. |
-| Administration | The URL may be unlisted, but every page and API requires authenticated, server-side authorisation. |
-| Future identities | Guide, Volunteer, Vendor, and Agency are not global roles. Identity, organisation, verification, and platform authority remain separate concepts. |
+| Decision                | Final rule                                                                                                                                                        |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Review storage          | Review text and metadata remain in PostgreSQL until removed under policy.                                                                                         |
+| Media storage           | PostgreSQL stores metadata and object keys; binary media is stored in object storage.                                                                             |
+| Guest identity          | A Guest has no account. The review stores a display-name snapshot and is labelled **Guest**.                                                                      |
+| Verified badge          | The public badge is **Verified Member**. It does not mean Verified Visit.                                                                                         |
+| Main destination rating | Only eligible Verified Member reviews contribute.                                                                                                                 |
+| Guest ratings           | Published separately as Guest Feedback average and count.                                                                                                         |
+| Offline deduplication   | Permanent uniqueness of the client draft identity prevents duplicates; expiring idempotency records only replay recent responses.                                 |
+| Rating updates          | Rating sum and count are adjusted transactionally in O(1). Verification-abuse revocation and nightly reconciliation are the documented full-recompute exceptions. |
+| Bangla names            | Store NFC-normalised text. Use a separate confusable skeleton only for impersonation checks.                                                                      |
+| Offline media           | Text drafts are durable locally. Media is attached or reattached when online.                                                                                     |
+| Administration          | The URL may be unlisted, but every page and API requires authenticated, server-side authorisation.                                                                |
+| Future identities       | Guide, Volunteer, Vendor, and Agency are not global roles. Identity, organisation, verification, and platform authority remain separate concepts.                 |
 
 ### 1.2 Assumed platform contracts
 
@@ -58,14 +58,14 @@ This feature depends on three minimal platform modules. Their internal implement
 
 ### 2.1 User levels
 
-| Actor | Public label | Capabilities in this specification |
-|---|---|---|
-| Guest | Guest | Browse, create an offline text draft, submit a moderated review, and manage it with a receipt. |
-| Member | No trust badge | Guest capabilities plus account-owned reviews, reports, and deletion requests. |
-| Verified Member | Verified Member | Member capabilities plus Community Rating eligibility and image upload with reviews (section 8). |
-| Moderator | Moderator | Review queues, reports, rating eligibility, and content decisions within granted authority. |
-| Administrator | Administrator | Destinations, verification decisions, policy configuration, and staff management within granted authority. |
-| Super Administrator | Not displayed on ordinary content | Initial staff bootstrap, privileged role assignment, and recovery controls. |
+| Actor               | Public label                      | Capabilities in this specification                                                                         |
+| ------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Guest               | Guest                             | Browse, create an offline text draft, submit a moderated review, and manage it with a receipt.             |
+| Member              | No trust badge                    | Guest capabilities plus account-owned reviews, reports, and deletion requests.                             |
+| Verified Member     | Verified Member                   | Member capabilities plus Community Rating eligibility and image upload with reviews (section 8).           |
+| Moderator           | Moderator                         | Review queues, reports, rating eligibility, and content decisions within granted authority.                |
+| Administrator       | Administrator                     | Destinations, verification decisions, policy configuration, and staff management within granted authority. |
+| Super Administrator | Not displayed on ordinary content | Initial staff bootstrap, privileged role assignment, and recovery controls.                                |
 
 Email verification proves control of an inbox; it does not grant the Verified Member badge. Verified Member is a verification record approved under a documented procedure.
 
@@ -344,22 +344,22 @@ Every media record includes title, alt text, caption, media type, dimensions, pr
 
 ### 9.1 Core tables
 
-| Table | Responsibility |
-|---|---|
-| `users`, `auth_identities` | Account identity and authentication methods. |
-| `platform_roles`, `user_platform_roles` | Global staff authority. |
-| `verifications` | Verified Member and future subject verifications. |
-| `reviews` | Stable review identity, author reference, current states, current revision, visit month, permanent draft uniqueness, conflict flag, `counted_rating`, and optimistic `version`. |
-| `review_revisions` | Append-only submitted versions and revision moderation state; content can be tombstoned only by the retention job. |
-| `review_category_ratings` | Category-level scores for a revision. |
-| `review_receipts` | Hashed Guest receipt secret, expiry state, and review scope. |
-| `review_media` | Processed-object metadata and moderation state. |
-| `review_reports` | User reports with duplicate-open-report control. |
-| `moderation_cases`, `moderation_actions` | Queue, decisions, escalation, and history. |
-| `destination_rating_stats` | O(1) Community and Guest sum/count aggregates. |
-| `idempotency_keys` | Short-lived recent response replay. |
-| `outbox_events` | Transactional cache, search, and media follow-up events. |
-| `audit_events` | Append-only privileged activity record. |
+| Table                                    | Responsibility                                                                                                                                                                  |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`, `auth_identities`               | Account identity and authentication methods.                                                                                                                                    |
+| `platform_roles`, `user_platform_roles`  | Global staff authority.                                                                                                                                                         |
+| `verifications`                          | Verified Member and future subject verifications.                                                                                                                               |
+| `reviews`                                | Stable review identity, author reference, current states, current revision, visit month, permanent draft uniqueness, conflict flag, `counted_rating`, and optimistic `version`. |
+| `review_revisions`                       | Append-only submitted versions and revision moderation state; content can be tombstoned only by the retention job.                                                              |
+| `review_category_ratings`                | Category-level scores for a revision.                                                                                                                                           |
+| `review_receipts`                        | Hashed Guest receipt secret, expiry state, and review scope.                                                                                                                    |
+| `review_media`                           | Processed-object metadata and moderation state.                                                                                                                                 |
+| `review_reports`                         | User reports with duplicate-open-report control.                                                                                                                                |
+| `moderation_cases`, `moderation_actions` | Queue, decisions, escalation, and history.                                                                                                                                      |
+| `destination_rating_stats`               | O(1) Community and Guest sum/count aggregates.                                                                                                                                  |
+| `idempotency_keys`                       | Short-lived recent response replay.                                                                                                                                             |
+| `outbox_events`                          | Transactional cache, search, and media follow-up events.                                                                                                                        |
+| `audit_events`                           | Append-only privileged activity record.                                                                                                                                         |
 
 Community tables are not required by this feature. A later Community specification may add `communities`, `community_memberships`, `community_posts`, and `community_comments` without changing review ownership or global authority.
 
@@ -418,16 +418,16 @@ Partitioning is not enabled merely for appearance. It is introduced after measur
 
 Retention defaults:
 
-| Record | Default |
-|---|---|
-| Published review | Retain until withdrawal, deletion, or policy action. |
-| Inactive pending review | 30 days, then erase after notice where applicable. |
+| Record                                    | Default                                                                                           |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Published review                          | Retain until withdrawal, deletion, or policy action.                                              |
+| Inactive pending review                   | 30 days, then erase after notice where applicable.                                                |
 | Rejected review body and revision content | 30-day appeal period, then tombstone the content even though revisions are otherwise append-only. |
-| Receipt | Valid through the content or appeal lifetime; erase with final content erasure. |
-| Verification evidence | Seven days pending; erase within 24 hours after decision. |
-| Orphaned quarantine media | 24 hours. |
-| Idempotency response | 72 hours. |
-| Backup containing removed content | Rotate out within 35 days. |
+| Receipt                                   | Valid through the content or appeal lifetime; erase with final content erasure.                   |
+| Verification evidence                     | Seven days pending; erase within 24 hours after decision.                                         |
+| Orphaned quarantine media                 | 24 hours.                                                                                         |
+| Idempotency response                      | 72 hours.                                                                                         |
+| Backup containing removed content         | Rotate out within 35 days.                                                                        |
 
 A non-content deletion ledger is reapplied after restoration so erased reviews are not accidentally republished. Actual production retention must be reviewed against current Bangladeshi law and institutional policy before launch.
 
@@ -499,18 +499,18 @@ The Review MVP does not include video, automated Bangla sentiment analysis, Veri
 
 Approved by Shahriar Islam (scope owner) on 20 October 2026, requested by the frontend owner, and recorded in `Docs/Decisions.md` (2026-10-20). Each amendment replaces the earlier text in the sections named.
 
-| ID | Change | Sections |
-|---|---|---|
-| A1 | Verified Member image upload moves from a conditional post-core extension into the mandatory release. Limits in section 8 are unchanged (five images, JPEG/PNG/WebP, 8 MiB, 20 megapixels, quarantine, re-encode, moderation). Guests remain text-only. | 1, 2.1, 8, 12.1 step 10, 12.3 |
-| A2 | The review form is the seven section 3.1 category ratings (each optional, 1 to 5) plus the required overall rating and a free-text note (the body), for Guests and Members. No other question set is used. The request field is `category_ratings` (`Docs/api/API.md` 5.2). | 3.1 |
-| A3 | ~~Verified Member status stays a manually approved verification record (section 2.3). No NID, birth-registration number or national verification API is used; section 12.4 still excludes real NID verification.~~ **Superseded by A5 (6 Nov 2026).** | 2.3 |
-| A5 (owner, 6 Nov 2026) | Verified Member status is still a manually approved verification record, now from an ID document photo, a live selfie and a verified phone (`Features/Verified user sign-up form.md`). Only the document's last 4 digits and a keyed hash are kept. An Election Commission NID check is added later. | 2.3, 12.4 |
-| A6 (frontend owner, 11 Nov 2026; scope-owner approval and backend change pending) | The review form no longer asks for an overall rating. All seven category ratings are required ("Not applicable" is removed), and the overall rating is their mean, rounded to the nearest whole number from 1 to 5. Community Rating and Guest Feedback are still built from the overall rating, so section 6 is unchanged. Built in the web client only (`Docs/Frontend-Implemented.md` 5o); the server still accepts an overall rating sent with fewer categories until `Docs/Handoff-Phase1-Updates.md` P2 is done. Reviews submitted before this keep the overall rating their author gave. Replaces "each optional" and "required overall rating" in A2. | 3.1 |
+| ID                                                                                | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Sections                      |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| A1                                                                                | Verified Member image upload moves from a conditional post-core extension into the mandatory release. Limits in section 8 are unchanged (five images, JPEG/PNG/WebP, 8 MiB, 20 megapixels, quarantine, re-encode, moderation). Guests remain text-only.                                                                                                                                                                                                                                                                                                                                                                                                       | 1, 2.1, 8, 12.1 step 10, 12.3 |
+| A2                                                                                | The review form is the seven section 3.1 category ratings (each optional, 1 to 5) plus the required overall rating and a free-text note (the body), for Guests and Members. No other question set is used. The request field is `category_ratings` (`Docs/api/API.md` 5.2).                                                                                                                                                                                                                                                                                                                                                                                   | 3.1                           |
+| A3                                                                                | ~~Verified Member status stays a manually approved verification record (section 2.3). No NID, birth-registration number or national verification API is used; section 12.4 still excludes real NID verification.~~ **Superseded by A5 (6 Nov 2026).**                                                                                                                                                                                                                                                                                                                                                                                                         | 2.3                           |
+| A5 (owner, 6 Nov 2026)                                                            | Verified Member status is still a manually approved verification record, now from an ID document photo, a live selfie and a verified phone (`Features/Verified user sign-up form.md`). Only the document's last 4 digits and a keyed hash are kept. An Election Commission NID check is added later.                                                                                                                                                                                                                                                                                                                                                          | 2.3, 12.4                     |
+| A6 (frontend owner, 11 Nov 2026; scope-owner approval and backend change pending) | The review form no longer asks for an overall rating. All seven category ratings are required ("Not applicable" is removed), and the overall rating is their mean, rounded to the nearest whole number from 1 to 5. Community Rating and Guest Feedback are still built from the overall rating, so section 6 is unchanged. Built in the web client only (`Docs/Frontend-Implemented.md` 5o); the server still accepts an overall rating sent with fewer categories until `Docs/Handoff-Phase1-Updates.md` P2 is done. Reviews submitted before this keep the overall rating their author gave. Replaces "each optional" and "required overall rating" in A2. | 3.1                           |
 
 ### 13.1 Proposed amendment (not approved; nothing is built from it)
 
 Requested by the project owner on 20 October 2026. It waits for the scope owner's decision. Until it is approved, section 12.4 ("The Review MVP does not include video") stands.
 
-| ID | Proposed change | Sections |
-|---|---|---|
+| ID                                                                                                             | Proposed change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Sections                    |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | A4 (**approved by the owner 27 Oct 2026 without transcoding**, and for any signed-in member; see Decisions.md) | **Verified Member video, after the image pipeline (section 8) is live.** Verified Members only; at most one video per review. MP4 (H.264/AAC) only, at most 60 seconds and 50 MiB. Upload uses the same presigned quarantine flow as images. A worker validates the container, strips metadata, transcodes to one low-bitrate rendition, and creates a poster image. Moderators approve before publication. Video never autoplays. In low-data mode the card shows the title, duration and size with an explicit "Load video" action (section 7.4). Video is never included in offline packs. Guests remain text-only. | 1, 8, 7.4, 12.1, 12.3, 12.4 |

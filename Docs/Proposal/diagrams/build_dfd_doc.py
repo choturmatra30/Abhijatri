@@ -5,12 +5,12 @@ The how-to material (symbols in depth, procedure, tools) is in build_dfd_guide.p
 
 from pathlib import Path
 
-import dfd_data
-import dfd_levels
-from diagram_lib import canon, check_balance, check_dfd, check_stores, merge_sheets
-from dfd_data import STORE_TABLES
-from docx_helpers import GOOD_FILL, Doc
-from make_diagrams import run_checks
+import Docs.Proposal.diagrams.dfd_data as dfd_data
+import Docs.Proposal.diagrams.dfd_levels as dfd_levels
+from Docs.Proposal.diagrams.diagram_lib import canon, check_balance, check_dfd, check_stores, merge_sheets
+from Docs.Proposal.diagrams.dfd_data import STORE_TABLES
+from Docs.Proposal.diagrams.docx_helpers import GOOD_FILL, Doc
+from Docs.Proposal.diagrams.make_diagrams import run_checks
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "Abhijatri-DFD.docx"

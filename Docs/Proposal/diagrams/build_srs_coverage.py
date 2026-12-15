@@ -4,7 +4,7 @@ and the SRS elements. This was sections 1 to 3 of the SRS completion document; t
 
 from pathlib import Path
 
-from docx_helpers import Doc
+from Docs.Proposal.diagrams.docx_helpers import Doc
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "internal" / "Abhijatri-Proposal-Coverage.docx"

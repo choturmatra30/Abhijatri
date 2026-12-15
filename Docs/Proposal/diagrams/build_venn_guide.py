@@ -5,7 +5,7 @@ This was section 5 of Abhijatri-Venn-Diagram.docx; it was moved out so the submi
 
 from pathlib import Path
 
-from docx_helpers import Doc
+from Docs.Proposal.diagrams.docx_helpers import Doc
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "internal" / "Abhijatri-Venn-Drawing-Guide.docx"

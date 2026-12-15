@@ -6,7 +6,7 @@ contains only the model (review issue D35). Nothing here is submission content.
 
 from pathlib import Path
 
-from docx_helpers import Doc
+from Docs.Proposal.diagrams.docx_helpers import Doc
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "internal" / "Abhijatri-DFD-Drawing-Guide.docx"
