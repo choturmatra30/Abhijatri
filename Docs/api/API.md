@@ -36,7 +36,7 @@
 | Guest scope secret | Guest submission | `guest_scope_secret` in the body. Supplemental signal only, not an abuse boundary (PF 14.1). |
 | Guest receipt | Receipt operations | `receipt_secret` in the body (Section 5.1). |
 | Member session | Member endpoints | Cookie `__Host-abhijatri_session` (the Supabase access token, `HttpOnly`, `SameSite=Lax`) with `__Host-abhijatri_refresh` (the refresh token); `X-CSRF-Token` on writes. Implemented 27 Oct 2026. |
-| Staff session | `/admin/*` (replaces `/staff/*`) | The same session cookies. Staff are members who hold an active row in `user_roles` and have passed TOTP (`aal2`). The role is read from the database on every request, never from the token. Non-staff get `404`, staff of the wrong role `403`. |
+| Staff session | `/admin/*` (replaces `/staff/*`) | The same session cookies. Staff are members who hold an active row in `user_roles` and have passed TOTP (`aal2`). The role is read from the database on every request, never from the token. Non-staff get `404`, staff of the wrong role `403`. In front of all of this, every `/api/v1/admin/*` and `/api/v1/staff/*` request needs the staff gate cookie `__Host-abj_staff_gate`, which only the staff dashboard's secret address sets; without it the answer is `404 NOT_FOUND`, as for an unknown address. Production without `STAFF_PATH` answers `404` to every staff route. |
 
 Identity is provided by Supabase Auth (decision of 27 Oct 2026, deviating from PF 8.1); the browser still talks only to this API, which proxies Auth and keeps the tokens in cookies. The cookies are host-only, `Secure`, `HttpOnly`, `Path=/`, with no `Domain` attribute (PF 5.3). No receipt cookie exists. Cookie sessions across different sites (for example Vercel and Railway) need the owned same-site domain (PF 5.5).
 
@@ -106,6 +106,7 @@ Every error, including validation errors, uses one shape (PF 12.3). FastAPI's de
 | 500 | `INTERNAL_ERROR` | Unexpected failure. |
 | 501 | `AUTH_NOT_CONFIGURED` | The Supabase settings are missing, so no sign-in route works. |
 | 501 | `STAFF_AUTH_NOT_CONFIGURED` | Old `/staff/*` route in production (replaced by `/admin/*`). |
+| 503 | `LIVE_PLACES_UNAVAILABLE` | Google results cannot be shown: no key, the daily limit is reached (`Retry-After` is set), or Google failed. Estimates are not affected. |
 | 503 | `SERVICE_UNAVAILABLE` | Database unavailable or pool exhausted. `Retry-After` is set. |
 | 504 | `REQUEST_TIMEOUT` | Request exceeded the server timeout. |
 
@@ -209,6 +210,8 @@ Public responses vary by `Accept-Language` and are purged on moderation or delet
 | `GET /planner/destinations` | none | public 60 s, ETag | Implemented 2 Dec 2026 (5.24.1) |
 | `GET /planner/destinations/{destination_id}/options` | none | public 60 s, ETag | Implemented 2 Dec 2026 (5.24.1) |
 | `POST /planner/estimates` | none | no-store | Implemented 2 Dec 2026 (5.24.2) |
+| `POST /planner/suggestions` | none | no-store | Implemented 7 Dec 2026 (5.24.6) |
+| `GET /planner/destinations/{destination_id}/live-places` | none | no-store | Implemented 7 Dec 2026 (5.24.7); answers `503` until a Google key is set |
 | `GET /trip-briefs`, `POST /trip-briefs` | member; CSRF on writes; `Idempotency-Key` on create | no-store | Implemented 2 Dec 2026 (5.24.3) |
 | `GET`, `PATCH`, `DELETE /trip-briefs/{brief_id}` | member (owner); CSRF on writes; `If-Match` | no-store | Implemented 2 Dec 2026 (5.24.3) |
 | `POST /trip-briefs/{brief_id}/recalculate`, `POST /trip-briefs/{brief_id}/copy` | member (owner), CSRF | no-store | Implemented 2 Dec 2026 (5.24.3) |
@@ -897,7 +900,7 @@ Request (unknown fields are refused):
 {
   "destination_id": "…", "start_date": "2027-01-14", "days": 3, "nights": 2, "party": 4, "tier": "standard",
   "meals_per_day": 3, "vehicle_days": 3,
-  "choices": { "intercity_transport": "bus-dhaka", "accommodation": "hotel-room", "local_transport": "cng-day", "activities": ["parasailing"] },
+  "choices": { "intercity_transport": "bus-dhaka", "accommodation": "hotel-room", "local_transport": "cng-day", "activities": ["himchari-entry"] },
   "traveller_types": { "adults": 0, "students": 4, "children": 0 }
 }
 ```
@@ -940,6 +943,46 @@ Moderators and superadmins. A member gets `404` (staff routes are hidden), anony
 
 `GET /admin/advisories?destination_id`, `POST /admin/advisories` (all fields of a destination advisory with provenance, `is_published`), `PATCH /admin/advisories/{advisory_id}` (text, severity, window, publication, optional `reason`), `POST .../verify {source_ref, verified_on?, next_review_on?, valid_until?}`, `POST .../expire {reason}` (ends it yesterday, or unpublishes one that has not started). Audited as `advisory.*`. Changes reach `GET /destinations/{id}` and the next offline pack build.
 
+#### 5.24.6 `POST /planner/suggestions` (public)
+
+Which destinations suit a trip. Request: the 5.24.2 trip fields without `destination_id`, `choices` and `traveller_types`, plus `budget_total` (optional, whole BDT for the **whole party**) and `limit` (1 to 20, default 5).
+
+```json
+{ "start_date": "2027-01-11", "days": 3, "party": 4, "tier": "standard", "vehicle_days": 1, "budget_total": 60000 }
+```
+
+In each choice group the server takes the option with the lowest expected cost in that tier and prices the trip with the normal engine. Response `200` (`no-store`): `{ as_of, rules_version, items[], disclaimer }`, best first. Each item:
+
+- `rank`, `destination{id, name}`, `region|null`, `is_demo`, `catalogue_version`.
+- `availability`: `open`; `check_first` (a `CRITICAL` advisory is in force today but ends before the trip); `avoid` (one covers a day of the trip). Show `avoid` as a warning, not as a recommendation.
+- `budget_fit`: `within` (even the high estimate fits), `tight` (the expected cost fits), `unknown` (the known costs fit but prices are missing), `over`, or `null` without a budget.
+- `complete` and `missing[]` (names of what has no price; the real cost is higher).
+- `rating{score, count}|null`: the Abhijatri community rating, `null` below the public minimum of reviews.
+- `choices[]` (`group`, `group_label`, `item_key`, `name`, `description|null`) and `estimate_choices`, which can be sent unchanged as `choices` to `POST /planner/estimates` to open the same estimate.
+- `total` (exact), `display_total`, `display_per_person`, `confidence`.
+- `advisories[]` (`severity`, `title`, `text`, `effective_on`, `valid_until`) in force today or during the trip, most severe first.
+- `reasons[]`: notices with the codes above, `incomplete` and `cheapest`.
+
+Order: availability, budget fit, complete before incomplete, community rating (none last), expected cost, name. A destination with no priced option in the tier is left out, so `items` can be empty. A day trip (`nights` 0) needs no room; where the stay is a whole-trip package (Sundarbans), the day trip is reported as incomplete.
+
+Errors: the `422` codes of 5.24.2, `429 RATE_LIMITED`.
+
+#### 5.24.7 `GET /planner/destinations/{destination_id}/live-places?kind=hotel|restaurant|attraction&lang=bn|en` (public)
+
+Up to 10 open, rated places from Google Maps at this moment, best first. `lang` defaults to `bn`. Response `200` (`no-store`): `{ destination, kind, language, attribution, note, items[] }`; each item is `{ rank, place_id, name, address|null, type_label|null, rating, rating_count, price_level|null, price_range{currency, low|null, high|null}|null, google_maps_uri, attributions[{provider, uri|null}] }`.
+
+The order uses the rating weighted by the number of ratings: `(rating × count + 4.0 × 50) / (count + 50)`. The `rating` shown is Google's own.
+
+**Rules for the client (Google Maps Platform terms):**
+
+- Show `attribution` ("Google Maps") with the results, unchanged, and each place's `attributions`.
+- Do not keep the results: no IndexedDB, Service Worker cache, offline pack, saved brief or analytics.
+- Do not show them on or next to the OpenStreetMap map.
+- Do not add these prices to an estimate. Show `note`.
+- Call only when the traveller asks (a button), not on page load: each call counts towards the daily limit.
+
+Errors: `404 NOT_FOUND` (unknown or unpublished destination), `422 VALIDATION_FAILED`, `429 RATE_LIMITED`, `503 LIVE_PLACES_UNAVAILABLE`. Hide the section on `503`.
+
 ## 6. Changes required in the current code
 
 The routes marked "Change required" in Section 4 differ from this contract as follows. Each item is a code defect, not a reason to change this contract.
@@ -979,6 +1022,8 @@ Limits are configuration values. Starting values (PF 14.3):
 | Offline pack manifest, download, freshness | n/a | 60, 20 and 30 per minute (`RATE_LIMIT_PACK_*`) | In-memory burst pre-filter only; responses are publicly cacheable for 60 seconds |
 | Planner rules, destinations, options | n/a | 60 per minute | Publicly cacheable for 60 seconds |
 | Planner estimates | n/a | 30 per minute | Nothing stored |
+| Planner suggestions | n/a | 20 per minute | Nothing stored |
+| Live places (Google) | n/a | 5 per minute, 15 per day | Durable cap for the whole app: `GOOGLE_PLACES_DAILY_LIMIT` (30) calls per UTC day, then `503` |
 | Trip brief create, recalculate | n/a | 20 per minute | At most 50 briefs per member |
 
 The client address is the provider-appended entry only (PF 14.2). IPv6 is truncated to /64 and stored only as a keyed digest. Public reads and staff routes have independent limits. Hitting a pending ceiling returns `503 GUEST_WRITES_PAUSED` for guest submissions only.
@@ -999,6 +1044,10 @@ The client address is the provider-appended entry only (PF 14.2). IPv6 is trunca
 | `ContactKind` | `POLICE`, `TOURIST_POLICE`, `AMBULANCE`, `FIRE`, `HOSPITAL`, `COAST_GUARD`, `FOREST_OFFICE`, `LOCAL_GUIDE`, `OTHER` |
 | `SourceType` | `OFFICIAL`, `TEAM_RESEARCH`, `OPEN_LICENCE`, `VENDOR_LICENSED`, `OTHER` |
 | Pack freshness `status` | `AVAILABLE`, `WITHDRAWN`, `NOT_FOUND` (Section 5.23) |
+| Suggestion `availability` | `open`, `check_first`, `avoid` (5.24.6) |
+| Suggestion `budget_fit` | `within`, `tight`, `unknown`, `over` (5.24.6) |
+| Live place `kind` | `hotel`, `restaurant`, `attraction` (5.24.7) |
+| Live place `price_level` | `free`, `inexpensive`, `moderate`, `expensive`, `very_expensive` (5.24.7) |
 | Planner `tier` | `economy`, `standard`, `premium` (Section 5.24; lower case, the planner's own enumeration) |
 | Planner `unit` | `per_person`, `per_entry`, `per_room`, `per_vehicle`, `per_group`, `per_meal`, `per_day_night`, `per_trip` |
 | Planner `category` | `intercity_transport`, `accommodation`, `food`, `local_transport`, `entry_fee`, `guide_permit`, `activity`, `other` |

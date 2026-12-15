@@ -21,7 +21,7 @@ Most likely cause: the Google Cloud OAuth consent screen is in **Testing** statu
 
 ### 0.3 Reaching the staff dashboards (Moderator and Superadmin)
 
-The staff app is separate from the member app: locally `http://localhost:5175` (run `npm run dev` in `staff/`), online its own Vercel project (the staff project in the `choturmatra30` team). It uses the **same account** as the member app plus a mandatory authenticator app (TOTP). Members never see it.
+The staff app is separate from the member app: locally `http://localhost:5175` (run `npm run dev` in `staff/`), online the API serves it at a secret address that only the dev team has (`make staff-open`, from the untracked `private.local`; never written in the repository). It uses the **same account** as the member app plus a mandatory authenticator app (TOTP). Members never see it.
 
 **Superadmin (first one)**
 1. Register on the member app and confirm the email (needs 0.2 working).

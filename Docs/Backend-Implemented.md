@@ -688,8 +688,8 @@ The live API runs on **Railway**, not Render: project `sincere-warmth`, service 
 
 | Item | State |
 |---|---|
-| Ops dashboard | Vercel project `abhijatri-ops-44afee` (account `syedmuhtasimapon-8894`), https://abhijatri-ops-44afee.vercel.app. Deployed from `ops/` with the Vercel CLI and not linked to GitHub, so updates are `vercel deploy --prod` from `ops/`. `VITE_API_BASE_URL=https://abhijatri-backend.up.railway.app` is set for Production. The headers `noindex`, CSP and `no-store` were verified live. |
-| Railway variables set (no restart) | `OPS_DASHBOARD_TOKEN` (64 characters, generated locally and never printed), `CORS_ALLOWED_ORIGINS=https://abhijatri.vercel.app,https://abhijatri-ops-44afee.vercel.app`, `VISIT_COUNTER_ENABLED=true`. |
+| Ops dashboard | Vercel project `<ops project>` (account `syedmuhtasimapon-8894`), <OPS_URL>. Deployed from `ops/` with the Vercel CLI and not linked to GitHub, so updates are `vercel deploy --prod` from `ops/`. `VITE_API_BASE_URL=https://abhijatri-backend.up.railway.app` is set for Production. The headers `noindex`, CSP and `no-store` were verified live. |
+| Railway variables set (no restart) | `OPS_DASHBOARD_TOKEN` (64 characters, generated locally and never printed), `CORS_ALLOWED_ORIGINS=https://abhijatri.vercel.app,<OPS_URL>`, `VISIT_COUNTER_ENABLED=true`. |
 | **Blocking before `backend-dev` reaches `main`** | `REDIS_URL` (Upstash `rediss://`) is **not set**. Railway runs `APP_ENV=production`, and the new code refuses to start there without it. Set it first: `railway variable set REDIS_URL --stdin --skip-deploys` from `backend/`, then paste the URL. |
 | Public app | Vercel project `abhijatri` (https://abhijatri.vercel.app) belongs to the `choturmatra30` account. Its owner redeploys it after the merge. |
 | Nightly roll-up | Add the GitHub secrets `OPS_API_URL=https://abhijatri-backend.up.railway.app` and `OPS_DASHBOARD_TOKEN` (the same token). |
@@ -735,8 +735,8 @@ Still open, owner actions:
 **Local environment.** Postgres and Redis run from `compose.yaml` (`POSTGRES_PORT=5434`). Supabase is used only in production. The development database is at migration `0009_guest_tag_visit_stats`. All six panels returned `ok` on the local API.
 
 **Deployment state (27 October 2026)**
-- **Railway** (`sincere-warmth`, service `abhijatri-api`, production): deploy `a337d5c` on `main` is live at `https://abhijatri-backend.up.railway.app`. It has `OPS_DASHBOARD_TOKEN`, `REDIS_URL` and `CORS_ALLOWED_ORIGINS`. The ops routes answer `401` without a token, and the CORS preflight accepts `https://abhijatri-ops-44afee.vercel.app`. **This deploy predates the fixes above; they go live when `backend-dev` is merged to `main`.**
-- **Vercel** (account `syedmuhtasimapon-8894`, project `abhijatri-ops-44afee`, root `ops/`): `VITE_API_BASE_URL` set for Production to the Railway address, and `ops/` redeployed to production. The served bundle contains the Railway address and no localhost fallback; the response carries `X-Robots-Tag: noindex, nofollow, noarchive` and the strict CSP. The Vercel MCP connector was first signed in as a different account and was re-authorized as `syedmuhtasimapon-8894`.
+- **Railway** (`sincere-warmth`, service `abhijatri-api`, production): deploy `a337d5c` on `main` is live at `https://abhijatri-backend.up.railway.app`. It has `OPS_DASHBOARD_TOKEN`, `REDIS_URL` and `CORS_ALLOWED_ORIGINS`. The ops routes answer `401` without a token, and the CORS preflight accepts `<OPS_URL>`. **This deploy predates the fixes above; they go live when `backend-dev` is merged to `main`.**
+- **Vercel** (account `syedmuhtasimapon-8894`, project `<ops project>`, root `ops/`): `VITE_API_BASE_URL` set for Production to the Railway address, and `ops/` redeployed to production. The served bundle contains the Railway address and no localhost fallback; the response carries `X-Robots-Tag: noindex, nofollow, noarchive` and the strict CSP. The Vercel MCP connector was first signed in as a different account and was re-authorized as `syedmuhtasimapon-8894`.
 - The full test steps are in `Docs/System-Monitoring-Dashboard.md` section 12.
 
 **Open items (owner actions)**
@@ -762,7 +762,7 @@ Step 3: GitHub secrets for the nightly roll-up
      green run that prints "secrets are not set; skipping" means a secret name
      is wrong, so check the spelling.
   6. After that it runs by itself at 00:15 Dhaka.
-**Update, 27 October 2026 (later): live Redis fixed.** The Upstash password saved in Railway `REDIS_URL` was rejected ("invalid username-password pair"), so the Health panel showed Redis down and Visitors and Traffic were degraded. The Upstash MCP server was added (`claude mcp add --scope user upstash https://mcp.upstash.com/mcp`, authorized in `/mcp`), the correct `rediss://` URL for the database `Abhijatri` (`first-monarch-177806.upstash.io`, ap-southeast-1) was tested with a PING, and `REDIS_URL` was set on Railway. After the redeploy (deploy `cd66c42d`, commit `a337d5c`, SUCCESS) all six panels returned `ok`, Redis `up` at 1.9 ms, and the counter flush is running. Visit counters start at 0 on the live site. Two things to remember: the dashboard must be opened at the fixed address `https://abhijatri-ops-44afee.vercel.app` (per-deployment Vercel addresses are not in `CORS_ALLOWED_ORIGINS`), and it needs Railway's `OPS_DASHBOARD_TOKEN`, which differs from the one in `backend/.env`.
+**Update, 27 October 2026 (later): live Redis fixed.** The Upstash password saved in Railway `REDIS_URL` was rejected ("invalid username-password pair"), so the Health panel showed Redis down and Visitors and Traffic were degraded. The Upstash MCP server was added (`claude mcp add --scope user upstash https://mcp.upstash.com/mcp`, authorized in `/mcp`), the correct `rediss://` URL for the database `Abhijatri` (`first-monarch-177806.upstash.io`, ap-southeast-1) was tested with a PING, and `REDIS_URL` was set on Railway. After the redeploy (deploy `cd66c42d`, commit `a337d5c`, SUCCESS) all six panels returned `ok`, Redis `up` at 1.9 ms, and the counter flush is running. Visit counters start at 0 on the live site. Two things to remember: the dashboard must be opened at the fixed address `<OPS_URL>` (per-deployment Vercel addresses are not in `CORS_ALLOWED_ORIGINS`), and it needs Railway's `OPS_DASHBOARD_TOKEN`, which differs from the one in `backend/.env`.
 
 
 ### 5.14 Accounts (R04), staff roles and the moderation API (27 October 2026)
@@ -1830,16 +1830,47 @@ This is the one-page summary. Each row points to the section with the detail and
 | Verified Members, Tours | P0/P1 done; P2/P3 items listed in section 8 not built | 8 |
 | E01 | Frozen; approval by Shahriar pending | 10 |
 | E06, E07 | Done in the backend (catalogue, engine, public API) | 11 |
-| E02 to E05 | Seed templates and loader ready; **real prices not researched**, demo prices only | 11.6 |
+| E02 to E05 | Researched 7 Dec 2026; second-person review pending | 15 |
 | E09, E10 | Backend done; screens not built | 11 |
 | E08 | Frontend task, not started | 11.6 |
 | E11, E12 | Validation tool ready; held-out trips not collected | 11.6 |
 
 ### 14.3 Still open in the backend
 
-- **Planner data.** Research real prices for the five destinations (E02 to E05), load them with `scripts/seed_planner.py`, and run `--remove-demo` before the planner goes live. Get the E01 approval.
+- **Planner data.** Load the researched prices on each database (section 15.1), have a second person review them, and find meal prices for Sylhet and Bandarban. Get the E01 approval.
 - **Sign-offs.** P4a: the guest scope secret as a read credential needs Shahriar's sign-off.
 - **Places.** P1 needs a decision on rating places before any schema work.
 - **Verification.** Set `PHONE_AUTO_VERIFY=false` once a real SMS gateway works. KMS or Vault, ClamAV, OCR and partner checks are not built (section 8).
 - **Seed.** Re-run `scripts/seed_destinations.py` on each database for the 1 December guide entries (12.3).
 - **Release testing.** R17 to R20 (QA and release) and the manual passes in `QA-Phase1-Manual-Test-Cases.md`; record each pass in the run log (section 13).
+
+## 15. Real prices, destination suggestions and live places (7 December 2026)
+
+### 15.1 Real prices (E02 to E05)
+
+`scripts/planner_seed/` now holds 85 sourced prices for the five destinations and 31 holiday entries (`calendar.json`, 16 December 2026 to the end of 2027). Rules, gaps and the load commands: `Docs/Planner-Price-Sources.md`.
+
+- **Loader (`app/planner/seed.py`).** Loading a research file switches off items that only had demo prices and are not in the file. A researched holiday replaces the demo one and survives `--remove-demo`.
+- **Advisories (`scripts/destination_seed_content.py`).** The outdated Sajek entry is replaced by the closure since 22 October. New: parasailing stopped in Cox's Bazar, and the yearly Sundarbans closure from 1 June 2027. An entry can now have its own `verified_on` and `researcher`.
+
+### 15.2 Destination suggestions
+
+`POST /planner/suggestions` (`app/planner/suggestions.py`) prices the trip for every destination with the existing engine, using the lowest-cost option of each kind, and returns them in a fixed order with reasons in Bangla and English: availability, budget, completeness, community rating, cost, name. `service.calculate` was split so that both routes share one pricing function; estimates did not change.
+
+### 15.3 Live places from Google Maps
+
+`GET /planner/destinations/{destination_id}/live-places` (`app/planner/places.py`) makes one Places API (New) Text Search call and returns up to 10 open places, best rated first. Nothing is stored, and no estimate or suggestion uses it.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `GOOGLE_PLACES_API_KEY` | not set | Without it the route answers `503 LIVE_PLACES_UNAVAILABLE` and Google is never called |
+| `GOOGLE_PLACES_TIMEOUT_SECONDS` | 4 | Time limit for the call |
+| `GOOGLE_PLACES_DAILY_LIMIT` | 30 | Calls per UTC day for the whole app, counted in `rate_limit_buckets` |
+
+Events: `live_places.requested`, `live_places.failed`, `live_places.capped`.
+
+**Not verified:** no call to the real Google service has been made, because there is no key. Try each kind once after setting it. Before that, decide the open points in `Docs/Decisions.md` (7 December 2026).
+
+### 15.4 Tests
+
+`tests/test_planner_places.py` (PLN-LIVE-01 to 11, fake transport), `tests/test_planner_suggestions.py` (PLN-SUG-01 to 09) and PLN-SEED-08 to 11 in `tests/test_planner_seed.py` (sources present and not Google, calendar, demo replaced in either order, two totals worked by hand). No migration and no new dependency.
