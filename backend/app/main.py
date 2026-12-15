@@ -30,7 +30,8 @@ from app.planner.brief_routes import router as trip_brief_router
 from app.planner.routes import router as planner_router
 from app.public_reports import router as public_reports_router
 from app.scheduler import Scheduler
-from app.staff_site import mount_staff_site
+from app.staff_site import ROUTE_NAMES as STAFF_ROUTE_NAMES
+from app.staff_site import gate_is_open, is_staff_api, mount_staff_site
 from app.tours.admin_routes import router as tour_admin_router
 from app.tours.realtime import router as realtime_router
 from app.tours.routes import router as tours_router
@@ -77,6 +78,8 @@ def _count_response(request: Request, status_code: int) -> None:
     if status_code >= 500:
         route = request.scope.get("route")
         template = getattr(route, "path", None) or "/(unmatched)"
+        if getattr(route, "name", None) in STAFF_ROUTE_NAMES:
+            template = "/(staff)"  # the staff page's address is a secret: never in the counters
         events.count(events.ROUTE_5XX_PREFIX + template)
 
 
@@ -120,7 +123,10 @@ def create_app() -> FastAPI:
         request.state.request_id = request_id = str(uuid.uuid4())
         declared = request.headers.get("content-length", "")
         response: Response
-        if declared.isdigit() and int(declared) > settings.max_request_body_bytes:
+        if is_staff_api(request.url.path) and not gate_is_open(request, settings):
+            # No gate cookie from the secret staff address: answer exactly like an unknown address.
+            response = error_response(request, "NOT_FOUND")
+        elif declared.isdigit() and int(declared) > settings.max_request_body_bytes:
             response = error_response(request, "PAYLOAD_TOO_LARGE")
         else:
             try:
@@ -198,7 +204,7 @@ def create_app() -> FastAPI:
     application.include_router(planner_router)
     application.include_router(trip_brief_router)
     application.include_router(planner_admin_router)
-    mount_staff_site(application)  # the staff dashboard at /staff, when it has been bundled
+    mount_staff_site(application)  # the staff dashboard at its secret address, when STAFF_PATH and the bundle exist
     return application
 
 

@@ -54,6 +54,11 @@ class Settings(BaseSettings):
     # Refuse passwords listed in public breaches at sign-up and reset (app/auth/breach.py). Fails open.
     password_breach_check_enabled: bool = True
     password_breach_timeout_seconds: float = Field(default=2.0, gt=0, le=10)
+    # Live places from Google (app/planner/places.py). Off until a key is set. Text Search Enterprise has 1,000
+    # free calls a month, so 30 a day stays free; raising the limit can cost money.
+    google_places_api_key: str | None = Field(default=None, repr=False)
+    google_places_timeout_seconds: float = Field(default=4.0, gt=0, le=10)
+    google_places_daily_limit: int = Field(default=30, ge=0, le=10000)
     # R16: how long a stored Idempotency-Key response is replayed (API.md section 3).
     idempotency_ttl_hours: int = Field(default=72, ge=1, le=720)
     request_timeout_seconds: int = Field(default=15, ge=1, le=120)
@@ -69,6 +74,10 @@ class Settings(BaseSettings):
     rate_limit_pack_download: str = "20/minute"
     rate_limit_pack_freshness: str = "30/minute"
     allow_test_staff_header: bool = False
+    # The staff dashboard's secret address: the page is served at /<STAFF_PATH>/ and nowhere else. Set it only in
+    # the deployment's environment (and the dev team's private.local), never in a committed file. Unset: no staff
+    # page, and in production every staff API route answers 404 (app/staff_site.py).
+    staff_path: str | None = Field(default=None, repr=False, pattern=r"^[A-Za-z0-9_-]{32,128}$")
     rate_limit_enabled: bool = True
     # Storage for the in-memory-style burst pre-filter. The default is per-process memory; Upstash
     # (REDIS_URL) is used for the visit counters only, not for this limiter (Decisions.md, 22 Oct 2026).

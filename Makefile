@@ -9,7 +9,7 @@ ifeq ($(OS),Windows_NT)
 # Never WSL's bash (it cannot see Windows npm/uv/railway): use Git's sh (8.3 paths, no spaces). Falls back to sh in PATH.
 SHELL := $(firstword $(wildcard C:/PROGRA~1/Git/bin/sh.exe C:/PROGRA~2/Git/bin/sh.exe) sh)
 OPEN := cmd /c start ""
-# Git's sh rewrites arguments such as /staff/ into Windows paths; this switch turns that off.
+# Git's sh rewrites arguments such as /api/ into Windows paths; this switch turns that off.
 export MSYS_NO_PATHCONV := 1
 else
 UNAME := $(shell uname -s)
@@ -45,17 +45,27 @@ EMAIL ?=
 ROLE ?= moderator
 LIVE_API ?= https://abhijatri-backend.up.railway.app
 
-.PHONY: help backend frontend staff staff-open staff-live staff-bundle list-staff superadmin moderator revoke-role bootstrap reset-mfa gmail-token test-mail test test-backend test-frontend test-staff test-records
+# Private addresses (the staff dashboard's secret path) live only in private.local, which git ignores (*.local).
+# Ask the dev team for them; never write them into a committed file. Format, one per line:
+#   STAFF_PATH=<secret>        OPS_URL=<ops dashboard address>
+-include private.local
+STAFF_PATH ?=
+OPS_URL ?=
+NEED_OPS_URL = @test -n "$(OPS_URL)" || (echo "OPS_URL is not set: put OPS_URL=<ops dashboard address> in private.local (ask the dev team)." && exit 1)
+NEED_STAFF_PATH = @test -n "$(STAFF_PATH)" || (echo "STAFF_PATH is not set: put STAFF_PATH=<secret> in private.local (ask the dev team; make staff-secret makes a new one)." && exit 1)
+
+.PHONY: help backend frontend staff staff-open staff-live staff-bundle staff-secret list-staff superadmin moderator revoke-role bootstrap reset-mfa gmail-token test-mail test test-backend test-frontend test-staff test-records
 
 help:
 	@echo "make backend                         start the API on :8000 (local)"
 	@echo "make frontend                        start the member app on :5173"
 	@echo "make staff                           start the staff app (moderator + superadmin) on :5175"
-	@echo "make staff-open                      open the LIVE staff dashboard (superadmin / moderator) in your browser"
-	@echo "make staff-live                      staff app on http://localhost:5175 using the PRODUCTION API (opens the browser)"
+	@echo "make staff-open                      open the LIVE staff dashboard at its secret address (needs private.local)"
+	@echo "make staff-live                      local staff app using the PRODUCTION API (needs private.local; opens the browser)"
 	@echo "make ops                             start the ops dashboard on :5174 (needs make backend; token in backend/.env)"
-	@echo "make ops-open                        open the LIVE ops dashboard (paste the production ops token)"
-	@echo "make staff-bundle                    build the staff app into the API (served at /staff after you commit and deploy)"
+	@echo "make ops-open                        open the LIVE ops dashboard (needs OPS_URL in private.local; paste the production ops token)"
+	@echo "make staff-bundle                    build the staff app into the API (served at the secret address after deploy)"
+	@echo "make staff-secret                    print a new random STAFF_PATH (then set it on Railway and in private.local)"
 	@echo "make list-staff [PROD=1]             who holds a staff role"
 	@echo "make superadmin EMAIL=a@b.c [PROD=1] give that verified account the superadmin role"
 	@echo "make moderator EMAIL=a@b.c [PROD=1]  give it the moderator role (must be a Verified Member)"
@@ -78,28 +88,37 @@ staff:
 	cd staff && npm run dev
 
 staff-open:
-	$(OPEN) $(LIVE_API)/staff/
+	$(NEED_STAFF_PATH)
+	@$(OPEN) "$(LIVE_API)/$(STAFF_PATH)/"
 
 .PHONY: ops ops-open
 ops:
 	cd ops && npm run dev -- --port 5174
 
 ops-open:
-	$(OPEN) https://abhijatri-ops-44afee.vercel.app
+	$(NEED_OPS_URL)
+	@$(OPEN) "$(OPS_URL)"
 
 # Local page, production data: for signing in as the real superadmin or moderator. Change LIVE_API if the API host changes.
 
+# The page opens at /<STAFF_PATH>/enter, which the production API answers with the staff gate cookie.
 staff-live:
-	@echo "Staff app on http://localhost:5175 using $(LIVE_API). Close the window or press Ctrl+C to stop."
-	@(i=0; while [ $$i -lt 60 ]; do curl -s -o /dev/null http://localhost:5175/ && break; i=$$((i+1)); sleep 1; done; $(OPEN) http://localhost:5175 >/dev/null 2>&1) &
-	cd staff && STAFF_API_PROXY=$(LIVE_API) VITE_API_BASE_URL= npm run dev
+	$(NEED_STAFF_PATH)
+	@echo "Staff app on localhost:5175 using $(LIVE_API). Close the window or press Ctrl+C to stop."
+	@(i=0; while [ $$i -lt 60 ]; do curl -s -o /dev/null "http://localhost:5175/$(STAFF_PATH)/" && break; i=$$((i+1)); sleep 1; done; $(OPEN) "http://localhost:5175/$(STAFF_PATH)/enter" >/dev/null 2>&1) &
+	@cd staff && STAFF_API_PROXY=$(LIVE_API) STAFF_PATH=$(STAFF_PATH) VITE_API_BASE_URL= npm run dev
 
-# Build the staff dashboard for the API to serve at /staff, then commit backend/app/staff_site and deploy.
+# Build the staff dashboard for the API to serve at its secret address, then commit backend/app/staff_site and deploy.
+# Asset paths are relative (--base=./), so the bundle names no address; it calls the API on its own origin.
 staff-bundle:
-	cd staff && npm run build -- --base=/staff/
+	cd staff && VITE_API_BASE_URL= npm run build -- --base=./
 	rm -rf backend/app/staff_site
 	cp -r staff/dist backend/app/staff_site
-	@echo "Bundled into backend/app/staff_site. Commit it and push; the API then serves /staff."
+	@echo "Bundled into backend/app/staff_site. Commit it and push; the API serves it at /<STAFF_PATH>/ (Railway variable)."
+
+staff-secret:
+	@cd backend && $(PY) -c "import secrets; print('STAFF_PATH=' + secrets.token_urlsafe(32))"
+	@echo "Set it on Railway (service abhijatri-api) and in private.local; also STAFF_BASE_URL=$(LIVE_API)/<that path>. Changing it moves the page and signs every browser out of the gate."
 
 list-staff:
 	cd backend && $(RUN) $(PY) -m app.jobs.list_staff

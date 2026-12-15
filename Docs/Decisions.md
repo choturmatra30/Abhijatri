@@ -672,3 +672,29 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Decision                      | Choice                                                                                                                                                                                                                                                                                                               | Reason                                                                                                                                       |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | Legal routes in the app shell | Expanded `/privacy` and added `/terms` and `/takedown` (`LEGAL_VERSION = '2026-12-05'`) in Bangla and English using `LegalDocument`, linked from the sidebar and inter-linked at the top of each page; `/takedown` embeds `RemovalRequestForm`. **Supersedes** the 30 Nov row "Terms of service: Not added for now". | Meets Security.md 3.4 & 10.2 and UI-Architecture 2.1 with accurate retention, cookie/storage, and takedown rules matching the built backend. |
+
+## 2026-12-07 (Cost planner: real prices, suggestions, live places)
+
+| Decision | Choice | Reason |
+|---|---|---|
+| Price sources (E02 to E05) | Facts from official pages, operators' price lists, national news and dated guides, each with link, publisher and date. Classes and method: `Docs/Planner-Price-Sources.md`. No source means no price. | The estimate stays traceable, and a gap is shown instead of guessed. |
+| Google data in the planner | Live only, in its own endpoint. It never enters a seed file, the catalogue, an estimate or a suggestion. Nothing is stored or cached. | Google Maps Platform terms forbid storing results and creating content from them. Cost-Planner 1.1 also freezes "no live prices", so the same inputs keep giving the same estimate. |
+| Order of live places | Google's rating weighted by the number of ratings (prior 4.0, weight 50); closed and unrated places are left out. | A 5.0 from two people should not beat a 4.6 from two thousand. |
+| Cost control | Off without a key; every call counted in the database before it is made; 30 calls a day for the whole app; no retries. | Text Search Enterprise has 1,000 free calls a month (price page read 6 Dec 2026), then USD 35 per 1,000. |
+| Order of suggestions | Availability, budget, completeness, Abhijatri community rating, cost, name. | Safety first, then what the traveller asked for; each step can be explained. |
+| Critical advisories | Only `CRITICAL` moves a destination down. Use it for a closure or "do not travel". | Cox's Bazar always has a bathing `WARNING`; that must not hide it. |
+| Loading research over demo data | Items that only had demo prices are switched off; a researched holiday replaces the demo one. | Otherwise old demo items would show as "no data" for ever. |
+
+**Open, needs a team decision before a Google key is used in production:**
+
+1. Google's terms restrict using its content for a listings or directory service. Decide whether a short "best rated nearby" list is acceptable, and ask Google if in doubt.
+2. The app's Terms and Privacy pages must first say that Google Maps features are used and link to Google's terms and privacy policy.
+3. A second person must review the researched prices (`reviewer` is empty).
+
+## 2026-12-15 (Private addresses out of the repository; staff gate)
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Staff dashboard address (owner) | Served by the API only at `/<STAFF_PATH>/` (Railway variable, at least 32 URL-safe characters, `make staff-secret`). `/staff` and the staff Vercel project are retired (`staff/vercel.json` removed). The dev team keeps the value in the untracked `private.local`, which `make staff-open` and `make staff-live` read. | Owner: URLs that only the dev team may open must not appear anywhere in the codebase. The bundle uses relative paths, so it names no address. |
+| Staff gate | The secret address sets an HMAC cookie; staff API routes without it answer `404`. Production without `STAFF_PATH` answers `404` to all staff routes. | Someone without the link cannot reach the staff login checks at all. Role and MFA checks stay the real control (Security 4.3). |
+| Ops dashboard address | Removed from Docs and tests (`<OPS_URL>` placeholder); the value lives in `private.local` and Railway `CORS_ALLOWED_ORIGINS`. | Same rule. The old address is still in git history, so the ops Vercel project should get a new address. |

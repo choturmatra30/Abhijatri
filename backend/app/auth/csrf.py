@@ -47,7 +47,7 @@ def check_origin(request: Request) -> None:
     origin = request.headers.get("origin")
     if not origin:
         return
-    # The staff dashboard is served by this API itself (/staff), so its writes come from our own host. A foreign
+    # The staff dashboard is served by this API itself (at its secret address), so its writes come from our own host. A foreign
     # site cannot send an Origin whose host is this API's Host header, so that stays safe.
     if urlsplit(origin).netloc == request.headers.get("host"):
         return
