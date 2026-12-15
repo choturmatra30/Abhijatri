@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { allPlaceImages, placeImage } from './placeImages';
 
 const publicDir = fileURLToPath(new URL('../../public', import.meta.url));
-const credits = readFileSync(fileURLToPath(new URL('../../../Docs/Image-Credits.md', import.meta.url)), 'utf8');
+const credits = readFileSync(fileURLToPath(new URL('../../../Docs/Frontend/Image-Credits.md', import.meta.url)), 'utf8');
 
 /** The slides of the five seeded destinations (attractions and food), 1 Dec 2026. */
 const SEEDED_SLIDES = [

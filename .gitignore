@@ -34,3 +34,6 @@ ui-slop-checklist.md
 # Test records (tools/test-records): writer lock and temporary file
 Docs/Testing/.lock
 Docs/Testing/test-register.json.tmp
+
+# Staff and ops handoff with the live ops token and staff logins: local only, never commit (6 Dec 2026).
+Docs/Handoff-Moderation-and-Monitoring.md

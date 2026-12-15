@@ -50,6 +50,8 @@ LIVE_API ?= https://abhijatri-backend.up.railway.app
 #   STAFF_PATH=<secret>        OPS_URL=<ops dashboard address>
 -include private.local
 STAFF_PATH ?=
+OPS_URL ?=
+NEED_OPS_URL = @test -n "$(OPS_URL)" || (echo "OPS_URL is not set: put OPS_URL=<ops dashboard address> in private.local (ask the dev team)." && exit 1)
 NEED_STAFF_PATH = @test -n "$(STAFF_PATH)" || (echo "STAFF_PATH is not set: put STAFF_PATH=<secret> in private.local (ask the dev team; make staff-secret makes a new one)." && exit 1)
 
 .PHONY: help backend frontend staff staff-open staff-live staff-bundle staff-secret list-staff superadmin moderator revoke-role bootstrap reset-mfa gmail-token test-mail test test-backend test-frontend test-staff test-records
@@ -60,6 +62,8 @@ help:
 	@echo "make staff                           start the staff app (moderator + superadmin) on :5175"
 	@echo "make staff-open                      open the LIVE staff dashboard at its secret address (needs private.local)"
 	@echo "make staff-live                      local staff app using the PRODUCTION API (needs private.local; opens the browser)"
+	@echo "make ops                             start the ops dashboard on :5174 (needs make backend; token in backend/.env)"
+	@echo "make ops-open                        open the LIVE ops dashboard (needs OPS_URL in private.local; paste the production ops token)"
 	@echo "make staff-bundle                    build the staff app into the API (served at the secret address after deploy)"
 	@echo "make staff-secret                    print a new random STAFF_PATH (then set it on Railway and in private.local)"
 	@echo "make list-staff [PROD=1]             who holds a staff role"
@@ -86,6 +90,14 @@ staff:
 staff-open:
 	$(NEED_STAFF_PATH)
 	@$(OPEN) "$(LIVE_API)/$(STAFF_PATH)/"
+
+.PHONY: ops ops-open
+ops:
+	cd ops && npm run dev -- --port 5174
+
+ops-open:
+	$(NEED_OPS_URL)
+	@$(OPEN) "$(OPS_URL)"
 
 # Local page, production data: for signing in as the real superadmin or moderator. Change LIVE_API if the API host changes.
 

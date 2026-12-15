@@ -22,6 +22,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { googleMapsPlaceUrl, googleMapsUrl } from '../utils/destinationSort';
 import { backToDestinations, isPlainClick } from '../utils/pageMorph';
 import { formatCalendarDate, formatNumber, pick, pickLang } from '../utils/format';
+import { PlanCostCard } from '../components/planner/PlanCostCard';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -172,6 +173,7 @@ export const DestinationDetailPage: React.FC = () => {
             </div>
 
             <aside className="flex flex-col gap-6">
+              <PlanCostCard destinationId={destination.id} className={`${CARD} p-5 flex flex-col gap-3`} />
               <section aria-labelledby="map-heading" className={`${CARD} p-5 flex flex-col gap-3`}>
                 <h2 id="map-heading" className="flex items-center gap-2 text-sm font-bold font-title text-foreground">
                   <MapIcon size={16} className="text-primary" aria-hidden="true" />

@@ -3,13 +3,14 @@ import type { PackDocument } from '../types';
 
 /*
  * The app's IndexedDB database (R13, R15; Offline-Frontend-Guideline 4.2). This is the only file that
- * touches IndexedDB directly. It holds public packs, the user's own drafts, and the Tours chat rows
- * and unsent messages explicitly allowed by the Tours offline design. Never sessions, tokens,
+ * touches IndexedDB directly. It holds public packs, the user's own drafts, the Tours chat rows
+ * and unsent messages explicitly allowed by the Tours offline design, and the signed-in member's
+ * saved trip briefs (E09; removed at sign-out, owner decision 6 Dec 2026). Never sessions, tokens,
  * verification evidence, safety data, staff data, or arbitrary `no-store` responses.
  */
 
 export const DB_NAME = 'abhijatri-offline';
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 /** A verified destination pack as stored on the device. */
 export interface StoredPack {
@@ -49,12 +50,24 @@ export interface ChatOutboxRecord {
   error?: string;
 }
 
+/**
+ * A saved trip brief kept for offline reading (E09). `brief` is the server's full answer to
+ * `GET /trip-briefs/{id}` (estimate snapshot, notes, contacts); `user_id` is its owner.
+ */
+export interface StoredTripBrief {
+  id: string;
+  user_id: string;
+  brief: Record<string, unknown>;
+  stored_at: string;
+}
+
 interface OfflineDb extends DBSchema {
   packs: { key: string; value: StoredPack };
   drafts: { key: string; value: DraftRecord; indexes: { by_state: string } };
   meta: { key: string; value: unknown };
   chat_messages: { key: [string, number]; value: StoredChatMessage; indexes: { by_tour: string } };
   chat_outbox: { key: string; value: ChatOutboxRecord; indexes: { by_tour: string; by_state: string } };
+  trip_briefs: { key: string; value: StoredTripBrief; indexes: { by_user: string } };
 }
 
 export type OfflineDatabase = IDBPDatabase<OfflineDb>;
@@ -84,6 +97,10 @@ function open(): Promise<OfflineDatabase> {
           const outbox = db.createObjectStore('chat_outbox', { keyPath: 'client_msg_id' });
           outbox.createIndex('by_tour', 'tour_id');
           outbox.createIndex('by_state', 'state');
+        }
+        if (oldVersion < 3) {
+          const briefs = db.createObjectStore('trip_briefs', { keyPath: 'id' });
+          briefs.createIndex('by_user', 'user_id');
         }
       },
       // Another tab opened a newer version: let it upgrade, and reopen on the next call.

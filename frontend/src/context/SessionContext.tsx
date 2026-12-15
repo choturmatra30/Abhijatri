@@ -3,6 +3,7 @@ import { getSession, login as loginRequest, logout as logoutRequest } from '../a
 import { AUTH_REQUIRED_EVENT } from '../api/client';
 import type { AuthSession, StaffRole } from '../types';
 import { ApiError, NETWORK_ERROR, TIMEOUT_ERROR } from '../api/client';
+import { claimBriefs, clearBriefs } from '../offline/briefStore';
 import {
   loadGuestName,
   loadGuestTag,
@@ -200,6 +201,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       try {
         await logoutRequest().catch(() => undefined);
       } finally {
+        // Saved trip briefs kept for offline use leave with the member (E09, owner decision 6 Dec 2026).
+        await clearBriefs();
         generation.current += 1;
         setAccount(null);
         setSessionExpired(false);
@@ -210,6 +213,12 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     signOutGuest();
     setDisplayName(null);
   }, [account]);
+
+  // A member is known: copies of another member's trip briefs left on this device are removed.
+  const memberId = account?.user.id ?? null;
+  useEffect(() => {
+    if (memberId) void claimBriefs(memberId);
+  }, [memberId]);
 
   const dismissSessionExpired = useCallback(() => setSessionExpired(false), []);
 
