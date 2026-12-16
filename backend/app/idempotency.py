@@ -86,6 +86,16 @@ class Endpoint:
     TOUR_EXPENSE = "tours.expense"
     TOUR_SOS = "tours.sos"
     TRIP_BRIEF_CREATE = "trip_briefs.create"
+    # Cost Splitter (Features/Cost-Splitter-System-Design.md 11.5)
+    LEDGER_CREATE = "ledgers.create"
+    LEDGER_EXPENSE_CREATE = "ledgers.expense.create"
+    LEDGER_EXPENSE_EDIT = "ledgers.expense.edit"
+    LEDGER_SETTLEMENT_CREATE = "ledgers.settlement.create"
+    LEDGER_SETTLEMENT_ANSWER = "ledgers.settlement.answer"
+    LEDGER_CORRECTION_CREATE = "ledgers.correction.create"
+    LEDGER_CORRECTION_ANSWER = "ledgers.correction.answer"
+    LEDGER_INVITATION_ACCEPT = "ledgers.invitation.accept"
+    LEDGER_PLAN = "ledgers.plan"
     PLANNER_RECORD_CREATE = "admin.planner.records.create"
 
 

@@ -578,6 +578,8 @@ This standard applies to later specifications. No foundation module stores money
 
 Money uses PostgreSQL `NUMERIC(14,2)`. Binary floating-point types are prohibited. Python uses `Decimal`. API values are serialized as decimal strings with an ISO 4217 currency code.
 
+Amendment AM-4 (16 Dec 2026, Decisions.md): ledgers (the Cost Splitter, and the tour budget before it in migration `0024`) store integer minor units (paisa) in `BIGINT`; the API adds decimal strings with the currency code. Floats remain prohibited.
+
 ### 11.4 Unicode Normalization
 
 User-facing and searchable text is normalized to Unicode NFC before comparison or persistence, where normalization is appropriate.
@@ -995,6 +997,7 @@ The **service worker cache** may hold only:
 - the user's own review drafts, with the receipt of an unsent draft (Section 13.5)
 - the guest scope secret
 - the language preference
+- the signed-in member's saved trip briefs (E09) and copies of the Cost Splitter ledgers they may see, with their outbox of unsent ledger writes; removed at sign-out and, for a ledger, when access ends (AM-5, CS-04)
 
 Neither store shall hold:
 

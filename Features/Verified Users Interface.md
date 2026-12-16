@@ -144,7 +144,7 @@ The form is a five-step wizard. Each step saves a draft, so a user who loses con
 4. Tour rules: No smoking, No alcohol, Quiet hours, custom rules (up to 5 lines).
 
 **Step 5. Plan and budget**
-1. Estimated budget per person, as a range in BDT, with what it includes (transport, stay, food, entry fees). This is an estimate, not a price; Abhijatri does not take payments.
+1. Estimated budget as a range in BDT: per person per day by default, or per person per trip or for the whole group per trip (amendment AM-6, Cost Splitter CS-05), with what it includes (transport, stay, food, entry fees). This is an estimate, not a price; Abhijatri does not take payments.
 2. Travel style, pace and activities (same lists as section 4).
 3. Transport mode (Bus, Train, Launch, Private car, Mixed).
 4. Optional first itinerary outline (can be filled after confirmation).
@@ -448,12 +448,14 @@ Before confirmation, the Discussion, Budget and Safety tabs show a lock and the 
 
 ### 13.3 Budget (S11)
 
+> Amended 16 Dec 2026 (AM-1, AM-2, AM-3, AM-7): the Budget tab shows the tour's linked ledger from the independent `ledgers` module (`Features/Cost-Splitter-System-Design.md`); the tours module no longer owns money tables.
+
 1. The **planned budget** is the creator's estimate split by category.
 2. Any member can add an **expense**: description, amount in BDT, category, who paid, and who shares it (all, or chosen members). Receipts can be attached as images.
-3. The **balance view** shows who owes whom, using the fewest possible transfers.
-4. Members mark a balance as **Settled** themselves after paying outside Abhijatri (bKash, cash).
+3. The **balance view** shows who owes whom: the exact minimum number of transfers up to 16 people with a non-zero balance, and the fewest found by a greedy pass above that (AM-3).
+4. A member **records** a payment made outside Abhijatri (bKash, cash); it stays **pending** until the receiver confirms it, and only confirmed payments change balances (AM-2, CS-03).
 5. **Abhijatri never moves, holds or requests money**, and never stores payment account numbers (SRS C3, C8). The screen says so.
-6. Expenses can be edited by their author until settled; every change is kept in a history visible to members.
+6. The author edits their own expense; anyone else changes it only through an authorised correction request with a reason (AM-1, CS-02). There is no per-expense "settled" state. Every change is kept in a history visible to members.
 
 ### 13.4 Safety (S12)
 

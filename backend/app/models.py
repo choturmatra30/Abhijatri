@@ -1518,5 +1518,7 @@ class ReviewMedia(Base):
 
 # Tours and TourMates, and the cost planner catalogue, season calendar and saved trip briefs (E06, E09,
 # E10): registered here so Alembic and the tests see every table.
+# Cost Splitter ledgers (Features/Cost-Splitter-System-Design.md 11), after tours: ``ledgers.tour_id`` points at tours.
+from app.ledgers import models as _ledger_models  # noqa: E402, F401
 from app.planner import models as _planner_models  # noqa: E402, F401
 from app.tours import models as _tour_models  # noqa: E402, F401

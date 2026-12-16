@@ -4,6 +4,7 @@ import { AUTH_REQUIRED_EVENT } from '../api/client';
 import type { AuthSession, StaffRole } from '../types';
 import { ApiError, NETWORK_ERROR, TIMEOUT_ERROR } from '../api/client';
 import { claimBriefs, clearBriefs } from '../offline/briefStore';
+import { claimLedgers, clearLedgerStores } from '../features/ledgers/offlineStore';
 import {
   loadGuestName,
   loadGuestTag,
@@ -203,6 +204,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       } finally {
         // Saved trip briefs kept for offline use leave with the member (E09, owner decision 6 Dec 2026).
         await clearBriefs();
+        // So do ledger copies and the ledger queue (Cost Splitter 15.2 rule 1; the user was warned).
+        await clearLedgerStores();
         generation.current += 1;
         setAccount(null);
         setSessionExpired(false);
@@ -217,7 +220,10 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // A member is known: copies of another member's trip briefs left on this device are removed.
   const memberId = account?.user.id ?? null;
   useEffect(() => {
-    if (memberId) void claimBriefs(memberId);
+    if (memberId) {
+      void claimBriefs(memberId);
+      void claimLedgers(memberId);
+    }
   }, [memberId]);
 
   const dismissSessionExpired = useCallback(() => setSessionExpired(false), []);

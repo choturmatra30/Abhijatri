@@ -69,7 +69,7 @@ Every error, including validation errors, uses one shape (PF 12.3). FastAPI's de
 }
 ```
 
-`field_errors` is a list of `{ "field": "...", "code": "..." }` and is empty when not a validation error. The `X-Request-ID` response header carries the same `request_id`. Errors never contain stack traces, SQL, secrets, internal paths, or whether an account exists.
+`field_errors` is a list of `{ "field": "...", "code": "..." }` and is empty when not a validation error. Some errors add a `details` object a client needs to recover (added 16 Dec 2026 for the Cost Splitter, additive): `STALE_VERSION` and `CORRECTION_SUPERSEDED` give `{ "current": <version> }`, `OVERPAY_NOT_ACKNOWLEDGED` gives `{ "owed_paisa": <int> }`, and closing a ledger with debts gives `{ "remaining": [...] }`. `details` never holds personal data or echoed input. The `X-Request-ID` response header carries the same `request_id`. Errors never contain stack traces, SQL, secrets, internal paths, or whether an account exists.
 
 | HTTP | `code` | When |
 |---|---|---|
@@ -99,6 +99,13 @@ Every error, including validation errors, uses one shape (PF 12.3). FastAPI's de
 | 413 | `PAYLOAD_TOO_LARGE` | Request body exceeds the configured limit. |
 | 422 | `TOKEN_INVALID_OR_EXPIRED` | An email verification or password-reset link is wrong, used or expired. |
 | 422 | `VALIDATION_FAILED` | Schema validation failed; see `field_errors`. |
+| 409 | `MODULE_LOCKED` | A tour's ledger (Budget tab) before the tour is confirmed (5.25). |
+| 409 | `LEDGER_CLOSED`, `LEDGER_LIMIT`, `LEDGER_FULL` | Write to a closed ledger; 20 open ledgers per member; 30 participants (or 5,000 expenses, 2,000 settlements) per ledger. |
+| 409 | `DUPLICATE_CLIENT_ID` | An offline `client_id` reused with a different body. |
+| 403 | `NOT_AUTHOR` | A direct edit of someone else's expense; request a correction instead. |
+| 409 | `CORRECTION_SUPERSEDED`, `OVERPAY_NOT_ACKNOWLEDGED` | The expense changed after the correction was filed; a settlement above the confirmed debt without acknowledgement. |
+| 404 | `INVITATION_INVALID` | Unknown, expired, revoked or used-up ledger invitation (one code for all). |
+| 409 | `ALREADY_PARTICIPANT`, `TOUR_LEDGER_USES_TOUR_MEMBERSHIP` | Joining twice; invitations, placeholders, roles and dates of a tour's ledger change only through the tour. |
 | 422 | `INVALID_CURSOR` | `after` cannot be decoded. |
 | 422 | `INVALID_RECEIPT_FORMAT` | Receipt is not `abr1_` plus 43 base64url characters, or is a known weak value. |
 | 429 | `RATE_LIMITED` | A limit in Section 7 was hit. `Retry-After` is set. |
@@ -983,6 +990,34 @@ The order uses the rating weighted by the number of ratings: `(rating × count +
 
 Errors: `404 NOT_FOUND` (unknown or unpublished destination), `422 VALIDATION_FAILED`, `429 RATE_LIMITED`, `503 LIVE_PLACES_UNAVAILABLE`. Hide the section on `503`.
 
+### 5.25 Cost Splitter ledgers (implemented 16 December 2026)
+
+Specification: `Features/Cost-Splitter-System-Design.md` sections 11 to 16. One API serves **standalone** ledgers (any member with a verified email address) and **tour-linked** ledgers (opened in the transaction that confirms a tour). Money is integer paisa in `*_paisa` fields plus `{ "amount": "1200.50", "currency": "BDT" }`; amounts in requests are decimal strings (Bangla digits and lakh commas accepted, at most 2 decimals, never JSON floats). Every route is `Cache-Control: no-store`; a non-participant gets `404`; writes need `X-CSRF-Token`; the creates and answers below take an `Idempotency-Key` that the client keeps across retries of one action, and creates also take a permanent `client_id` (same id and body after the 72-hour key window: `200` with `duplicate_recovered: true`; different body: `409 DUPLICATE_CLIENT_ID`). Unknown body fields are `422 UNKNOWN_FIELD`. Abhijatri never moves or holds money: a settlement records a payment made elsewhere and counts only when the receiver confirms it.
+
+- **`POST /ledgers`** `{ client_id?, title, start_date?, end_date?, placeholders?: [{label}], plan? }` → `201` with the summary and `Location`. `403 EMAIL_NOT_VERIFIED`, `409 LEDGER_LIMIT`.
+- **`GET /ledgers?state=&after=&limit=`** → `{ items: [{ id, kind, title, state, tour_public_id, role, my_confirmed_balance_paisa, my_pending_incoming_paisa, my_pending_outgoing_paisa, total_paisa, needs_my_confirmation, ... }], next, open_count, open_limit }`.
+- **`GET /ledgers/{ledger_id}`** → `{ ledger, you, participants[], transfers[], transfers_optimal, pending_settlements[], open_corrections, totals, plan, permissions[], notice }`. Balances and transfers use **confirmed** settlements only; pending amounts are beside them (`pending_incoming_paisa`, `pending_outgoing_paisa`, `waiting_paisa` on a transfer). Former participants see the summary, their own lines and their own settlements.
+- **`PATCH /ledgers/{ledger_id}`** `{ expected_version, title?, start_date?, end_date?, clear_dates?, owner_participant_id? }` (standalone; owner for ownership).
+- **`POST /ledgers/{ledger_id}/close`** `{ expected_version?, confirm_unsettled }` (with debts and no confirmation: `409 INVALID_TRANSITION` with `details.remaining`) and **`POST /ledgers/{ledger_id}/reopen`** (owner).
+- **`GET /ledgers/{ledger_id}/activity?before_seq=&limit=`**: the event feed as an activity list (no amounts or notes).
+- **`POST /ledgers/{ledger_id}/participants`** `{ kind: PLACEHOLDER|COMPANION, label, responsible_participant_id? }` and **`PATCH /ledgers/{ledger_id}/participants/{participant_id}`** `{ role?, include_in_new?, default_weight?, label?, remove? }` (a participant may remove themselves; balances stay).
+- **`GET /ledgers/{ledger_id}/participants/{participant_id}/balance`** → `{ participant, equation: { paid_paisa, share_paisa, sent_paisa, received_paisa, net_paisa }, expenses[], settlements[], transfers[] }` (screen 7; the equation always reproduces the balance).
+- **`POST /ledgers/{ledger_id}/invitations`** `{ kind: LINK, max_uses?, expires_in_days? }` or `{ kind: PERSONAL, placeholder_participant_id }` → `201 { invitation_id, token, expires_at }`; the token is shown once and is shared as `/ledgers/join#<token>`. **`GET /ledgers/{ledger_id}/invitations`**, **`PATCH /ledgers/{ledger_id}/invitations/{invitation_id}`** `{ revoke: true }`.
+- **`POST /ledger-invitations/preview`** `{ token }` → `{ ledger_title, inviter_first_name, kind, placeholder_label, ledger_state }`; **`POST /ledger-invitations/accept`** `{ token }` → `{ ledger_id, participant_id, claimed_placeholder, summary }`. `404 INVITATION_INVALID`, `409 ALREADY_PARTICIPANT`, `409 LEDGER_FULL`, `409 LEDGER_CLOSED`, `409 TOUR_LEDGER_USES_TOUR_MEMBERSHIP`.
+- **`GET /ledgers/{ledger_id}/expenses?after=&limit=&category=&payer=&participant=&day=&include_deleted=`** and **`GET /ledgers/{ledger_id}/expenses/{expense_id}`** (with `revisions`, `corrections`, `flags`, `can_edit`, `can_request_correction`).
+- **`POST /ledgers/{ledger_id}/expenses`** `{ client_id, description, amount, currency: "BDT", category, incurred_on?, payers?: [{participant_id, amount}], split?: { method: EQUAL|EXACT|PERCENT|SHARES, entries: [{participant_id, value?}] }, note?, original? }` → `201 { expense, ledger: { seq, my_confirmed_balance_paisa, total_paisa } }`. Categories are the planner's eight. Shares use the largest remainder with a rotating tie-break and always add up; `split.extra_paisa_to` names who got an extra paisa. `original` (Phase 5) is `{ amount, currency, exponent, rate, source }`, converted once, half up.
+- **`PATCH /ledgers/{ledger_id}/expenses/{expense_id}`** (author only) `{ expected_version, ...fields }`, `{ expected_version, delete: true }` or `{ expected_version, restore: true }` → `{ expense, ledger, changed_balances }`. `403 NOT_AUTHOR`, `409 STALE_VERSION` with `details.current`.
+- **`POST /ledgers/{ledger_id}/expenses/{expense_id}/flag`** `{ action: FLAG|RESOLVE, reason }`.
+- **`POST /ledgers/{ledger_id}/expenses/{expense_id}/corrections`** `{ base_version, justification (10 to 500), changes }` → `201 { correction }` with the engine's preview; **`GET /ledgers/{ledger_id}/corrections?state=`**; **`POST /ledgers/{ledger_id}/corrections/{correction_id}/answer`** `{ decision: APPROVE|REJECT|WITHDRAW, reason? }`. The author approves; after 7 days, or when the author is gone, the owner plus one other organiser or affected participant (never the requester). Approval applies the change as a `CORRECTED` revision in the same transaction.
+- **`POST /ledgers/{ledger_id}/settlements`** `{ client_id, direction: PAID|RECEIVED, counterparty_id, amount, method_label?, paid_on?, note?, acknowledge_overpay }` (organisers may instead give `from_participant_id` and `to_participant_id`) → `201`. `PAID` is `PENDING`; `RECEIVED` is the receiver's own confirmation and is `CONFIRMED`. `409 OVERPAY_NOT_ACKNOWLEDGED` with `details.owed_paisa`; `422` `note` `LOOKS_LIKE_ACCOUNT_NUMBER` (11 or more digits).
+- **`POST /ledgers/{ledger_id}/settlements/{settlement_id}/answer`** `{ answer: CONFIRM|REJECT|VOID, expected_version, reason? }`: confirm or reject by the receiver from `PENDING`; void by the recorder from `PENDING`, or by both people of a `CONFIRMED` payment. **`GET /ledgers/{ledger_id}/settlements?state=`** returns each settlement with its own history.
+- **`PUT /ledgers/{ledger_id}/plan`** `{ expected_version, source: MANUAL|TOUR_RANGE|TRIP_BRIEF|NONE, basis?, min?, max?, party_size?, brief_id? }` → the comparison. `TRIP_BRIEF` copies the estimate of one of the caller's own Trip Briefs (another member's is `404`; a tour-linked ledger needs a brief for one of the tour's destinations, else `DESTINATION_NOT_IN_TOUR`). The per-day basis needs dates (`DATES_REQUIRED`).
+- **`GET /ledgers/{ledger_id}/plan/comparison`** → `{ plan, normalised: { group_total, per_person_trip, per_person_day }, actual, remaining, status, by_category, warnings }`. Nothing is re-estimated; the planner engine is never called.
+- **`GET /ledgers/{ledger_id}/changes?after_seq=`** → `{ seq, full_resync, expenses, settlements, corrections, participants, ledger }`, everything changed after `after_seq` (sync feed; `full_resync` after 30 days or a migration).
+- **`GET /ledgers/{ledger_id}/export.csv`** (Phase 5): every expense and confirmed settlement with each person's effect; the last row equals the confirmed balances. **`GET /ledgers/{ledger_id}/report`**: totals by category, comparison group and day.
+- **`POST /ledgers/{ledger_id}/feedback`** `{ action: OFFER|AGREE|DECLINE }` (Phase 5, closed ledgers): when every member agrees, an anonymised category summary becomes a candidate for staff. **`POST /ledgers/{ledger_id}/link-tour`** `{ tour_public_id, expected_version }` (owner; the tour must be recruiting and include every ledger member).
+- **`GET /tours/{public_id}/budget`** now returns `{ ledger_id, locked, summary }`. `POST /tours/{public_id}/expenses`, `PATCH /tours/{public_id}/expenses/{expense_id}` and `POST /tours/{public_id}/settlements` are deprecated aliases answered by the ledger service for one release; before confirmation they return `409 MODULE_LOCKED`, and a settlement recorded there is pending until the receiver confirms.
+
 ## 6. Changes required in the current code
 
 The routes marked "Change required" in Section 4 differ from this contract as follows. Each item is a code defect, not a reason to change this contract.
@@ -1025,6 +1060,9 @@ Limits are configuration values. Starting values (PF 14.3):
 | Planner suggestions | n/a | 20 per minute | Nothing stored |
 | Live places (Google) | n/a | 5 per minute, 15 per day | Durable cap for the whole app: `GOOGLE_PLACES_DAILY_LIMIT` (30) calls per UTC day, then `503` |
 | Trip brief create, recalculate | n/a | 20 per minute | At most 50 briefs per member |
+| Ledger writes | 60 per minute and 1,000 per day per member | n/a | Durable counters; ledger creation 10 per day; invitations 20 per day per ledger |
+| Ledger reads | n/a | 120 per minute | `changes` 30 per minute per member |
+| Ledger invitation preview and accept | 10 per hour per member | 30 per minute | One error code for every invalid token |
 
 The client address is the provider-appended entry only (PF 14.2). IPv6 is truncated to /64 and stored only as a keyed digest. Public reads and staff routes have independent limits. Hitting a pending ceiling returns `503 GUEST_WRITES_PAUSED` for guest submissions only.
 

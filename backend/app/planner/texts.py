@@ -102,6 +102,31 @@ def warning(code: str) -> Text:
     return t("সতর্কতা", "Warning")
 
 
+SUGGESTION: dict[str, Text] = {
+    "avoid": t(
+        "এই তারিখে গুরুতর সতর্কতা আছে; এখন যাওয়ার পরিকল্পনা করবেন না।",
+        "A critical advisory covers these dates; do not plan to go.",
+    ),
+    "check_first": t(
+        "এখন একটি গুরুতর সতর্কতা চলছে; বুকিংয়ের আগে পরিস্থিতি জেনে নিন।",
+        "A critical advisory is in force now; check the situation before you book.",
+    ),
+    "within": t("সর্বোচ্চ হিসাবেও আপনার বাজেটের মধ্যে।", "Within your budget even at the high estimate."),
+    "tight": t("সম্ভাব্য খরচ বাজেটের মধ্যে, তবে বেশিও হতে পারে।", "The expected cost fits your budget, but it could go over."),
+    "unknown": t(
+        "জানা খরচ বাজেটের মধ্যে, তবে কিছু দাম আমাদের কাছে নেই।",
+        "The known costs fit your budget, but some prices are missing.",
+    ),
+    "over": t("সম্ভাব্য খরচ আপনার বাজেটের বেশি।", "The expected cost is over your budget."),
+    "incomplete": t("কিছু খরচের দাম নেই; আসল খরচ আরও বেশি হবে।", "Some prices are missing, so the real cost will be higher."),
+    "cheapest": t("প্রতিটি ধরনে সবচেয়ে কম খরচের বিকল্প ধরা হয়েছে।", "Uses the lowest-cost option of each kind."),
+}
+
+LIVE_PLACES_NOTE = t(
+    "গুগল ম্যাপস থেকে সরাসরি আনা; এখানকার দাম খরচের হিসাবে ধরা হয় না।",
+    "Live from Google Maps; prices shown here are not used in the cost estimate.",
+)
+
 DISCLAIMER = t(
     "এটি সিদ্ধান্ত নেওয়ার সহায়ক একটি আনুমানিক হিসাব, কোনো বিক্রেতার দাম বা নিশ্চয়তা নয়। কর, সার্ভিস চার্জ ও মুদ্রা রূপান্তর ধরা হয়নি।",
     "This is decision support, not a vendor quotation or a price guarantee. Taxes, service charges and currency conversion are not included.",

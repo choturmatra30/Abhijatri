@@ -23,6 +23,11 @@ from app.notify.registry import Rule
 OUTCOME = {
     "upheld": ("মূল সিদ্ধান্ত বহাল", "the original decision stands"),
     "overturned": ("মূল সিদ্ধান্ত বাতিল করা হয়েছে", "the original decision was reversed"),
+    # ledgers (corrections and settlements)
+    "APPROVED": ("অনুমোদিত ও প্রয়োগ করা হয়েছে", "approved and applied"),
+    "REJECTED": ("প্রত্যাখ্যাত", "rejected"),
+    "EXPIRED": ("মেয়াদ শেষ", "expired"),
+    "CONFIRMED": ("নিশ্চিত", "confirmed"),
 }
 ROLE_NAMES = {"moderator": ("মডারেটর", "moderator"), "superadmin": ("সুপারঅ্যাডমিন", "superadmin"), "none": ("কোনোটি নয়", "none")}
 
@@ -61,6 +66,7 @@ def _fact(value: Any) -> str:
 
 
 PUBLIC_ID = re.compile(r"T-\d{4}-[A-Z0-9]{5}")
+MONEY = re.compile(r"\d{1,9}\.\d{2}")
 
 
 def _applies(rule: Rule, payload: dict[str, Any]) -> bool:
@@ -110,6 +116,9 @@ def _variables(payload: dict[str, Any], locale: int) -> dict[str, str]:
         "outcome": outcome,
         "role": role,
         "tour": str(payload.get("tour_title") or "")[:80],
+        "ledger": str(payload.get("ledger_title") or "")[:80],
+        "amount": AMOUNT.group(0) if (AMOUNT := MONEY.fullmatch(str(payload.get("amount") or ""))) else "",
+        "name": str(payload.get("name") or "")[:40],
     }
 
 
@@ -143,6 +152,9 @@ def _link(rule: Rule, payload: dict[str, Any]) -> str | None:
     if "{public_id}" in rule.route:
         public_id = str(payload.get("public_id") or "")
         return rule.route.format(public_id=public_id) if PUBLIC_ID.fullmatch(public_id) else "/tours"
+    if "{ledger_id}" in rule.route:
+        ledger = _uuid(payload.get("ledger_id"))
+        return rule.route.format(ledger_id=ledger) if ledger else "/ledgers"
     if "{destination_id}" in rule.route:
         destination = _uuid(payload.get("destination_id"))
         return rule.route.format(destination_id=destination) if destination else "/account/notifications"

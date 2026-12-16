@@ -99,6 +99,18 @@ CATALOGUE: dict[str, tuple[int, str, str]] = {
     "OWNER_MUST_TRANSFER": (409, "ছাড়ার আগে মালিকানা একজন সহ-আয়োজককে দিন অথবা ট্যুর বাতিল করুন।", "Transfer ownership to a co-organizer or cancel the tour before leaving."),
     "CHAT_LOCKED": (409, "ট্যুর নিশ্চিত হলে আলোচনা খুলবে।", "The discussion opens when the tour is confirmed."),
     "CHAT_READ_ONLY": (409, "এই আলোচনা এখন শুধু পড়া যাবে।", "This discussion is read only now."),
+    # Cost Splitter ledgers (Features/Cost-Splitter-System-Design.md 12.12)
+    "MODULE_LOCKED": (409, "ট্যুর নিশ্চিত হলে এই অংশটি খুলবে।", "This opens when the tour is confirmed."),
+    "LEDGER_CLOSED": (409, "খাতাটি বন্ধ। শুধু পরিশোধ নিশ্চিত করা যাবে।", "This ledger is closed. Only payments can still be confirmed."),
+    "LEDGER_LIMIT": (409, "আপনার সর্বোচ্চ ২০টি খোলা খাতা আছে। একটি বন্ধ করে আবার চেষ্টা করুন।", "You have 20 open ledgers, the most allowed. Close one and try again."),
+    "LEDGER_FULL": (409, "এই খাতায় সর্বোচ্চ ৩০ জন থাকতে পারেন।", "This ledger already has 30 people, the most allowed."),
+    "DUPLICATE_CLIENT_ID": (409, "এই খরচটি আগে অন্য তথ্য দিয়ে পাঠানো হয়েছিল।", "This entry was already sent with different details."),
+    "NOT_AUTHOR": (403, "শুধু যিনি খরচটি লিখেছেন তিনি এটি বদলাতে পারেন। লেখককে বলুন অথবা সংশোধনের অনুরোধ করুন।", "Only the person who added this expense can change it. Ask them, or request a correction."),
+    "CORRECTION_SUPERSEDED": (409, "এর মধ্যে খরচটি বদলে গেছে। নতুন তথ্য দেখে আবার অনুরোধ করুন।", "The expense changed in the meantime. Check it and ask again."),
+    "OVERPAY_NOT_ACKNOWLEDGED": (409, "এই পরিমাণ পাওনার চেয়ে বেশি। বেশি দেওয়ার কথা নিশ্চিত করুন।", "This is more than is owed. Confirm that you mean to pay more."),
+    "INVITATION_INVALID": (404, "আমন্ত্রণটি সঠিক নয়, মেয়াদ শেষ বা ব্যবহার হয়ে গেছে।", "This invitation is not valid, has expired or has been used."),
+    "ALREADY_PARTICIPANT": (409, "আপনি ইতিমধ্যে এই খাতায় আছেন।", "You are already in this ledger."),
+    "TOUR_LEDGER_USES_TOUR_MEMBERSHIP": (409, "ট্যুরের খাতায় মানুষ ট্যুরের মাধ্যমে যোগ দেন।", "People join a tour's ledger through the tour."),
     "EDIT_WINDOW_CLOSED": (409, "বার্তা পাঠানোর ১৫ মিনিট পর আর সম্পাদনা করা যায় না।", "Messages can be edited for 15 minutes only."),
     "INVITATION_NOT_ALLOWED": (409, "এই ব্যক্তিকে এই ট্যুরে আমন্ত্রণ জানানো যাবে না।", "This person can't be invited to this tour."),
     "SECOND_APPROVAL_REQUIRED": (409, "এটি কার্যকর করতে আরেকজন সুপারঅ্যাডমিনের অনুমোদন লাগবে।", "A second superadmin must approve this."),
@@ -117,6 +129,11 @@ CATALOGUE: dict[str, tuple[int, str, str]] = {
     "AUTH_NOT_CONFIGURED": (501, "সাইন-ইন সেবা এখনও চালু হয়নি।", "Sign-in is not configured."),
     "STAFF_AUTH_NOT_CONFIGURED": (501, "স্টাফ প্রমাণীকরণ এখনও চালু হয়নি।", "Staff authentication is not configured."),
     "GUEST_WRITES_PAUSED": (503, "অতিথি জমা সাময়িকভাবে বন্ধ আছে। পড়া চালু থাকবে।", "Guest submissions are paused. Reading continues."),
+    "LIVE_PLACES_UNAVAILABLE": (
+        503,
+        "গুগল ম্যাপসের সরাসরি তথ্য এখন পাওয়া যাচ্ছে না। খরচের হিসাব আগের মতোই চলবে।",
+        "Live Google Maps results are not available now. Cost estimates still work.",
+    ),
     "SERVICE_UNAVAILABLE": (503, "সেবাটি সাময়িকভাবে পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।", "The service is temporarily unavailable. Try again."),
     "REQUEST_TIMEOUT": (504, "অনুরোধটির সময় শেষ হয়ে গেছে।", "The request timed out."),
 }
@@ -163,6 +180,7 @@ class ApiError(Exception):
         *,
         field_errors: list[dict[str, str]] | None = None,
         headers: dict[str, str] | None = None,
+        details: dict[str, Any] | None = None,
     ) -> None:
         if code not in CATALOGUE:
             raise ValueError(f"unknown error code {code!r}")
@@ -171,6 +189,9 @@ class ApiError(Exception):
         self.status_code = CATALOGUE[code][0]
         self.field_errors = field_errors or []
         self.headers = headers or {}
+        # Machine-readable context a client needs to recover, e.g. the current version on STALE_VERSION
+        # or the confirmed debt on OVERPAY_NOT_ACKNOWLEDGED. Never personal data, never echoed input.
+        self.details = details
 
 
 def preferred_language(header: str | None) -> str:
@@ -204,20 +225,22 @@ def error_response(
     *,
     field_errors: list[dict[str, str]] | None = None,
     headers: dict[str, str] | None = None,
+    details: dict[str, Any] | None = None,
 ) -> JSONResponse:
     status_code, message_bn, message_en = CATALOGUE[code]
     language = preferred_language(request.headers.get("accept-language"))
     request_id = request_id_of(request)
     request.state.error_code = code  # read by the ops event middleware (app.main)
+    body: dict[str, Any] = {
+        "code": code,
+        "message": message_en if language == "en" else message_bn,
+        "request_id": request_id,
+        "field_errors": field_errors or [],
+    }
+    if details:
+        body["details"] = details
     return JSONResponse(
-        {
-            "error": {
-                "code": code,
-                "message": message_en if language == "en" else message_bn,
-                "request_id": request_id,
-                "field_errors": field_errors or [],
-            }
-        },
+        {"error": body},
         status_code=status_code,
         headers={**(headers or {}), "X-Request-ID": request_id},
     )
@@ -255,7 +278,7 @@ def install_error_handlers(application: FastAPI) -> None:
     @application.exception_handler(ApiError)
     async def api_error(request: Request, error: ApiError) -> JSONResponse:
         return error_response(
-            request, error.code, field_errors=error.field_errors, headers=error.headers
+            request, error.code, field_errors=error.field_errors, headers=error.headers, details=error.details
         )
 
     @application.exception_handler(StarletteHTTPException)

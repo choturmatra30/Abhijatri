@@ -16,6 +16,8 @@ from datetime import date
 
 VERIFIED_ON = date(2026, 10, 19)
 RESEARCHER = "Abdullah Bin Sorwar Choudhury"
+# Entries checked later than the rest of the file carry their own date (seed_destinations.py reads both keys).
+_CHECKED_DEC = {"verified_on": date(2026, 12, 7), "researcher": "Abhijatri team research"}
 TEAM_TEXT_LICENCE = "Abhijatri team text; facts attributed to the cited source"
 PUBLIC_NUMBER_LICENCE = "Public service information"
 
@@ -245,6 +247,22 @@ DESTINATIONS: list[dict] = [
                 "effective_on": VERIFIED_ON,
                 "licence": TEAM_TEXT_LICENCE,
             },
+            {
+                "key": "parasailing-stopped",
+                "severity": "WARNING",
+                "title_bn": "প্যারাসেইলিং বন্ধ",
+                "title_en": "Parasailing is stopped",
+                "text_bn": "১ আগস্ট ২০২৬-এ এক পর্যটকের মৃত্যুর পর জেলা প্রশাসন সৈকতের সব পয়েন্টে প্যারাসেইলিং বন্ধ করে। আবার চালুর কোনো ঘোষণা আমরা পাইনি। কেউ প্রস্তাব দিলেও এতে অংশ নেবেন না।",
+                "text_en": "The district administration stopped parasailing at every beach point after a tourist died on 1 August 2026. We found no announcement that it may restart. Do not take part, even if someone offers it.",
+                "valid_until": date(2027, 2, 7),
+                "next_review_on": date(2027, 1, 7),
+                "source_type": "TEAM_RESEARCH",
+                "source_ref": "https://www.risingbd.com/bangladesh/news/658368",
+                "publisher": "Rising BD; Asian TV; ATN News",
+                "effective_on": date(2026, 8, 2),
+                "licence": TEAM_TEXT_LICENCE,
+                **_CHECKED_DEC,
+            },
         ],
         "contacts": _national_contacts(include_disaster_line=True),
     },
@@ -306,19 +324,20 @@ DESTINATIONS: list[dict] = [
         ],
         "advisories": [
             {
-                "key": "blockade-oct-2026",
-                "severity": "WARNING",
-                "title_bn": "সড়ক অবরোধ: সাময়িক শিথিল (২১ অক্টোবর পর্যন্ত)",
-                "title_en": "Road blockade eased until 21 October",
-                "text_bn": "দুটি সংগঠনের ডাকা অনির্দিষ্টকালের অবরোধে ১১ অক্টোবর ২০২৬ থেকে সাজেক যাতায়াত ব্যাহত হয়। রাঙ্গামাটি জেলা প্রশাসন ১৫ অক্টোবর ভ্রমণ নিষেধাজ্ঞা তুলে নিয়েছে এবং অবরোধ ২১ অক্টোবর পর্যন্ত শিথিল; পর্যটকরা বাঘাইহাট আর্মি জোনের এসকর্টে যাচ্ছেন। রওনা দেওয়ার আগে পরিস্থিতি জেনে নিন।",
-                "text_en": "An indefinite blockade called by two organisations disrupted travel to Sajek from 11 October 2026. The Rangamati district administration lifted its travel ban on 15 October and the blockade is eased until 21 October; tourists are travelling under escort from the Baghaihat Army Zone. Check the situation before you set out.",
-                "valid_until": date(2026, 10, 21),
-                "next_review_on": date(2026, 10, 21),
+                "key": "closed-oct-2026",
+                "severity": "CRITICAL",
+                "title_bn": "সাজেকে পর্যটক প্রবেশ বন্ধ",
+                "title_en": "Sajek is closed to tourists",
+                "text_bn": "সড়ক অবরোধ ও গোলাগুলির ঘটনার পর রাঙ্গামাটি জেলা প্রশাসন ২২ অক্টোবর ২০২৬ থেকে সাজেকে পর্যটক প্রবেশ বন্ধ রেখেছে। ১ ডিসেম্বর পর্যন্ত আনুষ্ঠানিকভাবে খোলার ঘোষণা আসেনি। জেলা প্রশাসনের ঘোষণা ছাড়া রওনা দেবেন না বা বুকিংয়ের টাকা দেবেন না।",
+                "text_en": "After a road blockade and a reported gunfight, the Rangamati district administration has kept Sajek closed to tourists since 22 October 2026. No official reopening had been announced by 1 December. Do not travel or pay for a booking until the district administration announces that it is open.",
+                "valid_until": date(2027, 1, 7),
+                "next_review_on": date(2026, 12, 14),
                 "source_type": "TEAM_RESEARCH",
-                "source_ref": "https://viewsbangladesh.com/700-tourists-arrive-in-sajek-on-first-day-after-travel-ban-lifted/",
-                "publisher": "Views Bangladesh; Prothom Alo",
-                "effective_on": date(2026, 10, 16),
+                "source_ref": "https://www.thedailystar.net/business/industries/tourism/news/eerie-silence-sajek-valley-4305851",
+                "publisher": "The Daily Star; Bhorer Kagoj; Dinajpur TV (1 Dec 2026)",
+                "effective_on": date(2026, 10, 22),
                 "licence": TEAM_TEXT_LICENCE,
+                **_CHECKED_DEC,
             },
             {
                 "key": "escort-convoy",
@@ -522,6 +541,22 @@ DESTINATIONS: list[dict] = [
                 "publisher": "UNB; Dhaka Tribune (Bangladesh Forest Department notice)",
                 "effective_on": date(2026, 9, 1),
                 "licence": TEAM_TEXT_LICENCE,
+            },
+            {
+                "key": "annual-closure-2027",
+                "severity": "CRITICAL",
+                "title_bn": "সুন্দরবনে বার্ষিক প্রবেশ নিষেধাজ্ঞা (জুন-আগস্ট)",
+                "title_en": "Annual Sundarbans closure (June to August)",
+                "text_bn": "বন বিভাগ প্রতি বছর ১ জুন থেকে ৩১ আগস্ট সুন্দরবনে পর্যটক প্রবেশ বন্ধ রাখে। ২০২৭ সালের বিজ্ঞপ্তি এখনো আসেনি, তবে একই সময়ে বন্ধ থাকবে ধরে পরিকল্পনা করুন।",
+                "text_en": "The Forest Department closes the Sundarbans to tourists every year from 1 June to 31 August. The 2027 notice is not out yet, but plan for the same dates.",
+                "valid_until": date(2027, 8, 31),
+                "next_review_on": date(2027, 5, 1),
+                "source_type": "TEAM_RESEARCH",
+                "source_ref": "https://www.dhakatribune.com/bangladesh/nation/419554/sundarbans-regains-vibrancy-after-three-month",
+                "publisher": "Dhaka Tribune; UNB (Bangladesh Forest Department notice)",
+                "effective_on": date(2027, 6, 1),
+                "licence": TEAM_TEXT_LICENCE,
+                **_CHECKED_DEC,
             },
         ],
         "contacts": _national_contacts(include_disaster_line=True),

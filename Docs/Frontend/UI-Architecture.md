@@ -37,6 +37,14 @@ The rules every screen follows. Section 8 lists where the current build does not
 | Guest Feedback | অতিথি মতামত | Separate from Community Rating, never merged |
 | Seeded Destination Selection | সম্পাদকীয় সীডেড নির্বাচন | Shown instead of a score below five reviews; labelled as editorial (Review.md 6.4) |
 | Advisory | সতর্কতা | Always with source and date |
+| Ledger | খরচের খাতা | Cost Splitter (design 8.1); the tour Budget tab shows the tour's ledger |
+| Paid by | পরিশোধ করেছেন | Who paid an expense |
+| Split | ভাগ | How an expense is shared |
+| You owe / You get back | আপনি দেবেন / আপনি পাবেন | Confirmed balance only; never a minus sign alone |
+| Settle up | হিসাব মেটান | Records a payment made outside Abhijatri |
+| Waiting for confirmation | নিশ্চিতকরণের অপেক্ষায় | A pending settlement; never shown as paid |
+| Correction request | সংশোধনের অনুরোধ | A change to someone else's expense, approved by its author |
+| Waiting to sync | সিঙ্ক হওয়ার অপেক্ষায় | A ledger write kept on the device |
 
 ## 2. Information architecture
 
@@ -59,6 +67,10 @@ App shell (AppLayout: sidebar, top bar, session card)
 ├── /offline-packs                Offline packs: saved packs, states, update, delete, storage status (R13)
 ├── /trips                        Saved trip briefs: server list, device copies offline (E09)
 ├── /trips/:briefId               Trip brief: estimate, notes, contacts; edit, recalculate, copy, delete (E09); export, guide, review and offline-pack links (E13)
+├── /ledgers                      Cost Splitter: my ledgers, open and closed (members)
+├── /ledgers/new                  New standalone ledger: title, dates, names, optional budget
+├── /ledgers/join#<token>         Accept a ledger invitation (token only in the fragment)
+├── /ledgers/:ledgerId/*          Ledger: dashboard, expenses, people, settle, settlements, plan, sync
 └── /health                       System status (diagnostic; development builds only since 30 Nov 2026)
 
 Staff build (separate, admin.<owned-domain>; not in this app; Gate A item)

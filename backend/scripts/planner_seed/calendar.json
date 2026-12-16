@@ -1,0 +1,260 @@
+{
+  "_guide": [
+    "Government holidays from 16 Dec 2026 to the end of 2027, for every destination.",
+    "Dates marked 'moon sighting' can move by a day: correct them here or with the staff season-dates routes when the date is announced.",
+    "No peak-season dates: no trusted source states dates or a surcharge. Staff can add them for a destination."
+  ],
+  "format": "abhijatri-planner-seed-1",
+  "is_demo": false,
+  "destinations": [],
+  "season_dates": [
+    {
+      "day": "2026-12-16",
+      "band": "public_holiday",
+      "label_bn": "বিজয় দিবস",
+      "label_en": "Victory Day",
+      "source_ref": "Public holiday list 2026 (bdnews24.com: https://bdnews24.com/bangladesh/3e3965ad7ec7)",
+      "destination": null
+    },
+    {
+      "day": "2026-12-25",
+      "band": "public_holiday",
+      "label_bn": "বড়দিন",
+      "label_en": "Christmas Day",
+      "source_ref": "Public holiday list 2026 (bdnews24.com: https://bdnews24.com/bangladesh/3e3965ad7ec7)",
+      "destination": null
+    },
+    {
+      "day": "2027-01-24",
+      "band": "public_holiday",
+      "label_bn": "শবে বরাত",
+      "label_en": "Shab-e-Barat",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-02-21",
+      "band": "public_holiday",
+      "label_bn": "শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস",
+      "label_en": "Shaheed Day and International Mother Language Day",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x)",
+      "destination": null
+    },
+    {
+      "day": "2027-03-05",
+      "band": "public_holiday",
+      "label_bn": "জুমাতুল বিদা",
+      "label_en": "Jumatul Bida",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-03-07",
+      "band": "public_holiday",
+      "label_bn": "শবে কদর",
+      "label_en": "Shab-e-Qadr",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-03-08",
+      "band": "public_holiday",
+      "label_bn": "ঈদুল ফিতরের ছুটি",
+      "label_en": "Eid-ul-Fitr holiday",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-03-09",
+      "band": "public_holiday",
+      "label_bn": "ঈদুল ফিতরের ছুটি",
+      "label_en": "Eid-ul-Fitr holiday",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-03-10",
+      "band": "public_holiday",
+      "label_bn": "ঈদুল ফিতরের ছুটি",
+      "label_en": "Eid-ul-Fitr holiday",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-03-11",
+      "band": "public_holiday",
+      "label_bn": "ঈদুল ফিতরের ছুটি",
+      "label_en": "Eid-ul-Fitr holiday",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-03-12",
+      "band": "public_holiday",
+      "label_bn": "ঈদুল ফিতরের ছুটি",
+      "label_en": "Eid-ul-Fitr holiday",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-03-26",
+      "band": "public_holiday",
+      "label_bn": "স্বাধীনতা ও জাতীয় দিবস",
+      "label_en": "Independence and National Day",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x)",
+      "destination": null
+    },
+    {
+      "day": "2027-04-14",
+      "band": "public_holiday",
+      "label_bn": "বাংলা নববর্ষ",
+      "label_en": "Bengali New Year",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x)",
+      "destination": null
+    },
+    {
+      "day": "2027-05-01",
+      "band": "public_holiday",
+      "label_bn": "মে দিবস",
+      "label_en": "May Day",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x)",
+      "destination": null
+    },
+    {
+      "day": "2027-05-15",
+      "band": "public_holiday",
+      "label_bn": "ঈদুল আজহার ছুটি",
+      "label_en": "Eid-ul-Azha holiday",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-05-16",
+      "band": "public_holiday",
+      "label_bn": "ঈদুল আজহার ছুটি",
+      "label_en": "Eid-ul-Azha holiday",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-05-17",
+      "band": "public_holiday",
+      "label_bn": "ঈদুল আজহার ছুটি",
+      "label_en": "Eid-ul-Azha holiday",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-05-18",
+      "band": "public_holiday",
+      "label_bn": "ঈদুল আজহার ছুটি",
+      "label_en": "Eid-ul-Azha holiday",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-05-19",
+      "band": "public_holiday",
+      "label_bn": "ঈদুল আজহার ছুটি",
+      "label_en": "Eid-ul-Azha holiday",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-05-20",
+      "band": "public_holiday",
+      "label_bn": "ঈদুল আজহার ছুটি ও বুদ্ধপূর্ণিমা",
+      "label_en": "Eid-ul-Azha holiday and Buddha Purnima",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-06-16",
+      "band": "public_holiday",
+      "label_bn": "আশুরা",
+      "label_en": "Ashura",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-08-05",
+      "band": "public_holiday",
+      "label_bn": "জুলাই গণ-অভ্যুত্থান দিবস",
+      "label_en": "July Uprising Day",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x)",
+      "destination": null
+    },
+    {
+      "day": "2027-08-15",
+      "band": "public_holiday",
+      "label_bn": "ঈদে মিলাদুন্নবী",
+      "label_en": "Eid-e-Miladunnabi",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Depends on the moon sighting.",
+      "destination": null
+    },
+    {
+      "day": "2027-08-25",
+      "band": "public_holiday",
+      "label_bn": "জন্মাষ্টমী",
+      "label_en": "Janmashtami",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x)",
+      "destination": null
+    },
+    {
+      "day": "2027-10-09",
+      "band": "public_holiday",
+      "label_bn": "দুর্গাপূজা (মহানবমী)",
+      "label_en": "Durga Puja (Maha Nabami)",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x)",
+      "destination": null
+    },
+    {
+      "day": "2027-10-10",
+      "band": "public_holiday",
+      "label_bn": "দুর্গাপূজা (বিজয়া দশমী)",
+      "label_en": "Durga Puja (Bijoya Dashami)",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x)",
+      "destination": null
+    },
+    {
+      "day": "2027-11-07",
+      "band": "public_holiday",
+      "label_bn": "জাতীয় বিপ্লব ও সংহতি দিবস",
+      "label_en": "National Revolution and Solidarity Day",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x)",
+      "destination": null
+    },
+    {
+      "day": "2027-12-16",
+      "band": "public_holiday",
+      "label_bn": "বিজয় দিবস",
+      "label_en": "Victory Day",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x)",
+      "destination": null
+    },
+    {
+      "day": "2027-12-25",
+      "band": "public_holiday",
+      "label_bn": "বড়দিন",
+      "label_en": "Christmas Day",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x)",
+      "destination": null
+    },
+    {
+      "day": "2027-04-13",
+      "band": "public_holiday",
+      "label_bn": "চৈত্রসংক্রান্তি",
+      "label_en": "Chaitra Sankranti",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Hill districts only.",
+      "destination": "Bandarban"
+    },
+    {
+      "day": "2027-04-13",
+      "band": "public_holiday",
+      "label_bn": "চৈত্রসংক্রান্তি",
+      "label_en": "Chaitra Sankranti",
+      "source_ref": "Ministry of Public Administration notification, 5 Nov 2026 (Prothom Alo: https://en.prothomalo.com/bangladesh/dv8n7bn17x) Hill districts only.",
+      "destination": "Sajek Valley"
+    }
+  ]
+}

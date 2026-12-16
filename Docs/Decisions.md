@@ -698,3 +698,16 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Staff dashboard address (owner) | Served by the API only at `/<STAFF_PATH>/` (Railway variable, at least 32 URL-safe characters, `make staff-secret`). `/staff` and the staff Vercel project are retired (`staff/vercel.json` removed). The dev team keeps the value in the untracked `private.local`, which `make staff-open` and `make staff-live` read. | Owner: URLs that only the dev team may open must not appear anywhere in the codebase. The bundle uses relative paths, so it names no address. |
 | Staff gate | The secret address sets an HMAC cookie; staff API routes without it answer `404`. Production without `STAFF_PATH` answers `404` to all staff routes. | Someone without the link cannot reach the staff login checks at all. Role and MFA checks stay the real control (Security 4.3). |
 | Ops dashboard address | Removed from Docs and tests (`<OPS_URL>` placeholder); the value lives in `private.local` and Railway `CORS_ALLOWED_ORIGINS`. | Same rule. The old address is still in git history, so the ops Vercel project should get a new address. |
+
+## 2026-12-16 (Cost Splitter: ledgers)
+
+Build-time decisions for `Features/Cost-Splitter-System-Design.md` (decisions CS-01 to CS-05 approved 13 Dec 2026).
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Money type (AM-4) | Ledgers store integer paisa in `BIGINT`; the API reads and writes decimal strings (`"1250.50"`) with a currency code. Floats and exponents are refused (`TOO_PRECISE`, `INVALID_AMOUNT`). | Same as migration `0024`; exact integer maths on server and client. A documented exception to PF 11.3 `NUMERIC(14,2)`. |
+| Module boundary (AM-7) | The tour's Budget tab shows the tour's linked ledger from the independent `app/ledgers` module. Only `ledgers/tour_link.py` imports `app.tours`; a test enforces it. Migration `0026_ledgers` moves the old budget rows and makes the old tables read-only. | One engine and one service for both ledger kinds (design constraint 5). |
+| Extra-paisa rule | Largest remainder; ties go to people in a rotating order (rank by participant order, starting at `expense count mod n`), not always to the first person. | Over a trip the extra paisa spread out instead of always landing on the same person; deterministic and the same in Python and TypeScript (shared vectors in `backend/tests/ledger_examples.json`). |
+| Transfer ties | Exact subset search up to 16 non-zero balances: on equal transfer counts the highest index wins. Greedy above 16: on equal amounts the later position goes first. | The design fixes the count, not which of several equally small sets is shown; one fixed rule keeps the server and the device in agreement. |
+| Foreign currency (U-4 open) | Manual rates only. The rate is frozen on the expense; `ledger_reference_rates` is not created. | No reference-rate source was approved; nothing is fetched from outside. |
+| Receipts | `receipt_object` column only; no upload route yet. | The media pipeline's receipt flow needs its own private-bucket review (Phase 5 open item). |

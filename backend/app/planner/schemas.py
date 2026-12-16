@@ -13,6 +13,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from app.models import AdvisorySeverity
 from app.planner import rules as R
 
 KEY_PATTERN = r"^[a-z0-9][a-z0-9_-]{1,63}$"
@@ -62,8 +63,8 @@ class TravellerTypes(Strict):
         return self.adults + self.students + self.children
 
 
-class TripIn(Strict):
-    """The trip to estimate. Limits from Cost-Planner.md 3; cross-field limits are checked by the engine."""
+class TripDates(Strict):
+    """When, how many and how comfortable. Limits from Cost-Planner.md 3; the engine checks cross-field limits."""
 
     start_date: date
     days: int = Field(ge=R.MIN_DAYS, le=R.MAX_DAYS)
@@ -72,6 +73,11 @@ class TripIn(Strict):
     tier: R.Tier
     meals_per_day: int = Field(default=R.DEFAULT_MEALS_PER_DAY, ge=R.MIN_MEALS_PER_DAY, le=R.MAX_MEALS_PER_DAY)
     vehicle_days: int | None = Field(default=None, ge=1, le=R.MAX_DAYS)
+
+
+class TripIn(TripDates):
+    """The trip to estimate, with what the traveller chose."""
+
     choices: ChoicesIn = Field(default_factory=ChoicesIn)
     traveller_types: TravellerTypes | None = None
 
@@ -264,6 +270,109 @@ class OptionsResponse(BaseModel):
     defaults: dict[str, int | None]
     season_dates: list[SeasonDay]
     as_of: date
+
+
+# ---- destination suggestions ---------------------------------------------------------------------------------
+
+
+class SuggestionRequest(TripDates):
+    """The trip to find a destination for. The budget is for the whole party, in BDT."""
+
+    budget_total: int | None = Field(default=None, ge=1, le=100_000_000)
+    limit: int = Field(default=5, ge=1, le=20)
+
+
+class SuggestionRating(BaseModel):
+    score: float = Field(description="Abhijatri community rating, 1 to 5, one decimal")
+    count: int
+
+
+class SuggestionAdvisory(BaseModel):
+    severity: AdvisorySeverity
+    title: Bilingual
+    text: Bilingual
+    effective_on: date
+    valid_until: date
+
+
+class SuggestionChoice(BaseModel):
+    group: str
+    group_label: Bilingual
+    item_key: str
+    name: Bilingual
+    description: Bilingual | None
+
+
+class DestinationSuggestion(BaseModel):
+    rank: int
+    destination: DestinationRef
+    region: Bilingual | None
+    availability: Literal["open", "check_first", "avoid"] = Field(
+        description="avoid: a critical advisory covers the trip dates; check_first: one is in force today but ends before the trip"
+    )
+    budget_fit: Literal["within", "tight", "unknown", "over"] | None = Field(
+        description="Null without a budget; unknown: the priced part fits but some prices are missing"
+    )
+    complete: bool = Field(description="False when a needed price is missing, so the real cost is higher")
+    missing: list[Bilingual]
+    rating: SuggestionRating | None = Field(description="Null until there are enough approved community reviews")
+    choices: list[SuggestionChoice]
+    estimate_choices: ChoicesIn = Field(description="Send as `choices` to POST /planner/estimates to get this estimate")
+    total: MoneyRange
+    display_total: DisplayRange
+    display_per_person: DisplayRange
+    confidence: Confidence
+    advisories: list[SuggestionAdvisory]
+    reasons: list[Notice]
+    is_demo: bool
+    catalogue_version: str
+
+
+class SuggestionList(BaseModel):
+    as_of: date
+    rules_version: str
+    items: list[DestinationSuggestion]
+    disclaimer: Bilingual
+
+
+# ---- live places from Google (never stored) ------------------------------------------------------------------
+
+LivePlaceKind = Literal["hotel", "restaurant", "attraction"]
+LivePriceLevel = Literal["free", "inexpensive", "moderate", "expensive", "very_expensive"]
+
+
+class LivePriceRange(BaseModel):
+    currency: str
+    low: int | None
+    high: int | None
+
+
+class LiveAttribution(BaseModel):
+    provider: str
+    uri: str | None
+
+
+class LivePlace(BaseModel):
+    rank: int
+    place_id: str
+    name: str
+    address: str | None
+    type_label: str | None
+    rating: float
+    rating_count: int
+    price_level: LivePriceLevel | None
+    price_range: LivePriceRange | None
+    google_maps_uri: str
+    attributions: list[LiveAttribution] = Field(description="Show these next to the place when present")
+
+
+class LivePlaces(BaseModel):
+    destination: DestinationRef
+    kind: LivePlaceKind
+    language: Literal["bn", "en"]
+    attribution: str = Field(description="Show this text with the results, unchanged and untranslated")
+    note: Bilingual
+    items: list[LivePlace]
 
 
 # ---- trip briefs ---------------------------------------------------------------------------------------------

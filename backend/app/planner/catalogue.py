@@ -63,6 +63,9 @@ class Catalogue:
     version: str
     is_demo: bool
     by_key: dict[str, CatalogueItem] = field(default_factory=dict)
+    # Active required items with no published record in any tier. They are always requested, so the
+    # engine lists them under ``no_data`` with ``incomplete`` instead of leaving them out silently (D7).
+    unpriced_required: tuple[PlannerItem, ...] = ()
 
     def records_for(self, tier: R.Tier) -> list[E.PriceRecord]:
         return [to_engine_record(rec, item.key) for item in self.items for rec in item.records if rec.tier == tier.value]
@@ -98,7 +101,9 @@ def _published_destination(session: Session, destination_id: uuid.UUID) -> Desti
     return destination
 
 
-def _version(items: Sequence[CatalogueItem], season: Sequence[PlannerSeasonDate]) -> str:
+def _version(
+    items: Sequence[CatalogueItem], season: Sequence[PlannerSeasonDate], unpriced: Sequence[PlannerItem] = ()
+) -> str:
     canonical: list[Any] = []
     for item in sorted(items, key=lambda i: i.key):
         row = item.row
@@ -117,6 +122,10 @@ def _version(items: Sequence[CatalogueItem], season: Sequence[PlannerSeasonDate]
     canonical.append(
         sorted([d.day.isoformat(), d.band, str(d.destination_id or ""), d.label_bn, d.label_en] for d in season)
     )
+    if unpriced:  # appended only when present, so existing catalogue versions do not change
+        canonical.append(
+            sorted([u.item_key, u.category, u.name_bn, u.name_en, u.sort_order] for u in unpriced)
+        )
     payload = json.dumps(canonical, ensure_ascii=False, separators=(",", ":"), default=str)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
@@ -153,14 +162,16 @@ def load(session: Session, destination_id: uuid.UUID) -> Catalogue:
     priced = tuple(CatalogueItem(i, tuple(records[i.id])) for i in items if records[i.id])
     if not priced:
         raise CatalogueNotFound
+    unpriced = tuple(i for i in items if not records[i.id] and i.selection == "required")
     season = tuple(season_rows(session, destination_id))
     return Catalogue(
         destination=destination,
         items=priced,
         season_dates=season,
-        version=_version(priced, season),
+        version=_version(priced, season, unpriced),
         is_demo=any(r.is_demo for i in priced for r in i.records),
         by_key={i.key: i for i in priced},
+        unpriced_required=unpriced,
     )
 
 
@@ -206,6 +217,11 @@ def requested_items(catalogue: Catalogue, choices: Choices, meals_per_day: int) 
         picked_activity = row.selection == "optional" and item.key in choices.activities
         if chosen_in_group or picked_activity:
             wanted.append(item.key)
+    # Required items nobody has priced yet: requested, so they surface as no_data (D7), never as a silent 0.
+    for row in catalogue.unpriced_required:
+        if row.category == R.Category.FOOD.value and meals_per_day == 0:
+            continue
+        wanted.append(row.item_key)
     return wanted
 
 

@@ -35,7 +35,7 @@
 
 ## 2. Rules that must not be broken
 
-1. IndexedDB holds only pack data, the user's own drafts (with the receipt of an unsent draft), the guest scope secret and the language preference (PF 18.1).
+1. IndexedDB holds only pack data, the user's own drafts (with the receipt of an unsent draft), the guest scope secret and the language preference (PF 18.1); and for a signed-in member, their saved trip briefs and the Cost Splitter ledgers they may see with their outbox (version 4, AM-5), cleared at sign-out and, for a ledger, when the server says access ended.
 2. Never store sessions, auth responses, staff data or any response marked `no-store`. Never add `/auth`, receipts, reports, notifications or pack routes to the `sw.ts` allowlist.
 3. Never work around `no-store` to make something work offline (Security 7.4).
 4. An expired pack is never shown as current safety guidance. Label it (Security 7.4, PF 18.4).

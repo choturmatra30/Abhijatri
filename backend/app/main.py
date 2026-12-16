@@ -17,6 +17,7 @@ from app.db import SessionLocal
 from app.destination_api import router as destination_router
 from app.errors import ApiError, error_response, install_error_handlers
 from app.guest_tag import DISPLAY_PATTERN
+from app.ledgers.routes import router as ledgers_router
 from app.limits import limiter
 from app.member_routes import router as member_router
 from app.notify.admin_routes import router as notification_admin_router
@@ -204,6 +205,7 @@ def create_app() -> FastAPI:
     application.include_router(planner_router)
     application.include_router(trip_brief_router)
     application.include_router(planner_admin_router)
+    application.include_router(ledgers_router)
     mount_staff_site(application)  # the staff dashboard at its secret address, when STAFF_PATH and the bundle exist
     return application
 

@@ -337,6 +337,7 @@ The existing public route `GET /api/v1/destinations/{destination_id}/reviews` re
 - The application calls `navigator.storage.persist()` where supported and handles refusal without claiming durability.
 - Service-worker cache names are versioned. Activation removes obsolete caches only after the replacement is ready.
 - Sign-out clears session-derived local state. Public packs may remain only because they contain no private account data.
+- Amendment AM-5 (16 Dec 2026): IndexedDB may also hold copies of the Cost Splitter ledgers the signed-in member may see and their outbox of unsent ledger writes (`ledger_cache`, `ledger_outbox`). Both are removed at sign-out, and a ledger's copy is removed when the server answers `404` for it (access ended). Settlement notes refuse runs of 11 or more digits so no account number is stored.
 
 ## 8. Object storage and media security
 
