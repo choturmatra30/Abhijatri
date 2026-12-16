@@ -28,6 +28,8 @@ OUTCOME = {
     "REJECTED": ("প্রত্যাখ্যাত", "rejected"),
     "EXPIRED": ("মেয়াদ শেষ", "expired"),
     "CONFIRMED": ("নিশ্চিত", "confirmed"),
+    "VOID_REQUESTED": ("অন্যজন বাতিল করতে চান; রাজি হলে খাতায় জানান", "the other person asks to cancel it; agree in the ledger if you accept"),
+    "VOIDED": ("বাতিল হয়েছে", "cancelled"),
 }
 ROLE_NAMES = {"moderator": ("মডারেটর", "moderator"), "superadmin": ("সুপারঅ্যাডমিন", "superadmin"), "none": ("কোনোটি নয়", "none")}
 

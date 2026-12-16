@@ -358,13 +358,15 @@ export function provisionalView(copy: StoredLedger, ops: LedgerOutboxRecord[]): 
     shares: Object.fromEntries(e.split.shares.map((s) => [s.participant_id, s.share_paisa])),
   }));
   let provisional = edits.size > 0;
+  let rotation = summary.totals?.next_rotation ?? live.length; // each queued expense takes the next tie-break offset
   for (const op of ops) {
     if (op.kind !== 'expense.create' || op.state === 'NEEDS_ATTENTION') continue;
     try {
       const body = op.body as unknown as api.ExpenseBody;
       const amount = parseMoney(body.amount);
       const active = people.filter((p) => p.active && p.include_in_new).map((p) => ({ participant_id: p.id, value: null }));
-      const result = split(amount, (body.split?.method ?? 'EQUAL') as SplitMethod, body.split?.entries ?? active, order, live.length);
+      const result = split(amount, (body.split?.method ?? 'EQUAL') as SplitMethod, body.split?.entries ?? active, order, rotation);
+      rotation += 1;
       const payer = body.payers?.length
         ? Object.fromEntries(body.payers.map((p) => [p.participant_id, parseMoney(p.amount)]))
         : { [summary.you.participant_id]: amount };

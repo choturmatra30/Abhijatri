@@ -45,7 +45,7 @@ export interface LedgerSummary {
   you: { participant_id: string; role: LedgerRole; kind: string; confirmed_balance_paisa: number; pending_outgoing_paisa: number; pending_incoming_paisa: number; share_paisa: number; paid_paisa: number };
   participants: ParticipantView[]; transfers: TransferView[]; transfers_optimal: boolean;
   pending_settlements: SettlementView[]; open_corrections: number;
-  totals: { spent_paisa: number; spent: Money; expense_count: number; flagged: number };
+  totals: { spent_paisa: number; spent: Money; expense_count: number; flagged: number; next_rotation?: number };
   plan: PlanSummary | null; permissions: string[]; notice: Bilingual;
 }
 export interface LedgerListItem {
@@ -57,7 +57,7 @@ export interface ExpenseView {
   id: string; client_id: string | null; version: number; description: string; category: string; category_label: Bilingual;
   amount: Money; amount_paisa: number; incurred_on: string | null; note: string | null;
   payers: { participant_id: string; name: string; amount_paisa: number }[];
-  split: { method: 'EQUAL' | 'EXACT' | 'PERCENT' | 'SHARES'; extra_paisa_to: string[]; shares: { participant_id: string; name: string; share_paisa: number; input: string | null }[] };
+  split: { method: 'EQUAL' | 'EXACT' | 'PERCENT' | 'SHARES'; extra_paisa_to: string[]; rotation?: number; shares: { participant_id: string; name: string; share_paisa: number; input: string | null }[] };
   author_participant_id: string; author_name: string; author_is_you: boolean; flag_state: string | null; deleted: boolean;
   deleted_at: string | null; has_receipt: boolean;
   original: { amount_minor: number; currency: string; exponent: number; rate: string; source: string; at: string | null } | null;
@@ -140,7 +140,7 @@ export const addLedgerExpense = (ledgerId: string, body: ExpenseBody, key: strin
   write<{ expense: ExpenseView; ledger: LedgerBrief; duplicate_recovered?: boolean }>(`${BASE}/${id(ledgerId)}/expenses`, body, key);
 export const editLedgerExpense = (ledgerId: string, expenseId: string, body: Partial<ExpenseBody> & { expected_version: number; delete?: boolean; restore?: boolean }, key: string) =>
   write<{ expense: ExpenseView; ledger: LedgerBrief; changed_balances: ChangedBalance[] }>(`${BASE}/${id(ledgerId)}/expenses/${id(expenseId)}`, body, key, 'PATCH');
-export const flagExpense = (ledgerId: string, expenseId: string, action: 'FLAG' | 'RESOLVE', reason: string) =>
+export const flagExpense = (ledgerId: string, expenseId: string, action: 'FLAG' | 'RESOLVE', reason: string | null) =>
   write(`${BASE}/${id(ledgerId)}/expenses/${id(expenseId)}/flag`, { action, reason });
 export const requestCorrection = (ledgerId: string, expenseId: string, body: { base_version: number; justification: string; changes: Partial<ExpenseBody> }, key: string) =>
   write<{ correction: CorrectionView }>(`${BASE}/${id(ledgerId)}/expenses/${id(expenseId)}/corrections`, body, key);

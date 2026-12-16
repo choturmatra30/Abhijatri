@@ -153,6 +153,25 @@ def test_cst_n04_n05_pending_never_counts_until_the_receiver_confirms(group: Gro
     assert actions == ["RECORDED", "CONFIRMED", "VOID_REQUESTED"]
 
 
+def test_cancelling_a_confirmed_payment(group: Group, postgres_session: Session) -> None:
+    """13.8: both people agree; a payment the receiver recorded for someone without an account needs only the receiver."""
+    owner, nila = group.browsers["owner"], group.browsers["nila"]
+    paid = owner.post(group.url("/settlements"), json={"direction": "RECEIVED", "counterparty_id": group.pid["nila"], "amount": "100", "acknowledge_overpay": True}).json()["settlement"]
+    before = group.balance("owner")
+    asked = owner.post(group.url(f"/settlements/{paid['id']}/answer"), json={"answer": "VOID", "expected_version": paid["version"]}).json()["settlement"]
+    assert asked["state"] == "CONFIRMED" and asked["void_requested_by"] == group.pid["owner"] and group.balance("owner") == before
+    agreed = nila.post(group.url(f"/settlements/{paid['id']}/answer"), json={"answer": "VOID", "expected_version": asked["version"]})
+    assert agreed.status_code == 200 and agreed.json()["settlement"]["state"] == "VOIDED" and group.balance("owner") == before + 10000
+
+    if group.kind == "STANDALONE":
+        added = owner.post(group.url("/participants"), json={"label": "Babu", "kind": "PLACEHOLDER"})
+        assert added.status_code in (200, 201), added.text
+        babu = next(p["id"] for p in group.summary()["participants"] if p["label"] == "Babu")
+        cash = owner.post(group.url("/settlements"), json={"direction": "RECEIVED", "counterparty_id": babu, "amount": "225", "acknowledge_overpay": True}).json()["settlement"]
+        alone = owner.post(group.url(f"/settlements/{cash['id']}/answer"), json={"answer": "VOID", "expected_version": cash["version"]})
+        assert alone.status_code == 200 and alone.json()["settlement"]["state"] == "VOIDED", alone.text
+
+
 def test_cst_n08_overpay_needs_acknowledgement(group: Group) -> None:
     add(group)
     body = {"direction": "PAID", "counterparty_id": group.pid["owner"], "amount": "500"}
@@ -348,6 +367,28 @@ def test_cst_x02_x03_retries_never_duplicate(group: Group, postgres_session: Ses
     assert clash.status_code == 409 and clash.json()["error"]["code"] == "DUPLICATE_CLIENT_ID"
     count = postgres_session.scalar(select(func.count()).select_from(LedgerExpense).where(LedgerExpense.ledger_id == uuid.UUID(group.ledger_id)))
     assert count == 1
+
+
+def test_rotation_lets_a_client_preview_the_extra_paisa(group: Group) -> None:
+    """The form must be able to show who gets the extra paisa: deleted expenses count, and an edit keeps its own rotation."""
+    from app.ledgers import engine
+
+    def expected(amount: int, rotation: int) -> dict[str, int]:
+        people = group.summary()["participants"]
+        entries = [{"participant_id": p["id"]} for p in people]
+        return engine.split(amount, "EQUAL", entries, {p["id"]: p["position"] for p in people}, rotation).shares
+
+    first = add(group, amount="100")
+    assert group.browsers["owner"].patch(group.url(f"/expenses/{first['id']}"), json={"expected_version": 1, "delete": True}).status_code == 200
+    rotation = group.summary()["totals"]["next_rotation"]
+    assert rotation == 1 and group.summary()["totals"]["expense_count"] == 0
+    second = add(group, amount="100")
+    assert second["split"]["rotation"] == rotation
+    assert {s["participant_id"]: s["share_paisa"] for s in second["split"]["shares"]} == expected(10000, rotation)
+    add(group, amount="50")
+    edited = group.browsers["owner"].patch(group.url(f"/expenses/{second['id']}"), json={"expected_version": 1, "amount": "200"})
+    assert edited.status_code == 200, edited.text
+    assert {s["participant_id"]: s["share_paisa"] for s in edited.json()["expense"]["split"]["shares"]} == expected(20000, rotation)
 
 
 def test_changes_feed_and_csv_reconcile(group: Group) -> None:
