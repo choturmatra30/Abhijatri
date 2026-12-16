@@ -50,6 +50,10 @@ const PlannerPage = page(() => import('./pages/PlannerPage'), 'PlannerPage');
 const OfflinePacksPage = page(() => import('./pages/OfflinePacksPage'), 'OfflinePacksPage');
 const SavedTripsPage = page(() => import('./pages/SavedTripsPage'), 'SavedTripsPage');
 const TripBriefPage = page(() => import('./pages/SavedTripsPage'), 'TripBriefPage');
+const LedgerListPage = page(() => import('./features/ledgers/LedgerPages'), 'LedgerListPage');
+const CreateLedgerPage = page(() => import('./features/ledgers/LedgerPages'), 'CreateLedgerPage');
+const JoinLedgerPage = page(() => import('./features/ledgers/LedgerPages'), 'JoinLedgerPage');
+const LedgerPage = page(() => import('./features/ledgers/LedgerPages'), 'LedgerPage');
 // The server check page is a development aid for staff only (owner, 30 Nov 2026): it is not part of a
 // production build (`/health` there falls through to the front page), and in development it opens only
 // for a signed-in moderator or superadmin (StaffOnly).
@@ -102,6 +106,11 @@ export const App: React.FC = () => {
                 <Route path="offline-packs" element={<OfflinePacksPage />} />
                 <Route path="trips" element={<SavedTripsPage />} />
                 <Route path="trips/:briefId" element={<TripBriefPage />} />
+                {/* Cost Splitter (Features/Cost-Splitter-System-Design.md 8.2). */}
+                <Route path="ledgers" element={<LedgerListPage />} />
+                <Route path="ledgers/new" element={<CreateLedgerPage />} />
+                <Route path="ledgers/join" element={<JoinLedgerPage />} />
+                <Route path="ledgers/:ledgerId/*" element={<LedgerPage />} />
                 <Route path="reviews" element={<ReviewsRedirect />} />
                 <Route path="reviews/write" element={<WriteReviewPage />} />
                 <Route path="reviews/receipt" element={<ReviewReceiptPage />} />

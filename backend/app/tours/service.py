@@ -623,6 +623,15 @@ def _after_seats_change(session: Session, tour: Tour) -> None:
             session.execute(update(TourInvitation).where(TourInvitation.tour_id == tour.id, TourInvitation.state == "PENDING").values(state="CLOSED", answered_at=now()))
         elif tour.recruitment == "FULL" and tour.seats_taken < tour.max_members:
             tour.recruitment = "EXPIRED" if now() >= tour.recruit_deadline else tour.recruitment_choice  # back to the organiser's choice
+    _sync_ledger(session, tour)
+
+
+def _sync_ledger(session: Session, tour: Tour) -> None:
+    """The tour's ledger opens at confirmation and follows membership, roles, title and dates (AM-7)."""
+    from app.ledgers import tour_link
+
+    session.flush()
+    tour_link.sync_tour(session, tour)
 
 
 def approve_request(session: Session, viewer: Viewer, tour_id: uuid.UUID, request_id: uuid.UUID) -> TourJoinRequest:
@@ -733,6 +742,7 @@ def set_role(session: Session, viewer: Viewer, tour_id: uuid.UUID, member_id: uu
     target.role = role
     tour.version += 1
     _record(session, viewer.user_id, tour, "role_changed", member=target.id, role=role)
+    _sync_ledger(session, tour)
     return target
 
 
@@ -748,6 +758,7 @@ def transfer(session: Session, viewer: Viewer, tour_id: uuid.UUID, member_id: uu
     tour.creator_id = target.user_id
     tour.version += 1
     _record(session, viewer.user_id, tour, "ownership_transferred", to=target.user_id)
+    _sync_ledger(session, tour)
     return tour
 
 

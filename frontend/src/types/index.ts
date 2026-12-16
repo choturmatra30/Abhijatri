@@ -16,6 +16,8 @@ export interface ApiErrorBody {
     message: string;
     request_id: string;
     field_errors: FieldError[];
+    /** Recovery data some errors add (API.md 2): `{ current }`, `{ owed_paisa }`, `{ remaining }`. */
+    details?: Record<string, unknown>;
   };
 }
 

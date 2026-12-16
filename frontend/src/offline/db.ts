@@ -5,12 +5,14 @@ import type { PackDocument } from '../types';
  * The app's IndexedDB database (R13, R15; Offline-Frontend-Guideline 4.2). This is the only file that
  * touches IndexedDB directly. It holds public packs, the user's own drafts, the Tours chat rows
  * and unsent messages explicitly allowed by the Tours offline design, and the signed-in member's
- * saved trip briefs (E09; removed at sign-out, owner decision 6 Dec 2026). Never sessions, tokens,
+ * saved trip briefs (E09; removed at sign-out, owner decision 6 Dec 2026), and the Cost Splitter's
+ * device copies and offline queue of the member's own ledgers (version 4; Cost-Splitter design 15.2,
+ * removed at sign-out). Never sessions, tokens,
  * verification evidence, safety data, staff data, or arbitrary `no-store` responses.
  */
 
 export const DB_NAME = 'abhijatri-offline';
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 /** A verified destination pack as stored on the device. */
 export interface StoredPack {
@@ -61,6 +63,44 @@ export interface StoredTripBrief {
   stored_at: string;
 }
 
+/** A device copy of one ledger the member may see (Cost-Splitter design 15.2). Server objects as sent. */
+export interface StoredLedger {
+  ledger_id: string;
+  /** The member this copy belongs to. */
+  user_id: string;
+  /** The last server `seq` applied. */
+  seq: number;
+  summary: Record<string, unknown>;
+  expenses: Record<string, Record<string, unknown>>;
+  settlements: Record<string, Record<string, unknown>>;
+  comparison: Record<string, unknown> | null;
+  synced_at: string;
+}
+
+export type LedgerOpKind =
+  | 'expense.create' | 'expense.edit' | 'expense.delete' | 'expense.restore'
+  | 'expense.flag' | 'settlement.create' | 'settlement.answer';
+
+/** One queued ledger write (15.2). The idempotency key is made once and reused on every retry (B2). */
+export interface LedgerOutboxRecord {
+  op_id: string;
+  ledger_id: string;
+  user_id: string;
+  kind: LedgerOpKind;
+  client_id: string | null;
+  /** Server id, or the client_id of a queued create. */
+  target_id: string | null;
+  base_version: number | null;
+  body: Record<string, unknown>;
+  idempotency_key: string;
+  state: 'WAITING' | 'SENDING' | 'NEEDS_ATTENTION' | 'SENT';
+  attempts: number;
+  last_error: { code: string; message: string; details?: Record<string, unknown> } | null;
+  /** The earliest time the next attempt may start (backoff 2, 4, 8 … 60 s). */
+  next_attempt_at: string | null;
+  created_at: string;
+}
+
 interface OfflineDb extends DBSchema {
   packs: { key: string; value: StoredPack };
   drafts: { key: string; value: DraftRecord; indexes: { by_state: string } };
@@ -68,6 +108,8 @@ interface OfflineDb extends DBSchema {
   chat_messages: { key: [string, number]; value: StoredChatMessage; indexes: { by_tour: string } };
   chat_outbox: { key: string; value: ChatOutboxRecord; indexes: { by_tour: string; by_state: string } };
   trip_briefs: { key: string; value: StoredTripBrief; indexes: { by_user: string } };
+  ledger_cache: { key: string; value: StoredLedger; indexes: { by_user: string } };
+  ledger_outbox: { key: string; value: LedgerOutboxRecord; indexes: { by_ledger: string; by_state: string; by_user: string } };
 }
 
 export type OfflineDatabase = IDBPDatabase<OfflineDb>;
@@ -101,6 +143,15 @@ function open(): Promise<OfflineDatabase> {
         if (oldVersion < 3) {
           const briefs = db.createObjectStore('trip_briefs', { keyPath: 'id' });
           briefs.createIndex('by_user', 'user_id');
+        }
+        if (oldVersion < 4) {
+          // Cost Splitter (design 15.2). Earlier stores are untouched; a later version never drops these.
+          const ledgers = db.createObjectStore('ledger_cache', { keyPath: 'ledger_id' });
+          ledgers.createIndex('by_user', 'user_id');
+          const ops = db.createObjectStore('ledger_outbox', { keyPath: 'op_id' });
+          ops.createIndex('by_ledger', 'ledger_id');
+          ops.createIndex('by_state', 'state');
+          ops.createIndex('by_user', 'user_id');
         }
       },
       // Another tab opened a newer version: let it upgrade, and reopen on the next call.

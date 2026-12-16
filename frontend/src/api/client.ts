@@ -25,8 +25,10 @@ export class ApiError extends Error {
   fieldErrors: FieldError[];
   /** Seconds from the `Retry-After` header (429, 503, 409 IDEMPOTENCY_REQUEST_IN_PROGRESS), when sent. */
   retryAfterSeconds?: number;
+  /** Recovery data some errors carry (API.md 2), e.g. `{ current: 3 }` on STALE_VERSION. */
+  details?: Record<string, unknown>;
 
-  constructor(status: number, code: string, message: string, requestId?: string, fieldErrors: FieldError[] = [], retryAfterSeconds?: number) {
+  constructor(status: number, code: string, message: string, requestId?: string, fieldErrors: FieldError[] = [], retryAfterSeconds?: number, details?: Record<string, unknown>) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
@@ -34,6 +36,7 @@ export class ApiError extends Error {
     this.requestId = requestId;
     this.fieldErrors = fieldErrors;
     this.retryAfterSeconds = retryAfterSeconds;
+    this.details = details;
   }
 }
 
@@ -190,13 +193,13 @@ export async function toApiError(response: Response): Promise<ApiError> {
     // Non-JSON error body (proxy or gateway page)
   }
   if (isErrorBody(parsed)) {
-    const { code, message, request_id, field_errors } = parsed.error;
+    const { code, message, request_id, field_errors, details } = parsed.error;
     if (response.status === 401 && code === 'AUTH_REQUIRED') {
       // A signed-in member's session ended on the server (expired or revoked). SessionContext
       // listens and switches the page to the guest view with a "session expired" notice.
       if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(AUTH_REQUIRED_EVENT));
     }
-    return new ApiError(response.status, code, message, request_id, field_errors ?? [], parseRetryAfter(response.headers.get('Retry-After')));
+    return new ApiError(response.status, code, message, request_id, field_errors ?? [], parseRetryAfter(response.headers.get('Retry-After')), details ?? undefined);
   }
   return new ApiError(
     response.status,

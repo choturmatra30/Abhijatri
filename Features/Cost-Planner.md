@@ -5,7 +5,7 @@
 **Requirements and traces:** FR08, FR09, O3, US2; E01 (this document); consumed by E02 to E08, E11 and E12  
 **Scope:** the deterministic rules by which an itemised, source-dated BDT estimate is calculated. It does not cover price research (E02 to E05), the catalogue tables and admin screens (E06, E10), the API and screens (E07, E08) or the saved brief (E09).  
 **Machine-checked constants:** the JSON block in section 11 is compared with `backend/app/planner/rules.py` by `tests/test_planner_rules.py`. The two cannot disagree without a failing test.  
-**Implementation (2 Dec 2026):** the catalogue (E06), engine and API (E07), saved briefs (E09) and staff maintenance (E10) are built in `backend/app/planner/` and follow this document exactly; the engine reproduces the twelve examples of section 13. See `Docs/Backend-Implemented.md` section 11 and `Docs/api/API.md` 5.24. Real prices (E02 to E05) are not researched yet.  
+**Implementation (2 Dec 2026):** the catalogue (E06), engine and API (E07), saved briefs (E09) and staff maintenance (E10) are built in `backend/app/planner/` and follow this document exactly; the engine reproduces the twelve examples of section 13. See `Docs/Backend-Implemented.md` section 11 and `Docs/api/API.md` 5.24. Real prices (E02 to E05) were researched on 6 and 7 December 2026: `Docs/Planner-Price-Sources.md` lists the sources, the rules and the gaps. They still need a second person's review.  
 **Source:** the proposal, section "Abhijatri Cost Planner". Where the proposal was silent or inconsistent, this document decides and records the decision (section 1.2).
 
 ## 1. Purpose and boundary
@@ -17,6 +17,8 @@ It is a deterministic rule engine. **There is no machine learning and no probabi
 ### 1.1 Out of scope (frozen)
 
 No itinerary or day-by-day plan; no live prices, availability or booking; no taxes, service-charge modelling or currency conversion (all amounts are whole BDT); no personal data inside an estimate; no price prediction. A saved estimate with notes and contacts is the Saved Trip Brief (E09). Vendor prices from the bookings extension are not planner inputs.
+
+**Note (7 December 2026, no rule changed):** destination suggestions (`Docs/api/API.md` 5.24.6) use this engine as it is. The live Google places list (5.24.7) is a separate feature outside the estimate: its prices and ratings are never inputs here, so "no live prices" still holds.
 
 ### 1.2 Decisions taken in this specification
 

@@ -36,9 +36,9 @@ def stable_id(*parts: str) -> uuid.UUID:
 def _provenance(item: dict, verified_on, researcher: str) -> dict:
     return {
         **{field: item[field] for field in PROVENANCE_FIELDS},
-        "verified_on": verified_on,
+        "verified_on": item.get("verified_on", verified_on),
         "next_review_on": item.get("next_review_on"),
-        "researcher": researcher,
+        "researcher": item.get("researcher", researcher),
         "reviewer": None,  # R01 content review by the content owner is still outstanding
     }
 

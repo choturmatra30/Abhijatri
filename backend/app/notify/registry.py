@@ -34,8 +34,10 @@ ROUTES = (
     "/tours/{public_id}",
     "/tours/{public_id}/safety",
     "/tours/{public_id}/discussion",
+    "/ledgers",
+    "/ledgers/{ledger_id}",
 )
-VARIABLES = ("reference", "deadline", "question", "count", "outcome", "role", "tour")
+VARIABLES = ("reference", "deadline", "question", "count", "outcome", "role", "tour", "ledger", "amount", "name")
 
 
 @dataclass(frozen=True)
@@ -121,6 +123,16 @@ TEMPLATES: dict[str, Template] = {
     "tour.contact_missing": Template("জরুরি যোগাযোগ যোগ করুন", "Add an emergency contact", "{tour} শুরুর আগে সেফটি তথ্য পূরণ করুন।", "Complete your Safety details before {tour} starts.", ("tour",)),
     "tour.suspended": Template("ট্যুর সাময়িক স্থগিত", "Tour temporarily suspended", "{tour} নিরাপত্তা পর্যালোচনার জন্য স্থগিত।", "{tour} is suspended for a safety review.", ("tour",)),
     "tour.restored": Template("ট্যুর পুনরুদ্ধার", "Tour restored", "{tour} আবার চালু হয়েছে।", "{tour} is available again.", ("tour",)),
+    # Cost Splitter ledgers (Features/Cost-Splitter-System-Design.md 10.10). Amounts are BDT text, names first names.
+    "ledger.invited": Template("খরচের খাতায় আমন্ত্রণ", "Ledger invitation", "{name} আপনাকে \"{ledger}\" খাতায় যোগ দিতে বলেছেন।", "{name} invited you to the ledger \"{ledger}\".", ("name", "ledger")),
+    "ledger.expense_added": Template("নতুন খরচ", "New expenses", "\"{ledger}\" খাতায় নতুন খরচে আপনার অংশ আছে।", "You have a share in new expenses in \"{ledger}\".", ("ledger",)),
+    "ledger.expense_changed": Template("খরচ বদলেছে", "Expense changed", "\"{ledger}\" খাতায় একটি খরচ বদলেছে, আপনার হিসাবও বদলেছে।", "An expense changed in \"{ledger}\" and your balance changed.", ("ledger",)),
+    "ledger.correction_requested": Template("সংশোধনের অনুরোধ", "Correction requested", "{name} \"{ledger}\" খাতার একটি খরচ সংশোধন করতে চান। কারণ দেখে অনুমোদন বা প্রত্যাখ্যান করুন।", "{name} asks to correct an expense in \"{ledger}\". Read the reason and approve or reject.", ("name", "ledger")),
+    "ledger.correction_decided": Template("সংশোধনের সিদ্ধান্ত", "Correction decided", "\"{ledger}\" খাতার সংশোধন: {outcome}।", "Correction in \"{ledger}\": {outcome}.", ("ledger", "outcome")),
+    "ledger.settlement_to_confirm": Template("পরিশোধ নিশ্চিত করুন", "Confirm a payment", "{name} বলছেন তিনি আপনাকে ৳{amount} দিয়েছেন (\"{ledger}\")। পেয়ে থাকলে নিশ্চিত করুন।", "{name} says they paid you ৳{amount} (\"{ledger}\"). Confirm if you received it.", ("name", "amount", "ledger")),
+    "ledger.settlement_answered": Template("পরিশোধের উত্তর", "Payment answered", "৳{amount} পরিশোধ: {outcome} (\"{ledger}\")।", "Payment of ৳{amount}: {outcome} (\"{ledger}\").", ("amount", "outcome", "ledger")),
+    "ledger.expense_flagged": Template("খরচে প্রশ্ন", "Expense flagged", "{name} \"{ledger}\" খাতার একটি খরচ ভুল মনে করছেন।", "{name} thinks an expense in \"{ledger}\" looks wrong.", ("name", "ledger")),
+    "ledger.reminder_unsettled": Template("বাকি পরিশোধ", "Unsettled balance", "\"{ledger}\" খাতায় আপনার কাছে এখনো ৳{amount} পাওনা আছে।", "You still owe ৳{amount} in \"{ledger}\".", ("ledger", "amount")),
     "tour.staff_reviewed": Template("স্টাফ ট্যুরের ব্যক্তিগত তথ্য দেখেছেন", "Staff reviewed private tour data", "নিরাপত্তা বা অভিযোগের জন্য অনুমোদিত স্টাফ {tour}-এর ব্যক্তিগত অংশ দেখেছেন; অডিট লগে রেকর্ড আছে।", "Authorised staff viewed a private part of {tour} for safety or a report; it is recorded in the audit log.", ("tour",)),
     "tour.sos_staff": Template("ট্যুর SOS: জরুরি পর্যালোচনা", "Tour SOS: urgent review", "একটি ট্যুর SOS সেফটি সারিতে অপেক্ষা করছে।", "A Tour SOS is waiting in the safety queue."),
     # ---- members: appeals and reports ----
@@ -205,6 +217,15 @@ RULES: tuple[Rule, ...] = (
     Rule("tour.contact_missing", "tour.contact_missing", "payload_users", "member_ids", "high", route="/tours/{public_id}/safety"),
     Rule("tour.suspended", "tour.suspended", "payload_users", "member_ids", "critical", route="/tours/{public_id}"),
     Rule("tour.restored", "tour.restored", "payload_users", "member_ids", "high", route="/tours/{public_id}"),
+    Rule("ledger.invited", "ledger.invited", "payload_user", "user_id", "high", route="/ledgers"),
+    Rule("ledger.expense_added", "ledger.expense_added", "payload_user", "user_id", "low", email=False, route="/ledgers/{ledger_id}"),
+    Rule("ledger.expense_changed", "ledger.expense_changed", "payload_user", "user_id", "normal", email=False, route="/ledgers/{ledger_id}"),
+    Rule("ledger.correction_requested", "ledger.correction_requested", "payload_users", "user_ids", "high", route="/ledgers/{ledger_id}"),
+    Rule("ledger.correction_decided", "ledger.correction_decided", "payload_users", "user_ids", "high", route="/ledgers/{ledger_id}"),
+    Rule("ledger.settlement_to_confirm", "ledger.settlement_to_confirm", "payload_user", "user_id", "high", route="/ledgers/{ledger_id}"),
+    Rule("ledger.settlement_answered", "ledger.settlement_answered", "payload_users", "user_ids", "normal", route="/ledgers/{ledger_id}"),
+    Rule("ledger.expense_flagged", "ledger.expense_flagged", "payload_users", "user_ids", "normal", route="/ledgers/{ledger_id}"),
+    Rule("ledger.reminder_unsettled", "ledger.reminder_unsettled", "payload_user", "user_id", "normal", route="/ledgers/{ledger_id}"),
     Rule("tour.staff_reviewed", "tour.staff_reviewed", "payload_users", "member_ids", "critical", route="/tours/{public_id}"),
     Rule("tour.sos_staff", "tour.sos_staff", "captured_staff", "staff_recipients", "critical", audience="staff", route="staff:/"),
     # appeals and reports

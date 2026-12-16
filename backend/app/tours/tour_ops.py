@@ -190,9 +190,9 @@ def private_view(session: Session, principal: Principal, public_id: str, scope: 
     if scope == "chat":
         return {"scope": scope, "items": chat.staff_history(session, tour)}
     if scope == "expenses":
-        from app.tours import workspace
+        from app.ledgers import service as ledgers
 
-        return {"scope": scope, "items": workspace.budget(session, policy.viewer_for(session, tour.creator_id), tour)}
+        return {"scope": scope, "items": ledgers.staff_expenses(session, tour.id)}
     raise ApiError("NOT_FOUND")
 
 

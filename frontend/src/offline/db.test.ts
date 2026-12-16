@@ -22,9 +22,9 @@ afterEach(async () => {
 });
 
 describe('offline database', () => {
-  it('creates the packs, drafts, meta, chat and trip brief stores', async () => {
+  it('creates the packs, drafts, meta, chat, trip brief and ledger stores', async () => {
     const result = await withDb(async (db) => [...db.objectStoreNames].sort());
-    expect(result).toEqual({ ok: true, value: ['chat_messages', 'chat_outbox', 'drafts', 'meta', 'packs', 'trip_briefs'] });
+    expect(result).toEqual({ ok: true, value: ['chat_messages', 'chat_outbox', 'drafts', 'ledger_cache', 'ledger_outbox', 'meta', 'packs', 'trip_briefs'] });
   });
 
   it('stores and reads a pack by destination id', async () => {

@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 13 Dec 2026 08:29 (Dhaka), run R0007.
+**Last updated:** 17 Dec 2026 00:00 (Dhaka), run R0016.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -10,8 +10,8 @@
 
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | `cd backend && uv run pytest` | 55 | 695 | R0007, 13 Dec 2026 08:29 | PASSED: 514 passed · 0 failed · 560 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 27 | 261 | R0005, 2 Dec 2026 23:20 | PASSED: 262 passed · 0 failed · 0 skipped · 0 errors |
+| Backend API (pytest) | `cd backend && uv run pytest` | 59 | 773 | R0015, 17 Dec 2026 00:00 | PASSED: 591 passed · 0 failed · 628 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 40 | 377 | R0016, 17 Dec 2026 00:00 | PASSED: 378 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -44,6 +44,8 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-GUEST-VISITS](#be-guest-visits) | `backend/tests/test_guest_visits.py` | Visit counting (Guest-Identity-and-Visits 4, 5 and 8): Redis day counters, nothing about who. | 16 | 7 pass, 9 skip |
 | [BE-IDEMPOTENCY-POSTGRES](#be-idempotency-postgres) | `backend/tests/test_idempotency_postgres.py` | R16: Idempotency-Key replay on PostgreSQL (API.md section 3, Gantt R16 acceptance: | 24 | 24 skip |
 | [BE-IDEMPOTENCY-UNIT](#be-idempotency-unit) | `backend/tests/test_idempotency_unit.py` | R16 and B6 without a database: key parsing, fingerprints, scopes and pooler settings. | 14 | 14 pass |
+| [BE-LEDGER-ENGINE](#be-ledger-engine) | `backend/tests/test_ledger_engine.py` | Cost Splitter engine: CST-U, CST-R, CST-N, CST-S, CST-B and CST-C (Features/Cost-Splitter-System-Design.md 18). | 23 | 23 pass |
+| [BE-LEDGERS-API](#be-ledgers-api) | `backend/tests/test_ledgers_api.py` | Cost Splitter API against real PostgreSQL (Features/Cost-Splitter-System-Design.md 18.9 to 18.11). | 23 | 23 skip |
 | [BE-LOG-REDACTION](#be-log-redaction) | `backend/tests/test_log_redaction.py` | The log filter keeps guest tags and receipts out of log output (Guest-Identity-and-Visits 6). | 2 | 2 pass |
 | [BE-MEDIA](#be-media) | `backend/tests/test_media.py` | Member reviews with photos and videos (Review.md 3.3 and 8; amendment A4 without transcoding). | 12 | 6 pass, 6 skip |
 | [BE-MODERATION-ACTIONS](#be-moderation-actions) | `backend/tests/test_moderation_actions.py` | R11 moderation actions (Review.md 5.4; Moderation spec 11.1, P-00, P-03, P-06): hide pending a decision, a | 40 | 3 pass, 37 skip |
@@ -55,9 +57,11 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-PACK-UNIT](#be-pack-unit) | `backend/tests/test_pack_unit.py` | R14 offline packs: canonical hashing, versioning rules and freshness arithmetic (no database). | 18 | 18 pass |
 | [BE-PLANNER-ADMIN](#be-planner-admin) | `backend/tests/test_planner_admin.py` | E10: staff maintenance of prices, season dates and advisories (Docs/api/API.md 5.24.4). | 10 | 10 skip |
 | [BE-PLANNER-ENGINE](#be-planner-engine) | `backend/tests/test_planner_engine.py` | E07: the rule engine (app/planner/engine.py) reproduces the frozen hand examples and the spec decisions. | 12 | 12 pass |
-| [BE-PLANNER-HTTP](#be-planner-http) | `backend/tests/test_planner_http.py` | E07: the public planner API (Docs/api/API.md 5.24.1 and 5.24.2). Test IDs PLN-E07-20 to PLN-E07-34. | 15 | 15 skip |
+| [BE-PLANNER-HTTP](#be-planner-http) | `backend/tests/test_planner_http.py` | E07: the public planner API (Docs/api/API.md 5.24.1 and 5.24.2). Test IDs PLN-E07-20 to PLN-E07-34. | 16 | 16 skip |
+| [BE-PLANNER-PLACES](#be-planner-places) | `backend/tests/test_planner_places.py` | Live places from Google (API.md 5.24.7): ranking, the request sent, the daily cap and clean failures. | 11 | 5 pass, 6 skip |
 | [BE-PLANNER-RULES](#be-planner-rules) | `backend/tests/test_planner_rules.py` | E01: the frozen cost-planner rules (Features/Cost-Planner.md) agree with the code and the hand examples. | 7 | 7 pass |
-| [BE-PLANNER-SEED](#be-planner-seed) | `backend/tests/test_planner_seed.py` | E02 to E05 support: planner seed files, the loader, and the demo data. Test IDs PLN-SEED-01 to PLN-SEED-07. | 8 | 4 pass, 4 skip |
+| [BE-PLANNER-SEED](#be-planner-seed) | `backend/tests/test_planner_seed.py` | E02 to E05 support: planner seed files, the loader, and the demo data. Test IDs PLN-SEED-01 to PLN-SEED-11. | 12 | 6 pass, 6 skip |
+| [BE-PLANNER-SUGGESTIONS](#be-planner-suggestions) | `backend/tests/test_planner_suggestions.py` | Destination suggestions (API.md 5.24.6): choice of options, order, budget, advisories. Test IDs PLN-SUG-01 to PLN-SUG-09. | 9 | 9 skip |
 | [BE-PLANNER-VALIDATION](#be-planner-validation) | `backend/tests/test_planner_validation.py` | E11/E12: the accuracy metrics of Features/Cost-Planner.md 14 (app/planner/validation.py). PLN-VAL-01 to 03. | 3 | 3 pass |
 | [BE-RATING-EXCLUSION](#be-rating-exclusion) | `backend/tests/test_rating_exclusion.py` | R08: who counts towards a rating, and the Bayesian score (Review.md 6.1, 6.4; Gantt R08). | 23 | 4 pass, 19 skip |
 | [BE-RATING-INTEGRITY](#be-rating-integrity) | `backend/tests/test_rating_integrity.py` | R08: verification revoked for abuse, nightly reconciliation with audited repair, and the semester | 19 | 19 skip |
@@ -72,7 +76,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-RLS](#be-rls) | `backend/tests/test_rls.py` |  | 1 | 1 skip |
 | [BE-SEED-CONTENT](#be-seed-content) | `backend/tests/test_seed_content.py` | The destination seed content satisfies the database constraints and PF 17 provenance rules. | 4 | 4 pass |
 | [BE-SMTP-PROVIDER](#be-smtp-provider) | `backend/tests/test_smtp_provider.py` | The SMTP email provider (Gmail and others), against a fake SMTP server. | 4 | 4 pass |
-| [BE-STAFF-SITE](#be-staff-site) | `backend/tests/test_staff_site.py` | The staff dashboard served at /staff, and the same-host exemption in the Origin check. | 3 | 3 pass |
+| [BE-STAFF-SITE](#be-staff-site) | `backend/tests/test_staff_site.py` | The staff dashboard at its secret address, the gate in front of the staff API, and the same-host Origin check. | 10 | 10 pass |
 | [BE-TOURS](#be-tours) | `backend/tests/test_tours.py` | Tours P0/P1 acceptance paths against real PostgreSQL. | 7 | 1 pass, 6 skip |
 | [BE-TRIP-BRIEFS](#be-trip-briefs) | `backend/tests/test_trip_briefs.py` | E09: Saved Trip Briefs (Docs/api/API.md 5.24.3). Test IDs PLN-E09-01 to PLN-E09-10. | 10 | 10 skip |
 | [BE-TURNSTILE](#be-turnstile) | `backend/tests/test_turnstile.py` | Server-side Turnstile validation against a mocked siteverify endpoint (PF 14.1). | 8 | 8 pass |
@@ -529,6 +533,66 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-IDEMPOTENCY-UNIT-013 | Connect args always carry the connect timeout | `test_connect_args_always_carry_the_connect_timeout` | unit | 2 Dec 2026 | pass |
 | BE-IDEMPOTENCY-UNIT-014 | The replay window defaults to 72 hours and is bounded | `test_the_replay_window_defaults_to_72_hours_and_is_bounded` | unit | 2 Dec 2026 | pass |
 
+#### BE-LEDGER-ENGINE
+
+`backend/tests/test_ledger_engine.py`: Cost Splitter engine: CST-U, CST-R, CST-N, CST-S, CST-B and CST-C (Features/Cost-Splitter-System-Design.md 18).
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-LEDGER-ENGINE-001 | Parse money × 13 | `test_parse_money` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-002 | Cst u03 no binary float on the way | `test_cst_u03_no_binary_float_on_the_way` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-003 | Paisa text round trips | `test_paisa_text_round_trips` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-004 | Cst u04 engine is pure | `test_cst_u04_engine_is_pure` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-005 | Cst u05 only tour link imports tours | `test_cst_u05_only_tour_link_imports_tours` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-006 | Constraint 6: the splitter reads a brief and labels; it never estimates. | `test_ledgers_never_call_the_planner_engine` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-007 | Splits × 10 | `test_splits` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-008 | Extra paisa is named | `test_extra_paisa_is_named` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-009 | Rotation moves the extra paisa round the group | `test_rotation_moves_the_extra_paisa_round_the_group` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-010 | Positions in a ledger have gaps (people leave); the tie-break uses each person's rank in this split. | `test_rotation_uses_rank_not_raw_position` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-011 | Cst r09 shares always add up and stay within a paisa | `test_cst_r09_shares_always_add_up_and_stay_within_a_paisa` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-012 | Split refuses bad entries | `test_split_refuses_bad_entries` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-013 | Balances and transfers × 9 | `test_balances_and_transfers` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-014 | Minimum transfers × 3 | `test_minimum_transfers` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-015 | Cst s02 greedy alone needs four | `test_cst_s02_greedy_alone_needs_four` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-016 | Cst s05 large group falls back to greedy | `test_cst_s05_large_group_falls_back_to_greedy` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-017 | Cst s07 exact minimum and determinism | `test_cst_s07_exact_minimum_and_determinism` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-018 | Unbalanced nets raise not assert | `test_unbalanced_nets_raise_not_assert` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-019 | Companion share counts for the guardian | `test_companion_share_counts_for_the_guardian` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-020 | Overpay is measured against the confirmed debt | `test_overpay_is_measured_against_the_confirmed_debt` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-021 | Budget basis × 4 | `test_budget_basis` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-022 | Currency × 3 | `test_currency` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-023 | Convert rounds half up | `test_convert_rounds_half_up` | unit | 17 Dec 2026 | pass |
+
+#### BE-LEDGERS-API
+
+`backend/tests/test_ledgers_api.py`: Cost Splitter API against real PostgreSQL (Features/Cost-Splitter-System-Design.md 18.9 to 18.11).
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-LEDGERS-API-001 | Cst n04 n05 pending never counts until the receiver confirms × 2 | `test_cst_n04_n05_pending_never_counts_until_the_receiver_confirms` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-002 | Cst n08 overpay needs acknowledgement × 2 | `test_cst_n08_overpay_needs_acknowledgement` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-003 | Settlement note never holds an account number × 2 | `test_settlement_note_never_holds_an_account_number` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-004 | Received is the receivers own confirmation × 2 | `test_received_is_the_receivers_own_confirmation` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-005 | Cst z01 outsider and z14 staff get 404 × 2 | `test_cst_z01_outsider_and_z14_staff_get_404` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-006 | Cst z02 to z05 only the author edits and corrections need approval × 2 | `test_cst_z02_to_z05_only_the_author_edits_and_corrections_need_approval` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-007 | Cst z06 correction is superseded by a later author edit × 2 | `test_cst_z06_correction_is_superseded_by_a_later_author_edit` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-008 | Stale author edit names the current version × 2 | `test_stale_author_edit_names_the_current_version` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-009 | Cst z15 writes need the csrf token × 2 | `test_cst_z15_writes_need_the_csrf_token` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-010 | Unknown fields and float amounts are refused × 2 | `test_unknown_fields_and_float_amounts_are_refused` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-011 | Cst z13 another members brief is 404 × 2 | `test_cst_z13_another_members_brief_is_404` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-012 | Manual plan and comparison × 2 | `test_manual_plan_and_comparison` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-013 | Cst z10 z11 invitations | `test_cst_z10_z11_invitations` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-014 | Cst z12 tour ledgers use tour membership | `test_cst_z12_tour_ledgers_use_tour_membership` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-015 | Standalone close with debts needs confirmation | `test_standalone_close_with_debts_needs_confirmation` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-016 | Cst x02 x03 retries never duplicate × 2 | `test_cst_x02_x03_retries_never_duplicate` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-017 | Changes feed and csv reconcile × 2 | `test_changes_feed_and_csv_reconcile` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-018 | Participant balance equation × 2 | `test_participant_balance_equation` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-019 | Cst k01 parallel creates keep seq and balances × 2 | `test_cst_k01_parallel_creates_keep_seq_and_balances` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-020 | Cst k02 parallel edits one wins × 2 | `test_cst_k02_parallel_edits_one_wins` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-021 | Cst k05 confirm and void race has one outcome × 2 | `test_cst_k05_confirm_and_void_race_has_one_outcome` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-022 | Cst m01 m02 migration keeps every balance | `test_cst_m01_m02_migration_keeps_every_balance` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-023 | Cst m03 corrupt data aborts with the tour id | `test_cst_m03_corrupt_data_aborts_with_the_tour_id` | integration | 17 Dec 2026 | skip |
+
 #### BE-LOG-REDACTION
 
 `backend/tests/test_log_redaction.py`: The log filter keeps guest tags and receipts out of log output (Guest-Identity-and-Visits 6).
@@ -796,6 +860,25 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-PLANNER-HTTP-013 | Estimates are anonymous and stateless | `test_estimates_are_anonymous_and_stateless` | integration | 2 Dec 2026 | skip |
 | BE-PLANNER-HTTP-014 | Estimates are rate limited | `test_estimates_are_rate_limited` | integration | 2 Dec 2026 | skip |
 | BE-PLANNER-HTTP-015 | Estimates are deterministic and versioned | `test_estimates_are_deterministic_and_versioned` | integration | 2 Dec 2026 | skip |
+| BE-PLANNER-HTTP-016 | Required item without any published record is no data | `test_required_item_without_any_published_record_is_no_data` | integration | 6 Dec 2026 | skip |
+
+#### BE-PLANNER-PLACES
+
+`backend/tests/test_planner_places.py`: Live places from Google (API.md 5.24.7): ranking, the request sent, the daily cap and clean failures.
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-PLANNER-PLACES-001 | Many good ratings beat a few perfect ones | `test_many_good_ratings_beat_a_few_perfect_ones` | unit | 7 Dec 2026 | pass |
+| BE-PLANNER-PLACES-002 | Closed unrated and malformed places are left out | `test_closed_unrated_and_malformed_places_are_left_out` | unit | 7 Dec 2026 | pass |
+| BE-PLANNER-PLACES-003 | Prices and credits are read | `test_prices_and_credits_are_read` | unit | 7 Dec 2026 | pass |
+| BE-PLANNER-PLACES-004 | The request has the key in a header and no user data | `test_the_request_has_the_key_in_a_header_and_no_user_data` | unit | 7 Dec 2026 | pass |
+| BE-PLANNER-PLACES-005 | Bad answers raise without google text × 3 | `test_bad_answers_raise_without_google_text` | unit | 7 Dec 2026 | pass |
+| BE-PLANNER-PLACES-006 | Live places over http | `test_live_places_over_http` | integration | 7 Dec 2026 | skip |
+| BE-PLANNER-PLACES-007 | Without a key google is not called | `test_without_a_key_google_is_not_called` | integration | 7 Dec 2026 | skip |
+| BE-PLANNER-PLACES-008 | The daily limit stops calls | `test_the_daily_limit_stops_calls` | integration | 7 Dec 2026 | skip |
+| BE-PLANNER-PLACES-009 | A google failure is a clean 503 | `test_a_google_failure_is_a_clean_503` | integration | 7 Dec 2026 | skip |
+| BE-PLANNER-PLACES-010 | Unknown drafts and bad kinds are refused before any call | `test_unknown_drafts_and_bad_kinds_are_refused_before_any_call` | integration | 7 Dec 2026 | skip |
+| BE-PLANNER-PLACES-011 | Live places never change an estimate | `test_live_places_never_change_an_estimate` | integration | 7 Dec 2026 | skip |
 
 #### BE-PLANNER-RULES
 
@@ -813,7 +896,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 #### BE-PLANNER-SEED
 
-`backend/tests/test_planner_seed.py`: E02 to E05 support: planner seed files, the loader, and the demo data. Test IDs PLN-SEED-01 to PLN-SEED-07.
+`backend/tests/test_planner_seed.py`: E02 to E05 support: planner seed files, the loader, and the demo data. Test IDs PLN-SEED-01 to PLN-SEED-11.
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
@@ -825,6 +908,26 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-PLANNER-SEED-006 | Demo is refused in production and removable | `test_demo_is_refused_in_production_and_removable` | integration | 2 Dec 2026 | skip |
 | BE-PLANNER-SEED-007 | Research files sync | `test_research_files_sync` | integration | 2 Dec 2026 | skip |
 | BE-PLANNER-SEED-008 | Unknown destination | `test_unknown_destination` | integration | 2 Dec 2026 | skip |
+| BE-PLANNER-SEED-009 | Researched prices have real sources | `test_researched_prices_have_real_sources` | unit | 7 Dec 2026 | pass |
+| BE-PLANNER-SEED-010 | Holiday calendar | `test_holiday_calendar` | unit | 7 Dec 2026 | pass |
+| BE-PLANNER-SEED-011 | Research replaces demo × 2 | `test_research_replaces_demo` | integration | 7 Dec 2026 | skip |
+| BE-PLANNER-SEED-012 | Researched catalogue prices trips | `test_researched_catalogue_prices_trips` | integration | 7 Dec 2026 | skip |
+
+#### BE-PLANNER-SUGGESTIONS
+
+`backend/tests/test_planner_suggestions.py`: Destination suggestions (API.md 5.24.6): choice of options, order, budget, advisories. Test IDs PLN-SUG-01 to PLN-SUG-09.
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-PLANNER-SUGGESTIONS-001 | The cheapest option is used and matches the estimate | `test_the_cheapest_option_is_used_and_matches_the_estimate` | integration | 7 Dec 2026 | skip |
+| BE-PLANNER-SUGGESTIONS-002 | Budget fit × 4 | `test_budget_fit` | integration | 7 Dec 2026 | skip |
+| BE-PLANNER-SUGGESTIONS-003 | Community rating decides then cost then name | `test_community_rating_decides_then_cost_then_name` | integration | 7 Dec 2026 | skip |
+| BE-PLANNER-SUGGESTIONS-004 | A critical advisory on the trip dates goes last | `test_a_critical_advisory_on_the_trip_dates_goes_last` | integration | 7 Dec 2026 | skip |
+| BE-PLANNER-SUGGESTIONS-005 | Past future and unpublished advisories do not count | `test_past_future_and_unpublished_advisories_do_not_count` | integration | 7 Dec 2026 | skip |
+| BE-PLANNER-SUGGESTIONS-006 | Missing prices are said and rank below complete | `test_missing_prices_are_said_and_rank_below_complete` | integration | 7 Dec 2026 | skip |
+| BE-PLANNER-SUGGESTIONS-007 | A day trip needs no room but a package is not dropped | `test_a_day_trip_needs_no_room_but_a_package_is_not_dropped` | integration | 7 Dec 2026 | skip |
+| BE-PLANNER-SUGGESTIONS-008 | Only published destinations priced in the tier | `test_only_published_destinations_priced_in_the_tier` | integration | 7 Dec 2026 | skip |
+| BE-PLANNER-SUGGESTIONS-009 | Bad requests are 422 even with no destination × 6 | `test_bad_requests_are_422_even_with_no_destination` | integration | 7 Dec 2026 | skip |
 
 #### BE-PLANNER-VALIDATION
 
@@ -1064,7 +1167,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 |---|---|---|---|---|---|
 | BE-SEED-CONTENT-001 | The five semester destinations are present once | `test_the_five_semester_destinations_are_present_once` | unit | 2 Dec 2026 | pass |
 | BE-SEED-CONTENT-002 | Destination profile fields × 5 | `test_destination_profile_fields` | unit | 2 Dec 2026 | pass |
-| BE-SEED-CONTENT-003 | Every record has provenance and fits its columns × 54 | `test_every_record_has_provenance_and_fits_its_columns` | unit | 2 Dec 2026 | pass |
+| BE-SEED-CONTENT-003 | Every record has provenance and fits its columns × 56 | `test_every_record_has_provenance_and_fits_its_columns` | unit | 2 Dec 2026 | pass |
 | BE-SEED-CONTENT-004 | Record keys are unique within each destination | `test_record_keys_are_unique_within_each_destination` | unit | 2 Dec 2026 | pass |
 
 #### BE-SMTP-PROVIDER
@@ -1080,13 +1183,20 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 #### BE-STAFF-SITE
 
-`backend/tests/test_staff_site.py`: The staff dashboard served at /staff, and the same-host exemption in the Origin check.
+`backend/tests/test_staff_site.py`: The staff dashboard at its secret address, the gate in front of the staff API, and the same-host Origin check.
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-STAFF-SITE-001 | Staff site is served with its own headers | `test_staff_site_is_served_with_its_own_headers` | unit | 2 Dec 2026 | pass |
 | BE-STAFF-SITE-002 | Nothing is mounted without a bundle | `test_nothing_is_mounted_without_a_bundle` | unit | 2 Dec 2026 | pass |
 | BE-STAFF-SITE-003 | Origin of the api own host is accepted and foreign is refused | `test_origin_of_the_api_own_host_is_accepted_and_foreign_is_refused` | unit | 2 Dec 2026 | pass |
+| BE-STAFF-SITE-004 | Staff site is served only at the secret address | `test_staff_site_is_served_only_at_the_secret_address` | unit | 15 Dec 2026 | pass |
+| BE-STAFF-SITE-005 | The page and enter set a strict gate cookie | `test_the_page_and_enter_set_a_strict_gate_cookie` | unit | 15 Dec 2026 | pass |
+| BE-STAFF-SITE-006 | Nothing is mounted without a secret | `test_nothing_is_mounted_without_a_secret` | unit | 15 Dec 2026 | pass |
+| BE-STAFF-SITE-007 | Short or unsafe secrets are refused | `test_short_or_unsafe_secrets_are_refused` | unit | 15 Dec 2026 | pass |
+| BE-STAFF-SITE-008 | Staff api paths | `test_staff_api_paths` | unit | 15 Dec 2026 | pass |
+| BE-STAFF-SITE-009 | Gate needs the cookie once a secret is set | `test_gate_needs_the_cookie_once_a_secret_is_set` | unit | 15 Dec 2026 | pass |
+| BE-STAFF-SITE-010 | Without a secret the gate is open in development only | `test_without_a_secret_the_gate_is_open_in_development_only` | unit | 15 Dec 2026 | pass |
+| BE-STAFF-SITE-011 | The app hides the staff api behind the gate | `test_the_app_hides_the_staff_api_behind_the_gate` | unit | 15 Dec 2026 | pass |
 
 #### BE-TOURS
 
@@ -1164,7 +1274,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 
 | Suite ID | Test file | What it covers | Cases | Last results |
 |---|---|---|---|---|
-| [FE-API-ACCOUNT](#fe-api-account) | `frontend/src/api/account.test.ts` |  | 2 | 2 pass |
+| [FE-API-ACCOUNT](#fe-api-account) | `frontend/src/api/account.test.ts` |  | 3 | 3 pass |
 | [FE-API-AUTH](#fe-api-auth) | `frontend/src/api/auth.test.ts` |  | 10 | 10 pass |
 | [FE-API-CLIENT](#fe-api-client) | `frontend/src/api/client.test.ts` |  | 12 | 12 pass |
 | [FE-API-GUESTS](#fe-api-guests) | `frontend/src/api/guests.test.ts` |  | 18 | 18 pass |
@@ -1173,24 +1283,37 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-REVIEW-AUTHOR](#fe-api-review-author) | `frontend/src/api/reviewAuthor.test.ts` |  | 12 | 12 pass |
 | [FE-API-REVIEWS](#fe-api-reviews) | `frontend/src/api/reviews.test.ts` |  | 20 | 20 pass |
 | [FE-COMPONENTS-AUTH-ACCOUNT-UI](#fe-components-auth-account-ui) | `frontend/src/components/auth/AccountUi.test.ts` |  | 1 | 1 pass |
+| [FE-COMPONENTS-COMMON-LEGAL-DOCUMENT](#fe-components-common-legal-document) | `frontend/src/components/common/LegalDocument.test.ts` |  | 2 | 2 pass |
+| [FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY](#fe-components-common-route-error-boundary) | `frontend/src/components/common/RouteErrorBoundary.test.ts` |  | 9 | 9 pass |
 | [FE-COMPONENTS-COMMON-STAFF-ONLY](#fe-components-common-staff-only) | `frontend/src/components/common/StaffOnly.test.ts` |  | 5 | 5 pass |
 | [FE-COMPONENTS-DESTINATION-RATING-SUMMARY](#fe-components-destination-rating-summary) | `frontend/src/components/destination/RatingSummary.test.ts` |  | 4 | 4 pass |
 | [FE-DATA-PLACE-IMAGES](#fe-data-place-images) | `frontend/src/data/placeImages.test.ts` |  | 4 | 4 pass |
+| [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 46 | 46 pass |
+| [FE-FEATURES-LEDGERS-OFFLINE-STORE](#fe-features-ledgers-offline-store) | `frontend/src/features/ledgers/offlineStore.test.ts` |  | 9 | 9 pass |
 | [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 5 | 5 pass |
 | [FE-OFFLINE-ADVISORY-STATE](#fe-offline-advisory-state) | `frontend/src/offline/advisoryState.test.ts` |  | 12 | 12 pass |
+| [FE-OFFLINE-BRIEF-STORE](#fe-offline-brief-store) | `frontend/src/offline/briefStore.test.ts` |  | 6 | 6 pass |
 | [FE-OFFLINE-DB](#fe-offline-db) | `frontend/src/offline/db.test.ts` |  | 7 | 7 pass |
 | [FE-OFFLINE-DESTINATION-SOURCE](#fe-offline-destination-source) | `frontend/src/offline/destinationSource.test.ts` |  | 6 | 6 pass |
 | [FE-OFFLINE-DRAFT-STORE](#fe-offline-draft-store) | `frontend/src/offline/draftStore.test.ts` |  | 11 | 11 pass |
 | [FE-OFFLINE-FRESHNESS](#fe-offline-freshness) | `frontend/src/offline/freshness.test.ts` |  | 10 | 10 pass |
 | [FE-OFFLINE-OFFLINE-IMAGES](#fe-offline-offline-images) | `frontend/src/offline/offlineImages.test.ts` |  | 4 | 4 pass |
 | [FE-OFFLINE-PACKS](#fe-offline-packs) | `frontend/src/offline/packs.test.ts` |  | 14 | 14 pass |
+| [FE-OFFLINE-SERVER-REACHABILITY](#fe-offline-server-reachability) | `frontend/src/offline/serverReachability.test.ts` |  | 4 | 4 pass |
 | [FE-OFFLINE-SUBMIT-DRAFT](#fe-offline-submit-draft) | `frontend/src/offline/submitDraft.test.ts` |  | 34 | 34 pass |
+| [FE-SECURITY-CSP-AND-FONTS](#fe-security-csp-and-fonts) | `frontend/src/security/cspAndFonts.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-AUTH-VALIDATION](#fe-utils-auth-validation) | `frontend/src/utils/authValidation.test.ts` |  | 6 | 6 pass |
+| [FE-UTILS-BANGLA-TYPOGRAPHY](#fe-utils-bangla-typography) | `frontend/src/utils/banglaTypography.test.ts` |  | 2 | 2 pass |
 | [FE-UTILS-DESTINATION-SORT](#fe-utils-destination-sort) | `frontend/src/utils/destinationSort.test.ts` |  | 13 | 13 pass |
+| [FE-UTILS-FORMAT](#fe-utils-format) | `frontend/src/utils/format.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-NOTIFICATIONS](#fe-utils-notifications) | `frontend/src/utils/notifications.test.ts` |  | 3 | 3 pass |
+| [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 14 | 14 pass |
+| [FE-UTILS-RETURN-TO](#fe-utils-return-to) | `frontend/src/utils/returnTo.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-REVIEW-AUTHOR](#fe-utils-review-author) | `frontend/src/utils/reviewAuthor.test.ts` |  | 19 | 19 pass |
-| [FE-UTILS-REVIEW-PHOTOS](#fe-utils-review-photos) | `frontend/src/utils/reviewPhotos.test.ts` |  | 7 | 7 pass |
+| [FE-UTILS-REVIEW-PHOTOS](#fe-utils-review-photos) | `frontend/src/utils/reviewPhotos.test.ts` |  | 8 | 8 pass |
 | [FE-UTILS-SAFE-STORAGE](#fe-utils-safe-storage) | `frontend/src/utils/safeStorage.test.ts` |  | 3 | 3 pass |
+| [FE-UTILS-TRIP-BRIEFS](#fe-utils-trip-briefs) | `frontend/src/utils/tripBriefs.test.ts` |  | 9 | 9 pass |
+| [FE-UTILS-VERIFICATION-LABELS](#fe-utils-verification-labels) | `frontend/src/utils/verificationLabels.test.ts` |  | 2 | 2 pass |
 
 #### FE-API-ACCOUNT
 
@@ -1200,6 +1323,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 |---|---|---|---|
 | FE-API-ACCOUNT-001 | notification calls (API.md 5.21) > saves only the editable preference fields | 2 Dec 2026 | pass |
 | FE-API-ACCOUNT-002 | notification calls (API.md 5.21) > marks one item with PATCH and builds the inbox query | 2 Dec 2026 | pass |
+| FE-API-ACCOUNT-003 | verification submit (M1-03) > sends the Turnstile token with the declaration | 17 Dec 2026 | pass |
 
 #### FE-API-AUTH
 
@@ -1349,6 +1473,31 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 |---|---|---|---|
 | FE-COMPONENTS-AUTH-ACCOUNT-UI-001 | problemMessage: a password found in a data breach > names the problem in the reader language, not the generic letter-and-digit rule | 2 Dec 2026 | pass |
 
+#### FE-COMPONENTS-COMMON-LEGAL-DOCUMENT
+
+`frontend/src/components/common/LegalDocument.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-LEGAL-DOCUMENT-001 | Legal pages (Privacy, Terms, Takedown) > uses an ISO calendar date for LEGAL_VERSION | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-LEGAL-DOCUMENT-002 | Legal pages (Privacy, Terms, Takedown) > registers /privacy, /terms and /takedown in App.tsx and links them in Sidebar.tsx | 17 Dec 2026 | pass |
+
+#### FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY
+
+`frontend/src/components/common/RouteErrorBoundary.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-001 | isChunkLoadError > detects Chrome/Edge dynamic import failures | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-002 | isChunkLoadError > detects Firefox dynamic import failures | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-003 | isChunkLoadError > detects Safari dynamic import failures | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-004 | isChunkLoadError > detects Vite CSS preload and named ChunkLoadError failures | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-005 | isChunkLoadError > ignores non-chunk errors and non-objects | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-006 | classifyRouteError > returns offline-chunk when a chunk fails while offline | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-007 | classifyRouteError > returns stale-chunk when a chunk fails while online | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-008 | classifyRouteError > returns unexpected for non-chunk errors regardless of connection state | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-009 | BoundaryCore > captures a thrown error in getDerivedStateFromError | 17 Dec 2026 | pass |
+
 #### FE-COMPONENTS-COMMON-STAFF-ONLY
 
 `frontend/src/components/common/StaffOnly.test.ts`
@@ -1383,6 +1532,75 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-DATA-PLACE-IMAGES-003 | place photos > carry a complete open licence record, also listed in Docs/Image-Credits.md | 2 Dec 2026 | pass |
 | FE-DATA-PLACE-IMAGES-004 | place photos > returns nothing for an entry without a photo | 2 Dec 2026 | pass |
 
+#### FE-FEATURES-LEDGERS-ENGINE
+
+`frontend/src/features/ledgers/engine.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-LEDGERS-ENGINE-001 | parse money (CST-U01..U03) > CST-U01 1200 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-002 | parse money (CST-U01..U03) > CST-U01 1,200.50 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-003 | parse money (CST-U01..U03) > CST-U01 ১২০০.৫০ | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-004 | parse money (CST-U01..U03) > CST-U01 1,20,000.50 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-005 | parse money (CST-U01..U03) > CST-U01 1200.5 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-006 | parse money (CST-U01..U03) > CST-U03 0.29 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-007 | parse money (CST-U01..U03) > CST-U02 10.005 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-008 | parse money (CST-U01..U03) > CST-U02 1e3 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-009 | parse money (CST-U01..U03) > CST-U02 -5 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-010 | parse money (CST-U01..U03) > CST-U02 abc | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-011 | parse money (CST-U01..U03) > CST-U02 0 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-012 | parse money (CST-U01..U03) > CST-U02 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-013 | parse money (CST-U01..U03) > CST-U02 1000000.01 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-014 | parse money (CST-U01..U03) > refuses a float and keeps 0.29 exact | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-015 | parse money (CST-U01..U03) > round-trips paisa text and shows Bangla digits with lakh groups | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-016 | splits (CST-R) > CST-R01 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-017 | splits (CST-R) > CST-R02 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-018 | splits (CST-R) > CST-R03 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-019 | splits (CST-R) > CST-R04 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-020 | splits (CST-R) > CST-R05 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-021 | splits (CST-R) > CST-R06 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-022 | splits (CST-R) > CST-R07 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-023 | splits (CST-R) > CST-R08 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-024 | splits (CST-R) > CST-R08b | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-025 | splits (CST-R) > CST-R10 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-026 | splits (CST-R) > CST-R09: random splits always add up and stay within a paisa | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-027 | balances and transfers (CST-N, CST-S) > CST-N01 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-028 | balances and transfers (CST-N, CST-S) > CST-N02 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-029 | balances and transfers (CST-N, CST-S) > CST-N03 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-030 | balances and transfers (CST-N, CST-S) > CST-N04 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-031 | balances and transfers (CST-N, CST-S) > CST-N05 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-032 | balances and transfers (CST-N, CST-S) > CST-N06 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-033 | balances and transfers (CST-N, CST-S) > CST-N08 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-034 | balances and transfers (CST-N, CST-S) > CST-S01 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-035 | balances and transfers (CST-N, CST-S) > CST-S06 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-036 | balances and transfers (CST-N, CST-S) > CST-S02 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-037 | balances and transfers (CST-N, CST-S) > CST-S03 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-038 | balances and transfers (CST-N, CST-S) > CST-S04 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-039 | balances and transfers (CST-N, CST-S) > CST-S02: greedy alone needs four transfers, the exact minimiser three | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-040 | budget basis (CST-B) and currency (CST-C) > CST-B01 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-041 | budget basis (CST-B) and currency (CST-C) > CST-B02 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-042 | budget basis (CST-B) and currency (CST-C) > CST-B03 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-043 | budget basis (CST-B) and currency (CST-C) > CST-B04 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-044 | budget basis (CST-B) and currency (CST-C) > CST-C01 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-045 | budget basis (CST-B) and currency (CST-C) > CST-C02 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-046 | budget basis (CST-B) and currency (CST-C) > CST-C03 | 17 Dec 2026 | pass |
+
+#### FE-FEATURES-LEDGERS-OFFLINE-STORE
+
+`frontend/src/features/ledgers/offlineStore.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-001 | queue (15.3, 15.4) > CST-X01/X02: a queued create keeps its client_id and key across retries, and is removed once sent | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-002 | queue (15.3, 15.4) > CST-X05: an edit of a queued create is merged into the create, a delete removes it | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-003 | queue (15.3, 15.4) > CST-X04: a conflict waits with both versions and is never resolved automatically | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-004 | queue (15.3, 15.4) > a confirmation the recorder voided meanwhile is dropped with a notice | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-005 | queue (15.3, 15.4) > CST-X10: access ended removes the device copy but keeps unsynced writes for export | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-006 | queue (15.3, 15.4) > CST-X08: importing the same export twice queues each write once | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-007 | queue (15.3, 15.4) > CST-X07: sign-out clears copies and the queue; another member never sees them | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-008 | provisional view (15.3 display) > counts queued expenses with the shared engine and labels them provisional | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-009 | provisional view (15.3 display) > CST-X06: a queued confirmation is "will be sent", never confirmed | 17 Dec 2026 | pass |
+
 #### FE-HOOKS-USE-DESTINATION-CATALOG
 
 `frontend/src/hooks/useDestinationCatalog.test.ts`
@@ -1414,19 +1632,32 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-ADVISORY-STATE-011 | packAdapter > turns pack reviews into published reviews without media links | 2 Dec 2026 | pass |
 | FE-OFFLINE-ADVISORY-STATE-012 | packAdapter > marks a pack out of date after expires_at | 2 Dec 2026 | pass |
 
+#### FE-OFFLINE-BRIEF-STORE
+
+`frontend/src/offline/briefStore.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-OFFLINE-BRIEF-STORE-001 | trip brief copies on the device (E09) > keeps a brief with its contacts and remembers the owner | 17 Dec 2026 | pass |
+| FE-OFFLINE-BRIEF-STORE-002 | trip brief copies on the device (E09) > never shows one member another member’s copy | 17 Dec 2026 | pass |
+| FE-OFFLINE-BRIEF-STORE-003 | trip brief copies on the device (E09) > lists the newest change first | 17 Dec 2026 | pass |
+| FE-OFFLINE-BRIEF-STORE-004 | trip brief copies on the device (E09) > drops copies the server no longer lists, and single deletions | 17 Dec 2026 | pass |
+| FE-OFFLINE-BRIEF-STORE-005 | trip brief copies on the device (E09) > removes another member’s copies when someone else signs in | 17 Dec 2026 | pass |
+| FE-OFFLINE-BRIEF-STORE-006 | trip brief copies on the device (E09) > sign-out removes every copy and the remembered owner | 17 Dec 2026 | pass |
+
 #### FE-OFFLINE-DB
 
 `frontend/src/offline/db.test.ts`
 
 | ID | Test case | Added | Last result |
 |---|---|---|---|
-| FE-OFFLINE-DB-001 | offline database > creates the packs, drafts and meta stores | 2 Dec 2026 | pass |
 | FE-OFFLINE-DB-002 | offline database > stores and reads a pack by destination id | 2 Dec 2026 | pass |
 | FE-OFFLINE-DB-003 | offline database > indexes drafts by state | 2 Dec 2026 | pass |
 | FE-OFFLINE-DB-004 | offline database > never throws: a failing operation becomes an honest result | 2 Dec 2026 | pass |
 | FE-OFFLINE-DB-005 | offline database > reports storage as unavailable when IndexedDB is missing | 2 Dec 2026 | pass |
 | FE-OFFLINE-DB-006 | offline database > classifies storage errors | 2 Dec 2026 | pass |
 | FE-OFFLINE-DB-007 | storage status > says unknown, not durable, when the browser reports nothing | 2 Dec 2026 | pass |
+| FE-OFFLINE-DB-008 | offline database > creates the packs, drafts, meta, chat, trip brief and ledger stores | 17 Dec 2026 | pass |
 
 #### FE-OFFLINE-DESTINATION-SOURCE
 
@@ -1508,6 +1739,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-PACKS-013 | packStore > saves, lists, replaces in place and deletes one pack only | 2 Dec 2026 | pass |
 | FE-OFFLINE-PACKS-014 | packStore > records a freshness check without changing the content | 2 Dec 2026 | pass |
 
+#### FE-OFFLINE-SERVER-REACHABILITY
+
+`frontend/src/offline/serverReachability.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-OFFLINE-SERVER-REACHABILITY-001 | serverReachability > starts unknown and does not fire recovery on initial reachable answer | 17 Dec 2026 | pass |
+| FE-OFFLINE-SERVER-REACHABILITY-002 | serverReachability > fires onServerRecovered once when recovering from unreachable | 17 Dec 2026 | pass |
+| FE-OFFLINE-SERVER-REACHABILITY-003 | apiRequest reachability integration > marks unreachable on network error and recovers on subsequent live 200 | 17 Dec 2026 | pass |
+| FE-OFFLINE-SERVER-REACHABILITY-004 | apiRequest reachability integration > marks unreachable on 503 and does not recover on a service-worker saved copy | 17 Dec 2026 | pass |
+
 #### FE-OFFLINE-SUBMIT-DRAFT
 
 `frontend/src/offline/submitDraft.test.ts`
@@ -1549,6 +1791,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-SUBMIT-DRAFT-033 | guest scope write-through (Decisions 2026-11-08) > restores a lost localStorage value from IndexedDB, so the guest tag stays the same | 2 Dec 2026 | pass |
 | FE-OFFLINE-SUBMIT-DRAFT-034 | guest scope write-through (Decisions 2026-11-08) > makes nothing up when both are empty | 2 Dec 2026 | pass |
 
+#### FE-SECURITY-CSP-AND-FONTS
+
+`frontend/src/security/cspAndFonts.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-SECURITY-CSP-AND-FONTS-001 | Self-hosted fonts and CSP > removes Google Fonts and inline scripts/styles from index.html | 17 Dec 2026 | pass |
+| FE-SECURITY-CSP-AND-FONTS-002 | Self-hosted fonts and CSP > ships valid WOFF2 font files and license in public/fonts | 17 Dec 2026 | pass |
+| FE-SECURITY-CSP-AND-FONTS-003 | Self-hosted fonts and CSP > caches same-origin /fonts/ instead of Google Fonts in sw.ts | 17 Dec 2026 | pass |
+| FE-SECURITY-CSP-AND-FONTS-004 | Self-hosted fonts and CSP > defines a strict Content-Security-Policy and font cache rule in vercel.json | 17 Dec 2026 | pass |
+
 #### FE-UTILS-AUTH-VALIDATION
 
 `frontend/src/utils/authValidation.test.ts`
@@ -1561,6 +1814,15 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-AUTH-VALIDATION-004 | passwordProblem (same rules as the API) > allows spaces and symbols (paste friendly) | 2 Dec 2026 | pass |
 | FE-UTILS-AUTH-VALIDATION-005 | displayNameProblem > requires a name of at most 80 characters, trimmed | 2 Dec 2026 | pass |
 | FE-UTILS-AUTH-VALIDATION-006 | passwordStrength > only rises with a valid, varied, longer password | 2 Dec 2026 | pass |
+
+#### FE-UTILS-BANGLA-TYPOGRAPHY
+
+`frontend/src/utils/banglaTypography.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-BANGLA-TYPOGRAPHY-001 | Bangla typography safeguards (F03 / U16) > resets letter-spacing and uppercase text-transform for :lang(bn) in global.css | 17 Dec 2026 | pass |
+| FE-UTILS-BANGLA-TYPOGRAPHY-002 | Bangla typography safeguards (F03 / U16) > scopes uppercase tracking-wider on ReviewsPage eyebrow to English mode | 17 Dec 2026 | pass |
 
 #### FE-UTILS-DESTINATION-SORT
 
@@ -1582,6 +1844,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-DESTINATION-SORT-012 | googleMapsPlaceUrl > leaves out a missing region | 2 Dec 2026 | pass |
 | FE-UTILS-DESTINATION-SORT-013 | googleMapsPlaceUrl > falls back to the point without a name, and gives no link without either | 2 Dec 2026 | pass |
 
+#### FE-UTILS-FORMAT
+
+`frontend/src/utils/format.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-FORMAT-001 | numbers in the page language (M1-26) > formats counts with Bangla numerals in Bangla | 17 Dec 2026 | pass |
+| FE-UTILS-FORMAT-002 | numbers in the page language (M1-26) > converts the digits of fixed-form strings only in Bangla | 17 Dec 2026 | pass |
+| FE-UTILS-FORMAT-003 | fallback text keeps its own language (M1-27) > names the fallback language only when the other one is shown | 17 Dec 2026 | pass |
+
 #### FE-UTILS-NOTIFICATIONS
 
 `frontend/src/utils/notifications.test.ts`
@@ -1591,6 +1863,38 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-NOTIFICATIONS-001 | notification helpers > merges live items with a refetch, newest first and without duplicates | 2 Dec 2026 | pass |
 | FE-UTILS-NOTIFICATIONS-002 | notification helpers > takes the category from the kind when the server does not send one | 2 Dec 2026 | pass |
 | FE-UTILS-NOTIFICATIONS-003 | notification helpers > sends staff links to the staff dashboard and refuses anything that is not a route | 2 Dec 2026 | pass |
+
+#### FE-UTILS-PLANNER
+
+`frontend/src/utils/planner.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-PLANNER-001 | addDays > crosses months and years without time-zone drift | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-002 | validatePlannerForm > accepts a complete form | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-003 | validatePlannerForm > needs a destination and a start date | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-004 | validatePlannerForm > refuses past dates and dates more than 730 days ahead | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-005 | validatePlannerForm > checks the limits of section 3 | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-006 | validatePlannerForm > keeps nights and vehicle days within the number of days | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-007 | validatePlannerForm > requires traveller types to add up to the party when any is given | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-008 | buildEstimateRequest > leaves defaults to the server and sends "not needed" as null | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-009 | buildEstimateRequest > sends nights, vehicle days and traveller types only when given | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-010 | buildEstimateRequest > drops vehicle days when no local transport is chosen | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-011 | plannerFieldErrors > puts server field errors on the matching fields and keeps the rest | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-012 | plannerFieldErrors > ignores errors that are not API errors | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-013 | optionTier and noticeLine > never falls back to another tier | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-014 | optionTier and noticeLine > finds the line a notice names | 17 Dec 2026 | pass |
+
+#### FE-UTILS-RETURN-TO
+
+`frontend/src/utils/returnTo.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-RETURN-TO-001 | post sign-in return path (M1-10) > prefers the page the person came from, then ?next=, then the dashboard | 17 Dec 2026 | pass |
+| FE-UTILS-RETURN-TO-002 | post sign-in return path (M1-10) > never returns to a sign-in or account page (the "Please wait…" loop) | 17 Dec 2026 | pass |
+| FE-UTILS-RETURN-TO-003 | post sign-in return path (M1-10) > accepts only paths on this site | 17 Dec 2026 | pass |
+| FE-UTILS-RETURN-TO-004 | post sign-in return path (M1-10) > hands a safe return path on to the next account page | 17 Dec 2026 | pass |
 
 #### FE-UTILS-REVIEW-AUTHOR
 
@@ -1631,6 +1935,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-REVIEW-PHOTOS-005 | limits > allows 20 megapixels and rejects more | 2 Dec 2026 | pass |
 | FE-UTILS-REVIEW-PHOTOS-006 | limits > allows a 60-second video and rejects longer ones | 2 Dec 2026 | pass |
 | FE-UTILS-REVIEW-PHOTOS-007 | media metadata > needs a description and the ownership declaration | 2 Dec 2026 | pass |
+| FE-UTILS-REVIEW-PHOTOS-008 | media metadata > counts live existing media towards the quota and ignores removed or rejected items | 17 Dec 2026 | pass |
 
 #### FE-UTILS-SAFE-STORAGE
 
@@ -1641,6 +1946,31 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-SAFE-STORAGE-001 | safeStorage (UI-Architecture U12) > returns null and does not throw when storage access is blocked | 2 Dec 2026 | pass |
 | FE-UTILS-SAFE-STORAGE-002 | safeStorage (UI-Architecture U12) > reads and writes when storage works | 2 Dec 2026 | pass |
 | FE-UTILS-SAFE-STORAGE-003 | safeStorage (UI-Architecture U12) > survives a full quota on write | 2 Dec 2026 | pass |
+
+#### FE-UTILS-TRIP-BRIEFS
+
+`frontend/src/utils/tripBriefs.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-TRIP-BRIEFS-001 | validateBriefDraft > accepts a title alone | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-002 | validateBriefDraft > needs a title of at most 120 characters, counted as the server counts | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-003 | validateBriefDraft > limits notes to 2,000 characters | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-004 | validateBriefDraft > checks each contact row on its own | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-005 | validateBriefDraft > refuses letters in a phone number | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-006 | briefBody > trims and sends empty optional parts as null | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-007 | briefBody > round-trips server contacts into editable rows | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-008 | helpers > counts code points | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-009 | helpers > gives the last day of the trip | 17 Dec 2026 | pass |
+
+#### FE-UTILS-VERIFICATION-LABELS
+
+`frontend/src/utils/verificationLabels.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-VERIFICATION-LABELS-001 | verificationLabels > provides non-empty Bangla and English labels for every code | 17 Dec 2026 | pass |
+| FE-UTILS-VERIFICATION-LABELS-002 | verificationLabels > returns the localized label or falls back cleanly | 17 Dec 2026 | pass |
 
 ### 2.3 Staff app (Vitest)
 
@@ -1733,5 +2063,8 @@ Checked by hand; record a manual pass in the run log with `python tools/test-rec
 
 ## 4. Removed test cases
 
-None so far.
+| ID | Test case | File | Added | Removed |
+|---|---|---|---|---|
+| BE-STAFF-SITE-001 | `test_staff_site_is_served_with_its_own_headers` | `backend/tests/test_staff_site.py` | 2 Dec 2026 | 17 Dec 2026 |
+| FE-OFFLINE-DB-001 | `offline database > creates the packs, drafts and meta stores` | `frontend/src/offline/db.test.ts` | 2 Dec 2026 | 17 Dec 2026 |
 

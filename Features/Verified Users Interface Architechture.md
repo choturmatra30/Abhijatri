@@ -98,7 +98,8 @@ Each module owns its tables and exposes a service interface. Other modules call 
 | `membership` | `tour_members`, `tour_join_requests`, `tour_companions` | `request.created`, `request.decided`, `member.joined`, `member.left`, `member.removed` |
 | `invitations` | `tour_invitations`, `invitation_optouts` | `invitation.sent`, `invitation.answered` |
 | `matching` | `travel_preferences`, `discovery_settings` | none |
-| `workspace` | `itinerary_items`, `itinerary_suggestions`, `expenses`, `expense_shares`, `settlements` | `expense.added` |
+| `workspace` | `itinerary_items`, `itinerary_suggestions` (the money tables moved to `ledgers`, AM-7) | none |
+| `ledgers` (independent module, `Features/Cost-Splitter-System-Design.md`) | `ledgers` and the twelve `ledger_*` tables; a tour's Budget tab shows the tour's linked ledger | `ledger.*` notifications |
 | `safety` | `emergency_contacts`, `medical_notes`, `meeting_points`, `checkins`, `sos_events` | `checkin.requested`, `sos.raised` |
 | `chat` | `chat_channels`, `chat_messages`, `chat_reads`, `chat_attachments` | `message.created` (internal) |
 | `tour_ops` | `breakglass_grants`; extends the staff dashboard's `moderation_tasks` (new task types), `enforcement_cases` (tour, member and message subjects), `sanctions` (`tourmate_restriction`), `reports`, `appeals` and `audit_events` (moderation spec 16) | `tour.suspended`, `tour.restored` |
@@ -226,7 +227,7 @@ create unique index on chat_messages (tour_id, sender_id, client_msg_id, created
 ### 5.5 Workspace and safety
 
 - `itinerary_items (tour_id, day, position, kind, title, place_id, starts_at, notes)`.
-- `expenses (tour_id, author_id, paid_by, amount_paisa bigint check > 0, category, description, receipt_object, settled bool)`, `expense_shares (expense_id, user_id, share_paisa)` with a deferred constraint trigger that the shares sum to the amount. Money is stored in integer paisa, never floats.
+- Budget: amended 16 Dec 2026 (AM-7). The tour's money lives in the independent `ledgers` module (`Features/Cost-Splitter-System-Design.md`, section 11); migration `0026_ledgers` moved the old `expenses`, `expense_shares`, `expense_history` and `settlements` rows into tour-linked ledgers and made those tables read-only until they are dropped. Money is integer paisa, never floats.
 - `emergency_contacts (member_id pk, ciphertext bytea, wrapped_key bytea, key_id text, nonce bytea)`; the same layout for `medical_notes`.
 - `meeting_points`, `checkins (tour_id, requested_by, created_at)`, `checkin_answers`, `sos_events`.
 

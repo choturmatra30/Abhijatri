@@ -441,31 +441,46 @@ def decide_itinerary(public_id: str, suggestion_id: uuid.UUID, body: dict[str, A
     return _commit(session, lambda: workspace.decide_suggestion(session, viewer, tour, suggestion_id, bool(body.get("accept"))))
 
 
+# Budget (AM-7): the tour's Budget tab is the tour's linked ledger in the independent ``ledgers`` module
+# (Features/Cost-Splitter-System-Design.md 12.2). The three write routes below are deprecated aliases that
+# the ledger service answers for one release.
+
+
 @router.get("/tours/{public_id}/budget")
 def get_budget(public_id: str, principal: MemberPrincipal, session: DbSession) -> dict[str, Any]:
+    from app.ledgers import service as ledgers
+
     viewer = _viewer(session, principal, "tours_budget")
-    return workspace.budget(session, viewer, _tour(session, viewer, public_id))
+    tour = _tour(session, viewer, public_id)
+    return ledgers.tour_budget(session, viewer.user_id, tour.id, tour.confirmed_at is not None)
 
 
-@router.post("/tours/{public_id}/expenses", status_code=201)
+@router.post("/tours/{public_id}/expenses", status_code=201, deprecated=True)
 def add_expense(public_id: str, body: dict[str, Any], principal: Writer, session: DbSession, idempotency_key: idem.KeyHeader = None) -> Any:
+    from app.ledgers import legacy
+
     viewer = _viewer(session, principal, "tours_budget")
     tour = _tour(session, viewer, public_id)
-    return _idempotent(session, principal, idempotency_key, idem.Endpoint.TOUR_EXPENSE, {"public_id": public_id}, body, lambda: workspace.add_expense(session, viewer, tour, body), 201)
+    confirmed = tour.confirmed_at is not None
+    return _idempotent(session, principal, idempotency_key, idem.Endpoint.TOUR_EXPENSE, {"public_id": public_id}, body, lambda: legacy.add_expense(session, viewer.user_id, tour.id, confirmed, body)[0], 201)
 
 
-@router.patch("/tours/{public_id}/expenses/{expense_id}")
+@router.patch("/tours/{public_id}/expenses/{expense_id}", deprecated=True)
 def edit_expense(public_id: str, expense_id: uuid.UUID, body: dict[str, Any], principal: Writer, session: DbSession) -> dict[str, Any]:
+    from app.ledgers import legacy
+
     viewer = _viewer(session, principal, "tours_budget")
     tour = _tour(session, viewer, public_id)
-    return _commit(session, lambda: workspace.edit_expense(session, viewer, tour, expense_id, body))
+    return _commit(session, lambda: legacy.edit_expense(session, viewer.user_id, tour.id, tour.confirmed_at is not None, expense_id, body))
 
 
-@router.post("/tours/{public_id}/settlements")
+@router.post("/tours/{public_id}/settlements", deprecated=True)
 def settle_expense(public_id: str, body: dict[str, Any], principal: Writer, session: DbSession) -> dict[str, Any]:
+    from app.ledgers import legacy
+
     viewer = _viewer(session, principal, "tours_budget")
     tour = _tour(session, viewer, public_id)
-    return _commit(session, lambda: workspace.settle(session, viewer, tour, uuid.UUID(str(body["to_user"])), int(body["amount_paisa"])))
+    return _commit(session, lambda: legacy.settle(session, viewer.user_id, tour.id, tour.confirmed_at is not None, body)[0])
 
 
 # Safety
