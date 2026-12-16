@@ -10,6 +10,7 @@ confirmed every one of them answers ``409 MODULE_LOCKED`` (B11).
 from __future__ import annotations
 
 import uuid
+from datetime import date
 from typing import Any
 
 from pydantic import ValidationError
@@ -17,9 +18,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError
-from app.ledgers import engine, service, tour_link
+from app.ledgers import engine, policy, service, tour_link
 from app.ledgers import schemas as S
-from app.ledgers.models import LedgerExpense, LedgerParticipant
+from app.ledgers.models import Ledger, LedgerExpense, LedgerParticipant
 
 CATEGORY = {"TRANSPORT": "intercity_transport", "STAY": "accommodation", "FOOD": "food", "ENTRY": "entry_fee", "OTHER": "other"}
 
@@ -82,7 +83,18 @@ def _translate(session: Session, actor: service.Actor, body: dict[str, Any], *, 
         out["split"] = {"method": "EQUAL", "entries": [{"participant_id": str(_participant(session, actor, u, "shared_by"))} for u in body["shared_by"]]}
     if out.get("payers") is None:
         out.pop("payers", None)
+    if not editing:
+        out["incurred_on"] = _legacy_day(actor.ledger).isoformat()
     return out
+
+
+def _legacy_day(ledger: Ledger) -> date:
+    """The old API had no date: use today, moved into the window CS-B2 allows (ledger dates +- 7 days), so a client
+    still on the deprecated route can add an expense before or after the trip."""
+    today = policy.dhaka_today()
+    if ledger.start_date is None or ledger.end_date is None:
+        return today
+    return min(max(today, ledger.start_date - policy.DATE_SLACK), ledger.end_date + policy.DATE_SLACK)
 
 
 def _model(model: type[Any], data: dict[str, Any]) -> Any:
