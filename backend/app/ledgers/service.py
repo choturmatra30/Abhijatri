@@ -404,7 +404,7 @@ def summary(session: Session, actor: Actor, state: State | None = None) -> dict[
         "transfers_optimal": optimal,
         "pending_settlements": [settlement_view(s, state.names, actor.me.id) for s in pending],
         "open_corrections": open_corrections,
-        "totals": {"spent_paisa": int(totals[0]), "spent": engine.money(int(totals[0])), "expense_count": int(totals[1]), "flagged": int(totals[2])},
+        "totals": {"spent_paisa": int(totals[0]), "spent": engine.money(int(totals[0])), "expense_count": int(totals[1]), "flagged": int(totals[2]), "next_rotation": _next_rotation(session, ledger)},
         "plan": plan_summary(ledger),
         "permissions": sorted(action for action in policy.PERMISSIONS if policy.can(actor.role, action)),
         "notice": NOTICE,
@@ -933,6 +933,7 @@ def expense_view(expense: LedgerExpense, payers: dict[uuid.UUID, int], shares: d
         "split": {
             "method": expense.split_method,
             "extra_paisa_to": extra or [],
+            "rotation": expense.rotation,
             "shares": [{"participant_id": str(pid), "name": names.get(pid), "share_paisa": v[0], "input": _input_text(expense.split_method, v[1])} for pid, v in shares.items()],
         },
         "author_participant_id": str(expense.author_participant_id),
@@ -946,6 +947,11 @@ def expense_view(expense: LedgerExpense, payers: dict[uuid.UUID, int], shares: d
         "created_at": _iso(expense.created_at),
         "updated_at": _iso(expense.updated_at),
     }
+
+
+def _next_rotation(session: Session, ledger: Ledger) -> int:
+    """The tie-break offset the next expense gets: every expense counts, deleted ones too, so a client can preview it."""
+    return session.scalar(select(func.count()).select_from(LedgerExpense).where(LedgerExpense.ledger_id == ledger.id)) or 0
 
 
 def _ledger_brief(session: Session, actor: Actor) -> dict[str, Any]:
@@ -978,7 +984,7 @@ def add_expense(session: Session, actor: Actor, body: Any) -> tuple[dict[str, An
                 raise ApiError("DUPLICATE_CLIENT_ID")
             names = names_for(session, list(_participants(session, ledger).values()))
             return {"expense": _one_expense(session, found, actor.me.id, names), "ledger": _ledger_brief(session, actor), "duplicate_recovered": True}, 200
-    count = session.scalar(select(func.count()).select_from(LedgerExpense).where(LedgerExpense.ledger_id == ledger.id)) or 0
+    count = _next_rotation(session, ledger)
     if count >= policy.EXPENSE_LIMIT:
         raise ApiError("LEDGER_FULL")
     participants = _participants(session, ledger)
@@ -1542,7 +1548,9 @@ def record_settlement(session: Session, actor: Actor, body: Any) -> tuple[dict[s
 
 def answer_settlement(session: Session, actor: Actor, settlement_id: uuid.UUID, body: Any) -> dict[str, Any]:
     """13.8: CONFIRM or REJECT by the receiver from PENDING; VOID by the recorder from PENDING; from
-    CONFIRMED, VOID needs both people of the payment (one side can never undo a confirmed payment)."""
+    CONFIRMED, VOID needs both people of the payment (one side can never undo a confirmed payment). When the
+    receiver recorded the payment of someone without an account, recorder and receiver are one person and nobody
+    else could ever agree, so the receiver's word is enough."""
     ledger = actor.ledger
     s = session.scalars(select(LedgerSettlement).where(LedgerSettlement.id == settlement_id, LedgerSettlement.ledger_id == ledger.id).with_for_update()).first()
     if s is None:
@@ -1576,7 +1584,10 @@ def answer_settlement(session: Session, actor: Actor, settlement_id: uuid.UUID, 
         elif s.state == "CONFIRMED":
             if me not in (s.from_participant_id, s.to_participant_id):
                 raise ApiError("FORBIDDEN")
-            if s.void_requested_by_participant_id is None:
+            alone = me == s.recorded_by_participant_id == s.to_participant_id and participants[s.from_participant_id].user_id is None
+            if alone:
+                s.state, action = "VOIDED", "VOIDED"
+            elif s.void_requested_by_participant_id is None:
                 s.void_requested_by_participant_id, action = me, "VOID_REQUESTED"
             elif s.void_requested_by_participant_id == me:
                 raise ApiError("INVALID_TRANSITION")  # waiting for the other person
@@ -1589,8 +1600,10 @@ def answer_settlement(session: Session, actor: Actor, settlement_id: uuid.UUID, 
     session.add(LedgerSettlementEvent(settlement_id=s.id, action=action, actor_participant_id=me, reason=reason))
     feed.bump(session, ledger, f"settlement.{action.lower()}", actor=me, subject=s.id)
     session.flush()
-    if action in ("CONFIRMED", "REJECTED"):
+    if action != "VOIDED" or s.confirmed_at is not None:  # withdrawing a payment nobody confirmed needs no message
         told = {participants[s.recorded_by_participant_id].user_id, participants[s.from_participant_id].user_id}
+        if action in ("VOID_REQUESTED", "VOIDED"):
+            told.add(participants[s.to_participant_id].user_id)
         told.discard(None)
         told.discard(actor.user_id)
         if told:

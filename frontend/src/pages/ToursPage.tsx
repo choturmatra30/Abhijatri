@@ -19,6 +19,7 @@ import { LoadingState } from '../components/common/StatusViews';
 import { useLanguage } from '../context/LanguageContext';
 import { cacheChat, cachedChat, flushChatOutbox, pendingChat, queueChat } from '../offline/tourChat';
 import type { DestinationSummary } from '../types';
+import { formatNumber } from '../utils/format';
 
 const field = 'w-full rounded-xl border border-surface-muted/40 bg-white/70 dark:bg-dark-surface-2 px-3 py-2.5 text-sm';
 const panel = 'tonal-card p-5 flex flex-col gap-3';
@@ -178,7 +179,7 @@ function ChatTab({ tour }: { tour: TourWorkspace }) {
  * /ledgers/:id, opened in the transaction that confirmed the tour. Before that it is locked (B11).
  */
 function BudgetTab({ tour }: { tour: TourWorkspace }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [state, setState] = useState<{ ledgerId: string | null; locked: boolean } | null>(null);
   const [error, setError] = useState<unknown>(null);
   useEffect(() => { void getTourLedger(tour.public_id).then((r) => setState({ ledgerId: r.ledger_id, locked: r.locked })).catch(setError); }, [tour.public_id]);
@@ -186,7 +187,7 @@ function BudgetTab({ tour }: { tour: TourWorkspace }) {
   if (!state) return <LoadingState />;
   if (state.locked || !state.ledgerId) {
     const missing = Math.max(0, tour.members.minimum - tour.members.approved);
-    return <section className={panel}><h2 className="text-xl font-bold">{t('খরচের খাতা', 'Ledger')}</h2><p>{t(`ট্যুর নিশ্চিত হলে খাতা খুলবে (আরও ${missing} জন ট্যুরমেট দরকার)।`, `Opens when the tour is confirmed (${missing} more tourmate${missing === 1 ? '' : 's'} needed).`)}</p></section>;
+    return <section className={panel}><h2 className="text-xl font-bold">{t('খরচের খাতা', 'Ledger')}</h2><p>{t(`ট্যুর নিশ্চিত হলে খাতা খুলবে (আরও ${formatNumber(missing, language)} জন ট্যুরমেট দরকার)।`, `Opens when the tour is confirmed (${missing} more tourmate${missing === 1 ? '' : 's'} needed).`)}</p></section>;
   }
   return <section className={panel}><LedgerView ledgerId={state.ledgerId} tour={{ publicId: tour.public_id, title: tour.title }} /><Link className="underline" to={`/ledgers/${state.ledgerId}`}>{t('পুরো খাতা খুলুন', 'Open the full ledger')}</Link></section>;
 }

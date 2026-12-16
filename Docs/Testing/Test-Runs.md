@@ -6,11 +6,54 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
+| Backend API (pytest) | [R0020](#r0020) | 17 Dec 2026 02:01 | `backend-dev` @ `1d7d02c` (with uncommitted changes) | full suite | **PASSED**: 1,223 passed · 0 failed · 0 skipped · 0 errors |
 | Member app (Vitest) | [R0016](#r0016) | 17 Dec 2026 00:00 | `backend-dev` @ `7ef90ff` (with uncommitted changes) | full suite | **PASSED**: 378 passed · 0 failed · 0 skipped · 0 errors |
-| Backend API (pytest) | [R0015](#r0015) | 17 Dec 2026 00:00 | `backend-dev` @ `7ef90ff` (with uncommitted changes) | full suite | **PASSED**: 591 passed · 0 failed · 628 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0020
+
+**Backend API (pytest)** · 17 Dec 2026 02:01 (Dhaka) · **PASSED**
+
+- **Result:** 1,223 passed · 0 failed · 0 skipped · 0 errors · 16 min 29 s
+- **Code:** `backend-dev` @ `1d7d02c` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** full suite (`pytest -q -W ignore`)
+
+### R0019
+
+**Backend API (pytest)** · 17 Dec 2026 01:32 (Dhaka) · **PASSED**
+
+- **Result:** 4 passed · 0 failed · 0 skipped · 0 errors · 8 s
+- **Code:** `backend-dev` @ `1d7d02c` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** partial run (`pytest tests/test_ledgers_api.py -q -W ignore -k rotation or cancelling`)
+
+### R0018
+
+**Backend API (pytest)** · 17 Dec 2026 01:32 (Dhaka) · **FAILED**
+
+- **Result:** 0 passed · 2 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `backend-dev` @ `1d7d02c` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** partial run (`pytest tests/test_ledgers_api.py -q -W ignore -k rotation`)
+
+| Failed | Test | Message |
+|---|---|---|
+| BE-LEDGERS-API-025 | `tests/test_ledgers_api.py::test_rotation_lets_a_client_preview_the_extra_paisa[STANDALONE]` | AttributeError: 'tuple' object has no attribute 'get' |
+| BE-LEDGERS-API-025 | `tests/test_ledgers_api.py::test_rotation_lets_a_client_preview_the_extra_paisa[TOUR]` | AttributeError: 'tuple' object has no attribute 'get' |
+
+### R0017
+
+**Backend API (pytest)** · 17 Dec 2026 01:32 (Dhaka) · **FAILED**
+
+- **Result:** 43 passed · 2 failed · 0 skipped · 0 errors · 1 min 34 s
+- **Code:** `backend-dev` @ `1d7d02c` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** partial run (`pytest tests/test_ledgers_api.py -q`)
+- **New test cases (2):** BE-LEDGERS-API-024, BE-LEDGERS-API-025
+
+| Failed | Test | Message |
+|---|---|---|
+| BE-LEDGERS-API-025 | `tests/test_ledgers_api.py::test_rotation_lets_a_client_preview_the_extra_paisa[STANDALONE]` | AttributeError: 'tuple' object has no attribute 'get' |
+| BE-LEDGERS-API-025 | `tests/test_ledgers_api.py::test_rotation_lets_a_client_preview_the_extra_paisa[TOUR]` | AttributeError: 'tuple' object has no attribute 'get' |
 
 ### R0016
 

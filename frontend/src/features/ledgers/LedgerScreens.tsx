@@ -8,20 +8,21 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../../api/client';
 import {
   addLedgerExpense, addParticipant, answerCorrection, answerSettlement, closeLedger, createInvitation, editLedgerExpense, exportUrl,
-  flagExpense, getActivity, getBalanceBreakdown, getComparison, getExpense, getReport, linkTour, listExpenses, listInvitations, listSettlements,
+  flagExpense, getActivity, getBalanceBreakdown, getComparison, getExpense, getReport, linkTour, listCorrections, listExpenses, listInvitations, listSettlements,
   patchParticipant, recordSettlement, reopenLedger, requestCorrection, revokeInvitation, savePlan, sendFeedback,
-  type Comparison, type ExpenseBody, type ExpenseView, type SettlementBody, type SettlementView,
+  type Comparison, type CorrectionView, type ExpenseBody, type ExpenseView, type SettlementBody, type SettlementView,
 } from '../../api/ledgers';
 import { listAllTripBriefs } from '../../api/tripBriefs';
 import { Notice, primaryButtonClass } from '../../components/auth/AccountUi';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StatusViews';
 import { useLanguage } from '../../context/LanguageContext';
-import { formatCalendarDate, currentDisplayDate } from '../../utils/format';
+import { currentDisplayDate, formatCalendarDate, formatDateTime, formatTimestamp } from '../../utils/format';
+import { changeRows, factsOf, proposedFacts, snapshotFacts, type ChangeRow } from './changes';
 import { ExpenseForm, field } from './ExpenseForm';
-import { BalanceWords, Waiting, panel, useLedgerContext } from './LedgerView';
+import { BalanceWords, Provisional, Waiting, panel, queuedAmount, useLedgerContext } from './LedgerView';
 import { digits, formatTaka, moneyProblem, parseMoney } from './money';
 import { askForPersistence, discardOp, exportOps, importOps, persistenceState, queueOp, resendOp, type PersistState } from './offlineStore';
-import { CATEGORIES, CATEGORY_LABELS, METHOD_LABELS, NEVER_MOVES_MONEY, SPLIT_LABELS, activityText, fieldMessage, ledgerError, term } from './text';
+import { CATEGORIES, CATEGORY_LABELS, METHOD_LABELS, NEVER_MOVES_MONEY, SPLIT_LABELS, actionLabel, activityText, codeLabel, fieldMessage, ledgerError, term } from './text';
 
 const offline = (error: unknown) => error instanceof ApiError && error.status === 0;
 const pill = 'rounded-full border border-surface-muted/40 px-4 min-h-11 inline-flex items-center gap-2 text-sm';
@@ -44,9 +45,23 @@ export const ExpensesScreen: React.FC = () => {
   const [deleted, setDeleted] = useState(false);
   const [group, setGroup] = useState<'day' | 'category' | 'person'>('day');
   const me = ctx.summary?.you.participant_id ?? '';
-  const { data, error, reload } = useLoad(() => listExpenses(ctx.ledgerId, { category: category || undefined, participant: mineOnly ? me : undefined, include_deleted: deleted || undefined, limit: '100' }), [ctx.ledgerId, category, mineOnly, deleted]);
-  const cached = ctx.copy ? (Object.values(ctx.copy.expenses) as unknown as ExpenseView[]) : [];
-  const items = data?.items ?? (error ? cached.filter((e) => (deleted || !e.deleted) && (!category || e.category === category)) : []);
+  const { data, error, reload } = useLoad(async () => {
+    // Every page, so the group totals are whole.
+    const items: ExpenseView[] = [];
+    let after: string | undefined;
+    do {
+      const page = await listExpenses(ctx.ledgerId, { category: category || undefined, participant: mineOnly ? me : undefined, include_deleted: deleted || undefined, limit: '100', after });
+      items.push(...page.items);
+      after = page.next ?? undefined;
+    } while (after);
+    return { items };
+  }, [ctx.ledgerId, category, mineOnly, deleted, ctx.summary?.ledger.seq]);
+  const cached = ctx.copy ? (Object.values(ctx.copy.expenses) as unknown as ExpenseView[]).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))) : [];
+  const items = data?.items ?? (error ? cached.filter((e) => (deleted || !e.deleted) && (!category || e.category === category) && (!mineOnly || e.payers.some((p) => p.participant_id === me) || e.split.shares.some((s) => s.participant_id === me))) : []);
+  const queued = ctx.ops.filter((op) => op.kind === 'expense.create' && (!category || op.body.category === category));
+  const [params] = useSearchParams();
+  const asked = useLoad(async () => (ctx.summary?.open_corrections ? (await listCorrections(ctx.ledgerId, 'PENDING')).items : []), [ctx.ledgerId, ctx.summary?.open_corrections]);
+  const openCorrections = new Set((asked.data ?? []).map((c) => c.expense_id));
   const keyOf = (e: ExpenseView) => (group === 'day' ? e.incurred_on ?? '' : group === 'category' ? e.category : e.payers[0]?.participant_id ?? '');
   const groups = new Map<string, ExpenseView[]>();
   items.forEach((e) => groups.set(keyOf(e), [...(groups.get(keyOf(e)) ?? []), e]));
@@ -74,15 +89,32 @@ export const ExpensesScreen: React.FC = () => {
       </div>
       {Boolean(error) && !offline(error) && <ErrorState error={error} onRetry={() => void reload()} />}
       {!data && !error && <LoadingState />}
-      {items.length === 0 && (data || Boolean(error)) && <EmptyState title={category || mineOnly ? t('এই ফিল্টারে কোনো খরচ নেই', 'No expenses match these filters') : t('এখনো কোনো খরচ নেই', 'No expenses yet')} />}
+      {asked.data && asked.data.length > 0 && (
+        <details open={params.has('corrections')} className="rounded-xl border border-amber-600 px-3 py-2 text-sm">
+          <summary className="cursor-pointer min-h-11 flex items-center font-semibold underline">{t(`খোলা সংশোধনের অনুরোধ: ${digits(asked.data.length, language)}`, `Open correction requests: ${asked.data.length}`)}</summary>
+          <ul>{asked.data.map((c) => (
+            <li key={c.id}><Link className="underline min-h-11 inline-flex items-center" to={`${ctx.base}/expenses/${c.expense_id}`}>
+              {(items.find((e) => e.id === c.expense_id) ?? cached.find((e) => e.id === c.expense_id))?.description ?? t('খরচ', 'Expense')} · {c.requested_by_name}{c.you_can_answer ? t(' · আপনার উত্তর দরকার', ' · needs your answer') : ''}
+            </Link></li>
+          ))}</ul>
+        </details>
+      )}
+      {queued.length > 0 && (
+        <ul className="divide-y divide-surface-muted/30">
+          {queued.map((op) => (
+            <li key={op.op_id} className="py-2 min-h-11 flex justify-between items-center gap-3"><span>{String(op.body.description ?? '')} <Waiting>{term(t, 'waitingToSync')}</Waiting></span><span className="tabular-nums">{queuedAmount(op.body.amount, language)}</span></li>
+          ))}
+        </ul>
+      )}
+      {items.length === 0 && queued.length === 0 && (data || Boolean(error)) && <EmptyState title={category || mineOnly ? t('এই ফিল্টারে কোনো খরচ নেই', 'No expenses match these filters') : t('এখনো কোনো খরচ নেই', 'No expenses yet')} />}
       {[...groups.entries()].map(([key, rows]) => (
         <div key={key}>
-          <h3 className="sticky top-0 bg-background/95 py-1 font-semibold text-sm">{heading(key)} · {formatTaka(rows.reduce((s, e) => s + (e.deleted ? 0 : e.amount_paisa), 0), language)}</h3>
+          <h3 className="sticky top-16 z-10 bg-card py-1 font-semibold text-sm">{heading(key)} · {formatTaka(rows.reduce((s, e) => s + (e.deleted ? 0 : e.amount_paisa), 0), language)}</h3>
           <ul className="divide-y divide-surface-muted/30">
             {rows.map((e) => (
               <li key={e.id}>
                 <Link to={`${ctx.base}/expenses/${e.id}`} className="flex justify-between gap-3 py-2 min-h-11 items-center">
-                  <span className={e.deleted ? 'line-through' : ''}>{e.description}<span className="block text-xs text-muted-foreground">{e.payers.map((p) => p.name).join(', ')} · {t(e.category_label.bn, e.category_label.en)}{e.flag_state === 'OPEN' ? t(' · প্রশ্ন আছে', ' · flagged') : ''}</span></span>
+                  <span className={e.deleted ? 'line-through' : ''}>{e.description}<span className="block text-xs text-muted-foreground">{e.payers.map((p) => p.name).join(', ')} · {t(e.category_label.bn, e.category_label.en)}{e.flag_state === 'OPEN' ? t(' · প্রশ্ন আছে', ' · flagged') : ''}{openCorrections.has(e.id) ? t(' · সংশোধনের অনুরোধ', ' · correction requested') : ''}</span></span>
                   <span className="tabular-nums">{formatTaka(e.amount_paisa, language, { alwaysPaisa: true })}</span>
                 </Link>
               </li>
@@ -155,7 +187,7 @@ export const ExpenseEditorScreen: React.FC<{ mode: 'create' | 'edit' | 'correcti
       {saved ? (
         <><Notice tone="info">{saved}</Notice><Link className="underline" to={ctx.base}>{t('খাতায় ফিরুন', 'Back to the ledger')}</Link></>
       ) : (
-        <ExpenseForm people={summary.participants} me={summary.you.participant_id} rotation={summary.totals.expense_count} initial={current} mode={mode} onSubmit={submit} onCancel={() => navigate(-1)} />
+        <ExpenseForm people={summary.participants} me={summary.you.participant_id} rotation={current ? current.split.rotation ?? 0 : (summary.totals.next_rotation ?? summary.totals.expense_count) + ctx.ops.filter((op) => op.kind === 'expense.create').length} initial={current} mode={mode} trip={{ start: summary.ledger.start_date, end: summary.ledger.end_date }} onSubmit={submit} onCancel={() => navigate(-1)} />
       )}
     </section>
   );
@@ -171,6 +203,7 @@ export const ExpenseDetailScreen: React.FC = () => {
   const { data, error, reload } = useLoad(() => getExpense(ctx.ledgerId, expenseId), [ctx.ledgerId, expenseId]);
   const [notice, setNotice] = useState<{ tone: 'error' | 'success' | 'info'; text: string } | null>(null);
   const [reason, setReason] = useState('');
+  const [answerReason, setAnswerReason] = useState('');
   const [busy, setBusy] = useState(false);
   if (error) return <ErrorState error={error} onRetry={() => void reload()} />;
   if (!data) return <LoadingState />;
@@ -198,6 +231,22 @@ export const ExpenseDetailScreen: React.FC = () => {
     }
   }, restore ? t('ফিরিয়ে আনা হয়েছে।', 'Restored.') : t('মুছে ফেলা হয়েছে; চাইলে ফিরিয়ে আনা যায়।', 'Deleted; it can be restored.'));
   const pending = data.corrections.filter((c) => c.state === 'PENDING');
+  // Who may flag and who may resolve follow the server (CS-B8): anyone in the expense, its author, or an organiser.
+  const me = ctx.summary?.you.participant_id;
+  const organiser = ['OWNER', 'ORGANISER'].includes(ctx.summary?.you.role ?? '');
+  const affected = e.payers.some((p) => p.participant_id === me) || e.split.shares.some((s) => s.participant_id === me);
+  const flagged = e.flag_state === 'OPEN';
+  const deletion = [...data.revisions].reverse().find((r) => r.action === 'DELETED');
+  const openFlag = [...data.flags].reverse().find((f) => f.kind === 'expense.flagged');
+  const rowsBetween = (before: ReturnType<typeof snapshotFacts>, after: ReturnType<typeof snapshotFacts>) =>
+    (before && after ? changeRows(before, after, t, language, ctx.name) : []);
+  /** A correction is read against the version it was made for, so an old one still says what it proposed. */
+  const proposalRows = (c: CorrectionView) => {
+    const base = snapshotFacts(data.revisions.find((r) => r.version === c.base_version)?.snapshot) ?? (c.base_version === e.version ? factsOf(e) : null);
+    return base ? rowsBetween(base, proposedFacts(base, c.changes)) : [];
+  };
+  const answer = (c: CorrectionView, decision: 'APPROVE' | 'REJECT', done: string) =>
+    run(() => answerCorrection(ctx.ledgerId, c.id, decision, answerReason.trim() || null, crypto.randomUUID()).then(() => setAnswerReason('')), done);
   return (
     <div className="flex flex-col gap-4">
       <section className={panel}>
@@ -205,13 +254,16 @@ export const ExpenseDetailScreen: React.FC = () => {
           <h2 className={`text-xl font-bold ${e.deleted ? 'line-through' : ''}`}>{e.description}</h2>
           <strong className="text-xl tabular-nums">{formatTaka(e.amount_paisa, language, { alwaysPaisa: true })}</strong>
         </div>
-        <p className="text-sm">{t(e.category_label.bn, e.category_label.en)}{e.incurred_on ? ` · ${formatCalendarDate(e.incurred_on, language)}` : ''} · {t(`লিখেছেন ${e.author_name}`, `Added by ${e.author_name}`)} · {t(`সংস্করণ ${e.version}`, `Version ${e.version}`)}</p>
+        <p className="text-sm">{t(e.category_label.bn, e.category_label.en)}{e.incurred_on ? ` · ${formatCalendarDate(e.incurred_on, language)}` : ''} · {t(`লিখেছেন ${e.author_name}`, `Added by ${e.author_name}`)} · {t(`সংস্করণ ${digits(e.version, language)}`, `Version ${e.version}`)}</p>
         {e.original && <p className="text-sm">{t(`মূল: ${e.original.currency} ${e.original.amount_minor / 10 ** e.original.exponent}, হার ${e.original.rate} (স্থির)`, `Original: ${e.original.currency} ${e.original.amount_minor / 10 ** e.original.exponent} at ${e.original.rate} (frozen)`)}</p>}
+        {e.deleted && <Notice tone="info">{deletion?.actor_name && deletion.created_at
+          ? t(`${deletion.actor_name} ${formatTimestamp(deletion.created_at, language)} তারিখে মুছেছেন; মোটে ধরা হয় না।`, `Deleted by ${deletion.actor_name} on ${formatTimestamp(deletion.created_at, language)}; not counted in the totals.`)
+          : t('মুছে ফেলা হয়েছে; মোটে ধরা হয় না।', 'Deleted; not counted in the totals.')}</Notice>}
         {pending.length > 0 && <Waiting>{t(`${pending[0].requested_by_name} সংশোধনের অনুরোধ করেছেন`, `Correction requested by ${pending[0].requested_by_name}`)}</Waiting>}
         <h3 className="font-semibold">{term(t, 'paidBy')}</h3>
         <ul>{e.payers.map((p) => <li key={p.participant_id} className="flex justify-between"><span>{p.name}</span><span className="tabular-nums">{formatTaka(p.amount_paisa, language, { alwaysPaisa: true })}</span></li>)}</ul>
         <h3 className="font-semibold">{term(t, 'split')}: {t(SPLIT_LABELS[e.split.method][0], SPLIT_LABELS[e.split.method][1])}</h3>
-        <ul>{e.split.shares.map((s) => <li key={s.participant_id} className="flex justify-between"><span>{s.name}{s.input && e.split.method !== 'EXACT' ? ` (${s.input}${e.split.method === 'PERCENT' ? '%' : ''})` : ''}</span><span className="tabular-nums">{formatTaka(s.share_paisa, language, { alwaysPaisa: true })}</span></li>)}</ul>
+        <ul>{e.split.shares.map((s) => <li key={s.participant_id} className="flex justify-between"><span>{s.name}{s.input && e.split.method !== 'EXACT' ? ` (${digits(Number(s.input), language)}${e.split.method === 'PERCENT' ? '%' : ''})` : ''}</span><span className="tabular-nums">{formatTaka(s.share_paisa, language, { alwaysPaisa: true })}</span></li>)}</ul>
         {e.split.extra_paisa_to.length > 0 && <p className="text-sm text-muted-foreground">{t(`ভাগ মেলাতে ${e.split.extra_paisa_to.map(ctx.name).join(', ')} এক পয়সা বেশি পেয়েছেন।`, `${e.split.extra_paisa_to.map(ctx.name).join(', ')} got one extra paisa so the shares add up.`)}</p>}
         {e.note && <p className="whitespace-pre-wrap">{e.note}</p>}
         {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
@@ -222,26 +274,36 @@ export const ExpenseDetailScreen: React.FC = () => {
           {data.can_request_correction && !e.deleted && <Link className={pill} to={`${ctx.base}/expenses/${e.id}/correction`}>{t('সংশোধনের অনুরোধ', 'Request a correction')}</Link>}
           <button className={pill} onClick={() => navigate(`${ctx.base}/expenses`)}>{t('সব খরচ', 'All expenses')}</button>
         </div>
-        {!data.can_edit && ctx.can('expense.flag') && (
-          <form className="flex flex-wrap gap-2" onSubmit={(ev) => { ev.preventDefault(); void run(() => flagExpense(ctx.ledgerId, e.id, e.flag_state === 'OPEN' ? 'RESOLVE' : 'FLAG', reason || '-'), t('জানানো হয়েছে।', 'Sent.')); }}>
-            <input className={`${field} max-w-xs`} value={reason} maxLength={200} onChange={(ev) => setReason(ev.target.value)} placeholder={t('কী ভুল মনে হচ্ছে?', 'What looks wrong?')} />
-            <button disabled={busy} className={pill}>{e.flag_state === 'OPEN' ? t('প্রশ্নের সমাধান হয়েছে', 'Resolve flag') : t('প্রশ্ন তুলুন', 'Flag')}</button>
+        {flagged && (
+          <div className="flex flex-col gap-2 items-start">
+            <Waiting>{openFlag?.actor_name ? t(`${openFlag.actor_name} প্রশ্ন তুলেছেন`, `Flagged by ${openFlag.actor_name}`) : t('প্রশ্ন আছে', 'Flagged')}{openFlag?.reason ? `: ${openFlag.reason}` : ''}</Waiting>
+            {(e.author_is_you || organiser) && <button disabled={busy} className={pill} onClick={() => void run(() => flagExpense(ctx.ledgerId, e.id, 'RESOLVE', null), t('প্রশ্নের সমাধান হয়েছে।', 'Flag resolved.'))}>{t('প্রশ্নের সমাধান হয়েছে', 'Resolve flag')}</button>}
+          </div>
+        )}
+        {!flagged && !e.deleted && !e.author_is_you && ctx.can('expense.flag') && (affected || organiser) && (
+          <form className="flex flex-wrap gap-2" onSubmit={(ev) => { ev.preventDefault(); void run(() => flagExpense(ctx.ledgerId, e.id, 'FLAG', reason.trim()).then(() => setReason('')), t('জানানো হয়েছে।', 'Sent.')); }}>
+            <input className={`${field} max-w-xs`} value={reason} minLength={3} maxLength={500} required onChange={(ev) => setReason(ev.target.value)} aria-label={t('কী ভুল মনে হচ্ছে?', 'What looks wrong?')} placeholder={t('কী ভুল মনে হচ্ছে?', 'What looks wrong?')} />
+            <button disabled={busy || reason.trim().length < 3} className={pill}>{t('প্রশ্ন তুলুন', 'Flag')}</button>
           </form>
         )}
       </section>
       {data.corrections.map((c) => (
         <section key={c.id} className={panel} aria-label={term(t, 'correction')}>
-          <h3 className="font-semibold">{term(t, 'correction')} · {c.requested_by_name} · {c.state}</h3>
+          <h3 className="font-semibold">{term(t, 'correction')} · {c.requested_by_name} · {codeLabel(t, c.state)}</h3>
           <p className="whitespace-pre-wrap">{c.justification}</p>
+          <ProposedChanges rows={proposalRows(c)} />
+          {c.preview.changed_balances.length > 0 && <h4 className="text-sm font-semibold">{t('হিসাবে প্রভাব', 'Effect on balances')}</h4>}
           {c.preview.changed_balances.length > 0 && (
             <ul className="text-sm">{c.preview.changed_balances.map((b) => <li key={b.participant_id}>{ctx.name(b.participant_id)}: {formatTaka(b.before_paisa, language, { signed: true })} → {formatTaka(b.after_paisa, language, { signed: true })}</li>)}</ul>
           )}
           {c.approval_rule === 'FALLBACK' && <p className="text-sm">{t('লেখক নেই বা ৭ দিন উত্তর দেননি: মালিক ও আরেকজন মিলে অনুমোদন করবেন।', 'The author is gone or did not answer in 7 days: the owner and one other person approve.')}</p>}
           {c.state === 'SUPERSEDED' && <p className="text-sm">{t('খরচটি এর মধ্যে বদলেছে; আবার অনুরোধ করুন।', 'The expense changed; ask again.')}</p>}
+          {c.approvals.filter((a) => a.reason).map((a) => <p key={a.participant_id} className="text-sm">{a.name}: {a.reason}</p>)}
+          {c.you_can_answer && <input className={`${field} max-w-md`} value={answerReason} maxLength={500} onChange={(ev) => setAnswerReason(ev.target.value)} aria-label={t('উত্তরের কারণ (ঐচ্ছিক)', 'Reason for your answer (optional)')} placeholder={t('উত্তরের কারণ (ঐচ্ছিক)', 'Reason for your answer (optional)')} />}
           <div className="flex flex-wrap gap-2">
             {c.you_can_answer && <>
-              <button disabled={busy} className={`${primaryButtonClass} px-4`} onClick={() => void run(() => answerCorrection(ctx.ledgerId, c.id, 'APPROVE', null, crypto.randomUUID()), t('অনুমোদিত।', 'Approved.'))}>{t('অনুমোদন', 'Approve')}</button>
-              <button disabled={busy} className={pill} onClick={() => void run(() => answerCorrection(ctx.ledgerId, c.id, 'REJECT', null, crypto.randomUUID()), t('প্রত্যাখ্যাত।', 'Rejected.'))}>{t('প্রত্যাখ্যান', 'Reject')}</button>
+              <button disabled={busy} className={`${primaryButtonClass} px-4`} onClick={() => void answer(c, 'APPROVE', t('অনুমোদিত।', 'Approved.'))}>{t('অনুমোদন', 'Approve')}</button>
+              <button disabled={busy} className={pill} onClick={() => void answer(c, 'REJECT', t('প্রত্যাখ্যাত।', 'Rejected.'))}>{t('প্রত্যাখ্যান', 'Reject')}</button>
             </>}
             {c.you_can_withdraw && <button disabled={busy} className={pill} onClick={() => void run(() => answerCorrection(ctx.ledgerId, c.id, 'WITHDRAW', null, crypto.randomUUID()), t('তুলে নেওয়া হয়েছে।', 'Withdrawn.'))}>{t('তুলে নিন', 'Withdraw')}</button>}
           </div>
@@ -250,12 +312,29 @@ export const ExpenseDetailScreen: React.FC = () => {
       <section className={panel}>
         <h3 className="font-semibold">{t('খরচের ইতিহাস', 'Expense history')}</h3>
         <ol className="flex flex-col gap-1 text-sm">
-          {data.revisions.map((r) => (
-            <li key={r.version}>{t(`সংস্করণ ${r.version}`, `Version ${r.version}`)} · {r.action}{r.actor_name ? ` · ${r.actor_name}` : ''}{r.correction_id ? t(' · অনুমোদিত সংশোধন', ' · approved correction') : ''}{r.migrated ? t(' · পুরোনো বাজেট থেকে', ' · from the old budget') : ''}{r.created_at ? ` · ${new Date(r.created_at).toLocaleString(language === 'bn' ? 'bn-BD' : 'en-GB')}` : ''}</li>
+          {data.revisions.map((r, index) => (
+            <li key={r.version}>{t(`সংস্করণ ${digits(r.version, language)}`, `Version ${r.version}`)} · {actionLabel(t, r.action)}{r.actor_name ? ` · ${r.actor_name}` : ''}{r.migrated ? t(' · পুরোনো বাজেট থেকে', ' · from the old budget') : ''}{r.created_at ? ` · ${formatDateTime(r.created_at, language)}` : ''}
+              {index > 0 && rowsBetween(snapshotFacts(data.revisions[index - 1].snapshot), snapshotFacts(r.snapshot)).map((row) => (
+                <span key={row.key} className="block pl-4 text-muted-foreground">{row.label}: {row.before} → {row.after}</span>
+              ))}
+              {r.correction_id && <span className="block pl-4 text-muted-foreground">{t('কারণ', 'Reason')}: {data.corrections.find((c) => c.id === r.correction_id)?.justification}</span>}
+            </li>
           ))}
         </ol>
       </section>
     </div>
+  );
+};
+
+/** Screen 5b: the current and the proposed value side by side. */
+const ProposedChanges: React.FC<{ rows: ChangeRow[] }> = ({ rows }) => {
+  const { t } = useLanguage();
+  if (!rows.length) return null;
+  return (
+    <table className="w-full text-sm">
+      <thead><tr className="text-left text-muted-foreground"><th className="py-1 pr-3" scope="col">{t('ঘর', 'Field')}</th><th className="py-1 pr-3" scope="col">{t('এখন', 'Current')}</th><th className="py-1" scope="col">{t('প্রস্তাবিত', 'Proposed')}</th></tr></thead>
+      <tbody>{rows.map((r) => <tr key={r.key} className="align-top"><th className="py-1 pr-3 text-left font-normal" scope="row">{r.label}</th><td className="py-1 pr-3">{r.before}</td><td className="py-1 font-semibold">{r.after}</td></tr>)}</tbody>
+    </table>
   );
 };
 
@@ -298,6 +377,7 @@ export const PeopleScreen: React.FC = () => {
         <h2 className="text-lg font-bold">{t('মানুষ', 'People')}</h2>
         {!standalone && <p className="text-sm">{t('ট্যুরের মাধ্যমে মানুষ যোগ হন।', 'People join through the tour.')} <Link className="underline" to={`/tours/${summary.ledger.tour_public_id}/tourmates`}>{t('ট্যুরমেটস', 'Tourmates')}</Link></p>}
         {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
+        {ctx.provisional?.provisional && <Provisional />}
         <ul className="divide-y divide-surface-muted/30">
           {summary.participants.map((p) => (
             <li key={p.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
@@ -310,7 +390,7 @@ export const PeopleScreen: React.FC = () => {
                 </span>
               </Link>
               <span className="flex flex-wrap items-center gap-2 text-sm">
-                <span className="tabular-nums"><BalanceWords paisa={p.confirmed_balance_paisa} you={false} name={p.label} /></span>
+                <span className="tabular-nums"><BalanceWords paisa={ctx.provisional?.balances[p.id] ?? p.confirmed_balance_paisa} you={p.is_you} name={p.label} /></span>
                 {ctx.can('ledger.participants') && p.active && (
                   <label className="flex items-center gap-1 min-h-11"><input type="checkbox" checked={p.include_in_new} disabled={busy} onChange={(e) => void run(() => patchParticipant(ctx.ledgerId, p.id, { include_in_new: e.target.checked }), t('হালনাগাদ হয়েছে।', 'Updated.'))} />{t('নতুন খরচে', 'In new expenses')}</label>
                 )}
@@ -346,7 +426,7 @@ export const PeopleScreen: React.FC = () => {
           <ul className="text-sm divide-y divide-surface-muted/30">
             {(invites.data?.items ?? []).map((i) => (
               <li key={i.id} className="py-2 flex justify-between gap-2 items-center">
-                <span>{i.kind === 'PERSONAL' ? t(`${i.placeholder_label}-এর জন্য`, `For ${i.placeholder_label}`) : t('লিংক', 'Link')} · {digits(i.uses, language)}/{digits(i.max_uses, language)} · {i.state}</span>
+                <span>{i.kind === 'PERSONAL' ? t(`${i.placeholder_label}-এর জন্য`, `For ${i.placeholder_label}`) : t('লিংক', 'Link')} · {digits(i.uses, language)}/{digits(i.max_uses, language)} · {codeLabel(t, i.state)}</span>
                 {i.state === 'ACTIVE' && <button disabled={busy} className="underline min-h-11" onClick={() => void run(() => revokeInvitation(ctx.ledgerId, i.id), t('বাতিল হয়েছে।', 'Revoked.'))}>{t('বাতিল', 'Revoke')}</button>}
               </li>
             ))}
@@ -413,7 +493,7 @@ export const BalanceScreen: React.FC = () => {
   const ctx = useLedgerContext();
   const { t, language } = useLanguage();
   const { participantId = '' } = useParams();
-  const { data, error, reload } = useLoad(() => getBalanceBreakdown(ctx.ledgerId, participantId), [ctx.ledgerId, participantId]);
+  const { data, error, reload } = useLoad(() => getBalanceBreakdown(ctx.ledgerId, participantId), [ctx.ledgerId, participantId, ctx.summary?.ledger.seq]);
   if (error) return <ErrorState error={error} onRetry={() => void reload()} />;
   if (!data) return <LoadingState />;
   const eq = data.equation;
@@ -460,7 +540,7 @@ const SettlementLine: React.FC<{ s: SettlementView }> = ({ s }) => {
   return (
     <li className="py-1 flex flex-wrap justify-between gap-2">
       <span>{s.from_name} → {s.to_name} · {formatTaka(s.amount_paisa, language, { alwaysPaisa: true })}{s.method_label ? ` · ${t(METHOD_LABELS[s.method_label]?.[0] ?? s.method_label, METHOD_LABELS[s.method_label]?.[1] ?? s.method_label)}` : ''}</span>
-      {s.state === 'PENDING' ? <Waiting>{t(`${s.to_name}-এর নিশ্চিতকরণের অপেক্ষায়`, `Waiting for ${s.to_name} to confirm`)}</Waiting>
+      {s.state === 'PENDING' ? <Waiting>{s.to_you ? t('আপনার নিশ্চিতকরণের অপেক্ষায়', 'Waiting for you to confirm') : t(`${s.to_name}-এর নিশ্চিতকরণের অপেক্ষায়`, `Waiting for ${s.to_name} to confirm`)}</Waiting>
         : <span>{s.state === 'CONFIRMED' ? t('নিশ্চিত', 'Confirmed') : s.state === 'REJECTED' ? t('পাওয়া যায়নি বলা হয়েছে', 'Marked not received') : t('বাতিল', 'Cancelled')}</span>}
     </li>
   );
@@ -475,10 +555,19 @@ export const SettleScreen: React.FC = () => {
   const [params] = useSearchParams();
   const summary = ctx.summary!;
   const me = summary.you.participant_id;
-  const [direction, setDirection] = useState<'PAID' | 'RECEIVED'>((params.get('direction') as 'PAID' | 'RECEIVED') || 'PAID');
-  const [other, setOther] = useState(params.get('with') ?? summary.participants.find((p) => p.id !== me && p.kind !== 'COMPANION')?.id ?? '');
-  const suggested = summary.transfers.find((tr) => (direction === 'PAID' ? tr.from === me && tr.to === other : tr.to === me && tr.from === other));
-  const [amount, setAmount] = useState(params.get('amount') ?? (suggested ? (suggested.amount_paisa / 100).toFixed(2) : ''));
+  const closed = summary.ledger.state !== 'OPEN';
+  const [direction, setDirection] = useState<'PAID' | 'RECEIVED'>(() => {
+    if (closed) return 'RECEIVED'; // a closed ledger only takes "I received" (13.11)
+    const owes = summary.transfers.some((tr) => tr.from === me);
+    return (params.get('direction') as 'PAID' | 'RECEIVED') || (!owes && summary.transfers.some((tr) => tr.to === me) ? 'RECEIVED' : 'PAID');
+  });
+  const [other, setOther] = useState(params.get('with') ?? summary.transfers.map((tr) => (direction === 'PAID' ? (tr.from === me ? tr.to : null) : tr.to === me ? tr.from : null)).find(Boolean) ?? summary.participants.find((p) => p.id !== me && p.kind !== 'COMPANION')?.id ?? '');
+  const suggest = (way: 'PAID' | 'RECEIVED', who: string) => {
+    const row = summary.transfers.find((tr) => (way === 'PAID' ? tr.from === me && tr.to === who : tr.to === me && tr.from === who));
+    return row ? (row.amount_paisa / 100).toFixed(2) : '';
+  };
+  const [typed, setTyped] = useState(false); // once typed, the amount is the member's, not a suggestion
+  const [amount, setAmount] = useState(params.get('amount') ?? suggest(direction, other));
   const [method, setMethod] = useState<SettlementBody['method_label']>('BKASH');
   const [note, setNote] = useState('');
   const [day, setDay] = useState(currentDisplayDate());
@@ -520,19 +609,19 @@ export const SettleScreen: React.FC = () => {
       <h2 className="text-lg font-bold">{term(t, 'settleUp')}</h2>
       <form className="flex flex-col gap-3" onSubmit={(e) => void submit(e)}>
         <div role="radiogroup" className="flex gap-2">
-          {(['PAID', 'RECEIVED'] as const).map((d) => (
-            <button key={d} type="button" role="radio" aria-checked={direction === d} className={`${pill} ${direction === d ? 'bg-primary text-white' : ''}`} onClick={() => setDirection(d)}>
+          {(closed ? ['RECEIVED'] as const : ['PAID', 'RECEIVED'] as const).map((d) => (
+            <button key={d} type="button" role="radio" aria-checked={direction === d} className={`${pill} ${direction === d ? 'bg-primary text-white' : ''}`} onClick={() => { setDirection(d); if (!typed) setAmount(suggest(d, other)); setOwed(null); setAck(false); }}>
               {d === 'PAID' ? t('আমি দিয়েছি', 'I paid') : t('আমি পেয়েছি', 'I received')}
             </button>
           ))}
         </div>
         <label className="flex flex-col gap-1"><span className="font-semibold">{direction === 'PAID' ? t('কাকে', 'To whom') : t('কার কাছ থেকে', 'From whom')}</span>
-          <select className={field} value={other} onChange={(e) => setOther(e.target.value)}>
+          <select className={field} value={other} onChange={(e) => { setOther(e.target.value); if (!typed) setAmount(suggest(direction, e.target.value)); setOwed(null); setAck(false); }}>
             {summary.participants.filter((p) => p.id !== me && p.kind !== 'COMPANION').map((p) => <option key={p.id} value={p.id}>{p.label}{p.kind === 'PLACEHOLDER' ? t(' (যোগ দেওয়ার পর নিশ্চিত করতে পারবেন)', ' (can confirm after joining)') : ''}{p.former ? t(' (প্রাক্তন)', ' (former)') : ''}</option>)}
           </select>
         </label>
         <label className="flex flex-col gap-1"><span className="font-semibold">{t('পরিমাণ (৳)', 'Amount (৳)')}</span>
-          <input className={`${field} text-xl tabular-nums`} inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); setOwed(null); setAck(false); }} />
+          <input className={`${field} text-xl tabular-nums`} inputMode="decimal" value={amount} onChange={(e) => { setTyped(true); setAmount(e.target.value); setOwed(null); setAck(false); }} />
           {amount && problem && <span className="text-sm text-error-alert">{fieldMessage(t, problem)}</span>}
         </label>
         <fieldset><legend className="font-semibold mb-1">{t('কীভাবে', 'How')}</legend>
@@ -567,31 +656,49 @@ export const SettleScreen: React.FC = () => {
 export const SettlementsScreen: React.FC = () => {
   const ctx = useLedgerContext();
   const { t, language } = useLanguage();
-  const { data, error, reload } = useLoad(() => listSettlements(ctx.ledgerId), [ctx.ledgerId]);
+  const { data, error, reload } = useLoad(() => listSettlements(ctx.ledgerId), [ctx.ledgerId, ctx.summary?.ledger.seq]);
   const [notice, setNotice] = useState<string | null>(null);
   const me = ctx.summary?.you.participant_id;
+  const [filter, setFilter] = useState<'' | SettlementView['state']>('');
+  const [rejecting, setRejecting] = useState<string | null>(null);
+  const [why, setWhy] = useState('');
+  // Nobody else can agree when I recorded money from someone without an account (the server allows it alone).
+  const mineAlone = (s: SettlementView) => s.recorded_by === me && s.to === me && ctx.summary?.participants.find((p) => p.id === s.from)?.kind === 'PLACEHOLDER';
   const waiting = new Set(ctx.ops.filter((op) => op.kind === 'settlement.answer').map((op) => String(op.target_id)));
-  const answer = async (s: SettlementView, kind: 'CONFIRM' | 'REJECT' | 'VOID') => {
+  const answer = async (s: SettlementView, kind: 'CONFIRM' | 'REJECT' | 'VOID', reason: string | null = null) => {
     const key = crypto.randomUUID();
     setNotice(null);
     try {
-      await answerSettlement(ctx.ledgerId, s.id, kind, s.version, null, key);
+      await answerSettlement(ctx.ledgerId, s.id, kind, s.version, reason, key);
+      setRejecting(null);
+      setWhy('');
       await Promise.all([reload(), ctx.reload()]);
     } catch (problem) {
       if (offline(problem) && ctx.userId) {
-        await queueOp(ctx.userId, ctx.ledgerId, { kind: 'settlement.answer', target_id: s.id, body: { answer: kind, expected_version: s.version }, idempotency_key: key });
+        await queueOp(ctx.userId, ctx.ledgerId, { kind: 'settlement.answer', target_id: s.id, body: { answer: kind, expected_version: s.version, ...(reason ? { reason } : {}) }, idempotency_key: key });
         await ctx.reload();
       } else setNotice(ledgerError(t, problem));
     }
   };
   if (error && !offline(error)) return <ErrorState error={error} onRetry={() => void reload()} />;
-  const items = data?.items ?? (ctx.copy ? (Object.values(ctx.copy.settlements) as unknown as SettlementView[]) : []);
+  const all = data?.items ?? (ctx.copy ? (Object.values(ctx.copy.settlements) as unknown as SettlementView[]) : []);
+  const items = filter ? all.filter((s) => s.state === filter) : all;
   return (
     <section className={panel}>
       <h2 className="text-lg font-bold">{t('পরিশোধের ইতিহাস', 'Settlement history')}</h2>
       {notice && <Notice tone="error">{notice}</Notice>}
+      {all.length > 0 && (
+        <select className={`${field} max-w-xs`} value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} aria-label={t('অবস্থা অনুযায়ী দেখুন', 'Filter by status')}>
+          <option value="">{t('সব', 'All')}</option>
+          <option value="PENDING">{t('নিশ্চিতকরণের অপেক্ষায়', 'Waiting for confirmation')}</option>
+          <option value="CONFIRMED">{t('নিশ্চিত', 'Confirmed')}</option>
+          <option value="REJECTED">{t('পাওয়া যায়নি বলা হয়েছে', 'Marked not received')}</option>
+          <option value="VOIDED">{t('বাতিল', 'Cancelled')}</option>
+        </select>
+      )}
+      {all.length > 0 && items.length === 0 && <p className="text-sm">{t('এই অবস্থায় কোনো পরিশোধ নেই।', 'No payments with this status.')}</p>}
       {!data && !error && <LoadingState />}
-      {items.length === 0 && (data || Boolean(error)) && <EmptyState title={t('এখনো কোনো পরিশোধ লেখা হয়নি', 'No payments recorded yet')} />}
+      {all.length === 0 && (data || Boolean(error)) && <EmptyState title={t('এখনো কোনো পরিশোধ লেখা হয়নি', 'No payments recorded yet')} />}
       <ul className="flex flex-col divide-y divide-surface-muted/30">
         {items.map((s) => (
           <li key={s.id} className="py-3 flex flex-col gap-1">
@@ -600,16 +707,25 @@ export const SettlementsScreen: React.FC = () => {
             {s.state === 'PENDING' && s.to === me && !waiting.has(s.id) && (
               <div className="flex gap-2">
                 <button className={`${primaryButtonClass} px-4`} onClick={() => void answer(s, 'CONFIRM')}>{t('নিশ্চিত করুন', 'Confirm')}</button>
-                <button className={pill} onClick={() => void answer(s, 'REJECT')}>{t('পাইনি', 'Not received')}</button>
+                <button className={pill} onClick={() => setRejecting(rejecting === s.id ? null : s.id)}>{t('পাইনি', 'Not received')}</button>
               </div>
             )}
-            {((s.state === 'PENDING' && s.recorded_by === me) || (s.state === 'CONFIRMED' && (s.from === me || s.to === me) && s.void_requested_by !== me)) && (
+            {rejecting === s.id && s.state === 'PENDING' && (
+              <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void answer(s, 'REJECT', why.trim() || null); }}>
+                <input className={`${field} max-w-sm`} value={why} maxLength={500} onChange={(e) => setWhy(e.target.value)} aria-label={t('কারণ (ঐচ্ছিক)', 'Reason (optional)')} placeholder={t('কারণ (ঐচ্ছিক)', 'Reason (optional)')} />
+                <button className={pill}>{t('পাইনি বলে জানান', 'Say it was not received')}</button>
+              </form>
+            )}
+            {s.state === 'CONFIRMED' && s.void_requested_by && !mineAlone(s) && <Waiting>{s.void_requested_by === me
+              ? t(`${s.from === me ? s.to_name : s.from_name} রাজি হলে এটি বাতিল হবে। তার আগে এটি হিসাবে থাকবে।`, `Waiting for ${s.from === me ? s.to_name : s.from_name} to agree to cancel. Until then it still counts.`)
+              : t(`${ctx.name(s.void_requested_by)} এটি বাতিল করতে চান`, `${ctx.name(s.void_requested_by)} asks to cancel this`)}</Waiting>}
+            {((s.state === 'PENDING' && s.recorded_by === me) || (s.state === 'CONFIRMED' && (s.from === me || s.to === me) && (s.void_requested_by !== me || mineAlone(s)))) && (
               <button className="underline text-sm self-start min-h-11" onClick={() => void answer(s, 'VOID')}>
-                {s.state === 'PENDING' ? t('বাতিল করুন', 'Cancel it') : s.void_requested_by ? t('বাতিলে সম্মতি দিন', 'Agree to cancel') : t('বাতিলের অনুরোধ (দুজনেরই সম্মতি লাগবে)', 'Ask to cancel (both must agree)')}
+                {s.state === 'PENDING' || mineAlone(s) ? t('বাতিল করুন', 'Cancel it') : s.void_requested_by ? t('বাতিলে সম্মতি দিন', 'Agree to cancel') : t('বাতিলের অনুরোধ (দুজনেরই সম্মতি লাগবে)', 'Ask to cancel (both must agree)')}
               </button>
             )}
             {s.history && s.history.length > 0 && (
-              <ol className="text-xs text-muted-foreground">{s.history.map((h, i) => <li key={i}>{new Date(h.at).toLocaleString(language === 'bn' ? 'bn-BD' : 'en-GB')} · {h.action}{h.actor_name ? ` · ${h.actor_name}` : ''}{h.reason ? ` · ${h.reason}` : ''}</li>)}</ol>
+              <ol className="text-xs text-muted-foreground">{s.history.map((h, i) => <li key={i}>{formatDateTime(h.at, language)} · {actionLabel(t, h.action)}{h.actor_name ? ` · ${h.actor_name}` : ''}{h.reason ? ` · ${h.reason}` : ''}</li>)}</ol>
             )}
           </li>
         ))}
@@ -624,12 +740,12 @@ export const PlanScreen: React.FC = () => {
   const ctx = useLedgerContext();
   const { t, language } = useLanguage();
   const summary = ctx.summary!;
-  const { data, error, reload } = useLoad<Comparison>(() => getComparison(ctx.ledgerId), [ctx.ledgerId]);
-  const report = useLoad(() => getReport(ctx.ledgerId), [ctx.ledgerId]);
-  const [source, setSource] = useState<'MANUAL' | 'TRIP_BRIEF' | 'TOUR_RANGE' | 'NONE'>('MANUAL');
-  const [basis, setBasis] = useState('PER_PERSON_PER_DAY');
-  const [min, setMin] = useState('');
-  const [max, setMax] = useState('');
+  const { data, error, reload } = useLoad<Comparison>(() => getComparison(ctx.ledgerId), [ctx.ledgerId, summary.ledger.seq]);
+  const report = useLoad(() => getReport(ctx.ledgerId), [ctx.ledgerId, summary.ledger.seq]);
+  const [source, setSource] = useState<'MANUAL' | 'TRIP_BRIEF' | 'TOUR_RANGE' | 'NONE'>((summary.plan?.source as 'MANUAL' | 'TRIP_BRIEF' | 'TOUR_RANGE' | null) ?? 'MANUAL');
+  const [basis, setBasis] = useState(summary.plan?.source === 'MANUAL' && summary.plan.basis ? summary.plan.basis : 'PER_PERSON_PER_DAY');
+  const [min, setMin] = useState(summary.plan?.source === 'MANUAL' ? summary.plan.min ?? '' : '');
+  const [max, setMax] = useState(summary.plan?.source === 'MANUAL' ? summary.plan.max ?? '' : '');
   const [briefId, setBriefId] = useState('');
   const [briefs, setBriefs] = useState<{ id: string; title: string }[]>([]);
   const [notice, setNotice] = useState<{ tone: 'error' | 'success'; text: string } | null>(null);
@@ -655,6 +771,7 @@ export const PlanScreen: React.FC = () => {
     <div className="flex flex-col gap-4">
       <section className={panel}>
         <h2 className="text-lg font-bold">{t('বাজেট বনাম খরচ', 'Budget versus actual')}</h2>
+        {!comparison && !error && <LoadingState />}
         {Boolean(error) && !comparison && <ErrorState error={error} onRetry={() => void reload()} />}
         {comparison && !comparison.normalised && <p>{t('এখনো কোনো বাজেট ঠিক করা হয়নি।', 'No budget has been set yet.')} {t('মোট খরচ', 'Spent')}: {tk(comparison.actual.group_total)}</p>}
         {comparison?.normalised && (
@@ -665,7 +782,9 @@ export const PlanScreen: React.FC = () => {
               <dt>{t('জনপ্রতি পুরো ভ্রমণ', 'Per person, whole trip')}</dt><dd>{tk(comparison.normalised.per_person_trip?.low)} – {tk(comparison.normalised.per_person_trip?.high)}</dd>
               <dt>{t('জনপ্রতি দৈনিক', 'Per person per day')}</dt><dd>{comparison.normalised.per_person_day ? `${tk(comparison.normalised.per_person_day.low)} – ${tk(comparison.normalised.per_person_day.high)}` : '—'}</dd>
               <dt>{t('খরচ হয়েছে', 'Spent')}</dt><dd>{tk(comparison.actual.group_total)}</dd>
-              {comparison.remaining && <><dt>{t('সর্বোচ্চ সীমা পর্যন্ত বাকি', 'Left before the top of the plan')}</dt><dd>{tk(comparison.remaining.against_high)}</dd></>}
+              {comparison.remaining && (Number(comparison.remaining.against_high) < 0
+                ? <><dt>{t('সর্বোচ্চ সীমার বেশি খরচ', 'Over the top of the plan by')}</dt><dd className="font-semibold">{tk(String(-Number(comparison.remaining.against_high)))}</dd></>
+                : <><dt>{t('সর্বোচ্চ সীমা পর্যন্ত বাকি', 'Left before the top of the plan')}</dt><dd>{tk(comparison.remaining.against_high)}</dd></>)}
             </dl>
             {comparison.warnings.includes('party_differs') && <p className="text-sm">{t('পরিকল্পনার দলের আকার আর এখনকার মানুষের সংখ্যা আলাদা।', 'The planned party size differs from the people in the ledger now.')}</p>}
             {comparison.warnings.includes('demo_data') && <p className="text-sm">{t('পরিকল্পনাটি নমুনা দামের ওপর ভিত্তি করে।', 'The plan used sample prices.')}</p>}
@@ -687,6 +806,17 @@ export const PlanScreen: React.FC = () => {
           </>
         )}
       </section>
+      {report.data && report.data.total_paisa > 0 && !comparison?.by_category && (
+        <section className={panel} aria-label={t('ধরন অনুযায়ী খরচ', 'Spending by category')}>
+          <h3 className="font-semibold">{t('ধরন অনুযায়ী', 'By category')}</h3>
+          <ul className="flex flex-col gap-2 text-sm">{report.data.by_category.map((c) => (
+            <li key={c.category}>
+              <div className="flex justify-between"><span>{t(c.label.bn, c.label.en)}</span><span className="tabular-nums">{formatTaka(c.amount_paisa, language)}</span></div>
+              <div className="h-3 rounded-full bg-surface-container overflow-hidden" aria-hidden="true"><div className="h-full bg-primary" style={{ width: `${Math.round((c.amount_paisa / (report.data?.total_paisa || 1)) * 100)}%` }} /></div>
+            </li>
+          ))}</ul>
+        </section>
+      )}
       {report.data && report.data.by_day.length > 0 && (
         <section className={panel} aria-label={t('দিন অনুযায়ী খরচ', 'Spending by day')}>
           <h3 className="font-semibold">{t('দিন অনুযায়ী', 'By day')}</h3>
@@ -710,8 +840,8 @@ export const PlanScreen: React.FC = () => {
                   <option value="PER_PERSON_PER_TRIP">{t('জনপ্রতি পুরো ভ্রমণ', 'Per person, whole trip')}</option>
                   <option value="GROUP_PER_TRIP">{t('পুরো দল, পুরো ভ্রমণ', 'Whole group, whole trip')}</option>
                 </select>
-                <input className={field} inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} placeholder={t('সর্বনিম্ন ৳', 'Minimum ৳')} />
-                <input className={field} inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} placeholder={t('সর্বোচ্চ ৳', 'Maximum ৳')} />
+                <input className={field} inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} placeholder={t('সর্বনিম্ন ৳', 'Minimum ৳')} aria-label={t('সর্বনিম্ন ৳', 'Minimum ৳')} />
+                <input className={field} inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} placeholder={t('সর্বোচ্চ ৳', 'Maximum ৳')} aria-label={t('সর্বোচ্চ ৳', 'Maximum ৳')} />
               </div>
             )}
             {source === 'TRIP_BRIEF' && (
@@ -761,7 +891,7 @@ export const SyncScreen: React.FC = () => {
   return (
     <section className={panel}>
       <h2 className="text-lg font-bold">{t('অফলাইন ও সিঙ্ক', 'Offline and sync')}</h2>
-      <p>{ctx.copy ? t(`শেষ সিঙ্ক: ${new Date(ctx.copy.synced_at).toLocaleString('bn-BD')}`, `Last synced: ${new Date(ctx.copy.synced_at).toLocaleString('en-GB')}`) : t('এই ফোনে এখনো কপি নেই।', 'No copy on this phone yet.')}</p>
+      <p>{ctx.copy ? t(`শেষ সিঙ্ক: ${formatDateTime(ctx.copy.synced_at, language)}`, `Last synced: ${formatDateTime(ctx.copy.synced_at, language)}`) : t('এই ফোনে এখনো কপি নেই।', 'No copy on this phone yet.')}</p>
       <p className="text-sm">{persist === 'persisted' ? t('এই ব্রাউজার কপিটি স্থায়ীভাবে রাখবে।', 'This browser will keep the copy.') : persist === 'refused'
         ? t('ব্রাউজার জায়গা কম হলে এই কপি মুছে দিতে পারে। গুরুত্বপূর্ণ এন্ট্রি এক্সপোর্ট করে রাখুন।', 'The browser may clear this copy when space runs low. Export important entries.')
         : t('এই ব্রাউজার জানায় না কপিটি স্থায়ী কি না।', 'This browser does not say whether the copy is kept.')}
@@ -774,7 +904,7 @@ export const SyncScreen: React.FC = () => {
       <ul className="flex flex-col divide-y divide-surface-muted/30 text-sm">
         {ctx.ops.map((op) => (
           <li key={op.op_id} className="py-2 flex flex-col gap-1">
-            <span>{op.kind} · {String(op.body.description ?? op.body.amount ?? '')} · {op.state === 'NEEDS_ATTENTION' ? t('মনোযোগ দরকার', 'Needs attention') : op.state === 'SENDING' ? t('পাঠানো হচ্ছে', 'Sending') : term(t, 'waitingToSync')}</span>
+            <span>{codeLabel(t, op.kind)} · {String(op.body.description ?? op.body.amount ?? '')} · {op.state === 'NEEDS_ATTENTION' ? t('মনোযোগ দরকার', 'Needs attention') : op.state === 'SENDING' ? t('পাঠানো হচ্ছে', 'Sending') : term(t, 'waitingToSync')}</span>
             {op.last_error && <span className="text-error-alert">{ledgerError(t, new ApiError(409, op.last_error.code, op.last_error.message, undefined, [], undefined, op.last_error.details))}</span>}
             {op.state === 'NEEDS_ATTENTION' && (
               <span className="flex flex-wrap gap-3">
@@ -803,8 +933,8 @@ const ActivityList: React.FC = () => {
   if (!items.length) return null;
   return (
     <details>
-      <summary className="cursor-pointer min-h-11 inline-flex items-center font-semibold">{t('কার্যকলাপ', 'Activity')}</summary>
-      <ol className="text-sm">{items.map((i) => <li key={i.seq}>{new Date(i.at).toLocaleString(language === 'bn' ? 'bn-BD' : 'en-GB')} · {activityText(t, i.kind)}{i.actor_name ? ` · ${i.actor_name}` : ''}</li>)}</ol>
+      <summary className="cursor-pointer min-h-11 inline-flex items-center font-semibold underline">{t('কার্যকলাপ', 'Activity')}</summary>
+      <ol className="text-sm">{items.map((i) => <li key={i.seq}>{formatDateTime(i.at, language)} · {activityText(t, i.kind)}{i.actor_name ? ` · ${i.actor_name}` : ''}</li>)}</ol>
     </details>
   );
 };

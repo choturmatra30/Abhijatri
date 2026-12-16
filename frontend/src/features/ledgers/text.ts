@@ -100,7 +100,15 @@ export function ledgerError(t: T, error: unknown): string {
   if (error instanceof InputError) return fieldMessage(t, error.code);
   if (error instanceof ApiError) {
     if (error.status === 0) return t('সংযোগ নেই। ইন্টারনেট ফিরলে আবার চেষ্টা করুন।', 'No connection. Try again when you are back online.');
-    if (error.code === 'VALIDATION_FAILED' && error.fieldErrors.length) return fieldMessage(t, error.fieldErrors[0].code);
+    if (error.code === 'VALIDATION_FAILED' && error.fieldErrors.length) {
+      const { field, code } = error.fieldErrors[0];
+      if (code === 'OUT_OF_RANGE' && (field.endsWith('incurred_on') || field.endsWith('paid_on') || field.endsWith('end_date'))) {
+        return field.endsWith('incurred_on')
+          ? t('তারিখটি ভ্রমণের সময়ের বাইরে। ভ্রমণের ৭ দিন আগে থেকে ৭ দিন পর পর্যন্ত তারিখ দেওয়া যায়।', 'That date is outside the trip. Use a date from 7 days before the trip to 7 days after it.')
+          : t('এই তারিখটি দেওয়া যাবে না।', 'That date cannot be used.');
+      }
+      return fieldMessage(t, code);
+    }
     const text = ERROR_CODES[error.code];
     if (text) return t(text[0], text[1]);
     return error.message || t('কিছু একটা ভুল হয়েছে।', 'Something went wrong.');
@@ -120,7 +128,42 @@ export function activityText(t: T, kind: string): string {
     'correction.requested': ['সংশোধনের অনুরোধ', 'Correction requested'], 'participant.joined': ['কেউ যোগ দিয়েছেন', 'Someone joined'],
     'participant.left': ['কেউ চলে গেছেন', 'Someone left'], 'ledger.closed': ['খাতা বন্ধ', 'Ledger closed'], 'ledger.reopened': ['খাতা আবার খোলা', 'Ledger reopened'],
     'plan.changed': ['বাজেট বদলেছে', 'Budget changed'],
+    'expense.flag_resolved': ['প্রশ্নের সমাধান হয়েছে', 'Flag resolved'], 'settlement.void_requested': ['পরিশোধ বাতিলের অনুরোধ', 'Payment cancellation requested'],
+    'correction.answered': ['সংশোধনের উত্তর দেওয়া হয়েছে', 'Correction answered'], 'correction.rejected': ['সংশোধন প্রত্যাখ্যাত', 'Correction rejected'],
+    'correction.withdrawn': ['সংশোধনের অনুরোধ তুলে নেওয়া হয়েছে', 'Correction withdrawn'], 'correction.expired': ['সংশোধনের অনুরোধের মেয়াদ শেষ', 'Correction request expired'],
+    'participant.added': ['কাউকে যোগ করা হয়েছে', 'Someone added'], 'participant.changed': ['কারও তথ্য বদলেছে', 'Participant changed'],
+    'invitation.created': ['আমন্ত্রণ তৈরি হয়েছে', 'Invitation made'], 'invitation.revoked': ['আমন্ত্রণ বাতিল', 'Invitation revoked'],
+    'ledger.changed': ['খাতার তথ্য বদলেছে', 'Ledger details changed'], 'ledger.opened': ['ট্যুরের খাতা খোলা হয়েছে', 'Tour ledger opened'], 'ledger.linked': ['ট্যুরের সাথে যুক্ত হয়েছে', 'Linked to a tour'],
+    'feedback.offered': ['তথ্য ভাগ করার প্রস্তাব', 'Sharing totals proposed'], 'feedback.agreed': ['তথ্য ভাগে রাজি', 'Agreed to share totals'],
+    'feedback.declined': ['তথ্য ভাগে রাজি নন', 'Declined to share totals'], 'feedback.shared': ['পরিকল্পনায় মোট খরচ দেওয়া হয়েছে', 'Totals shared with the planner'],
   };
   const text = map[kind];
   return text ? t(text[0], text[1]) : kind;
 }
+
+/** Expense revision and settlement event codes, as people read them. */
+export const ACTION_LABELS: Record<string, [string, string]> = {
+  CREATED: ['যোগ করা হয়েছে', 'Added'],
+  EDITED: ['বদলানো হয়েছে', 'Edited'],
+  DELETED: ['মুছে ফেলা হয়েছে', 'Deleted'],
+  RESTORED: ['ফিরিয়ে আনা হয়েছে', 'Restored'],
+  CORRECTED: ['সংশোধন অনুমোদিত', 'Correction approved'],
+  RECORDED: ['লেখা হয়েছে', 'Recorded'],
+  CONFIRMED: ['নিশ্চিত', 'Confirmed'],
+  REJECTED: ['পাওয়া যায়নি বলা হয়েছে', 'Marked not received'],
+  VOIDED: ['বাতিল', 'Cancelled'],
+  VOID_REQUESTED: ['বাতিলের অনুরোধ', 'Cancellation requested'],
+};
+
+export const actionLabel = (t: T, code: string) => (ACTION_LABELS[code] ? t(ACTION_LABELS[code][0], ACTION_LABELS[code][1]) : code);
+
+const CODE_LABELS: Record<string, readonly [string, string]> = {
+  PENDING: ['অনুমোদনের অপেক্ষায়', 'Waiting for approval'], APPROVED: ['অনুমোদিত', 'Approved'], REJECTED: ['প্রত্যাখ্যাত', 'Rejected'],
+  WITHDRAWN: ['তুলে নেওয়া হয়েছে', 'Withdrawn'], SUPERSEDED: ['খরচটি বদলে গেছে', 'The expense changed'], EXPIRED: ['মেয়াদ শেষ', 'Expired'],
+  ACTIVE: ['চালু', 'Active'], REVOKED: ['বাতিল', 'Revoked'], USED_UP: ['সব ব্যবহার শেষ', 'Used up'],
+  'expense.create': ['নতুন খরচ', 'New expense'], 'expense.edit': ['খরচ বদল', 'Expense change'], 'expense.delete': ['খরচ মোছা', 'Delete expense'],
+  'expense.restore': ['খরচ ফেরানো', 'Restore expense'], 'settlement.create': ['পরিশোধ', 'Payment'], 'settlement.answer': ['পরিশোধের উত্তর', 'Answer to a payment'],
+};
+
+/** Correction and invitation states, and queued operations, as people read them. */
+export const codeLabel = (t: T, code: string) => (CODE_LABELS[code] ? t(CODE_LABELS[code][0], CODE_LABELS[code][1]) : code);

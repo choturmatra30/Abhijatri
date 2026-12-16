@@ -5,14 +5,15 @@
  * same idempotency key is reused for retries of one save (B2).
  */
 
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError } from '../../api/client';
 import type { ExpenseBody, ExpenseView, ParticipantView } from '../../api/ledgers';
 import { Notice, primaryButtonClass } from '../../components/auth/AccountUi';
 import { useLanguage } from '../../context/LanguageContext';
 import { currentDisplayDate } from '../../utils/format';
+import { changeRows, factsOf, proposedFacts } from './changes';
 import { InputError, split, type SplitMethod } from './engine';
-import { formatTaka, moneyProblem, parseMoney } from './money';
+import { digits, formatTaka, moneyProblem, parseMoney } from './money';
 import { CATEGORIES, CATEGORY_LABELS, SPLIT_LABELS, fieldMessage, ledgerError, term } from './text';
 
 export const field = 'w-full rounded-xl border border-surface-muted/40 bg-white/70 dark:bg-dark-surface-2 px-3 py-2.5 text-sm min-h-11';
@@ -23,20 +24,32 @@ export interface ExpenseFormProps {
   rotation: number;
   initial?: ExpenseView | null;
   mode: 'create' | 'edit' | 'correction';
+  /** The ledger's trip dates, when it has any: an expense date must be within 7 days of them (CS-B2). */
+  trip?: { start: string | null; end: string | null };
   onSubmit: (body: ExpenseBody, extra: { justification?: string }) => Promise<void>;
   onCancel?: () => void;
 }
 
+const shift = (day: string, by: number) => new Date(Date.parse(`${day}T00:00:00Z`) + by * 86_400_000).toISOString().slice(0, 10);
+const expenseWindow = (trip?: { start: string | null; end: string | null }): { min?: string; max?: string } =>
+  trip?.start && trip.end ? { min: shift(trip.start, -7), max: shift(trip.end, 7) } : { max: shift(currentDisplayDate(), 1) };
+/** Today, or the nearest allowed day when the trip is not near (a ticket bought weeks before). */
+export function expenseDay(trip?: { start: string | null; end: string | null }, today = currentDisplayDate()): string {
+  const { min, max } = expenseWindow(trip);
+  return min && today < min ? min : max && today > max ? max : today;
+}
+
 type Row = { participant_id: string; on: boolean; value: string };
 
-export const ExpenseForm: React.FC<ExpenseFormProps> = ({ people, me, rotation, initial, mode, onSubmit, onCancel }) => {
+export const ExpenseForm: React.FC<ExpenseFormProps> = ({ people, me, rotation, initial, mode, trip, onSubmit, onCancel }) => {
   const { t, language } = useLanguage();
   const active = people.filter((p) => p.active || initial?.split.shares.some((s) => s.participant_id === p.id));
   const positions = useMemo(() => Object.fromEntries(people.map((p) => [p.id, p.position])), [people]);
   const [amount, setAmount] = useState(initial ? initial.amount.amount : '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [category, setCategory] = useState(initial?.category && CATEGORIES.includes(initial.category) ? initial.category : 'food');
-  const [day, setDay] = useState(initial?.incurred_on ?? currentDisplayDate());
+  const [day, setDay] = useState(initial?.incurred_on ?? expenseDay(trip));
+  const allowed = expenseWindow(trip);
   const [note, setNote] = useState(initial?.note ?? '');
   const [payerMode, setPayerMode] = useState<'one' | 'many'>(initial && initial.payers.length > 1 ? 'many' : 'one');
   const [payer, setPayer] = useState(initial?.payers[0]?.participant_id ?? me);
@@ -51,6 +64,18 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({ people, me, rotation, 
       return { participant_id: p.id, on: initial ? Boolean(share) : p.active && p.include_in_new, value };
     }),
   );
+  // The device copy can paint the form before the server's list arrives; add anyone who appears after that,
+  // ticked as the first render would have ticked them, without touching rows the user already changed.
+  const activeKey = active.map((p) => p.id).join(',');
+  useEffect(() => {
+    setRows((all) => {
+      const known = new Set(all.map((r) => r.participant_id));
+      const added = active.filter((p) => !known.has(p.id));
+      if (!added.length) return all;
+      return [...all, ...added.map((p) => ({ participant_id: p.id, on: !initial && p.active && p.include_in_new, value: String(p.default_weight || 1) }))];
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeKey]);
   const [justification, setJustification] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,8 +99,27 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({ people, me, rotation, 
   const payersTotal = payerMode === 'many' ? Object.values(payerRows).reduce((sum, v) => sum + (v && !moneyProblem(v) ? parseMoney(v) : 0), 0) : amountPaisa;
   const name = (id: string) => people.find((p) => p.id === id)?.label ?? '';
   const descriptionOk = description.trim().length >= 2 && description.trim().length <= 200;
+  const buildBody = (): ExpenseBody => ({
+    description: description.trim(),
+    amount: (amountPaisa / 100).toFixed(2),
+    category,
+    incurred_on: day || null,
+    note: note.trim() || null,
+    payers: payerMode === 'many'
+      ? Object.entries(payerRows).filter(([, v]) => v && !moneyProblem(v)).map(([participant_id, v]) => ({ participant_id, amount: (parseMoney(v) / 100).toFixed(2) }))
+      : [{ participant_id: payer, amount: (amountPaisa / 100).toFixed(2) }],
+    split: { method, entries: entries.map((e) => (method === 'EQUAL' ? { participant_id: e.participant_id } : { participant_id: e.participant_id, value: String(e.value ?? '') })) },
+  });
+  // Screen 5b: what the request would change, and whose balance it moves, before it is sent.
+  const proposal = mode === 'correction' && initial && preview && payersTotal === amountPaisa ? buildBody() : null;
+  const proposedRows = proposal && initial ? changeRows(factsOf(initial), proposedFacts(factsOf(initial), proposal as unknown as Record<string, unknown>), t, language, name) : [];
+  const moved = proposal && initial && preview ? people.map((p) => {
+    const before = (initial.payers.find((x) => x.participant_id === p.id)?.amount_paisa ?? 0) - (initial.split.shares.find((x) => x.participant_id === p.id)?.share_paisa ?? 0);
+    const paid = proposal.payers?.find((x) => x.participant_id === p.id);
+    return { id: p.id, label: p.label, delta: (paid ? parseMoney(paid.amount) : 0) - (preview?.shares[p.id] ?? 0) - before };
+  }).filter((x) => x.delta !== 0) : [];
   const reasonOk = mode !== 'correction' || (justification.trim().length >= 10 && justification.trim().length <= 500);
-  const valid = amountPaisa > 0 && descriptionOk && preview !== null && payersTotal === amountPaisa && reasonOk;
+  const valid = amountPaisa > 0 && descriptionOk && preview !== null && payersTotal === amountPaisa && reasonOk && (mode !== 'correction' || proposedRows.length > 0);
 
   const setRow = (id: string, patch: Partial<Row>) => setRows((all) => all.map((r) => (r.participant_id === id ? { ...r, ...patch } : r)));
   const fillRestEqually = () => {
@@ -94,24 +138,14 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({ people, me, rotation, 
       amountRef.current?.focus();
       return;
     }
-    const body: ExpenseBody = {
-      description: description.trim(),
-      amount: (amountPaisa / 100).toFixed(2),
-      category,
-      incurred_on: day || null,
-      note: note.trim() || null,
-      payers: payerMode === 'many'
-        ? Object.entries(payerRows).filter(([, v]) => v && !moneyProblem(v)).map(([participant_id, v]) => ({ participant_id, amount: (parseMoney(v) / 100).toFixed(2) }))
-        : [{ participant_id: payer, amount: (amountPaisa / 100).toFixed(2) }],
-      split: { method, entries: entries.map((e) => (method === 'EQUAL' ? { participant_id: e.participant_id } : { participant_id: e.participant_id, value: String(e.value ?? '') })) },
-    };
+    const body = buildBody();
     setBusy(true);
     setError(null);
     try {
       await onSubmit(body, { justification: justification.trim() });
     } catch (problem) {
       setError(problem instanceof ApiError && problem.code === 'STALE_VERSION'
-        ? t(`এর মধ্যে খরচটি বদলেছে (এখন সংস্করণ ${String(problem.details?.current ?? '')})। পাতাটি নতুন করে খুলে আবার চেষ্টা করুন।`, `This expense changed meanwhile (now version ${String(problem.details?.current ?? '')}). Reopen it and try again.`)
+        ? t(`এর মধ্যে খরচটি বদলেছে (এখন সংস্করণ ${digits(String(problem.details?.current ?? ''), language)})। পাতাটি নতুন করে খুলে আবার চেষ্টা করুন।`, `This expense changed meanwhile (now version ${String(problem.details?.current ?? '')}). Reopen it and try again.`)
         : ledgerError(t, problem));
     } finally {
       setBusy(false);
@@ -120,7 +154,7 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({ people, me, rotation, 
 
   return (
     <form className="flex flex-col gap-4" onSubmit={(e) => void submit(e)} noValidate>
-      {mode === 'edit' && initial && <p className="text-sm text-muted-foreground">{t(`সংস্করণ ${initial.version}`, `Version ${initial.version}`)}</p>}
+      {mode === 'edit' && initial && <p className="text-sm text-muted-foreground">{t(`সংস্করণ ${digits(initial.version, language)}`, `Version ${initial.version}`)}</p>}
       <label className="flex flex-col gap-1">
         <span className="font-semibold">{t('পরিমাণ (৳)', 'Amount (৳)')}</span>
         <input ref={amountRef} className={`${field} text-2xl font-bold tabular-nums`} inputMode="decimal" autoComplete="off" value={amount}
@@ -153,7 +187,7 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({ people, me, rotation, 
         </label>
         <label className="flex flex-col gap-1">
           <span className="font-semibold">{t('তারিখ', 'Date')}</span>
-          <input className={field} type="date" value={day} onChange={(e) => setDay(e.target.value)} />
+          <input className={field} type="date" min={allowed.min} max={allowed.max} value={day} onChange={(e) => setDay(e.target.value)} />
         </label>
       </div>
       {payerMode === 'many' && (
@@ -223,8 +257,17 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({ people, me, rotation, 
           {justification && justification.trim().length < 10 && <span className="text-sm text-error-alert">{fieldMessage(t, 'TOO_SHORT')}</span>}
         </label>
       )}
+      {mode === 'correction' && (proposedRows.length === 0
+        ? <p className="text-sm text-muted-foreground">{t('এখনো কিছু বদলাননি।', 'You have not changed anything yet.')}</p>
+        : (
+          <div className="flex flex-col gap-1 text-sm">
+            <span className="font-semibold">{t('অনুমোদন হলে যা বদলাবে', 'If approved, this changes')}</span>
+            {proposedRows.map((r) => <span key={r.key}>{r.label}: {r.before} → <strong>{r.after}</strong></span>)}
+            {moved.length > 0 && <span>{t('হিসাবে প্রভাব', 'Effect on balances')}: {moved.map((x) => `${x.label} ${formatTaka(x.delta, language, { signed: true, alwaysPaisa: true })}`).join(', ')}</span>}
+          </div>
+        ))}
       {error && <Notice tone="error">{error}</Notice>}
-      <div className="sticky bottom-0 bg-background/95 py-2 flex gap-3">
+      <div className="sticky bottom-0 z-10 bg-card py-2 flex gap-3">
         <button type="submit" disabled={busy || !valid} className={`${primaryButtonClass} px-6`}>
           {busy ? t('সংরক্ষণ হচ্ছে…', 'Saving…') : mode === 'correction' ? t('অনুমোদনের জন্য পাঠান', 'Send for approval') : t('সংরক্ষণ', 'Save')}
         </button>
