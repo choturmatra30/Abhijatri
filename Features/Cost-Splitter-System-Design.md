@@ -1030,7 +1030,7 @@ Outbox and template registry, Bangla and English, in-app by default:
 | `ledger.correction_requested`  | Author (or the fallback approvers)           | Correction filed                                                         | Immediate                                     |
 | `ledger.correction_decided`    | Requester and everyone whose balance changes | Approved, rejected, expired                                              | Immediate                                     |
 | `ledger.settlement_to_confirm` | Receiver                                     | Pending settlement                                                       | Immediate, reminder after 3 days              |
-| `ledger.settlement_answered`   | Recorder and payer                           | Confirmed or rejected                                                    | Immediate                                     |
+| `ledger.settlement_answered`   | Recorder and payer; a cancel request and its answer go only to the other side of the payment | Confirmed, rejected, cancelled, or a cancel request made, withdrawn or declined | Immediate                                     |
 | `ledger.expense_flagged`       | Author and organisers                        | Flag raised                                                              | Immediate                                     |
 | `ledger.reminder_unsettled`    | Debtors                                      | 3 and 14 days after the end date while the confirmed balance is negative | Once each                                     |
 
@@ -1216,8 +1216,8 @@ CHECK: `state <> 'CONFIRMED' OR confirmed_by_participant_id IS NOT NULL`. Index 
 
 #### `ledger_settlement_events` — settlement history (separate from expense history, constraint 2)
 
-`id`, `settlement_id` FK, `action` (`RECORDED`, `CONFIRMED`, `REJECTED`, `VOIDED`), `actor_participant_id`, `reason`
-NULL, `created_at`. Append-only.
+`id`, `settlement_id` FK, `action` (`RECORDED`, `CONFIRMED`, `REJECTED`, `VOID_REQUESTED`, `VOID_WITHDRAWN`,
+`VOID_DECLINED`, `VOIDED`), `actor_participant_id`, `reason` NULL, `created_at`. Append-only.
 
 #### `ledger_events` — "ExpenseAuditLog" and sync feed
 
@@ -1476,7 +1476,7 @@ Base `/api/v1`; JSON UTF-8; UUIDs; UTC timestamps, Asia/Dhaka dates; bilingual e
 | `POST /ledgers/{ledger_id}/corrections/{correction_id}/answer`                      | Approve, reject, withdraw                                                                              | Author or fallback approvers; requester withdraws |
 | `GET /ledgers/{ledger_id}/participants/{participant_id}/balance`                    | Breakdown and explanation                                                                              | Participant                                       |
 | `POST /ledgers/{ledger_id}/settlements`                                             | Record a settlement                                                                                    | Participant                                       |
-| `POST /ledgers/{ledger_id}/settlements/{settlement_id}/answer`                      | Confirm, reject (receiver); void (recorder)                                                            | As stated                                         |
+| `POST /ledgers/{ledger_id}/settlements/{settlement_id}/answer`                      | Confirm, reject (receiver); void (recorder); keep (answer to a cancel request)                         | As stated                                         |
 | `GET /ledgers/{ledger_id}/settlements?state=`                                       | Settlement list with its own history                                                                   | Participant                                       |
 | `PUT /ledgers/{ledger_id}/plan`                                                     | Set manual budget and basis, or link a Trip Brief snapshot, or use the tour range                      | Organiser                                         |
 | `GET /ledgers/{ledger_id}/plan/comparison`                                          | Planned versus actual                                                                                  | Participant                                       |
@@ -1666,10 +1666,11 @@ Response `201`:
 Note that the confirmed balance is unchanged by a pending settlement; the pending amount is reported separately
 (constraint 3).
 
-`POST …/settlements/{sid}/answer` `{ "answer": "CONFIRM" | "REJECT" | "VOID", "expected_version": 1, "reason": "…" }`:
-`CONFIRM`/`REJECT` only by the receiver (or a companion receiver's guardian), only from `PENDING`; `VOID` by the
-recorder from `PENDING`, or by the recorder **and** receiver agreeing from `CONFIRMED` (a confirmed payment cannot be
-undone by one side). Errors: `403 FORBIDDEN`, `409 INVALID_TRANSITION`, `409 STALE_VERSION`, `422 VALIDATION_FAILED`
+`POST …/settlements/{sid}/answer` `{ "answer": "CONFIRM" | "REJECT" | "VOID" | "KEEP", "expected_version": 1, "reason":
+"…" }`: `CONFIRM`/`REJECT` only by the receiver (or a companion receiver's guardian), only from `PENDING`, also on a
+closed ledger; `VOID` by the recorder from `PENDING`, or by the payer **and** receiver agreeing from `CONFIRMED` (a
+confirmed payment cannot be undone by one side, except when the other side has no account); `KEEP` withdraws (the person
+who asked) or declines (the other side) an open cancel request. Errors: `403 FORBIDDEN`, `409 INVALID_TRANSITION`, `409 STALE_VERSION`, `422 VALIDATION_FAILED`
 (`counterparty_id` `SELF`, `amount` `TOO_PRECISE`, `note` `LOOKS_LIKE_ACCOUNT_NUMBER`), `409 OVERPAY_NOT_ACKNOWLEDGED`
 with `{ owed_paisa }`.
 
@@ -1994,7 +1995,9 @@ stateDiagram-v2
     PENDING --> CONFIRMED: receiver confirms
     PENDING --> REJECTED: receiver says not received
     PENDING --> VOIDED: recorder withdraws
-    CONFIRMED --> VOIDED: recorder and receiver both agree
+    CONFIRMED --> VOIDED: payer and receiver both agree
+    CONFIRMED --> VOIDED: other side has no account
+    CONFIRMED --> CONFIRMED: cancel request withdrawn or declined
     REJECTED --> [*]
     VOIDED --> [*]
     CONFIRMED --> [*]

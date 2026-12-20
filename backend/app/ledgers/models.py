@@ -376,7 +376,7 @@ class LedgerSettlementEvent(Base):
 
     __tablename__ = "ledger_settlement_events"
     __table_args__ = (
-        CheckConstraint("action IN ('RECORDED', 'CONFIRMED', 'REJECTED', 'VOIDED', 'VOID_REQUESTED')", name="ck_ledger_settlement_events_action"),
+        CheckConstraint("action IN ('RECORDED', 'CONFIRMED', 'REJECTED', 'VOIDED', 'VOID_REQUESTED', 'VOID_WITHDRAWN', 'VOID_DECLINED')", name="ck_ledger_settlement_events_action"),
         Index("ix_ledger_settlement_events_settlement", "settlement_id", "created_at"),
     )
 

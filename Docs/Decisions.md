@@ -759,6 +759,19 @@ keep a reading width, aligned to the left edge instead of centred; no page adds 
 
 Build-time decisions for `Features/Cost-Splitter-System-Design.md` (decisions CS-01 to CS-05 approved 13 Dec 2026).
 
+**Added 20 Dec 2026 (GitHub issues #119 to #123). The fixes follow the issues' suggestions; the owner can still
+change #121 to #123:**
+
+- **Commas in amounts (#119).** Only thousands (`1,234,567`) and lakh (`12,34,567`) grouping; the last group always has
+  three digits. `12,34` is refused, never guessed as ৳12.34 or ৳1,234.
+- **Other side without an account (#120).** The side with an account cancels a confirmed payment alone, whoever recorded
+  it, because nobody else could ever agree.
+- **Closed ledger (#121).** The receiver can still say "not received". It ends a pending claim and moves no balance.
+- **Default split (#122).** Only organisers change who is included by default, the weights and the labels, also for
+  themselves. Leaving stays open to everyone.
+- **Cancel requests (#123).** Only the other side of the payment is asked. The person who asked can withdraw, the other
+  side can decline (`KEEP`), and both can ask again later.
+
 | Decision                    | Choice                                                                                                                                                                                                                                                      | Why                                                                                                                                                                                                |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Money type (AM-4)           | Ledgers store integer paisa in `BIGINT`; the API reads and writes decimal strings (`"1250.50"`) with a currency code. Floats and exponents are refused (`TOO_PRECISE`, `INVALID_AMOUNT`).                                                                   | Same as migration `0024`; exact integer maths on server and client. A documented exception to PF 11.3 `NUMERIC(14,2)`.                                                                             |

@@ -183,7 +183,7 @@ class SettlementCreate(_Body):
 
 
 class SettlementAnswer(_Body):
-    answer: Literal["CONFIRM", "REJECT", "VOID"]
+    answer: Literal["CONFIRM", "REJECT", "VOID", "KEEP"]
     expected_version: int
     reason: StrictStr | None = None
 

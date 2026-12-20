@@ -129,6 +129,8 @@ export function activityText(t: T, kind: string): string {
     'participant.left': ['কেউ চলে গেছেন', 'Someone left'], 'ledger.closed': ['খাতা বন্ধ', 'Ledger closed'], 'ledger.reopened': ['খাতা আবার খোলা', 'Ledger reopened'],
     'plan.changed': ['বাজেট বদলেছে', 'Budget changed'],
     'expense.flag_resolved': ['প্রশ্নের সমাধান হয়েছে', 'Flag resolved'], 'settlement.void_requested': ['পরিশোধ বাতিলের অনুরোধ', 'Payment cancellation requested'],
+    'settlement.void_withdrawn': ['বাতিলের অনুরোধ তুলে নেওয়া হয়েছে', 'Cancel request withdrawn'],
+    'settlement.void_declined': ['বাতিলের অনুরোধে রাজি হননি', 'Cancel request declined'],
     'correction.answered': ['সংশোধনের উত্তর দেওয়া হয়েছে', 'Correction answered'], 'correction.rejected': ['সংশোধন প্রত্যাখ্যাত', 'Correction rejected'],
     'correction.withdrawn': ['সংশোধনের অনুরোধ তুলে নেওয়া হয়েছে', 'Correction withdrawn'], 'correction.expired': ['সংশোধনের অনুরোধের মেয়াদ শেষ', 'Correction request expired'],
     'participant.added': ['কাউকে যোগ করা হয়েছে', 'Someone added'], 'participant.changed': ['কারও তথ্য বদলেছে', 'Participant changed'],
@@ -153,6 +155,8 @@ export const ACTION_LABELS: Record<string, [string, string]> = {
   REJECTED: ['পাওয়া যায়নি বলা হয়েছে', 'Marked not received'],
   VOIDED: ['বাতিল', 'Cancelled'],
   VOID_REQUESTED: ['বাতিলের অনুরোধ', 'Cancellation requested'],
+  VOID_WITHDRAWN: ['বাতিলের অনুরোধ তুলে নেওয়া হয়েছে', 'Cancel request withdrawn'],
+  VOID_DECLINED: ['বাতিলে রাজি হননি', 'Cancel request declined'],
 };
 
 export const actionLabel = (t: T, code: string) => (ACTION_LABELS[code] ? t(ACTION_LABELS[code][0], ACTION_LABELS[code][1]) : code);

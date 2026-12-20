@@ -20,7 +20,8 @@ export class InputError extends Error {
 }
 
 const BANGLA = '০১২৩৪৫৬৭৮৯';
-const NUMBER = /^(\d{1,3}(?:,\d{2,3})*|\d+)(?:\.(\d+))?$/;
+// Commas only as thousands or lakh separators; the last group always has three digits (issue #119).
+const NUMBER = /^(\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3}|\d+)(?:\.(\d+))?$/;
 
 /** Bangla digits to Latin; anything else unchanged. */
 export function latinDigits(text: string): string {

@@ -1368,7 +1368,8 @@ settlement records a payment made elsewhere and counts only when the receiver co
 - **`GET /ledgers/{ledger_id}/activity?before_seq=&limit=`**: the event feed as an activity list (no amounts or notes).
 - **`POST /ledgers/{ledger_id}/participants`** `{ kind: PLACEHOLDER|COMPANION, label, responsible_participant_id? }` and
   **`PATCH /ledgers/{ledger_id}/participants/{participant_id}`**
-  `{ role?, include_in_new?, default_weight?, label?, remove? }` (a participant may remove themselves; balances stay).
+  `{ role?, include_in_new?, default_weight?, label?, remove? }`. Owner for `role`, organisers for the rest, also on
+  their own row (`403 FORBIDDEN` otherwise); every participant may `remove` themselves (balances stay).
 - **`GET /ledgers/{ledger_id}/participants/{participant_id}/balance`** →
   `{ participant, equation: { paid_paisa, share_paisa, sent_paisa, received_paisa, net_paisa }, expenses[], settlements[], transfers[] }`
   (screen 7; the equation always reproduces the balance).
@@ -1406,9 +1407,16 @@ settlement records a payment made elsewhere and counts only when the receiver co
   is the receiver's own confirmation and is `CONFIRMED`. `409 OVERPAY_NOT_ACKNOWLEDGED` with `details.owed_paisa`; `422`
   `note` `LOOKS_LIKE_ACCOUNT_NUMBER` (11 or more digits).
 - **`POST /ledgers/{ledger_id}/settlements/{settlement_id}/answer`**
-  `{ answer: CONFIRM|REJECT|VOID, expected_version, reason? }`: confirm or reject by the receiver from `PENDING`; void
-  by the recorder from `PENDING`, or by both people of a `CONFIRMED` payment (the receiver alone when they recorded it
-  for someone without an account). **`GET /ledgers/{ledger_id}/settlements?state=`** returns each settlement with its
+  `{ answer: CONFIRM|REJECT|VOID|KEEP, expected_version, reason? }`.
+  - `CONFIRM`, `REJECT`: the receiver, from `PENDING`, also on a closed ledger.
+  - `VOID`: the recorder from `PENDING`. From `CONFIRMED`, both people of the payment: the first sets
+    `void_requested_by`, the second voids it. When the other side has no account (a placeholder or a deleted account),
+    the side with an account voids it alone, whoever recorded it.
+  - `KEEP`: ends an open cancel request on a `CONFIRMED` payment and clears `void_requested_by`. From the person who
+    asked it is a withdrawal (`VOID_WITHDRAWN` in the history), from the other side a refusal (`VOID_DECLINED`).
+    `409 INVALID_TRANSITION` when there is no open request.
+
+  **`GET /ledgers/{ledger_id}/settlements?state=`** returns each settlement with its
   own history.
 - **`PUT /ledgers/{ledger_id}/plan`**
   `{ expected_version, source: MANUAL|TOUR_RANGE|TRIP_BRIEF|NONE, basis?, min?, max?, party_size?, brief_id? }` → the
