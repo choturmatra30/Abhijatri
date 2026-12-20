@@ -218,3 +218,12 @@ export interface RecalculateResult {
   previous_catalogue_version: string;
   changed: boolean;
 }
+
+/*
+ * Short names used by the form helpers in components/planner (plannerForm, plannerFormat, plannerText).
+ * Those files were committed with these imports but the names were never exported, which broke `tsc -b`.
+ */
+export type ChoiceGroup = PlannerChoiceGroup;
+export type OptionGroup = PlannerOptionGroup;
+export type Bilingual = BilingualText;
+export type ConfidenceLabel = Estimate['confidence']['label'];
