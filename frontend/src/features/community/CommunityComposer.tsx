@@ -3,7 +3,7 @@
  * on the device (CM 7); leaving with unsent text asks first. Photos make the post wait for review (CD-1).
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ImagePlus, X } from 'lucide-react';
 import { ApiError, newIdempotencyKey } from '../../api/client';
@@ -27,6 +27,7 @@ import { buildPost, draftProblems, LIMITS, MAX_PHOTOS, observedWindow, photoProb
 import { chip, CommunityGate, communityName, field, NotFoundPanel, panel, smallButton, VerifiedNotice } from './components';
 import { useCommunity } from './CommunityPages';
 import { cacheDrop } from './logic';
+import { useLeaveGuard } from './useLeaveGuard';
 import { communityError, fieldErrors, fieldProblem, POST_KIND_LABEL, SUBJECT_LABEL } from './text';
 
 const IMAGE_MAX_BYTES = 8 * 1024 * 1024; // backend app/media.py IMAGE_MAX_BYTES; the intent answer repeats it
@@ -104,10 +105,19 @@ const PostForm: React.FC<{ slug: string; title: string; editing?: Post }> = ({ s
   const [progress, setProgress] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const dirty = !done && (JSON.stringify(draft) !== JSON.stringify(initial) || photos.length > 0);
-  const [leaving, setLeaving] = useState(false);
+  /** Where the person was going when the form stopped them to ask; null when not asking. */
+  const [leaving, setLeaving] = useState<string | null>(null);
+  const keepWriting = useRef<HTMLButtonElement>(null);
   const back = editing ? `/communities/posts/${editing.id}` : `/communities/${slug}`;
   // The app uses BrowserRouter, which has no navigation blocker: closing or reloading the tab asks through the
-  // browser, and this form's own back link asks first. Nothing is kept on the device either way (CM 7).
+  // browser, and any in-app link (this form's back link, the sidebar, the navbar) asks first through useLeaveGuard.
+  // The browser's own Back button is not caught. Nothing is kept on the device either way (CM 7).
+  useLeaveGuard(dirty, setLeaving);
+  useEffect(() => {
+    if (leaving === null) return;
+    keepWriting.current?.scrollIntoView({ block: 'center' });
+    keepWriting.current?.focus({ preventScroll: true });
+  }, [leaving]);
   useEffect(() => {
     if (!dirty) return undefined;
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
@@ -181,7 +191,7 @@ const PostForm: React.FC<{ slug: string; title: string; editing?: Post }> = ({ s
   const counter = (text: string, max: number, id: string) => <span id={id} className={`text-xs ${textLength(text) > max ? 'text-error-alert' : 'text-muted-foreground'}`}>{textLength(text)}/{max}</span>;
   return (
     <form className="max-w-2xl flex flex-col gap-4 pb-12" onSubmit={(e) => void submit(e)} noValidate>
-      <Link to={back} className="underline self-start" onClick={(e) => { if (dirty) { e.preventDefault(); setLeaving(true); } }}>{title}</Link>
+      <Link to={back} className="underline self-start">{title}</Link>
       <h1 className="text-3xl font-bold">{editing ? t('পোস্ট সম্পাদনা', 'Edit post') : t('নতুন পোস্ট', 'New post')}</h1>
       <div className={panel}>
         <div role="radiogroup" aria-label={t('ধরন', 'Kind')} className="flex flex-wrap gap-2">
@@ -256,13 +266,13 @@ const PostForm: React.FC<{ slug: string; title: string; editing?: Post }> = ({ s
         </button>
         {!online && <p className="text-sm">{t('পাঠাতে সংযোগ লাগবে।', 'Sending needs a connection.')}</p>}
       </div>
-      {leaving && (
+      {leaving !== null && (
         <div role="alertdialog" aria-labelledby="discard-h" className={`${panel} border-amber-500`}>
           <p id="discard-h" className="font-semibold">{t('এই লেখাটি বাদ দেবেন?', 'Discard this post?')}</p>
           <p className="text-sm">{t('লেখাটি কোথাও রাখা হয় না।', 'The text is not saved anywhere.')}</p>
           <div className="flex gap-2">
-            <button type="button" className={smallButton} onClick={() => setLeaving(false)}>{t('লিখতে থাকুন', 'Keep writing')}</button>
-            <button type="button" className={`${smallButton} text-error-alert`} onClick={() => { setDone(true); navigate(back); }}>{t('বাদ দিন', 'Discard')}</button>
+            <button ref={keepWriting} type="button" className={smallButton} onClick={() => setLeaving(null)}>{t('লিখতে থাকুন', 'Keep writing')}</button>
+            <button type="button" className={`${smallButton} text-error-alert`} onClick={() => { setDone(true); navigate(leaving); }}>{t('বাদ দিন', 'Discard')}</button>
           </div>
         </div>
       )}

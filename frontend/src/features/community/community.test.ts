@@ -14,12 +14,16 @@ import {
   cacheSize,
   clearCommunityCache,
   isStale,
+  leavingTo,
+  type LinkClick,
   markAccepted,
   mergeById,
   parseShareFragment,
   removeAuthor,
   removeById,
   replaceById,
+  SAVED_LIST_MS,
+  savedListKey,
 } from './logic';
 import { communityError, decisionLabel, fieldErrors, KNOWN_ERROR_CODES, REPORT_REASONS } from './text';
 
@@ -144,6 +148,53 @@ describe('in-memory cache', () => {
     expect(cacheGet('u2', 'k55', 60_000, 5000)).toBeUndefined();
     clearCommunityCache();
     expect(cacheSize()).toBe(0);
+  });
+});
+
+describe('saved feed for Back (CF 7.6)', () => {
+  it('is kept five minutes and goes with every drop of its feed', () => {
+    clearCommunityCache();
+    const key = savedListKey('feed:sajek:');
+    cachePut('u1', key, { items: [], nextCursor: null, spot: { y: 900, anchor: { id: 'p30', top: 120 } } }, 1000);
+    expect(cacheGet('u1', key, SAVED_LIST_MS, 1000 + SAVED_LIST_MS)).toBeDefined();
+    expect(cacheGet('u1', key, SAVED_LIST_MS, 1001 + SAVED_LIST_MS)).toBeUndefined();
+    for (const prefix of ['feed:', 'feed:sajek']) {
+      cachePut('u1', key, { items: [], nextCursor: null, spot: { y: 900, anchor: { id: 'p30', top: 120 } } }, 1000);
+      cacheDrop(prefix); // after posting, reporting, blocking, withdrawing or accepting
+      expect(cacheGet('u1', key, SAVED_LIST_MS, 1000)).toBeUndefined();
+    }
+    cachePut('u1', key, { items: [], nextCursor: null, spot: { y: 900, anchor: { id: 'p30', top: 120 } } }, 1000);
+    cacheDrop('feed:bandarban');
+    expect(cacheGet('u1', key, SAVED_LIST_MS, 1000)).toBeDefined();
+    clearCommunityCache();
+  });
+});
+
+describe('leaving the composer (CF 3.5)', () => {
+  const here = { origin: 'https://abhijatri.app', path: '/communities/sajek/new' };
+  const click = (href: string | null, over: Partial<LinkClick> = {}, link: Partial<NonNullable<LinkClick['link']>> = {}): LinkClick => ({
+    button: 0,
+    modified: false,
+    defaultPrevented: false,
+    link: href === null ? null : { href, target: '', download: false, ...link },
+    ...over,
+  });
+  it('holds a plain click on a link to another page of the app', () => {
+    expect(leavingTo(click('/trips'), here)).toBe('/trips');
+    expect(leavingTo(click('/communities/sajek'), here)).toBe('/communities/sajek');
+    expect(leavingTo(click('https://abhijatri.app/ledgers?x=1#top'), here)).toBe('/ledgers?x=1#top');
+    expect(leavingTo(click('/communities/sajek/new#photos'), here)).toBeNull(); // same page
+  });
+  it('lets the browser handle new tabs, downloads, other sites and other buttons', () => {
+    expect(leavingTo(click(null), here)).toBeNull();
+    expect(leavingTo(click('/trips', { modified: true }), here)).toBeNull();
+    expect(leavingTo(click('/trips', { button: 1 }), here)).toBeNull();
+    expect(leavingTo(click('/trips', { defaultPrevented: true }), here)).toBeNull();
+    expect(leavingTo(click('/trips', {}, { target: '_blank' }), here)).toBeNull();
+    expect(leavingTo(click('/trips', {}, { target: '_self' }), here)).toBe('/trips');
+    expect(leavingTo(click('/guide.pdf', {}, { download: true }), here)).toBeNull();
+    expect(leavingTo(click('https://example.com/'), here)).toBeNull();
+    expect(leavingTo(click('mailto:help@example.com'), here)).toBeNull();
   });
 });
 

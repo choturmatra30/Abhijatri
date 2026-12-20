@@ -6,11 +6,28 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0032](#r0032) | 20 Dec 2026 20:45 | `abd` @ `12aa418` (with uncommitted changes) | full suite | **PASSED**: 428 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0034](#r0034) | 20 Dec 2026 20:56 | `abd` @ `69ee93a` (with uncommitted changes) | full suite | **PASSED**: 431 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0034
+
+**Member app (Vitest)** · 20 Dec 2026 20:56 (Dhaka) · **PASSED**
+
+- **Result:** 431 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `69ee93a` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0033
+
+**Member app (Vitest)** · 20 Dec 2026 20:56 (Dhaka) · **PASSED**
+
+- **Result:** 431 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `69ee93a` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-FEATURES-COMMUNITY-COMMUNITY-020, FE-FEATURES-COMMUNITY-COMMUNITY-021, FE-FEATURES-COMMUNITY-COMMUNITY-022
 
 ### R0032
 

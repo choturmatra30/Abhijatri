@@ -60,7 +60,7 @@ import {
 import { ConfirmDialog } from './dialogs';
 import { cacheDrop, cacheGet, cachePut, parseShareFragment, removeAuthor, removeById, replaceById } from './logic';
 import { communityError, fieldProblem, POST_KIND_LABEL, STATUS_LABEL } from './text';
-import { useCursorList } from './useCursorList';
+import { scrollBackTo, useCursorList } from './useCursorList';
 import { useItemMenu } from './useItemMenu';
 
 const isNotFound = (error: unknown) => error instanceof ApiError && (error.status === 404 || error.code === 'NOT_FOUND');
@@ -490,7 +490,16 @@ const CommunityFeed: React.FC<{ slug: string }> = ({ slug }) => {
   const [params, setParams] = useSearchParams();
   const kind = (params.get('kind') ?? '') as PostKind | '';
   const { community, error, reload, replace } = useCommunity(slug);
-  const feed = useCursorList(`feed:${slug}:${kind}`, (after, signal) => listPosts(slug, { kind: kind || null, after, limit: 20 }, signal));
+  const feed = useCursorList(`feed:${slug}:${kind}`, (after, signal) => listPosts(slug, { kind: kind || null, after, limit: 20 }, signal), {
+    keepFor: session.kind === 'member' ? session.userId : '',
+  });
+  // Back from a post: return to the same place once the header above the feed is drawn (CF 7.6).
+  const scrolledBack = useRef(false);
+  useEffect(() => {
+    const spot = feed.restoredSpot;
+    if (scrolledBack.current || spot === null || !community) return;
+    return scrollBackTo(spot, () => { scrolledBack.current = true; });
+  }, [community, feed.restoredSpot]);
   const [live, setLive] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -586,7 +595,7 @@ const CommunityFeed: React.FC<{ slug: string }> = ({ slug }) => {
             : <EmptyState title={t('এখনো কোনো পোস্ট নেই', 'No posts yet')} hint={can('community.post') ? t('প্রথম প্রশ্নটি করুন।', 'Ask the first question.') : undefined} />
         )}
         <ol className="flex flex-col gap-3">
-          {feed.items.map((post) => <li key={post.id}><PostCard post={post} menu={menuFor(post)} /></li>)}
+          {feed.items.map((post) => <li key={post.id} data-keep-id={post.id}><PostCard post={post} menu={menuFor(post)} /></li>)}
         </ol>
         <ShowMore visible={feed.nextCursor !== null} busy={feed.loadingMore} error={feed.moreError} onMore={feed.loadMore} shown={feed.items.length} />
       </section>

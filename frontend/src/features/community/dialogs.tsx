@@ -21,6 +21,7 @@ import { currentDisplayDate } from '../../utils/format';
 import { addDays, LIMITS, textLength } from './composer';
 import { communityName, field } from './components';
 import { communityError, REPORT_REASONS } from './text';
+import { cacheDrop } from './logic';
 
 const Frame: React.FC<{ title: string; description?: string; busy: boolean; onClose: () => void; children: React.ReactNode }> = ({ title, description, busy, onClose, children }) => (
   <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
@@ -100,6 +101,7 @@ export const ReportDialog: React.FC<{ target: { kind: 'POST' | 'REPLY'; id: stri
     setError(null);
     try {
       await reportContent(body, keys.keyFor(body));
+      cacheDrop('feed:'); // three reasons hide the item at once
       onDone(REPORT_REASONS.find((r) => r.code === reason)?.hidesAtOnce ?? false);
       onClose();
     } catch (problem) {
@@ -147,6 +149,7 @@ export const BlockDialog: React.FC<{ person: { user_id: string; display_name: st
       onClose={onClose}
       onConfirm={async () => {
         await blockPerson(person.user_id, keys.keyFor(person.user_id));
+        cacheDrop('feed:');
         onDone();
       }}
     />

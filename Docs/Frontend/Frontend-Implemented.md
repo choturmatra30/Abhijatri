@@ -1618,4 +1618,20 @@ appeal against a community decision shows the decided post.
   the staff queue showed nothing for community tasks; an appeal did not show the post it was about; a hidden post said
   "under review" after a moderator had decided.
 
+**Leaving the composer and coming back to the feed (20 December 2026)**
+
+- **Leaving unsent text (CF 3.5):** with unsent text in the composer, any in-app link (the sidebar, the navbar, the back
+  link) asks "Discard this post?" first; "Keep writing" keeps the text and "Discard" goes where the link pointed. The click
+  is held by `useLeaveGuard.ts` (a capture listener on the document; the decision is `leavingTo` in `logic.ts`, tested).
+  New-tab clicks, downloads and other sites are left to the browser; the browser's Back button is not caught.
+- **Back to the same place (CF 7.6):** the feed keeps its loaded pages and the post that was on screen in the in-memory
+  cache when it is left (`useCursorList` with `keepFor`, `readScrollSpot`, `scrollBackTo`). Back within 5 minutes shows
+  them without a request, at the same height; any other way in loads afresh. Posting, replying, accepting, withdrawing,
+  reporting and blocking clear the saved feed.
+- Evidence: `npm test` 44 files, 431 tests pass (3 new); `tsc -b` clean; build passes. Chrome on the dev server with the API mocked (a
+  member, 40 posts in two pages): after "Show more" and opening post 30, Back put post 30 at the same height at 1280 px
+  (191 px from the top before and after) and 390 px (239 and 239) with no new request; a link back into the feed fetched
+  again from the top. In the composer, a sidebar link with unsent text was held and the question took focus; "Keep writing"
+  kept the text, "Discard" opened the link's page, and a clean form left without asking.
+
 **Still open:** the items CF section 0 lists as not built; tests with a screen reader and on real phones.
