@@ -2606,6 +2606,6 @@ Run on 20 December 2026 against PostgreSQL 16 (throwaway, local):
 
 1. Run migrations `0028` and `0029` on Supabase **before** the new code serves requests. The container runs
    `alembic upgrade head` when it starts, so deploying `main` does this.
-2. Add `community` to `FEATURE_FLAGS` in production; until then the API answers `404` and the screens show "not found".
+2. ~~Add `community` to `FEATURE_FLAGS` in production.~~ Done 20 December 2026: the value is `ledgers,community`.
 3. Before a backup restore, run `scripts/account_deletions.py export` (`Docs/Testing/Security.md` 3.6).
 

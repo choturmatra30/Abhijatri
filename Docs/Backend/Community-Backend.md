@@ -73,7 +73,8 @@ verification ban with the same end date. See `Docs/api/API.md` 5.27.
 
 **Added after the build:** every post carries `community: { slug, name_bn, name_en }` (additive), because a post page
 opened from a notice has to link back to its community. The member and staff screens are built
-(`Docs/Frontend/Frontend-Implemented.md`, "Community"). `community` is not yet in the production `FEATURE_FLAGS`.
+(`Docs/Frontend/Frontend-Implemented.md`, "Community"). `community` is in the production `FEATURE_FLAGS`
+since 20 December 2026.
 
 ---
 
