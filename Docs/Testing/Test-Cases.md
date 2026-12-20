@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 20 Dec 2026 20:56 (Dhaka), run R0034.
+**Last updated:** 20 Dec 2026 22:30 (Dhaka), run R0035.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 44 | 425 | R0034, 20 Dec 2026 20:56 | PASSED: 431 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 44 | 428 | R0035, 20 Dec 2026 22:30 | PASSED: 434 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1460,7 +1460,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-COMPONENTS-DESTINATION-RATING-SUMMARY](#fe-components-destination-rating-summary) | `frontend/src/components/destination/RatingSummary.test.ts` |  | 4 | 4 pass |
 | [FE-COMPONENTS-REVIEWS-REVIEW-LABELS](#fe-components-reviews-review-labels) | `frontend/src/components/reviews/reviewLabels.test.ts` |  | 3 | 3 pass |
 | [FE-DATA-PLACE-IMAGES](#fe-data-place-images) | `frontend/src/data/placeImages.test.ts` |  | 4 | 4 pass |
-| [FE-FEATURES-COMMUNITY-COMMUNITY](#fe-features-community-community) | `frontend/src/features/community/community.test.ts` |  | 22 | 22 pass |
+| [FE-FEATURES-COMMUNITY-COMMUNITY](#fe-features-community-community) | `frontend/src/features/community/community.test.ts` |  | 25 | 25 pass |
 | [FE-FEATURES-LEDGERS-CHANGES](#fe-features-ledgers-changes) | `frontend/src/features/ledgers/changes.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 58 | 58 pass |
 | [FE-FEATURES-LEDGERS-OFFLINE-STORE](#fe-features-ledgers-offline-store) | `frontend/src/features/ledgers/offlineStore.test.ts` |  | 9 | 9 pass |
@@ -1757,6 +1757,9 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-COMMUNITY-COMMUNITY-020 | saved feed for Back (CF 7.6) > is kept five minutes and goes with every drop of its feed | 20 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-COMMUNITY-021 | leaving the composer (CF 3.5) > holds a plain click on a link to another page of the app | 20 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-COMMUNITY-022 | leaving the composer (CF 3.5) > lets the browser handle new tabs, downloads, other sites and other buttons | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-023 | new posts found on return (CF 6.4, 7.6) > offers only the posts above the first one on screen, and updates the rest in place | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-024 | new posts found on return (CF 6.4, 7.6) > finds nothing new when the first page starts with what is on screen | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-025 | new posts found on return (CF 6.4, 7.6) > marks a gap when more arrived than one page holds | 20 Dec 2026 | pass |
 
 #### FE-FEATURES-LEDGERS-CHANGES
 

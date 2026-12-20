@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0034](#r0034) | 20 Dec 2026 20:56 | `abd` @ `69ee93a` (with uncommitted changes) | full suite | **PASSED**: 431 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0035](#r0035) | 20 Dec 2026 22:30 | `abd` @ `4fd96bb` (with uncommitted changes) | full suite | **PASSED**: 434 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0035
+
+**Member app (Vitest)** · 20 Dec 2026 22:30 (Dhaka) · **PASSED**
+
+- **Result:** 434 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `4fd96bb` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-FEATURES-COMMUNITY-COMMUNITY-023, FE-FEATURES-COMMUNITY-COMMUNITY-024, FE-FEATURES-COMMUNITY-COMMUNITY-025
 
 ### R0034
 

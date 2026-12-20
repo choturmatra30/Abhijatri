@@ -1634,4 +1634,15 @@ appeal against a community decision shows the decided post.
   again from the top. In the composer, a sidebar link with unsent text was held and the question took focus; "Keep writing"
   kept the text, "Discard" opened the link's page, and a clean form left without asking.
 
+**New posts on return (20 December 2026)**
+
+- After more than 2 minutes away, the feed checks its first page quietly instead of reloading: loaded "Show more" pages
+  and the reading position stay, posts on screen update in place, and newer posts wait behind a "{n} new posts" button
+  (CF 6.4, 7.6; `newAtTop` in `logic.ts`, `CommunityFeed` in `CommunityPages.tsx`). More than a page of new posts shows
+  "20+ new posts" and reloads the list.
+- Evidence: `npm test` 44 files, 434 tests pass (3 new); `tsc -b` clean; build passes. Chrome on the dev server with the API
+  mocked (40 posts in two pages, then 3 newer ones): the post being read stayed at the same height when the button
+  appeared; the button sat under the navbar; tapping it gave 43 posts with the 3 new ones first, focus on the list and the
+  Bangla announcement; nothing new showed no button; 33 new posts showed "20+" and reloaded; a reply count changed in place.
+
 **Still open:** the items CF section 0 lists as not built; tests with a screen reader and on real phones.

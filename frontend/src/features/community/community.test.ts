@@ -18,6 +18,7 @@ import {
   type LinkClick,
   markAccepted,
   mergeById,
+  newAtTop,
   parseShareFragment,
   removeAuthor,
   removeById,
@@ -167,6 +168,26 @@ describe('saved feed for Back (CF 7.6)', () => {
     cacheDrop('feed:bandarban');
     expect(cacheGet('u1', key, SAVED_LIST_MS, 1000)).toBeDefined();
     clearCommunityCache();
+  });
+});
+
+describe('new posts found on return (CF 6.4, 7.6)', () => {
+  const item = (id: string, replies = 0) => ({ id, replies });
+  it('offers only the posts above the first one on screen, and updates the rest in place', () => {
+    const shown = [item('p3'), item('p2'), item('p1')];
+    const found = newAtTop(shown, { items: [item('p5'), item('p4'), item('p3', 2), item('p2')], next_cursor: 'c' });
+    expect(found.fresh.map((x) => x.id)).toEqual(['p5', 'p4']);
+    expect(found.gap).toBe(false);
+    expect(found.shown).toEqual([item('p3', 2), item('p2'), item('p1')]); // same order, new reply count
+  });
+  it('finds nothing new when the first page starts with what is on screen', () => {
+    const found = newAtTop([item('p2'), item('p1')], { items: [item('p2'), item('p1')], next_cursor: null });
+    expect(found.fresh).toEqual([]);
+  });
+  it('marks a gap when more arrived than one page holds', () => {
+    const page = { items: [item('p40'), item('p39')], next_cursor: 'c' };
+    expect(newAtTop([item('p2'), item('p1')], page)).toMatchObject({ gap: true, fresh: page.items });
+    expect(newAtTop([item('p2'), item('p1')], { ...page, next_cursor: null }).gap).toBe(false); // the page reaches the end: no gap
   });
 });
 

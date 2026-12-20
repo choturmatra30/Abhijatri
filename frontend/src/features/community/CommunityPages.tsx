@@ -5,7 +5,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Inbox, Lock, Plus, RefreshCw, Shield, Settings } from 'lucide-react';
+import { ArrowUp, Inbox, Lock, Plus, RefreshCw, Shield, Settings } from 'lucide-react';
 import { ApiError } from '../../api/client';
 import {
   acceptInvitation,
@@ -58,7 +58,7 @@ import {
   VerifiedNotice,
 } from './components';
 import { ConfirmDialog } from './dialogs';
-import { cacheDrop, cacheGet, cachePut, parseShareFragment, removeAuthor, removeById, replaceById } from './logic';
+import { cacheDrop, cacheGet, cachePut, mergeById, newAtTop, parseShareFragment, removeAuthor, removeById, replaceById, type NewAtTop } from './logic';
 import { communityError, fieldProblem, POST_KIND_LABEL, STATUS_LABEL } from './text';
 import { scrollBackTo, useCursorList } from './useCursorList';
 import { useItemMenu } from './useItemMenu';
@@ -507,15 +507,51 @@ const CommunityFeed: React.FC<{ slug: string }> = ({ slug }) => {
   const keys = useIdempotencyKeys();
   const hiddenAt = useRef<number | null>(null);
   const { update, reload: reloadFeed } = feed;
-  // Back after more than two minutes away: fetch the first page again. No polling (CF 7.5).
+  // Back after more than two minutes away: fetch the first page again without moving anything. Posts already on
+  // screen take the new details in place; newer posts wait behind a "{n} new posts" button (CF 6.4, 7.6). No polling.
+  const [waiting, setWaiting] = useState<NewAtTop<Post> | null>(null);
+  const shownNow = useRef(feed.items);
+  shownNow.current = feed.items;
   useEffect(() => {
+    setWaiting(null);
+    let controller: AbortController | null = null;
     const seen = () => {
-      if (document.visibilityState === 'hidden') hiddenAt.current = Date.now();
-      else if (hiddenAt.current && Date.now() - hiddenAt.current > 120_000) { hiddenAt.current = null; reloadFeed(); }
+      if (document.visibilityState === 'hidden') {
+        hiddenAt.current = Date.now();
+        return;
+      }
+      if (!hiddenAt.current || Date.now() - hiddenAt.current <= 120_000) return;
+      hiddenAt.current = null;
+      controller?.abort();
+      const mine = new AbortController();
+      controller = mine;
+      listPosts(slug, { kind: kind || null, limit: 20 }, mine.signal)
+        .then((page) => {
+          if (mine.signal.aborted) return;
+          if (shownNow.current.length === 0) return reloadFeed(); // nothing on screen to keep in place
+          const found = newAtTop(shownNow.current, page);
+          update(() => found.shown);
+          setWaiting(found.fresh.length > 0 ? found : null);
+        })
+        .catch(() => undefined); // a quiet check: the reader still has the feed, and Refresh is there
     };
     document.addEventListener('visibilitychange', seen);
-    return () => document.removeEventListener('visibilitychange', seen);
-  }, [reloadFeed]);
+    return () => {
+      document.removeEventListener('visibilitychange', seen);
+      controller?.abort();
+    };
+  }, [slug, kind, update, reloadFeed]);
+  const showWaiting = () => {
+    if (!waiting) return;
+    const count = waiting.fresh.length;
+    if (waiting.gap) reloadFeed();
+    else update((items) => mergeById(waiting.fresh, items));
+    setWaiting(null);
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    document.getElementById('feed')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    document.getElementById('feed-h')?.focus({ preventScroll: true }); // keyboard reading starts at the new posts
+    setLive(waiting.gap ? t('নতুন পোস্টসহ তালিকা আবার লোড হয়েছে', 'The list was loaded again with the new posts') : t(`${formatNumber(count, language)}টি নতুন পোস্ট ওপরে যোগ হয়েছে`, `${count} new post${count === 1 ? '' : 's'} added at the top`));
+  };
   const events = useMemo(() => ({
     onRemoved: (id: string) => update((items) => removeById(items, id)),
     onChanged: (item: Post | Reply) => { if ('kind' in item) update((items) => (item.status === 'PUBLISHED' ? replaceById(items, item) : removeById(items, item.id))); },
@@ -570,7 +606,7 @@ const CommunityFeed: React.FC<{ slug: string }> = ({ slug }) => {
             {community.my_membership && ['ACTIVE', 'MUTED'].includes(community.my_membership.status) && <Link to={`/communities/${slug}/my-posts`} className={smallButton}>{t('আমার পোস্ট', 'My posts here')}</Link>}
             {(community.kind === 'PRIVATE' || can('community.moderate')) && community.my_membership?.status === 'ACTIVE' && <Link to={`/communities/${slug}/members`} className={smallButton}>{t('সদস্য', 'Members')}</Link>}
             {can('community.leave') && <button type="button" className={smallButton} onClick={() => setLeaving(true)}>{t('ছেড়ে দিন', 'Leave')}</button>}
-            <button type="button" className={smallButton} aria-label={t('নতুন করে লোড', 'Refresh')} onClick={() => { reload(); feed.reload(); }}><RefreshCw aria-hidden="true" className="size-4" /></button>
+            <button type="button" className={smallButton} aria-label={t('নতুন করে লোড', 'Refresh')} onClick={() => { reload(); feed.reload(); setWaiting(null); }}><RefreshCw aria-hidden="true" className="size-4" /></button>
           </div>
           {!verified && <VerifiedNotice />}
           {muted && <Notice tone="info">{t(`আপনি ${formatTimestamp(muted, language)} পর্যন্ত এখানে লিখতে পারবেন না।`, `You can't post here until ${formatTimestamp(muted, language)}.`)}</Notice>}
@@ -586,8 +622,16 @@ const CommunityFeed: React.FC<{ slug: string }> = ({ slug }) => {
           </button>
         ))}
       </div>
-      <section aria-labelledby="feed-h" className="flex flex-col gap-3">
-        <h2 id="feed-h" className="sr-only">{t('পোস্ট', 'Posts')}</h2>
+      <section id="feed" aria-labelledby="feed-h" className="flex flex-col gap-3 scroll-mt-24">
+        <h2 id="feed-h" tabIndex={-1} className="sr-only">{t('পোস্ট', 'Posts')}</h2>
+        {waiting && (
+          <button type="button" className={`${primaryButtonClass} sticky top-20 z-20 self-center px-4 inline-flex items-center gap-2 shadow-md`} onClick={showWaiting}>
+            <ArrowUp aria-hidden="true" className="size-4" />
+            {waiting.gap
+              ? t(`${formatNumber(20, language)}+ নতুন পোস্ট`, '20+ new posts')
+              : t(`${formatNumber(waiting.fresh.length, language)}টি নতুন পোস্ট`, `${waiting.fresh.length} new post${waiting.fresh.length === 1 ? '' : 's'}`)}
+          </button>
+        )}
         {feed.loading && feed.items.length === 0 && <Skeleton count={4} height="h-44" />}
         {feed.error !== null && !feed.loading && <ErrorState error={feed.error} onRetry={feed.reload} />}
         {!feed.loading && !feed.error && feed.items.length === 0 && (

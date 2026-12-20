@@ -155,3 +155,30 @@ export function leavingTo(click: LinkClick, here: { origin: string; path: string
   const to = `${url.pathname}${url.search}${url.hash}`;
   return url.pathname + url.search === here.path ? null : to;
 }
+
+/* ---------- new posts found on return (CF 6.4, 7.6) ---------- */
+
+export interface NewAtTop<X> {
+  /** Posts newer than everything on screen, newest first, ready to go above the list. */
+  fresh: X[];
+  /** The fresh page does not reach the posts on screen: more arrived than one page holds, so merging would leave a gap. */
+  gap: boolean;
+  /** The posts already on screen with what the server says now (reply counts, accepted answers), in the same order. */
+  shown: X[];
+}
+
+/**
+ * Compares a freshly fetched first page (newest first) with the posts on screen. Only posts above the first one the
+ * reader already has count as new; nothing is inserted here, the page offers them behind a "{n} new posts" button.
+ */
+export function newAtTop<X extends Identified>(shown: readonly X[], firstPage: Page<X>): NewAtTop<X> {
+  const onScreen = new Set(shown.map((item) => item.id));
+  const overlap = firstPage.items.findIndex((item) => onScreen.has(item.id));
+  const fresh = overlap === -1 ? [...firstPage.items] : firstPage.items.slice(0, overlap);
+  const latest = new Map(firstPage.items.map((item) => [item.id, item]));
+  return {
+    fresh,
+    gap: overlap === -1 && firstPage.next_cursor !== null && shown.length > 0,
+    shown: shown.map((item) => latest.get(item.id) ?? item),
+  };
+}

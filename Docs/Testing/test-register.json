@@ -5100,6 +5100,36 @@
        "title": "leaving the composer (CF 3.5) > lets the browser handle new tabs, downloads, other sites and other buttons",
        "kind": "unit",
        "last": "passed"
+      },
+      "new posts found on return (CF 6.4, 7.6) > offers only the posts above the first one on screen, and updates the rest in place": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-023",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0035",
+       "title": "new posts found on return (CF 6.4, 7.6) > offers only the posts above the first one on screen, and updates the rest in place",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "new posts found on return (CF 6.4, 7.6) > finds nothing new when the first page starts with what is on screen": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-024",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0035",
+       "title": "new posts found on return (CF 6.4, 7.6) > finds nothing new when the first page starts with what is on screen",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "new posts found on return (CF 6.4, 7.6) > marks a gap when more arrived than one page holds": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-025",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0035",
+       "title": "new posts found on return (CF 6.4, 7.6) > marks a gap when more arrived than one page holds",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     }
@@ -16852,6 +16882,35 @@
    "duration": 2.708,
    "first_run": false,
    "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0035",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-20 22:30",
+   "branch": "abd",
+   "commit": "4fd96bb",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 434,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 2.085,
+   "first_run": false,
+   "new": [
+    "FE-FEATURES-COMMUNITY-COMMUNITY-023",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-024",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-025"
+   ],
    "removed": [],
    "failures": [],
    "errors": []

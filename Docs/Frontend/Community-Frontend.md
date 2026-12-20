@@ -51,7 +51,12 @@ The backend exists. CB section 0 lists every difference from the design; these a
   with the browser's Back within 5 minutes shows the saved pages without a request and puts the first post that was on
   screen back at the same height (the page can lay out a little differently on the way back, so a raw `scrollY` is only
   the fallback). Any other way in loads afresh from the top. Nothing is written to the device.
-- **Not built:** the "{n} new posts" pill (7.6), the 150 ms chunk prefetch
+- **New posts on return (6.4, 7.6, added 20 December 2026):** after more than 2 minutes hidden, the first page is fetched
+  quietly. Posts already on screen take the new details in place (reply count, accepted answer) without moving; newer posts
+  wait behind a sticky "{n} new posts" button under the navbar (`newAtTop` in `logic.ts`). Tapping it puts them at the top,
+  scrolls there, moves focus to the list and announces it. If the fresh page does not reach the posts on screen (more than
+  a page arrived), the button says "20+ new posts" and loads the list again. A failed check is silent; Refresh still works.
+- **Not built:** the 150 ms chunk prefetch
   (7.2), an automatic "Show more" on good connections (7.2), and the Playwright journeys of 12.2 (the journeys were walked
   by hand in Chrome instead, see `Docs/Frontend/Frontend-Implemented.md`).
 
