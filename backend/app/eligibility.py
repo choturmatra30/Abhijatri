@@ -134,8 +134,10 @@ def evaluate_eligibility(
         )
     if review.conflict_declared:
         return RatingEligibility.INELIGIBLE_CONFLICT
-    if review.author_user_id is None:
+    if review.is_guest:
         return RatingEligibility.INELIGIBLE_GUEST
+    if review.author_user_id is None:  # the account was deleted, and its verification with it (CD-5)
+        return RatingEligibility.INELIGIBLE_UNVERIFIED
     author = session.get(User, review.author_user_id)
     if author is None or author.is_team_account:
         return RatingEligibility.INELIGIBLE_UNVERIFIED

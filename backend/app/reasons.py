@@ -91,6 +91,54 @@ GROUPS: dict[str, tuple[bool, tuple[Reason, ...]]] = {
             Reason("other", "অন্য কারণ", "Other"),
         ),
     ),
+    # Community (Docs/Backend/Community-Backend.md 5.4.1). Publish, reject, hide and restore use the groups above.
+    "community_delete": (
+        True,
+        (
+            Reason("policy-violation", "নীতিমালা লঙ্ঘন", "Policy violation"),
+            Reason("spam", "স্প্যাম", "Spam"),
+            Reason("harassment", "হয়রানি", "Harassment"),
+            Reason("privacy", "ব্যক্তিগত তথ্য", "Personal information"),
+            Reason("unsafe-information", "বিপজ্জনক ভুল তথ্য", "Unsafe or false information"),
+            Reason("legal-request", "আইনি অনুরোধ", "Legal request"),
+        ),
+    ),
+    "community_mute": (
+        True,
+        (
+            Reason("spam", "স্প্যাম", "Spam"),
+            Reason("harassment", "হয়রানি", "Harassment"),
+            Reason("repeated-off-topic", "বারবার বিষয়বহির্ভূত লেখা", "Repeatedly off topic"),
+            Reason("policy-violation", "নীতিমালা লঙ্ঘন", "Policy violation"),
+        ),
+    ),
+    "community_unmute": (True, (Reason("muted-in-error", "ভুলে নীরব করা হয়েছিল", "Muted in error"), Reason("resolved", "সমস্যার সমাধান হয়েছে", "Resolved"))),
+    "community_remove_member": (
+        True,
+        (
+            Reason("policy-violation", "নীতিমালা লঙ্ঘন", "Policy violation"),
+            Reason("harassment", "হয়রানি", "Harassment"),
+            Reason("spam", "স্প্যাম", "Spam"),
+            Reason("not-a-group-member", "এই দলের কেউ নন", "Not part of this group"),
+        ),
+    ),
+    "community_approve_join": (True, (Reason("known-member", "পরিচিত ব্যক্তি", "Known to the group"), Reason("meets-policy", "নীতিমালা মেনে চলে", "Meets the policy"))),
+    "community_reject_join": (
+        True,
+        (
+            Reason("not-known", "আমরা এই ব্যক্তিকে চিনি না", "We do not know this person"),
+            Reason("group-closed", "এখন নতুন সদস্য নেওয়া হচ্ছে না", "Not taking new members"),
+            Reason("policy-violation", "নীতিমালা লঙ্ঘন", "Policy violation"),
+        ),
+    ),
+    "community_archive": (
+        True,
+        (
+            Reason("no-longer-needed", "আর প্রয়োজন নেই", "No longer needed"),
+            Reason("inactive", "নিষ্ক্রিয়", "Inactive"),
+            Reason("policy-violation", "নীতিমালা লঙ্ঘন", "Policy violation"),
+        ),
+    ),
     # Guidance only: the forms for these take the moderator's own words.
     "enforcement": (False, (Reason("policy-violation", "নীতিমালা লঙ্ঘন", "Policy violation"), Reason("legal-request", "আইনি অনুরোধ", "Legal request"))),
 }

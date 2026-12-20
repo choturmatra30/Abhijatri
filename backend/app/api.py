@@ -18,7 +18,6 @@ from app.admin import cases
 from app.admin.cases import ensure_not_restricted
 from app.auth import csrf
 from app.auth.sessions import MemberPrincipal, OptionalPrincipal, Principal
-from app.auth.validation import public_author_name
 from app.client_address import network_digest, trusted_client_address
 from app.config import get_settings
 from app.db import get_session
@@ -78,6 +77,7 @@ from app.services import (
     find_recoverable_draft,
     list_member_reviews,
     moderate_review,
+    public_review_author,
     rejection_details,
     review_appeal_state,
     review_detail,
@@ -433,7 +433,7 @@ def public_reviews(
     items = [
         PublicReview(
             id=review.id,
-            author_type="MEMBER" if review.author_user_id else "GUEST",
+            author_type="GUEST" if review.is_guest else "MEMBER",
             guest_tag=display_guest_tag(review.guest_tag),
             status=review.status,
             overall_rating=review.overall_rating,
@@ -441,7 +441,7 @@ def public_reviews(
             title=revision.title,
             body=revision.body,
             category_ratings=categories[revision.id],
-            author_display_name=public_author_name(authors.get(review.author_user_id)) if review.author_user_id else None,
+            author_display_name=public_review_author(review, authors),
             media=attached.get(review.id, []),
         )
         for review, revision in rows

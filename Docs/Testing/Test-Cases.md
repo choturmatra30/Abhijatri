@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 20 Dec 2026 14:49 (Dhaka), run R0030.
+**Last updated:** 20 Dec 2026 17:18 (Dhaka), run R0031.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -10,7 +10,7 @@
 
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | `cd backend && uv run pytest` | 59 | 775 | R0027, 20 Dec 2026 14:00 | PASSED: 112 passed · 0 failed · 0 skipped · 0 errors |
+| Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Member app (Vitest) | `cd frontend && npm test` | 42 | 393 | R0030, 20 Dec 2026 14:49 | PASSED: 394 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
@@ -23,16 +23,21 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | Suite ID | Test file | What it covers | Cases | Last results |
 |---|---|---|---|---|
 | [BE-ABUSE](#be-abuse) | `backend/tests/test_abuse.py` | Durable counters, limits, pending ceilings, kill switch and the submission order (PF 14). | 25 | 25 pass |
+| [BE-ACCOUNT-DELETION](#be-account-deletion) | `backend/tests/test_account_deletion.py` | Deleting an account (Decisions CD-5, Community-Backend 7.12): nothing leads back to the person, nobody else loses anything. | 16 | 16 pass |
 | [BE-ADMIN](#be-admin) | `backend/tests/test_admin.py` | Staff API (Moderation-Dashboard-Specification 14; Gantt R10 and R11) against real PostgreSQL. | 27 | 27 pass |
 | [BE-API-HTTP](#be-api-http) | `backend/tests/test_api_http.py` | HTTP-level behaviour: guardrails, error fallbacks, rate limits and receipt rotation. | 8 | 8 pass |
 | [BE-AUDIT-ADDITIONS](#be-audit-additions) | `backend/tests/test_audit_additions.py` | Regression tests from the Security & QA audit of 21 Oct 2026 (section 6) and its fixes F-06, F-09. | 9 | 9 pass |
 | [BE-AUDIT-LOG](#be-audit-log) | `backend/tests/test_audit_log.py` | R11 audit log (Moderation spec 6.6, 12.6; Review.md 5.4): immutability, search and paging, the action | 21 | 21 pass |
-| [BE-AUTH](#be-auth) | `backend/tests/test_auth.py` | Member authentication (Gantt R04, API.md 5.17) against a fake Auth provider. | 39 | 38 pass, 1 skip |
+| [BE-AUTH](#be-auth) | `backend/tests/test_auth.py` | Member authentication (Gantt R04, API.md 5.17) against a fake Auth provider. | 39 | 39 pass |
 | [BE-BOOTSTRAP-ADMIN](#be-bootstrap-admin) | `backend/tests/test_bootstrap_admin.py` | The bootstrap command (Platform Foundation 8.4). | 4 | 4 pass |
 | [BE-BREACH](#be-breach) | `backend/tests/test_breach.py` | The leaked-password check: k-anonymity, fail-open behaviour and the two routes that set a password. | 12 | 12 pass |
 | [BE-CASES](#be-cases) | `backend/tests/test_cases.py` | Verification, enforcement, appeals, notifications and retention (Moderation spec 6.2 to 6.7, 10, 11, 14). | 17 | 17 pass |
 | [BE-CATEGORY-RATINGS](#be-category-ratings) | `backend/tests/test_category_ratings.py` | Seven category ratings (Review.md 3.1, amendment A2): validation, storage and aggregates. | 12 | 12 pass |
 | [BE-CLIENT-ADDRESS](#be-client-address) | `backend/tests/test_client_address.py` | The trusted client address is derived in one place and cannot be forged (PF 14.2). | 11 | 11 pass |
+| [BE-COMMUNITY-BACKGROUND](#be-community-background) | `backend/tests/test_community_background.py` | Community phases 5 to 7: photos, notices, scheduled work, retention, monitoring, feed speed and the access sweep | 11 | 11 pass |
+| [BE-COMMUNITY-CONTENT](#be-community-content) | `backend/tests/test_community_content.py` | Community phase 2: posts, replies, the feed, accepted answers and reports | 21 | 21 pass |
+| [BE-COMMUNITY-CORE](#be-community-core) | `backend/tests/test_community_core.py` | Community phase 1: communities, membership, invitations, join requests, share links and blocks | 37 | 37 pass |
+| [BE-COMMUNITY-MODERATION](#be-community-moderation) | `backend/tests/test_community_moderation.py` | Community phases 3 and 4: decisions, queues, staff work, appeals and promotions | 23 | 23 pass |
 | [BE-CONFIG](#be-config) | `backend/tests/test_config.py` |  | 10 | 10 pass |
 | [BE-DESTINATION-HTTP](#be-destination-http) | `backend/tests/test_destination_http.py` | HTTP behaviour of the public destination routes that needs no database. | 5 | 5 pass |
 | [BE-DESTINATION-POSTGRES](#be-destination-postgres) | `backend/tests/test_destination_postgres.py` | Destination, advisory and contact services against real PostgreSQL. | 11 | 11 pass |
@@ -45,6 +50,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-IDEMPOTENCY-POSTGRES](#be-idempotency-postgres) | `backend/tests/test_idempotency_postgres.py` | R16: Idempotency-Key replay on PostgreSQL (API.md section 3, Gantt R16 acceptance: | 24 | 24 pass |
 | [BE-IDEMPOTENCY-UNIT](#be-idempotency-unit) | `backend/tests/test_idempotency_unit.py` | R16 and B6 without a database: key parsing, fingerprints, scopes and pooler settings. | 14 | 14 pass |
 | [BE-LEDGER-ENGINE](#be-ledger-engine) | `backend/tests/test_ledger_engine.py` | Cost Splitter engine: CST-U, CST-R, CST-N, CST-S, CST-B and CST-C (Features/Cost-Splitter-System-Design.md 18). | 23 | 23 pass |
+| [BE-LEDGER-ISSUES](#be-ledger-issues) | `backend/tests/test_ledger_issues.py` | Cost Splitter fixes for GitHub issues #119 to #123, each test following the issue's own steps. | 12 | 12 pass |
 | [BE-LEDGERS-API](#be-ledgers-api) | `backend/tests/test_ledgers_api.py` | Cost Splitter API against real PostgreSQL (Features/Cost-Splitter-System-Design.md 18.9 to 18.11). | 25 | 25 pass |
 | [BE-LOG-REDACTION](#be-log-redaction) | `backend/tests/test_log_redaction.py` | The log filter keeps guest tags and receipts out of log output (Guest-Identity-and-Visits 6). | 2 | 2 pass |
 | [BE-MEDIA](#be-media) | `backend/tests/test_media.py` | Member reviews with photos and videos (Review.md 3.3 and 8; amendment A4 without transcoding). | 12 | 12 pass |
@@ -64,7 +70,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-PLANNER-SUGGESTIONS](#be-planner-suggestions) | `backend/tests/test_planner_suggestions.py` | Destination suggestions (API.md 5.24.6): choice of options, order, budget, advisories. Test IDs PLN-SUG-01 to PLN-SUG-09. | 9 | 9 pass |
 | [BE-PLANNER-VALIDATION](#be-planner-validation) | `backend/tests/test_planner_validation.py` | E11/E12: the accuracy metrics of Features/Cost-Planner.md 14 (app/planner/validation.py). PLN-VAL-01 to 03. | 3 | 3 pass |
 | [BE-RATING-EXCLUSION](#be-rating-exclusion) | `backend/tests/test_rating_exclusion.py` | R08: who counts towards a rating, and the Bayesian score (Review.md 6.1, 6.4; Gantt R08). | 23 | 23 pass |
-| [BE-RATING-INTEGRITY](#be-rating-integrity) | `backend/tests/test_rating_integrity.py` | R08: verification revoked for abuse, nightly reconciliation with audited repair, and the semester | 19 | 18 pass, 1 skip |
+| [BE-RATING-INTEGRITY](#be-rating-integrity) | `backend/tests/test_rating_integrity.py` | R08: verification revoked for abuse, nightly reconciliation with audited repair, and the semester | 19 | 19 pass |
 | [BE-RECEIPTS](#be-receipts) | `backend/tests/test_receipts.py` | Client-generated receipts, the keyring, and the receipt endpoints (API.md 5.1 to 5.4). | 21 | 21 pass |
 | [BE-REPORTS](#be-reports) | `backend/tests/test_reports.py` | R11 review reporting (Review.md 5.4, 9.2): the nine reasons, member reports and their limits, anonymous reports | 29 | 29 pass |
 | [BE-RESET-MFA](#be-reset-mfa) | `backend/tests/test_reset_mfa.py` | The operator command that removes a lost authenticator (app/jobs/reset_mfa.py). | 2 | 2 pass |
@@ -113,6 +119,29 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-ABUSE-023 | Failures against one receipt block it for every network | `test_failures_against_one_receipt_block_it_for_every_network` | integration | 2 Dec 2026 | pass |
 | BE-ABUSE-024 | Withdraw shares the receipt protections | `test_withdraw_shares_the_receipt_protections` | integration | 2 Dec 2026 | pass |
 | BE-ABUSE-025 | In memory prefilter still caps bursts | `test_in_memory_prefilter_still_caps_bursts` | integration | 2 Dec 2026 | pass |
+
+#### BE-ACCOUNT-DELETION
+
+`backend/tests/test_account_deletion.py`: Deleting an account (Decisions CD-5, Community-Backend 7.12): nothing leads back to the person, nobody else loses anything.
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-ACCOUNT-DELETION-001 | A new column that points at a person fails here until somebody decides what a deletion does to it. | `test_every_link_to_a_person_has_a_decision` | unit | 20 Dec 2026 | pass |
+| BE-ACCOUNT-DELETION-002 | One row in every table that must forget them, then the whole database is searched. | `test_nothing_points_at_the_person_any_more` | integration | 20 Dec 2026 | pass |
+| BE-ACCOUNT-DELETION-003 | What the request needs | `test_what_the_request_needs` | integration | 20 Dec 2026 | pass |
+| BE-ACCOUNT-DELETION-004 | A closed account stays closed | `test_a_closed_account_stays_closed` | integration | 20 Dec 2026 | pass |
+| BE-ACCOUNT-DELETION-005 | Reviews keep their text and stop counting | `test_reviews_keep_their_text_and_stop_counting` | integration | 20 Dec 2026 | pass |
+| BE-ACCOUNT-DELETION-006 | AC 11. | `test_community_content_stays_and_communities_find_a_new_owner` | integration | 20 Dec 2026 | pass |
+| BE-ACCOUNT-DELETION-007 | A running tour blocks and an upcoming one is left | `test_a_running_tour_blocks_and_an_upcoming_one_is_left` | integration | 20 Dec 2026 | pass |
+| BE-ACCOUNT-DELETION-008 | Ledger balances do not change | `test_ledger_balances_do_not_change` | integration | 20 Dec 2026 | pass |
+| BE-ACCOUNT-DELETION-009 | Identity documents go but a restriction does not | `test_identity_documents_go_but_a_restriction_does_not` | integration | 20 Dec 2026 | pass |
+| BE-ACCOUNT-DELETION-010 | Open appeals end with the account | `test_open_appeals_end_with_the_account` | integration | 20 Dec 2026 | pass |
+| BE-ACCOUNT-DELETION-011 | A failure halfway changes nothing | `test_a_failure_halfway_changes_nothing` | integration | 20 Dec 2026 | pass |
+| BE-ACCOUNT-DELETION-012 | The sign in account is deleted even when it takes several tries | `test_the_sign_in_account_is_deleted_even_when_it_takes_several_tries` | integration | 20 Dec 2026 | pass |
+| BE-ACCOUNT-DELETION-013 | What is really sent to Supabase. | `test_the_auth_request` | unit | 20 Dec 2026 | pass |
+| BE-ACCOUNT-DELETION-014 | Pressing delete twice | `test_pressing_delete_twice` | integration | 20 Dec 2026 | pass |
+| BE-ACCOUNT-DELETION-015 | The community always ends with one owner, or archived: never with an owner who does not exist. | `test_deleting_while_becoming_the_owner` | integration | 20 Dec 2026 | pass |
+| BE-ACCOUNT-DELETION-016 | Up, down and up again, with rows in the database; undoing a real deletion is refused. | `test_the_community_and_deletion_migrations_go_both_ways` | integration | 20 Dec 2026 | pass |
 
 #### BE-ADMIN
 
@@ -213,7 +242,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-AUTH-001 | Every route is 501 until the provider is configured | `test_every_route_is_501_until_the_provider_is_configured` | unit | 2 Dec 2026 | skip |
+| BE-AUTH-001 | Every route is 501 until the provider is configured | `test_every_route_is_501_until_the_provider_is_configured` | unit | 2 Dec 2026 | pass |
 | BE-AUTH-002 | Register answers the same for new and existing addresses | `test_register_answers_the_same_for_new_and_existing_addresses` | integration | 2 Dec 2026 | pass |
 | BE-AUTH-003 | Register rejects invalid input with field errors × 4 | `test_register_rejects_invalid_input_with_field_errors` | integration | 2 Dec 2026 | pass |
 | BE-AUTH-004 | Register refuses reserved and look alike names × 6 | `test_register_refuses_reserved_and_look_alike_names` | integration | 2 Dec 2026 | pass |
@@ -343,6 +372,126 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-CLIENT-ADDRESS-009 | Ipv6 is truncated to its slash 64 | `test_ipv6_is_truncated_to_its_slash_64` | unit | 2 Dec 2026 | pass |
 | BE-CLIENT-ADDRESS-010 | Ipv4 is used as is | `test_ipv4_is_used_as_is` | unit | 2 Dec 2026 | pass |
 | BE-CLIENT-ADDRESS-011 | Network digest is a keyed digest never the address | `test_network_digest_is_a_keyed_digest_never_the_address` | unit | 2 Dec 2026 | pass |
+
+#### BE-COMMUNITY-BACKGROUND
+
+`backend/tests/test_community_background.py`: Community phases 5 to 7: photos, notices, scheduled work, retention, monitoring, feed speed and the access sweep
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-COMMUNITY-BACKGROUND-001 | CD-1, and correction 10: a moderator sees the photo before approving it. | `test_a_photo_from_upload_to_reader` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-BACKGROUND-002 | Photo rules | `test_photo_rules` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-BACKGROUND-003 | Correction 15. | `test_photos_follow_the_post_and_their_files_are_deleted` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-BACKGROUND-004 | Storage trouble is a 503 and an abandoned upload is cleaned up | `test_storage_trouble_is_a_503_and_an_abandoned_upload_is_cleaned_up` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-BACKGROUND-005 | CD-4: in-app only, no text of a post, no name of a private community. | `test_notices_reach_the_right_person_and_say_nothing_private` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-BACKGROUND-006 | The scheduler ends invitations and mutes | `test_the_scheduler_ends_invitations_and_mutes` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-BACKGROUND-007 | Correction 13. | `test_rejected_text_is_erased_after_the_appeal_window` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-BACKGROUND-008 | The monitoring panel counts without content | `test_the_monitoring_panel_counts_without_content` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-BACKGROUND-009 | Community-Backend 8.1, 8.2: index use, and the same number of queries for any page size. | `test_the_feed_stays_fast_with_ten_thousand_posts_and_a_thousand_blocks` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-BACKGROUND-010 | Lists use a fixed number of queries | `test_lists_use_a_fixed_number_of_queries` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-BACKGROUND-011 | Every private route, called by everybody who should not be there. For them the community does not exist (AC 2, 3). | `test_the_access_sweep` | integration | 20 Dec 2026 | pass |
+
+#### BE-COMMUNITY-CONTENT
+
+`backend/tests/test_community_content.py`: Community phase 2: posts, replies, the feed, accepted answers and reports
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-COMMUNITY-CONTENT-001 | Phone numbers are found in both scripts × 9 | `test_phone_numbers_are_found_in_both_scripts` | unit | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-002 | First posts wait and then a member is trusted | `test_first_posts_wait_and_then_a_member_is_trusted` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-003 | Some posts always wait × 5 | `test_some_posts_always_wait` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-004 | Bad posts are refused with the field × 14 | `test_bad_posts_are_refused_with_the_field` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-005 | Community-Backend 9.3. | `test_every_bad_field_is_reported_at_once` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-006 | Text is measured in characters not bytes | `test_text_is_measured_in_characters_not_bytes` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-007 | Only active members may post | `test_only_active_members_may_post` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-008 | Correction 23: the same client_id answers with the first post, and a different text under it is refused. | `test_a_post_is_never_stored_twice` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-009 | Corrections 16 and 20. | `test_daily_limits_count_only_accepted_posts` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-010 | Editing works only while waiting | `test_editing_works_only_while_waiting` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-011 | An old decision cannot approve a newer text | `test_an_old_decision_cannot_approve_a_newer_text` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-012 | Correction 19. | `test_withdrawing_is_always_possible_for_the_author` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-013 | The feed is newest first and hides everything unpublished | `test_the_feed_is_newest_first_and_hides_everything_unpublished` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-014 | AC 7. | `test_field_reports_show_their_age` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-015 | The author markers | `test_the_author_markers` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-016 | AC 5: one answer, chosen by the person who asked. | `test_replies_and_the_accepted_answer` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-017 | Reply rules | `test_reply_rules` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-018 | A block hides both people from each other | `test_a_block_hides_both_people_from_each_other` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-019 | An ordinary report waits in both queues | `test_an_ordinary_report_waits_in_both_queues` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-020 | AC 6, and correction 14: trying again after it disappeared says 'already reported', not 'not found'. × 3 | `test_a_serious_report_hides_at_once` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-021 | Report rules | `test_report_rules` | integration | 20 Dec 2026 | pass |
+
+#### BE-COMMUNITY-CORE
+
+`backend/tests/test_community_core.py`: Community phase 1: communities, membership, invitations, join requests, share links and blocks
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-COMMUNITY-CORE-001 | Freshness turns stale the day after its window × 6 | `test_freshness_turns_stale_the_day_after_its_window` | unit | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-002 | The report date is today or the last thirty days | `test_the_report_date_is_today_or_the_last_thirty_days` | unit | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-003 | The permission matrix × 12 | `test_the_permission_matrix` | unit | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-004 | A mute that ran out no longer counts | `test_a_mute_that_ran_out_no_longer_counts` | unit | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-005 | Cursors belong to one list | `test_cursors_belong_to_one_list` | unit | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-006 | Private addresses fit the column and differ | `test_private_addresses_fit_the_column_and_differ` | unit | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-007 | Every new error has both languages | `test_every_new_error_has_both_languages` | unit | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-008 | The feature flag hides every route | `test_the_feature_flag_hides_every_route` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-009 | Visitors must sign in and writes need the csrf token | `test_visitors_must_sign_in_and_writes_need_the_csrf_token` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-010 | Creating a private community | `test_creating_a_private_community` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-011 | Bad community details are named × 7 | `test_bad_community_details_are_named` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-012 | Who may create and how many | `test_who_may_create_and_how_many` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-013 | One private community a day and mistakes do not count | `test_one_private_community_a_day_and_mistakes_do_not_count` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-014 | Writes are limited per minute | `test_writes_are_limited_per_minute` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-015 | The list shows open ones and only your private ones | `test_the_list_shows_open_ones_and_only_your_private_ones` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-016 | Staff open communities with their own rules | `test_staff_open_communities_with_their_own_rules` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-017 | Joining and leaving an open community | `test_joining_and_leaving_an_open_community` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-018 | Corrections 6 and D-05. | `test_leaving_does_not_end_a_mute_and_a_removed_member_stays_out` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-019 | The owner cannot just leave and private ones have no join button | `test_the_owner_cannot_just_leave_and_private_ones_have_no_join_button` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-020 | The member list | `test_the_member_list` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-021 | An invitation from sending to accepting | `test_an_invitation_from_sending_to_accepting` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-022 | Correction 12 and CD-2: unknown, unverified, blocked and never-met people all get the same answer. | `test_an_invitation_reveals_nothing_about_accounts` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-023 | Who counts as met | `test_who_counts_as_met` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-024 | Declining revoking expiring and a late block | `test_declining_revoking_expiring_and_a_late_block` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-025 | A full community takes nobody else | `test_a_full_community_takes_nobody_else` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-026 | Correction 2: not in the community row, the replay table, the audit log or the outbox. | `test_the_share_link_is_shown_once_and_never_stored` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-027 | A join request through the link | `test_a_join_request_through_the_link` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-028 | Rejected withdrawn and returning people | `test_rejected_withdrawn_and_returning_people` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-029 | Guessing share tokens is stopped | `test_guessing_share_tokens_is_stopped` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-030 | Correction 24. | `test_one_way_in_closes_the_other` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-031 | The owner chooses moderators | `test_the_owner_chooses_moderators` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-032 | Correction 11: the limit of three holds for the receiver too. | `test_handing_over_ownership` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-033 | Archiving makes everything read only | `test_archiving_makes_everything_read_only` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-034 | Superadmins run open communities and can rescue private ones | `test_superadmins_run_open_communities_and_can_rescue_private_ones` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-035 | Blocks are shared with tours and can be undone | `test_blocks_are_shared_with_tours_and_can_be_undone` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-036 | The database refuses what the code should never do | `test_the_database_refuses_what_the_code_should_never_do` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CORE-037 | Answers never carry contact details | `test_answers_never_carry_contact_details` | integration | 20 Dec 2026 | pass |
+
+#### BE-COMMUNITY-MODERATION
+
+`backend/tests/test_community_moderation.py`: Community phases 3 and 4: decisions, queues, staff work, appeals and promotions
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-COMMUNITY-MODERATION-001 | Community-Backend 7.5, cell by cell; everything else is refused. | `test_the_transition_table` | unit | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-002 | Every decision has strict bilingual reasons | `test_every_decision_has_strict_bilingual_reasons` | unit | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-003 | AC 10. | `test_a_decision_writes_state_action_audit_and_notice_together` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-004 | AC 4: a moderator's power ends at the edge of their community. | `test_bad_decisions_change_nothing` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-005 | The queue | `test_the_queue` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-006 | Correction 18: without 'keep', a report on content that stays up could never be closed. | `test_an_ordinary_report_can_be_dismissed_or_upheld` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-007 | Corrections 7 (owner decision 2) and 9. | `test_staff_still_review_what_the_owner_dismissed` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-008 | Correction 8 (owner decision 3). | `test_restored_content_is_not_hidden_again_by_a_report` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-009 | Muting and removing | `test_muting_and_removing` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-010 | A muted moderator loses the tools | `test_a_muted_moderator_loses_the_tools` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-011 | Staff work from their own queue with a lease | `test_staff_work_from_their_own_queue_with_a_lease` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-012 | Staff can close a report on content that is already gone | `test_staff_can_close_a_report_on_content_that_is_already_gone` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-013 | Staff decide on members and communities | `test_staff_decide_on_members_and_communities` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-014 | Two decisions on one version | `test_two_decisions_on_one_version` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-015 | Correction 3: both lock the content before the task, so neither can wait for the other in a circle. | `test_staff_and_a_community_moderator_at_once` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-016 | The last seat goes to one person | `test_the_last_seat_goes_to_one_person` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-017 | Correction 11. | `test_parallel_creates_and_transfers_respect_the_limit` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-018 | Transfer against leaving | `test_transfer_against_leaving` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-019 | The same report twice at once | `test_the_same_report_twice_at_once` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-020 | CD-3 and correction 5: the one appeal flow, judged by staff. × 3 | `test_an_overturned_appeal_brings_the_post_back` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-021 | An upheld appeal changes nothing and staff do not judge themselves | `test_an_upheld_appeal_changes_nothing_and_staff_do_not_judge_themselves` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-022 | An appeal needs a standing recent decision | `test_an_appeal_needs_a_standing_recent_decision` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-MODERATION-023 | AC 8. | `test_a_promotion_never_writes_an_advisory_or_a_price` | integration | 20 Dec 2026 | pass |
 
 #### BE-CONFIG
 
@@ -539,7 +688,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-LEDGER-ENGINE-001 | Parse money × 13 | `test_parse_money` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-001 | Parse money × 30 | `test_parse_money` | unit | 17 Dec 2026 | pass |
 | BE-LEDGER-ENGINE-002 | Cst u03 no binary float on the way | `test_cst_u03_no_binary_float_on_the_way` | unit | 17 Dec 2026 | pass |
 | BE-LEDGER-ENGINE-003 | Paisa text round trips | `test_paisa_text_round_trips` | unit | 17 Dec 2026 | pass |
 | BE-LEDGER-ENGINE-004 | Cst u04 engine is pure | `test_cst_u04_engine_is_pure` | unit | 17 Dec 2026 | pass |
@@ -562,6 +711,25 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-LEDGER-ENGINE-021 | Budget basis × 4 | `test_budget_basis` | unit | 17 Dec 2026 | pass |
 | BE-LEDGER-ENGINE-022 | Currency × 3 | `test_currency` | unit | 17 Dec 2026 | pass |
 | BE-LEDGER-ENGINE-023 | Convert rounds half up | `test_convert_rounds_half_up` | unit | 17 Dec 2026 | pass |
+
+#### BE-LEDGER-ISSUES
+
+`backend/tests/test_ledger_issues.py`: Cost Splitter fixes for GitHub issues #119 to #123, each test following the issue's own steps.
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-LEDGER-ISSUES-001 | 119 a two digit comma group is refused × 6 | `test_119_a_two_digit_comma_group_is_refused` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-002 | 119 thousands and lakh commas still work × 5 | `test_119_thousands_and_lakh_commas_still_work` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-003 | 119 the api refuses 12 34 × 2 | `test_119_the_api_refuses_12_34` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-004 | 120 receiver cancels a placeholder payment an organiser recorded | `test_120_receiver_cancels_a_placeholder_payment_an_organiser_recorded` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-005 | 120 a member whose account is gone counts as no account | `test_120_a_member_whose_account_is_gone_counts_as_no_account` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-006 | 120 two members still both agree × 2 | `test_120_two_members_still_both_agree` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-007 | 121 the receiver can reject a pending claim after closing | `test_121_the_receiver_can_reject_a_pending_claim_after_closing` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-008 | 122 a participant cannot change their own inclusion or weight × 6 | `test_122_a_participant_cannot_change_their_own_inclusion_or_weight` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-009 | 122 organisers can and participants can still leave | `test_122_organisers_can_and_participants_can_still_leave` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-010 | 123 only the other side is asked to agree | `test_123_only_the_other_side_is_asked_to_agree` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-011 | 123 the asker can withdraw and the other side can decline × 2 | `test_123_the_asker_can_withdraw_and_the_other_side_can_decline` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-012 | 123 keep is refused on a pending payment × 2 | `test_123_keep_is_refused_on_a_pending_payment` | integration | 20 Dec 2026 | pass |
 
 #### BE-LEDGERS-API
 
@@ -980,7 +1148,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-RATING-INTEGRITY-001 | Revoking verification uncounts every rating of that member only | `test_revoking_verification_uncounts_every_rating_of_that_member_only` | integration | 2 Dec 2026 | pass |
 | BE-RATING-INTEGRITY-002 | A member whose verification was revoked no longer counts on new reviews | `test_a_member_whose_verification_was_revoked_no_longer_counts_on_new_reviews` | integration | 2 Dec 2026 | pass |
 | BE-RATING-INTEGRITY-003 | Revoking twice or without a record is not found and your own is forbidden | `test_revoking_twice_or_without_a_record_is_not_found_and_your_own_is_forbidden` | integration | 2 Dec 2026 | pass |
-| BE-RATING-INTEGRITY-004 | Revocation racing a publish of the same author ends consistent | `test_revocation_racing_a_publish_of_the_same_author_ends_consistent` | integration | 2 Dec 2026 | skip |
+| BE-RATING-INTEGRITY-004 | Revocation racing a publish of the same author ends consistent | `test_revocation_racing_a_publish_of_the_same_author_ends_consistent` | integration | 2 Dec 2026 | pass |
 | BE-RATING-INTEGRITY-005 | A failure midway leaves nothing half applied | `test_a_failure_midway_leaves_nothing_half_applied` | integration | 2 Dec 2026 | pass |
 | BE-RATING-INTEGRITY-006 | A consistent database reconciles clean | `test_a_consistent_database_reconciles_clean` | integration | 2 Dec 2026 | pass |
 | BE-RATING-INTEGRITY-007 | Drift is detected without writing and repair fixes it with an audit event | `test_drift_is_detected_without_writing_and_repair_fixes_it_with_an_audit_event` | integration | 2 Dec 2026 | pass |

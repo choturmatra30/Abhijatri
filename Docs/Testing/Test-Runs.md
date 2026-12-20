@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
+| Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Member app (Vitest) | [R0030](#r0030) | 20 Dec 2026 14:49 | `abd` @ `67a354b` (with uncommitted changes) | full suite | **PASSED**: 394 passed · 0 failed · 0 skipped · 0 errors |
-| Backend API (pytest) | [R0027](#r0027) | 20 Dec 2026 14:00 | `abd` @ `2b20f57` (with uncommitted changes) | pytest tests/test_ledgers_api.py tests/test_ledger_engine.py -q -p no:warnings | **PASSED**: 112 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0031
+
+**Backend API (pytest)** · 20 Dec 2026 17:18 (Dhaka) · **PASSED**
+
+- **Result:** 1,429 passed · 0 failed · 0 skipped · 0 errors · 31 min 6 s
+- **Code:** `backend-dev` @ `10660fa` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** full suite (`pytest -p no:cacheprovider -q --tb=short -W ignore`)
+- **New test cases (120):** BE-ACCOUNT-DELETION-001, BE-ACCOUNT-DELETION-002, BE-ACCOUNT-DELETION-003, BE-ACCOUNT-DELETION-004, BE-ACCOUNT-DELETION-005, BE-ACCOUNT-DELETION-006, BE-ACCOUNT-DELETION-007, BE-ACCOUNT-DELETION-008, BE-ACCOUNT-DELETION-009, BE-ACCOUNT-DELETION-010, BE-ACCOUNT-DELETION-011, BE-ACCOUNT-DELETION-012, BE-ACCOUNT-DELETION-013, BE-ACCOUNT-DELETION-014, BE-ACCOUNT-DELETION-015, BE-ACCOUNT-DELETION-016, BE-COMMUNITY-BACKGROUND-001, BE-COMMUNITY-BACKGROUND-002, BE-COMMUNITY-BACKGROUND-003, BE-COMMUNITY-BACKGROUND-004, BE-COMMUNITY-BACKGROUND-005, BE-COMMUNITY-BACKGROUND-006, BE-COMMUNITY-BACKGROUND-007, BE-COMMUNITY-BACKGROUND-008, BE-COMMUNITY-BACKGROUND-009, and 95 more
 
 ### R0030
 

@@ -2543,3 +2543,59 @@ stand-in for Supabase Auth) with three signed-in users. Each scene of `Docs/Test
 - **Open:** 2 of 45 test requests through the Vercel proxy got `502 ROUTER_EXTERNAL_TARGET_ERROR`; 45 of 45 sent directly
   to Railway worked. The cause is not known yet.
 - The live planner still uses demo prices.
+
+## 17. Community and account deletion (20 December 2026)
+
+Built from `Docs/Backend/Community-Backend.md` (CB), phases 1 to 8, with the owner decisions of 20 December 2026
+(`Docs/Decisions.md` CD-6 to CD-9). Where the build differs from CB, CB section 0 lists it; each difference has a test.
+
+### 17.1 What was delivered
+
+| Part | Where |
+| --- | --- |
+| Communities (destination, topic, private), membership, invitations, join requests, share link, blocks | `app/community/communities.py`, `membership.py`, `invitations.py`, `join_requests.py`, `blocks.py`, `policy.py` |
+| Posts, replies, field reports with freshness, accepted answer, trusted publishing, feed, my posts | `posts.py`, `replies.py`, `freshness.py` |
+| Reports with auto-hide, community queue and decisions, staff queue with leases, appeals | `reports.py`, `moderation.py`, `admin_routes.py`, `appeals.py` |
+| Advisory and price candidates (nothing is written to advisories or prices) | `promotions.py` |
+| Photos on posts (at most 3, private links) | `media.py` |
+| In-app notices, invitation and mute expiry, erasing rejected text, unfinished uploads | `jobs.py`, `app/notify/` |
+| Daily and per-network limits | `limits.py`, settings `COMMUNITY_*` |
+| Operations panel `community` | `app/ops/providers/community.py` |
+| Account deletion for the whole app (CD-5) | `app/accounts/` |
+| Migrations | `0028_community`, `0029_account_deletion` |
+
+API: `Docs/api/API.md` 5.26 and 5.27 (46 new routes). Tables: `Docs/Backend/Schema.md`.
+
+### 17.2 Tests
+
+| File | What it proves |
+| --- | --- |
+| `tests/test_community_core.py` | Communities, joining, invitations, join requests, share link, limits, the 404 rule for private communities, races at 199 members, parallel creates, transfer against leave |
+| `tests/test_community_content.py` | Posts, replies, freshness on the Dhaka date, trusted publishing, feed paging, blocks, reports and auto-hide, duplicate reports in parallel, every bad field at once |
+| `tests/test_community_moderation.py` | Community and staff decisions, leases, decision 2 (serious reports stay with staff), decision 3 (no auto-hide after a restore), staff decisions only staff undo, appeals, promotions |
+| `tests/test_community_background.py` | Photos, notices, scheduled jobs, erasing text, the ops panel, a feed of 10,000 posts and 1,000 blocks (index used, same number of queries on every page), and every route called by a stranger, a member, a removed member and another community's moderator |
+| `tests/test_account_deletion.py` | Blockers, reviews and rating totals against a full recount, ledger balances unchanged, tours, private community handover, verification and bans, an old token refused, the sign-in deletion retried, every foreign key to `users` has a rule |
+
+Run on 20 December 2026 against PostgreSQL 16 (throwaway, local):
+
+| Check | Result |
+| --- | --- |
+| Backend, full suite | __FULL__ |
+| `ruff check`, `mypy` (167 files) | Clean |
+| Migrations on an empty database: upgrade, `alembic check`, downgrade to base, upgrade, `alembic check` | Clean |
+| Downgrading `0029` after an account was deleted | Refused: "cannot be undone" |
+| Live HTTP run (real server and database; stand-ins for sign-in, Redis and Storage) | 13 of 13 steps: open community, field report published by staff, private community, invitation refused for a stranger, posts published from the queue, harassment report hides at once, owner restores, report stays with staff, staff hides, owner cannot undo, appeal, owner deleted and the community passes to the moderator, the deleted member's cookie is cleared, their still-valid token is refused (`403 ACCOUNT_DISABLED`) and their post shows "Deleted member", the deletion job retries while sign-in is unreachable and then finishes |
+
+### 17.3 Not proven here
+
+- Deleting a real Supabase sign-in account and real Storage files (only stand-ins were used).
+- PostgreSQL 17, which CI and Supabase use; this run used 16.
+- Re-deleting accounts after a backup restore is described in `Docs/Testing/Security.md` 3.6 but has no script.
+
+### 17.4 Before it goes live
+
+1. Run migrations `0028` and `0029` on Supabase **before** the new code serves requests.
+2. Add `community` to `FEATURE_FLAGS` in production when the screens exist; until then the API answers `404`.
+3. The member screens (`Docs/Frontend/Community-Frontend.md`) and the staff screens are not built. In the current staff
+   dashboard a community task shows as "content is gone".
+

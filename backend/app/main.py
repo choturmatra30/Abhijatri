@@ -8,10 +8,13 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.accounts.routes import router as accounts_router
 from app.admin.routes import member_router as reports_router
 from app.admin.routes import router as admin_router
 from app.api import router
 from app.auth.routes import router as auth_router
+from app.community.admin_routes import router as community_admin_router
+from app.community.routes import router as community_router
 from app.config import get_settings
 from app.db import SessionLocal
 from app.destination_api import router as destination_router
@@ -199,6 +202,7 @@ def create_app() -> FastAPI:
     application.include_router(notification_admin_router)
     application.include_router(webhook_router)
     application.include_router(member_router)
+    application.include_router(accounts_router)
     application.include_router(verification_router)
     application.include_router(tours_router)
     application.include_router(realtime_router)
@@ -206,6 +210,8 @@ def create_app() -> FastAPI:
     application.include_router(trip_brief_router)
     application.include_router(planner_admin_router)
     application.include_router(ledgers_router)
+    application.include_router(community_router)
+    application.include_router(community_admin_router)
     mount_staff_site(application)  # the staff dashboard at its secret address, when STAFF_PATH and the bundle exist
     return application
 

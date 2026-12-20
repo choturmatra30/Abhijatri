@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app import crypto
 from app.admin.tasks import cancel_open_tasks, ensure_task
+from app.auth.validation import DELETED_MEMBER, public_author_name
 from app.config import get_settings
 from app.eligibility import evaluate_eligibility
 from app.guest_tag import stored_guest_tag
@@ -113,10 +114,10 @@ def normalize_guest_name(value: str) -> str:
 APPEAL_DAYS = 30
 
 
-def appeal_deadline(decided_at: datetime) -> datetime:
-    """End of the 30th day after the decision, in the policy time zone (Asia/Dhaka)."""
+def appeal_deadline(decided_at: datetime, days: int = APPEAL_DAYS) -> datetime:
+    """End of the 30th day (or ``days``) after the decision, in the policy time zone (Asia/Dhaka)."""
     zone = get_settings().display_tz
-    last_day = decided_at.astimezone(zone).date() + timedelta(days=APPEAL_DAYS)
+    last_day = decided_at.astimezone(zone).date() + timedelta(days=days)
     return datetime.combine(last_day, time(23, 59, 59), tzinfo=zone).astimezone(UTC)
 
 
@@ -145,7 +146,7 @@ def _find_guest_draft(session: Session, scope_secret: str, draft_id: uuid.UUID) 
     hashes = [value for _, value in crypto.candidate_digests(crypto.GUEST_SCOPE_LABEL, scope_secret)]
     return session.scalar(
         select(Review).where(
-            Review.author_user_id.is_(None),
+            Review.is_guest,
             Review.guest_scope_hash.in_(hashes),
             Review.client_draft_id == draft_id,
         )
@@ -444,7 +445,7 @@ def revision_category_ratings(
 
 
 def _audience(review: Review) -> RatingAudience:
-    return RatingAudience.GUEST if review.author_user_id is None else RatingAudience.COMMUNITY
+    return RatingAudience.GUEST if review.is_guest else RatingAudience.COMMUNITY
 
 
 def _apply_category_delta(session: Session, review: Review, sign: int) -> None:
@@ -523,7 +524,7 @@ def _remove_counted_rating(session: Session, review: Review, stats: DestinationR
     if review.counted_rating is None:
         return
     _apply_category_delta(session, review, -1)
-    if review.author_user_id is None:
+    if review.is_guest:
         stats.guest_rating_sum -= review.counted_rating
         stats.guest_rating_count -= 1
     else:
@@ -557,6 +558,36 @@ def _add_published_rating(
     review.counted_rating = review.overall_rating
     stats.version += 1
     stats.updated_at = now_utc()
+
+
+def remove_author(session: Session, review_id: uuid.UUID, moment: datetime) -> Review:
+    """The author deleted the account (Decisions CD-5). The text stays without a name, and the rating stops counting in
+    the same locked step, because a deleted member is no longer a verified one."""
+    review = _lock_review(session, review_id)
+    if review.counted_rating is not None:
+        _remove_counted_rating(session, review, _lock_stats(session, review.destination_id))
+    if review.status in (ReviewStatus.PUBLISHED, ReviewStatus.HIDDEN):
+        review.rating_eligibility = RatingEligibility.INELIGIBLE_UNVERIFIED
+    review.author_user_id, review.author_deleted_at = None, moment
+    review.version += 1
+    session.flush()
+    return review
+
+
+def review_author_name(session: Session, review: Review) -> str | None:
+    """The member's name for staff; a Guest has none here."""
+    if review.is_guest:
+        return None
+    if review.author_user_id is None:
+        return DELETED_MEMBER
+    return session.scalar(select(User.display_name).where(User.id == review.author_user_id))
+
+
+def public_review_author(review: Review, names: dict[uuid.UUID, str]) -> str | None:
+    """The name beside a published review, from names already loaded for the whole page."""
+    if review.author_user_id is None:
+        return None if review.is_guest else DELETED_MEMBER
+    return public_author_name(names.get(review.author_user_id))
 
 
 def recheck_rating(session: Session, review_id: uuid.UUID) -> Review:
@@ -835,7 +866,7 @@ def full_guest_recompute(session: Session, destination_id: uuid.UUID) -> tuple[i
     result = session.execute(
         select(func.coalesce(func.sum(Review.counted_rating), 0), func.count(Review.id)).where(
             Review.destination_id == destination_id,
-            Review.author_user_id.is_(None),
+            Review.is_guest,
             Review.status.in_((ReviewStatus.PUBLISHED, ReviewStatus.HIDDEN)),
             Review.counted_rating.is_not(None),
         )
@@ -856,7 +887,7 @@ def full_guest_category_recompute(
         .join(Review, Review.current_revision_id == ReviewCategoryRating.revision_id)
         .where(
             Review.destination_id == destination_id,
-            Review.author_user_id.is_(None),
+            Review.is_guest,
             Review.status.in_((ReviewStatus.PUBLISHED, ReviewStatus.HIDDEN)),
             Review.counted_rating.is_not(None),
         )
@@ -983,7 +1014,7 @@ def review_detail(session: Session, review: Review, *, staff: bool) -> ReviewDet
     return ReviewDetail(
         id=review.id,
         destination_id=review.destination_id,
-        author_type="MEMBER" if review.author_user_id else "GUEST",
+        author_type="GUEST" if review.is_guest else "MEMBER",
         status=review.status,
         version=review.version,
         rating_eligibility=review.rating_eligibility.value,
@@ -1071,7 +1102,7 @@ def list_member_reviews(
         if not guest_scope_secret:
             raise ReviewError("a guest scope secret is required", "VALIDATION_FAILED")
         hashes = [value for _, value in crypto.candidate_digests(crypto.GUEST_SCOPE_LABEL, guest_scope_secret)]
-        statement = statement.where(Review.author_user_id.is_(None), Review.guest_scope_hash.in_(hashes))
+        statement = statement.where(Review.is_guest, Review.guest_scope_hash.in_(hashes))
     if status is not None:
         statement = statement.where(Review.status == status)
     if destination_id is not None:

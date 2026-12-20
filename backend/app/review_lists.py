@@ -117,7 +117,7 @@ def list_decided(session: Session, *, status: ReviewStatus, limit: int, after: s
                 "destination_id": str(review.destination_id),
                 "status": review.status.value,
                 "version": review.version,
-                "author": "member" if review.author_user_id else "guest",
+                "author": "guest" if review.is_guest else "member",
                 "title": REMOVED_TEXT if purged or revision is None else revision.title,
                 "overall_rating": review.overall_rating,
                 "counted_rating": review.counted_rating,

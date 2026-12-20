@@ -28,7 +28,7 @@ class ReviewsPanel(Panel):
 
     def collect(self, ctx: PanelContext) -> PanelResult:
         settings = ctx.settings
-        guest_pending = (Review.author_user_id.is_(None), Review.status.in_(PENDING_STATUSES))
+        guest_pending = (Review.is_guest, Review.status.in_(PENDING_STATUSES))
         with ctx.sessions() as session:
             by_status = dict(session.execute(select(Review.status, func.count()).group_by(Review.status)).all())
             pending_total = int(session.scalar(select(func.count()).where(*guest_pending)) or 0)
@@ -41,8 +41,8 @@ class ReviewsPanel(Panel):
             busiest = int(session.scalar(select(func.max(per_destination.c.pending))) or 0)
             guest_published, community_published = session.execute(
                 select(
-                    func.count().filter(Review.author_user_id.is_(None)),
-                    func.count().filter(Review.author_user_id.is_not(None)),
+                    func.count().filter(Review.is_guest),
+                    func.count().filter(~Review.is_guest),
                 ).where(Review.status == ReviewStatus.PUBLISHED)
             ).one()
         ratio = settings.guest_pending_alert_ratio

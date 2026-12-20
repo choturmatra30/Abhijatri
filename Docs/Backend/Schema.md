@@ -1,6 +1,6 @@
 # Abhijatri Database Schema (ERD)
 
-**Status:** Draft for F02 review, 15 October 2026; destination content tables added for R02 on 19 October 2026. Source
+**Status:** Draft for F02 review, 15 October 2026; Community and account deletion added 20 December 2026; destination content tables added for R02 on 19 October 2026. Source
 of truth for implemented tables is `backend/app/models.py` and `backend/migrations/`; planned tables come from
 `Features/Review.md` section 9.1 and the Gantt tasks named below. A test (`backend/tests/test_docs_schema.py`) fails if
 an implemented table is missing from this file.
@@ -35,7 +35,19 @@ erDiagram
     ledgers ||--o{ ledger_settlements : "settlements"
     ledger_settlements ||--o{ ledger_settlement_events : "settlement history"
     ledgers ||--o{ ledger_events : "change feed (seq)"
-    users ||--o{ reviews : "authors (Member)"
+    users |o--o{ reviews : "authors (Member; empty after account deletion)"
+    destinations |o--o| communities : "its community"
+    communities ||--o{ community_memberships : "members, one owner"
+    users ||--o{ community_memberships : "belongs to"
+    communities ||--o{ community_invitations : "invitations"
+    communities ||--o{ community_join_requests : "join requests"
+    communities ||--o{ community_posts : "posts"
+    users |o--o{ community_posts : "author (empty after account deletion)"
+    community_posts ||--o{ community_replies : "replies"
+    community_posts ||--o{ community_media : "photos"
+    community_posts ||--o{ community_reports : "reports (also on replies)"
+    communities ||--o{ community_moderation_actions : "decisions (append-only)"
+    community_posts ||--o{ community_promotions : "advisory or price candidate"
     users ||--o{ user_platform_roles : "holds"
     platform_roles ||--o{ user_platform_roles : "grants"
     users ||--o{ verifications : "requests"
@@ -284,6 +296,15 @@ erDiagram
 | `ledger_feedback_candidates`     | Phase 5 (16.6): an anonymised, consented category summary (destination, dates, party size, whole-BDT totals; no names or descriptions) offered to staff as a candidate.                                                                                                                                                                                                                                                                                                                                                                                                                               | FK `destination_id` `SET NULL`. RLS on.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Anonymised                                 |
 | `moderation_actions`             | Append-only record of each moderation transition.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | FK `RESTRICT` to review and actor.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Internal audit                             |
 | `outbox_events`                  | The shared outbox (Notification spec 7.1): `topic` is the event type, plus `dedupe_key` (unique), `aggregate_type`/`aggregate_version`, `recipient_policy`, `occurred_at`, status pending/processing/processed/retry/dead_letter, lease owner and expiry (`lease_until`), next attempt (`available_at`), error code.                                                                                                                                                                                                                                                                                  | Processed rows are deleted after 30 days unless a notification still refers to them.                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Internal                                   |
+| `communities` | Migration `0028_community`. `kind` `DESTINATION` (one per destination), `TOPIC` or `PRIVATE`; `slug`, names, `status` `ACTIVE`/`ARCHIVED`, the keyed digest of the share token (never the token), `version`. |
+| `community_memberships` | PK `(community_id, user_id)`: `role`, `status` `ACTIVE`/`MUTED`/`LEFT`/`REMOVED`, `muted_until` (kept when the member leaves), `published_posts` (trusted publishing). One `OWNER` per community (partial unique index). |
+| `community_invitations`, `community_join_requests` | One pending invitation and one pending request per person and community; state, deadline, decision. |
+| `community_posts`, `community_replies` | `status` `PENDING`/`PUBLISHED`/`HIDDEN`/`REJECTED`/`WITHDRAWN`/`DELETED`, `hidden_by_report`, `version`, `client_id` (unique per author). Field reports have `report_subject` and `observed_on`. `author_user_id` is empty once the account is deleted; `body` once the text is erased (`tombstoned_at`). `ix_community_posts_feed` serves the feed. |
+| `community_media` | Up to 3 photos per post: `state`, private object keys, `files_deleted_at`. |
+| `community_reports` | One open report per reporter and item; `community_decided_at` marks a serious report the community has dealt with while staff still have to. |
+| `community_moderation_actions` | Every decision: actor, authority (`COMMUNITY_ROLE`/`PLATFORM_ROLE`), states before and after, reason, note. Append-only: `UPDATE`, `DELETE` and `TRUNCATE` are refused by trigger. |
+| `community_promotions` | A verified field report marked as a candidate for an advisory or a price, with the result staff made by hand. |
+| `account_deletions` | Migration `0029_account_deletion`. The deletion record: `user_id`, `deleted_at`, files still in Storage, `auth_deleted_at`, retry state. No foreign key and no personal data. |
 
 Enums: `destination_status`, `source_type`, `guide_category`, `advisory_severity`, `contact_kind`, `review_status`,
 `rating_eligibility` (adds `INELIGIBLE_INVALID`, migration `0019`), `revision_status`, `review_language`,
@@ -345,3 +366,12 @@ rejected review whose text retention removed; `ix_reviews_purge_candidates` serv
 gains `REOPEN`. `moderation_actions` is append-only (`UPDATE`, `DELETE`, `TRUNCATE` refused by trigger, like
 `audit_events`). `audit_events` gains `ix_audit_events_action_time` and `ix_audit_events_request` for the filtered
 search.
+
+**Community and account deletion (migrations `0028_community`, `0029_account_deletion`).** `appeals` gains
+`community_action_id`; the one-target check includes it. `moderation_tasks.task_type` gains `community_content` and
+`community_report`. `source_type` gains `COMMUNITY_REPORT`. `users.status` may be `deleted`: the row stays, emptied, so that
+other people's tours, ledgers and decisions keep their shape. `reviews.author_deleted_at` marks a member's review whose
+account is gone; a review is a Guest review only when both `author_user_id` and `author_deleted_at` are empty (use
+`Review.is_guest`). `review_media.uploader_id` is nullable. Every column that points at `users` is listed in
+`app/accounts/links.py` with what a deletion does to it; a test fails for a column that is missing there. Downgrading `0028`
+drops all community data; downgrading `0029` is refused once an account has been deleted.

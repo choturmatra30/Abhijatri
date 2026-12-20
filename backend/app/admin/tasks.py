@@ -37,11 +37,13 @@ def ensure_task(
     )
 
 
-def cancel_open_tasks(session: Session, subject_id: uuid.UUID) -> None:
-    """The subject left the queue (for example the author withdrew a pending review)."""
-    for task in session.scalars(
-        select(ModerationTask).where(ModerationTask.subject_id == subject_id, ModerationTask.status == "open").with_for_update()
-    ):
+def cancel_open_tasks(session: Session, subject_id: uuid.UUID, *, task_type: str | None = None) -> None:
+    """The subject left the queue (for example the author withdrew a pending review). With ``task_type`` only that
+    kind of task is cancelled, so a report task can outlive the approval task of the same post."""
+    query = select(ModerationTask).where(ModerationTask.subject_id == subject_id, ModerationTask.status == "open")
+    if task_type is not None:
+        query = query.where(ModerationTask.task_type == task_type)
+    for task in session.scalars(query.with_for_update()):
         task.status, task.completed_at, task.updated_at = "cancelled", _now(), _now()
         task.claimed_by = task.lease_token = task.lease_expires_at = None
         task.version += 1

@@ -300,7 +300,7 @@ def check_pending_ceilings(session: Session, destination_id: uuid.UUID) -> None:
     """Refuse new Guest submissions when the pending queue is full (PF 14.3); alert at 80 percent."""
     settings = get_settings()
     base = select(func.count(Review.id)).where(
-        Review.author_user_id.is_(None), Review.status.in_(PENDING_STATUSES)
+        Review.is_guest, Review.status.in_(PENDING_STATUSES)
     )
     total = int(session.scalar(base) or 0)
     per_destination = int(session.scalar(base.where(Review.destination_id == destination_id)) or 0)

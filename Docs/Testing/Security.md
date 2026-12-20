@@ -187,10 +187,16 @@ form is live, demonstrations use controlled adult test accounts and synthetic ev
 | Lost access         | Auth recovery process.                                                                          | Public removal request with reasonable claim verification. |
 | Erasure             | Account-deletion workflow.                                                                      | Withdrawal followed by retention-controlled erasure.       |
 
-The exact account-deletion choice remains open in `Docs/Decisions.md`. Before implementation, choose deletion or
-defensible anonymisation. Either path must remove public personal linkage, subtract `counted_rating` under row locks,
-update affected aggregates exactly once, emit audit and outbox events, and prevent restoration from backups. Public
-launch is blocked until this decision and workflow are tested.
+Account deletion is anonymisation (Decisions CD-5, built 20 December 2026, `app/accounts/`). One transaction removes the
+personal linkage, subtracts every `counted_rating` under row locks, deletes private data and identity documents, and writes
+the audit event, the outbox event and a row in `account_deletions`. A scheduled job then deletes the Supabase sign-in account
+and the stored files, and repeats until both succeed. It needs a password check within 10 minutes and a typed confirmation.
+A valid access token of a deleted account is refused, because the emptied `users` row stays with status `deleted`. The audit
+log, sanctions and verification bans are kept; an active restriction is carried over to the document and phone.
+
+**Restoring a backup.** `account_deletions` lives in the same database, so a restore to an earlier time also loses the newest
+rows. Before restoring, export the `user_id` column of `account_deletions`; afterwards delete those accounts again before the
+restored database serves requests. There is no script for this step yet.
 
 Rights requests are acknowledged and completed within the period required by current law and regulations. The internal
 target is 30 calendar days unless an applicable rule requires less time.
@@ -216,7 +222,7 @@ them and require legal confirmation before launch.
 | Staff audit metadata                   | Two years, then review; no review body or evidence content.                   |
 | Transactional-email delivery metadata  | 30 days; never store message bodies unnecessarily.                            |
 | Backup containing erased content       | Rotate out within 35 days.                                                    |
-| Non-content deletion ledger            | At least until every affected backup has expired.                             |
+| Non-content deletion ledger            | `account_deletions`; never deleted, at least until every affected backup has expired. |
 
 Retention jobs run under a dedicated identity, are idempotent, and create an audit event. A restoration procedure
 reapplies the deletion ledger before restored content can become public.
@@ -553,7 +559,7 @@ control are revoked and rotated; deleting the file alone is insufficient.
 - [ ] Current legal register and lawful-purpose mapping reviewed.
 - [ ] Child and student-verification decision implemented.
 - [ ] Bangla and English Privacy Policy, Terms, submission notice, cookie notice, and takedown process published.
-- [ ] Account deletion or anonymisation decision implemented and tested with aggregate subtraction.
+- [x] Account deletion or anonymisation decision implemented and tested with aggregate subtraction (20 Dec 2026).
 - [ ] Processor and cross-border transfer registers complete.
 - [ ] Production authentication replaces the development staff header.
 - [ ] Staff MFA, recent reauthentication, break-glass recovery, and access review enabled.

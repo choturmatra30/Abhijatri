@@ -223,6 +223,26 @@ class Settings(BaseSettings):
     tour_people_cards_per_day: int = Field(default=100, ge=1)
     tour_invitations_per_day: int = Field(default=10, ge=1)
     tour_chat_messages_per_minute: int = Field(default=30, ge=1)
+    # Community (Docs/Backend/Community-Backend.md 3.4). Configuration values.
+    community_private_owned_max: int = Field(default=3, ge=1)
+    community_private_members_max: int = Field(default=200, ge=2)
+    community_invitation_days: int = Field(default=14, ge=1)
+    community_trusted_after_posts: int = Field(default=3, ge=0)
+    community_field_report_max_age_days: int = Field(default=30, ge=0)
+    community_stale_days_weather: int = Field(default=3, ge=0)
+    community_stale_days_crowd: int = Field(default=3, ge=0)
+    community_stale_days_road: int = Field(default=3, ge=0)
+    community_stale_days_price: int = Field(default=30, ge=0)
+    community_stale_days_closure: int = Field(default=7, ge=0)
+    community_stale_days_safety: int = Field(default=7, ge=0)
+    community_posts_per_day: int = Field(default=10, ge=1)
+    community_replies_per_day: int = Field(default=60, ge=1)
+    community_reports_per_day: int = Field(default=20, ge=1)
+    community_invitations_per_day: int = Field(default=30, ge=1)
+    community_private_creates_per_day: int = Field(default=1, ge=1)
+    community_appeal_days: int = Field(default=30, ge=1)
+    # One network (a mobile operator's shared address, a campus) may do this many times one account's daily limit.
+    community_network_limit_factor: int = Field(default=20, ge=1)
     # In-process scheduler for time-based transitions (architecture 7). Off in tests; a test calls run_once.
     scheduler_enabled: bool = True
     scheduler_interval_seconds: int = Field(default=60, ge=5, le=3600)
@@ -236,7 +256,7 @@ class Settings(BaseSettings):
             return frozenset(f.strip() for f in self.feature_flags.split(",") if f.strip())
         if self.is_production:
             return frozenset()
-        return frozenset({"tours_core", "tours_chat", "tours_people", "tours_safety", "tours_budget", "ledgers"})
+        return frozenset({"tours_core", "tours_chat", "tours_people", "tours_safety", "tours_budget", "ledgers", "community"})
 
     @property
     def email_from_address(self) -> str:
