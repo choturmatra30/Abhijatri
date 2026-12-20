@@ -7,7 +7,7 @@ nothing is built. Written 20 December 2026 against `main` at commit `ab45ff4`.
 This document says how to build the Community backend inside the existing FastAPI application without adding new
 infrastructure. Every claim about existing code names the file it comes from. Where CM and the code disagree, the
 disagreement is listed in section 2.8 with the choice this document makes, and choices that need the owner are listed in
-section 13.
+section 13. Owner decisions taken since are recorded in `Docs/Decisions.md` "2026-12-20 (Community: owner decisions)" as CD-1 to CD-5 and referenced where they apply.
 
 **Labels used in this document**
 
@@ -204,7 +204,7 @@ them rather than the older flat files (`app/api.py`, `app/services.py`):
 | `audit_events`             | Shared append-only audit log (`app/admin/audit.py record`).                                                                       |
 | `outbox_events`            | Notification events (`app/notify/events.py emit`).                                                                               |
 | `moderation_tasks`         | Staff queue items; needs new `task_type` values (section 4.5).                                                                   |
-| `appeals`                  | 30-day appeal of a rejection; needs a new target column (section 4.5, decision D-07).                                           |
+| `appeals`                  | 30-day appeal of a rejection; needs a new target column (section 4.5, CD-3).                                           |
 | `idempotency_keys` / `request_idempotency` | Write replay (`app/idempotency.py`).                                                                              |
 | `rate_limit_buckets`       | Durable rate limits (`app/abuse.py`).                                                                                             |
 | `destination_advisories`, `planner_price_records` | Targets of promotion (staff create them through their existing maintenance routes).                         |
@@ -235,7 +235,7 @@ FK, `app/models.py Report`). The Community gets its own action and report tables
 | Reviews                      | Read-only marker query (CB-17).                                                                              |
 | Destinations                 | `DESTINATION` communities; promotion candidates point at the community's destination.                       |
 | Staff dashboard (`staff/`)   | New screens call `/api/v1/admin/community/*` (outside this document's frontend scope; CF covers the member app). |
-| Notifications                | Outbox topics `community.*` (section 7.9, decision D-10).                                                     |
+| Notifications                | Outbox topics `community.*` (section 7.9, CD-4).                                                     |
 | Media                        | `app/media.py process_image`, `app/storage.py` signed URLs, private bucket.                                  |
 | Monitoring                   | A `community` provider under `app/ops/providers/` (planned in `Docs/Backend/System-Monitoring-Dashboard.md`). |
 | Retention                    | `app/jobs/retention.py` tombstones rejected bodies after 30 days.                                            |
@@ -252,7 +252,7 @@ FK, `app/models.py Report`). The Community gets its own action and report tables
 | C6  | Version conflicts not named                                                 | `REVIEW_VERSION_CONFLICT` (review text), `STALE_VERSION` (tour text), `EDIT_CONFLICT` (generic) | Use **`409 EDIT_CONFLICT`** for every community version conflict.                                                                                                                        |
 | C7  | Report reasons "the Review.md 5.4 list" and `PRIVATE_INFORMATION`, `HARASSMENT`, `SAFETY_MISINFORMATION` in upper case | `app/report_reasons.py REASONS` lower case: `privacy`, `harassment`, `safety_misinformation`, ... | Use `report_reasons.REASONS` exactly (lower case). `PRIVATE_INFORMATION` is `privacy`.                                                                                                   |
 | C8  | Moderation decisions for staff use "the review moderation service pattern"  | Staff work is driven by `moderation_tasks` with claim leases                                    | Staff community items are `moderation_tasks` rows with new `task_type` values; community moderators use their own queue view without leases (section 7.6).                             |
-| C9  | Rejected content has a 30-day appeal                                        | `appeals` targets `moderation_action_id` (review actions), `enforcement_case_id` or `verification_case_id` only | Add a nullable `community_action_id` target to `appeals` (section 4.5). Decision D-07.                                                                                                   |
+| C9  | Rejected content has a 30-day appeal                                        | `appeals` targets `moderation_action_id` (review actions), `enforcement_case_id` or `verification_case_id` only | Add a nullable `community_action_id` target to `appeals` (section 4.5). Decision CD-3, decided.                                                                                                   |
 | C10 | Promotion uses `source_type` pointing at the report                         | Advisory `source_type` enum is `OFFICIAL, TEAM_RESEARCH, OPEN_LICENCE, VENDOR_LICENSED, OTHER`; planner records have `community_report` | Planner price records already have `community_report`. Advisories have no matching value; decision D-08 (add `COMMUNITY_REPORT` or use `OTHER` with `source_ref`).                      |
 | C11 | "Community Rating"                                                          | "Community Rating" already names the Verified-Member review average (`CommunityRatingSummary`) | No code change; the module is named `community` and its tables `community_*`, which do not collide. CF uses distinct UI words.                                                         |
 
@@ -296,7 +296,7 @@ Wiring changes outside the package (each is one or two lines):
 | `app/config.py`           | Settings in section 3.4; add `"community"` to the non-production default feature set.        |
 | `app/errors.py`           | New codes (section 9.2) and two generic messages.                                            |
 | `app/audit_actions.py`    | Every `community.*` action name (the test suite fails on an unlisted name).                  |
-| `app/notify/registry.py`  | Routes, templates and rules for `community.*` topics (decision D-10).                       |
+| `app/notify/registry.py`  | Routes, templates and rules for `community.*` topics (CD-4).                       |
 | `app/jobs/retention.py`   | Tombstone rejected community bodies after the appeal window.                                 |
 | `app/ops/providers/`      | `community.py` panel (phase 7).                                                              |
 
@@ -484,7 +484,7 @@ pattern, checked by `tests/test_rls.py`), and every table documented in `Docs/Ba
 | `share_token_digest` | bytea(32)        | no  | null               | **Proposed** (CM 6 requires a rotatable share link). Keyed digest of the token (`app/crypto.py digest`), never the token. Private only (check). |
 | `share_token_key_id` | smallint         | no  | null               | **Proposed.** Key id used for the digest, for key rotation (receipt keyring pattern).                                          |
 | `share_rotated_at`   | timestamptz      | no  | null               | **Proposed.**                                                                                                                  |
-| `created_by`         | uuid             | yes | —                  | FK `users.id ON DELETE RESTRICT` (account deletion: D-01)                                                                      |
+| `created_by`         | uuid             | yes | —                  | FK `users.id ON DELETE RESTRICT` (account deletion: CD-5)                                                                      |
 | `archived_at`        | timestamptz      | no  | null               | **Proposed** for audit and sorting.                                                                                            |
 | `version`            | integer          | yes | 1                  | check `version >= 1`                                                                                                           |
 | `created_at`         | timestamptz      | yes | now                |                                                                                                                                |
@@ -505,7 +505,7 @@ the member app uses them as fixed paths under `/communities/` (CF 3.1). Private 
 | Column            | Type        | Req | Default  | Constraints and notes                                                                                                   |
 | ----------------- | ----------- | --- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `community_id`    | uuid        | yes | —        | PK part; FK `communities.id ON DELETE RESTRICT`                                                                          |
-| `user_id`         | uuid        | yes | —        | PK part; FK `users.id ON DELETE RESTRICT` (D-01)                                                                         |
+| `user_id`         | uuid        | yes | —        | PK part; FK `users.id ON DELETE RESTRICT` (CD-5)                                                                         |
 | `role`            | varchar(10) | yes | `MEMBER` | `OWNER`, `MODERATOR`, `MEMBER`                                                                                           |
 | `status`          | varchar(8)  | yes | `ACTIVE` | `ACTIVE`, `MUTED`, `LEFT`, `REMOVED`                                                                                     |
 | `published_posts` | smallint    | yes | 0        | **Proposed** counter for the trusted-publishing rule (first 3 posts pre-moderated); increments when a post of this member in this community is first published. Avoids a `COUNT(*)` on every post. |
@@ -562,7 +562,7 @@ Indexes: `uq_community_join_requests_pending` unique on `(community_id, user_id)
 | ------------------- | ------------- | --- | --------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                | uuid          | yes | `uuid4`   | PK                                                                                                                                |
 | `community_id`      | uuid          | yes | —         | FK RESTRICT                                                                                                                       |
-| `author_user_id`    | uuid          | yes | —         | FK `users.id RESTRICT` (D-01 may change this to `SET NULL`)                                                                       |
+| `author_user_id`    | uuid          | yes | —         | FK `users.id RESTRICT` (becomes nullable `SET NULL` under CD-5, 7.12)                                                                       |
 | `kind`              | varchar(12)   | yes | —         | `QUESTION`, `TIP`, `FIELD_REPORT`                                                                                                 |
 | `report_subject`    | varchar(8)    | no  | null      | `ROAD`, `WEATHER`, `CROWD`, `PRICE`, `CLOSURE`, `SAFETY`; check: set iff `kind = 'FIELD_REPORT'`                                 |
 | `observed_on`       | date          | no  | null      | check: set iff `kind = 'FIELD_REPORT'`. "Not future, not older than 30 days at posting" is a service rule (depends on the Dhaka date). |
@@ -594,7 +594,7 @@ Indexes:
 | ---------------- | ----------- | --- | ----------- | ----------------------------------------------- |
 | `id`             | uuid        | yes | `uuid4`     | PK                                              |
 | `post_id`        | uuid        | yes | —           | FK `community_posts.id RESTRICT`                |
-| `author_user_id` | uuid        | yes | —           | FK `users.id RESTRICT` (D-01)                   |
+| `author_user_id` | uuid        | yes | —           | FK `users.id RESTRICT`; nullable `SET NULL` under CD-5 (7.12) |
 | `body`           | text        | no  | —           | 2–2000 code points; null after tombstoning      |
 | `status`         | varchar(9)  | yes | `PUBLISHED` | `CONTENT_STATUSES`                              |
 | `hidden_by_report` | boolean   | yes | false       | **Proposed**, as for posts                      |
@@ -725,7 +725,7 @@ Cursors encode a listing tag so a cursor from one list or sort order is refused 
 | Table              | Change                                                                                                                                                           | Why                                                     |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | `moderation_tasks` | Extend `ck_moderation_tasks_type` with `community_content` (pre-moderated post) and `community_report`.                                                         | Staff queue items (C8). `subject_id` holds the post, reply or report id. |
-| `appeals`          | Add nullable `community_action_id` FK `community_moderation_actions.id ON DELETE RESTRICT`; extend `ck_appeals_one_target` to `num_nonnulls(moderation_action_id, enforcement_case_id, verification_case_id, community_action_id) = 1`; unique open appeal per action. | CM 5 30-day appeal (C9, D-07).                         |
+| `appeals`          | Add nullable `community_action_id` FK `community_moderation_actions.id ON DELETE RESTRICT`; extend `ck_appeals_one_target` to `num_nonnulls(moderation_action_id, enforcement_case_id, verification_case_id, community_action_id) = 1`; unique open appeal per action. | CM 5 30-day appeal (C9, CD-3).                         |
 | `destination_advisories` | Optional `COMMUNITY_REPORT` value in `source_type` (D-08).                                                                                                 | Provenance of a promoted advisory (C10).                |
 
 ### 4.6 Migration strategy
@@ -823,7 +823,8 @@ members (names only, CM 7).
 { "user_id": "a3c1...", "display_name": "Nusrat", "verified_member": true, "reviewed_this_place": true, "is_you": false }
 ```
 
-`user_id` is needed for blocking and inviting (CB-10, CB-04). `reviewed_this_place` is CB-17 and is `false` when the
+`user_id` is needed for blocking and inviting (CB-10, CB-04). After account deletion (CD-5) `user_id` is `null` and `display_name` is
+"Deleted member" (Bangla text from the catalogue). `reviewed_this_place` is CB-17 and is `false` when the
 community has no destination. No other profile data is returned (CM 7).
 
 **`Freshness`** (field reports only; otherwise `null`)
@@ -1031,11 +1032,11 @@ cannot show the post body.
 | Item       | Value |
 | ---------- | ----- |
 | Auth       | V, R, `community.post` |
-| Body       | `{ "kind": "QUESTION"|"TIP"|"FIELD_REPORT", "title": string, "body": string, "language": "BN"|"EN"|"MIXED", "report_subject": string|null, "observed_on": "YYYY-MM-DD"|null, "client_id": uuid }` |
+| Body       | `{ "kind": "QUESTION"|"TIP"|"FIELD_REPORT", "title": string, "body": string, "language": "BN"|"EN"|"MIXED", "report_subject": string|null, "observed_on": "YYYY-MM-DD"|null, "with_images": boolean, "client_id": uuid }` (`with_images` optional, default `false`, CD-1) |
 | Validation | Title 5–120, body 20–4000 code points after NFC and trim (`TOO_SHORT`/`TOO_LONG`); `report_subject` and `observed_on` required for `FIELD_REPORT` and must be null otherwise (`REQUIRED`/`INVALID_VALUE`); `observed_on` not after today and not before today − 30 days on the Asia/Dhaka calendar, else `422 FIELD_REPORT_DATE_INVALID` with field `observed_on`. |
-| Logic      | See 7.3. Rate limit 10/day. Status `PENDING` if `published_posts < 3` or `report_subject IN ('SAFETY','CLOSURE')`, else `PUBLISHED` (CM 5). Pending posts create a staff task `community_content`. `client_id` (Proposed, as in ledgers) is unique per author and makes a lost-response retry safe even without `Idempotency-Key`. |
+| Logic      | See 7.3. Rate limit 10/day. Status `PENDING` if `published_posts < 3`, `report_subject IN ('SAFETY','CLOSURE')` or `with_images` (CD-1), else `PUBLISHED` (CM 5). Pending posts create a staff task `community_content`. `client_id` (Proposed, as in ledgers) is unique per author and makes a lost-response retry safe even without `Idempotency-Key`. |
 | Response   | `201 Post` (`status` tells the client whether it is live or waiting) |
-| Pending D-04 | If the owner accepts D-04, the body gains `with_images: boolean` (default `false`); `true` forces `PENDING` so images can be attached and checked before the post shows. |
+| Photos (CD-1) | Body field `with_images: boolean` (default `false`). `true` forces `PENDING` so images are attached and approved with the text before the post shows (decided 20 Dec 2026, CD-1). |
 | Errors     | `403 VERIFICATION_REQUIRED`, `403 COMMUNITY_MEMBERSHIP_REQUIRED` (open community, not a member), `403 COMMUNITY_MUTED`, `403 ACCOUNT_RESTRICTED`, `409 INVALID_TRANSITION` (archived), `409 DUPLICATE_CLIENT_ID` (existing code, same `client_id` with a different body), `422 FIELD_REPORT_DATE_INVALID` |
 
 ```json
@@ -1047,6 +1048,7 @@ POST /api/v1/communities/bandarban/posts
   "language": "EN",
   "report_subject": "ROAD",
   "observed_on": "2026-12-18",
+  "with_images": false,
   "client_id": "3e0c7a2b-4b7f-4f61-8a55-2f1f0b6f6d01"
 }
 ```
@@ -1109,7 +1111,7 @@ reply by reporting it to moderators or, if D-06 adds it, through a withdraw rout
 
 | Item       | Value |
 | ---------- | ----- |
-| Auth       | V, author, post `PENDING` (decision D-04) |
+| Auth       | V, author, post `PENDING` (CD-1) |
 | Body       | `{ "content_type": "image/jpeg"|"image/png"|"image/webp", "size_bytes": int, "alt_text": string(1–250), "caption": string|null(≤300), "ownership_declared": true }` (same shape as `MediaIntentRequest`, `app/schemas.py`, images only) |
 | Logic      | At most 3 live media per post (`422 VALIDATION_FAILED`, field `content_type`, code `TOO_MANY`); size ≤ `IMAGE_MAX_BYTES` (`app/media.py`). Insert `awaiting_upload` row, return signed upload URL. |
 | Response   | `201 { "media_id": uuid, "kind": "image", "upload_url": string, "max_bytes": int }` |
@@ -1245,10 +1247,10 @@ POST /api/v1/communities/bandarban/moderation/POST/5d2f.../decisions
 | Item     | Value |
 | -------- | ----- |
 | Body     | `{ "invitee_user_id": uuid }` |
-| Logic    | Private communities only (open -> `409 INVALID_TRANSITION`). Invitee must exist and be a Verified Member (`409 INVITATION_NOT_ALLOWED`, existing code, generic message "This person can't be invited"); already member -> `409 ALREADY_MEMBER`; blocked either way -> `409 INVITATION_NOT_ALLOWED` (CM 7: neither can invite the other; same code so the block is not revealed); pending invitation exists -> return it; members ≥ 200 -> `409 COMMUNITY_FULL`; rate limit 30/day per community. Insert `PENDING` with `expires_at = now + 14 days`. Outbox `community.invitation_received` (D-10). Audit `community.invitation_sent`. |
+| Logic    | Private communities only (open -> `409 INVALID_TRANSITION`). Invitee must exist and be a Verified Member (`409 INVITATION_NOT_ALLOWED`, existing code, generic message "This person can't be invited"); already member -> `409 ALREADY_MEMBER`; blocked either way -> `409 INVITATION_NOT_ALLOWED` (CM 7: neither can invite the other; same code so the block is not revealed); pending invitation exists -> return it; members ≥ 200 -> `409 COMMUNITY_FULL`; rate limit 30/day per community. Insert `PENDING` with `expires_at = now + 14 days`. Outbox `community.invitation_received` (CD-4). Audit `community.invitation_sent`. |
 | Response | `201 Invitation` (inviter view: adds `invitee: { user_id, display_name }`) |
 
-How an inviter finds the invitee's `user_id` is decision D-13 (CF uses the author menu and member lists of shared communities).
+How an inviter finds the invitee's `user_id` was decided as CD-2 (CF uses the author menu and member lists of shared communities).
 
 #### 5.4.4 `POST /community-invitations/{id}/revoke` (CM)
 
@@ -1267,7 +1269,7 @@ Query `status` (default `PENDING`), `after`, `limit`. Response `{ items: JoinReq
 | Item     | Value |
 | -------- | ----- |
 | Body     | `{ "decision": "APPROVE_JOIN"|"REJECT_JOIN", "reason_code": string, "note": string|null }` |
-| Logic    | Lock community -> request. Not `PENDING` -> `409 INVALID_TRANSITION`. Approve: requester must still be a Verified Member (else `409 INVITATION_NOT_ALLOWED`), members < 200 (else `409 COMMUNITY_FULL`); upsert membership `ACTIVE`. Action row `target_kind = 'JOIN_REQUEST'`, audit. Outbox `community.join_request_decided` (D-10). |
+| Logic    | Lock community -> request. Not `PENDING` -> `409 INVALID_TRANSITION`. Approve: requester must still be a Verified Member (else `409 INVITATION_NOT_ALLOWED`), members < 200 (else `409 COMMUNITY_FULL`); upsert membership `ACTIVE`. Action row `target_kind = 'JOIN_REQUEST'`, audit. Outbox `community.join_request_decided` (CD-4). |
 | Response | `200 JoinRequest` |
 
 #### 5.4.8 `PUT /communities/{slug}/moderators` (CM, OWN)
@@ -1599,6 +1601,7 @@ create:
   validate (CM 4 lengths, field-report rules on Dhaka date)
   pre = membership.published_posts < trusted_after_posts
         or (kind == FIELD_REPORT and subject in {SAFETY, CLOSURE})
+        or with_images (CD-1)
         or phone_number_flag (D-14)
   status = PENDING if pre else PUBLISHED
   if PUBLISHED: published_at = now; membership.published_posts += 1
@@ -1651,7 +1654,7 @@ stateDiagram-v2
 Any other combination is `409 INVALID_TRANSITION`. `DELETE` from `HIDDEN` is Proposed (CM lists `PUBLISHED ->
 DELETED (policy)` only; deleting hidden content that turns out to break policy is the obvious need; D-12).
 Appeal outcome "overturned" for a `REJECTED` post sets it to `PUBLISHED` through a staff `PUBLISH` with a recorded
-appeal (D-07).
+appeal (CD-3).
 
 ### 7.6 Moderation authority and queues
 
@@ -1691,17 +1694,19 @@ appeal (D-07).
 Full community: every path that adds an `ACTIVE` member (accept, approve) locks the community row and counts
 `ACTIVE`+`MUTED` members before inserting, so two concurrent approvals cannot pass 200.
 
-### 7.9 Notifications (Proposed; decision D-10)
+### 7.9 Notifications (decided: CD-4)
 
-CM names no notifications. Without them an invitee or requester has no way to learn about an invitation or decision
-except by opening the page, and a rejected author cannot use the 30-day appeal. Minimal proposal, through
-`app/notify/events.emit` and new registry rules (in-app only, email off by default):
+CM names no notifications. The owner chose this set on 20 Dec 2026 (CD-4, `Docs/Decisions.md` "2026-12-20 (Community: owner decisions)"). Without them an invitee or requester has no way to learn about an invitation or decision
+except by opening the page, and a rejected author cannot use the 30-day appeal. Through `app/notify/events.emit`
+and new registry rules, in-app only, email off:
 
 | Topic                               | Recipient           | Route (add to `ROUTES`)              |
 | ----------------------------------- | ------------------- | ------------------------------------ |
 | `community.invitation_received`     | invitee             | `/communities/invitations`           |
 | `community.join_request_decided`    | requester           | `/communities/{slug}` if approved, else `/communities` |
 | `community.content_decided` (`REJECT`, `HIDE`, `DELETE`, `PUBLISH` of a pending post) | author | `/communities/posts/{post_id}` |
+
+Never notify about new posts or replies (CD-4).
 | `community.removed`                 | removed member      | `/communities`                       |
 
 Notification text never includes post bodies or private-community names (names come from the route on open, after an
@@ -1718,18 +1723,30 @@ access check).
 ### 7.11 Appeals and retention
 
 - On `REJECT`, `decided_at` is set; the author may appeal until `decided_at + 30 days` through the existing appeal flow
-  once `appeals.community_action_id` exists (D-07). Appeals are decided by staff, independent of the original decider
+  once `appeals.community_action_id` exists (CD-3). Appeals are decided by staff, independent of the original decider
   (`APPEAL_REVIEWER_NOT_INDEPENDENT` exists).
 - `app/jobs/retention.py`: rejected posts and replies with `decided_at < now - 30 days` and no open appeal: set `body =
   NULL`, `tombstoned_at = now`, delete their media objects, audit `retention.community_tombstoned` (add to the list).
 - Hidden and deleted content is never served to members (CM 5); staff can still read it until retention policy says
   otherwise (CM gives no purge rule for hidden/deleted; D-12).
 
-### 7.12 Account deletion (blocked, CM 7)
+### 7.12 Account deletion (decided: CD-5, anonymise)
 
-Open decision in `Docs/Decisions.md`. Whatever is chosen must: remove public personal linkage from posts and replies,
-transfer or archive owned private communities, and write an audit event. The FK choices above (`RESTRICT`) are safe
-defaults until then; D-01.
+Decided 20 Dec 2026 for reviews and community content together (CD-5, `Docs/Decisions.md` "2026-12-20 (Community: owner decisions)"):
+
+1. Posts and replies stay and show "Deleted member"; the personal link is removed. Build-time choice: make
+   `author_user_id` nullable with `ON DELETE SET NULL` (and the `Author` object returns `user_id: null`,
+   `display_name: "Deleted member"`), or point it at one tombstone account. Either way no field leads back to the person.
+2. Owned private communities pass to an active moderator (oldest appointment first); with no moderator they are
+   archived.
+3. The person's `PENDING` posts and invitations are withdrawn or revoked; memberships become `LEFT`.
+4. An audit event and an outbox event are written; `community_moderation_actions` rows keep the actor id because the
+   audit trail outlives accounts (as `audit_events.actor_user_id` already does, no FK).
+5. For reviews, the existing guardrail in `Docs/Decisions.md` (subtract `counted_rating` under lock, minimum deletion
+   ledger) still applies.
+
+The `RESTRICT` FKs in section 4 are the starting point; the migration that implements CD-5 changes the author FKs as in
+point 1. This removes the CM 7 launch block once implemented and tested.
 
 ### 7.13 Edge cases
 
@@ -1990,15 +2007,15 @@ code today.
 
 | Phase | Work                                                                                                                                  | Depends on | Acceptance criteria                                                                                                      |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------ |
-| 0     | Owner decisions D-01 to D-16 that block a phase (marked in section 13)                                                                 | —          | Recorded in `Docs/Decisions.md`.                                                                                          |
+| 0     | Remaining owner decisions that block a phase (section 13; CD-1 to CD-5 already decided)                                                                 | —          | Recorded in `Docs/Decisions.md`.                                                                                          |
 | 1     | Migration `0027` (all tables, 4.5 changes); `policy.py`; communities, membership, invitations, join requests, share link, blocks routes; settings; flag; errors; audit names | 0          | Migration up/down/check clean; AC 1, 2, 3; CB-01 to CB-05, CB-10 tests pass; Schema.md updated.                           |
 | 2     | Posts and replies (text), freshness, trusted publishing, accepted answer, reports with auto-hide, rate limits, my-posts, detail       | 1          | CB-06 to CB-09, CB-16 to CB-18 tests; AC 5, 6, 7, 9; feed performance test.                                              |
 | 3     | Community moderation routes, staff queue/decisions with tasks, staff community management, members list, archive, transfer, appeals link | 2      | CB-11 to CB-13, CB-19; AC 4, 10; staff dashboard screens can be built on it.                                             |
 | 4     | Promotions                                                                                                                            | 3          | CB-14; AC 8.                                                                                                              |
-| 5     | Media (after D-04)                                                                                                                    | 2          | CB-15; private media 404 for non-members.                                                                                 |
-| 6     | Notifications (after D-10), retention tombstones, jobs                                                                                | 3          | Notification rules tested like `test_notifications.py`; retention test.                                                   |
+| 5     | Media (CD-1)                                                                                                                    | 2          | CB-15; private media 404 for non-members.                                                                                 |
+| 6     | Notifications (CD-4), retention tombstones, jobs                                                                                | 3          | Notification rules tested like `test_notifications.py`; retention test.                                                   |
 | 7     | Ops panel, OpenAPI snapshot, API.md section for Community, Implemented.md and Backend-Implemented.md entries                         | 1–6        | `test_openapi_contract.py` green; docs updated.                                                                           |
-| 8     | Launch gate: account-deletion decision implemented and tested (CM 7); `FEATURE_FLAGS` includes `community` in production              | 7, D-01    | AC 11 and deletion tests pass.                                                                                            |
+| 8     | Launch gate: account deletion (CD-5) implemented and tested (CM 7); `FEATURE_FLAGS` includes `community` in production              | 7, CD-5    | AC 11 and deletion tests pass.                                                                                            |
 
 ---
 
@@ -2030,21 +2047,24 @@ code today.
 
 ## 13. Open decisions and ambiguities
 
+D-01, D-04, D-07, D-10 and D-13 were decided by the owner on 20 December 2026 and are recorded as CD-1 to CD-5 in
+`Docs/Decisions.md` "2026-12-20 (Community: owner decisions)". The other rows are still open; each section marks its default.
+
 | ID   | Question                                                                                                                                                       | Recommendation                                                                                                     | Blocks |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------ |
-| D-01 | Account deletion for authors (CM 7, open in `Docs/Decisions.md`).                                                                                              | Decide once with reviews; FKs stay `RESTRICT` until then.                                                          | launch |
+| D-01 | Account deletion for authors (CM 7). | **Decided: CD-5, anonymise** (7.12). | launch |
 | D-02 | New `VERIFIED_MEMBER_REQUIRED` (CM) or reuse `VERIFICATION_REQUIRED` (exists, same meaning)?                                                                   | Reuse. CF handles both codes the same way, so either choice is safe.                                              | 1      |
 | D-03 | Two block route sets on one table (CM `/community-blocks`, Tours `/me/blocks`)?                                                                               | Build CM routes now; later move Tours to the shared service and retire one set.                                    | —      |
-| D-04 | How images attach to a post that publishes immediately. Media intents need a `PENDING` post (review rule), but trusted posts are `PUBLISHED` at creation.      | A post created with `with_images: true` (new body field) starts `PENDING` so images are checked before it shows; images are moderated with the post. | 5 |
+| D-04 | How images attach to a post that publishes immediately. | **Decided: CD-1.** A post created with `with_images: true` starts `PENDING`; images are approved with the text. | 5 |
 | D-05 | May a `REMOVED` member re-join an open community by themselves?                                                                                               | No; only staff can lift it.                                                                                         | 1      |
 | D-06 | Are replies pre-moderated during a member's first posts? Can an author withdraw a reply?                                                                      | No pre-moderation (CM names posts only); add `POST /community-replies/{id}/withdraw` for authors.                 | 2      |
-| D-07 | Appeals for rejected community content: extend `appeals` with `community_action_id`?                                                                          | Yes.                                                                                                                | 3      |
+| D-07 | Appeals for rejected community content. | **Decided: CD-3.** Extend `appeals` with `community_action_id`; 30 days; decided by staff. | 3 |
 | D-08 | Advisory provenance for promoted reports: new `COMMUNITY_REPORT` source type or `OTHER`?                                                                       | Add `COMMUNITY_REPORT` to `source_type`.                                                                            | 4      |
 | D-09 | Join request from someone the owner blocked: accept silently or auto-reject?                                                                                  | Accept and let moderators see it; moderators are not hidden from blocked content.                                  | 1      |
-| D-10 | Which notifications? (CM names none.)                                                                                                                         | The four in 7.9, in-app only.                                                                                      | 6      |
+| D-10 | Which notifications? | **Decided: CD-4.** The four in-app notifications in 7.9; email off; never for new posts or replies. | 6 |
 | D-11 | Share-link preview: should a requester see the community name before requesting? CM 2 allows name and description "on an invitation" only.                   | No preview in v1; add a token-checked preview later if requested.                                                  | —      |
 | D-12 | Small rules CM leaves open: reserved slugs for open communities, name/description lengths, member-list visibility in open communities, delete from `HIDDEN`, archived readability, accepting own reply, mute cap, stale boundary, reports on withdrawn posts, `q` search. | As written in each section, marked Proposed.                                                | —      |
-| D-13 | How an inviter identifies the invitee (no handles or search exist outside Tours).                                                                             | Invite from a post/reply author menu or from the member list of a shared community (uses `user_id` already in responses). | 1 |
+| D-13 | How an inviter identifies the invitee. | **Decided: CD-2.** From a post or reply author menu and from member lists of shared communities; no search, no email invite. | 1 |
 | D-14 | Automatic phone-number flag (CM 7 "flagged for moderator redaction").                                                                                         | Pattern flag forces `PENDING`; no automatic editing.                                                               | 2      |
 | D-15 | Should staff see pre-moderated posts of communities that have active moderators?                                                                              | Yes (nothing gets stuck); community moderators usually decide first.                                               | 3      |
 | D-16 | Action row for automatic actions (auto-hide, mute expiry): add `SYSTEM_RULE` authority, or audit event only?                                                  | Audit event only; the later human decision is the recorded decision (CM 5 wording).                                | 2      |

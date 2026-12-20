@@ -10,7 +10,8 @@ promotions belong to the separate staff dashboard (`staff/`, its own build; CI c
 `/api/v1/admin`), and are listed in section 1.6 only as a hand-off.
 
 Labels: **Existing** (in the code, file named), **CM** (required by Community.md), **Proposed** (needed to implement CM,
-reason given), **Decision** (needs the owner; CB section 13 numbers them D-01 to D-16).
+reason given), **Decision** (needs the owner; CB section 13 numbers them CD-5 to D-16). Decisions the owner has taken are recorded in
+`Docs/Decisions.md` "2026-12-20 (Community: owner decisions)" as **CD-1 to CD-5** and referenced where they apply.
 
 ---
 
@@ -240,7 +241,7 @@ The notification routes proposed in CB 7.9 (`/communities/invitations`, `/commun
 | Author             | Display name, Verified badge if `verified_member`, "Reviewed this place" badge if `reviewed_this_place` (tooltip "Has a published review of this destination"), "You" if `is_you`. No link to a profile (CM 1). |
 | Meta               | `formatTimestamp(published_at)`, reply count, "Answered" chip when `accepted_reply_id` is set. |
 | Images             | `PostImages` (section 7.3). |
-| Overflow menu      | From `actions`: Edit (`edit`, author while pending), Withdraw (`withdraw`), Report (`report`), Block author (`block_author`), Invite to my community (Proposed; shown when the viewer owns or moderates a private community and the author is not `is_you`; D-13). |
+| Overflow menu      | From `actions`: Edit (`edit`, author while pending), Withdraw (`withdraw`), Report (`report`), Block author (`block_author`), Invite to my community (CD-2; shown when the viewer owns or moderates a private community and the author is not `is_you`; CD-2). |
 
 **Post page** adds: full body, all images, `ReplyList` (oldest first) with "Show more replies", accepted reply pinned
 at the top under the post with an "Accepted answer" label (and still in its place in the list with the same label),
@@ -248,7 +249,7 @@ at the top under the post with an "Accepted answer" label (and still in its plac
 answer" button on each reply when the viewer is the question's author (`actions` contains `accept_answer`), "Unaccept"
 on the accepted one. Author's own pending/rejected post shows a status banner: Pending ("Waiting for a moderator. You
 can still edit it."), Rejected ("Not published: {reason label}. You can appeal until {date}." with link to
-`/account/appeals` once D-07 is built), Hidden ("Hidden while moderators review a report"), Withdrawn.
+`/account/appeals` once CD-3 is built), Hidden ("Hidden while moderators review a report"), Withdrawn.
 
 | Aspect      | Specification |
 | ----------- | ------------- |
@@ -261,7 +262,7 @@ can still edit it."), Rejected ("Not published: {reason label}. You can appeal u
 
 | Aspect       | Specification |
 | ------------ | ------------- |
-| Fields       | Kind (segmented: Question, Tip, Field report); for field report: Subject (select of 6), "Date you saw it" (`<input type="date">` with `max` = today in Dhaka and `min` = today − 30 from `currentDisplayDate()`); Title; Body; Language (Bangla, English, Mixed; default from interface language); Photos (up to 3, after D-04). |
+| Fields       | Kind (segmented: Question, Tip, Field report); for field report: Subject (select of 6), "Date you saw it" (`<input type="date">` with `max` = today in Dhaka and `min` = today − 30 from `currentDisplayDate()`); Title; Body; Language (Bangla, English, Mixed; default from interface language); Photos (up to 3). Adding photos sends `with_images: true`, so the post is always checked before it shows (CD-1); the result banner says so. |
 | Counters     | Live code-point counters "{n}/120" and "{n}/4000" using `[...text.normalize('NFC')].length` (matches the server's count). |
 | Validation   | On blur and on submit, same rules as CB 5.3.9; server `field_errors` are mapped onto fields by `field` name; `FIELD_REPORT_DATE_INVALID` goes to the date field. |
 | Submit       | One button; disabled while sending; keeps the same `Idempotency-Key` and `client_id` across retries of the same content (section 10.6). |
@@ -464,7 +465,7 @@ export interface CommunityDetail extends CommunitySummary {
   moderators: { user_id: string; display_name: string; role: 'OWNER' | 'MODERATOR' }[];
   pending_counts: { queue: number; join_requests: number } | null;
 }
-export interface Author { user_id: string; display_name: string; verified_member: boolean; reviewed_this_place: boolean; is_you: boolean }
+export interface Author { user_id: string | null; /* null for a deleted account (CD-5) */ display_name: string; verified_member: boolean; reviewed_this_place: boolean; is_you: boolean }
 export interface Freshness { age_days: number; stale: boolean; stale_after_days: number }
 export interface PostMedia { id: string; width: number; height: number; alt_text: string }
 export interface Decision { decision: string; reason_code: string; decided_at: string; appeal_until: string | null }
@@ -514,7 +515,7 @@ export interface MediaIntent { media_id: string; kind: 'image'; upload_url: stri
 | 6 | Read feed / filter / more | `GET /communities/{slug}/posts?kind&after&limit` (5.3.6) | query | `Page<Post>` | post skeletons / button | `404` | feed cache by slug+kind |
 | 7 | My posts | `GET /communities/{slug}/my-posts` (5.3.7) | query | `Page<Post>` | skeleton | — | none |
 | 8 | Open post | `GET /community-posts/{id}` (5.3.8) | — | `Post` | skeleton | `404` | seeded from feed item, then refreshed |
-| 9 | Publish post | `POST /communities/{slug}/posts` (5.3.9) | `{kind,title,body,language,report_subject,observed_on,client_id}` | `Post` | submit busy | `FIELD_REPORT_DATE_INVALID`, `COMMUNITY_MEMBERSHIP_REQUIRED`, `COMMUNITY_MUTED`, `VERIFICATION_REQUIRED`, `ACCOUNT_RESTRICTED`, `INVALID_TRANSITION`, `RATE_LIMITED`, `DUPLICATE_CLIENT_ID` | if `PUBLISHED`, prepend to feed cache of All and its kind |
+| 9 | Publish post | `POST /communities/{slug}/posts` (5.3.9) | `{kind,title,body,language,report_subject,observed_on,with_images,client_id}` | `Post` | submit busy | `FIELD_REPORT_DATE_INVALID`, `COMMUNITY_MEMBERSHIP_REQUIRED`, `COMMUNITY_MUTED`, `VERIFICATION_REQUIRED`, `ACCOUNT_RESTRICTED`, `INVALID_TRANSITION`, `RATE_LIMITED`, `DUPLICATE_CLIENT_ID` | if `PUBLISHED`, prepend to feed cache of All and its kind |
 | 10 | Edit pending | `PATCH /community-posts/{id}/pending` (5.3.10) | `{expected_version, ...fields}` | `Post` | submit busy | `EDIT_CONFLICT` (reload and show "changed meanwhile"), `INVALID_TRANSITION` ("already decided") | replace post |
 | 11 | Withdraw | `POST /community-posts/{id}/withdraw` (5.3.11) | `{expected_version}` | `Post` | dialog busy | `EDIT_CONFLICT`, `INVALID_TRANSITION` | remove from feed cache; replace on post page |
 | 12 | Accept / unaccept answer | `PUT /community-posts/{id}/accepted-reply` (5.3.12) | `{reply_id \| null, expected_version}` | `Post` | optimistic | `EDIT_CONFLICT` -> roll back + reload | replace post, recompute `is_accepted` locally |
@@ -936,7 +937,7 @@ output.
 | F3 | Report and block dialogs, blocked people | CB phase 2 | J9 (reporter side), J10 |
 | F4 | Private communities: create, share link, join page, invitations, my requests, manage, members | CB phase 1, 3 | J6–J8, J12 |
 | F5 | Moderation screen (queue, decisions, join requests, mute/remove) | CB phase 3 | J9 (moderator side), J11 |
-| F6 | Images (after D-04) | CB phase 5 | J14 image part |
+| F6 | Images (CD-1) | CB phase 5 | J14 image part |
 | F7 | Accessibility pass, Lighthouse and axe checks, `Docs/Frontend/Frontend-Implemented.md` entry | F1–F6 | 12.3, 12.5 thresholds |
 
 Reserved slugs (`new`, `invitations`, `join`, `blocked`, `posts`) must be refused by the backend's open-community slug
@@ -971,9 +972,11 @@ validation before F1 ships (CB 4.2.1 pattern check plus a reserved list; listed 
 | Question | Default in this spec | Owner decision |
 | -------- | -------------------- | -------------- |
 | Share-link preview (name before requesting) | none | CB D-11 |
-| How to invite (no people search) | author menu + member lists | CB D-13 |
-| Images on immediately published posts | composer marks "with photos" so the post is checked first | CB D-04 |
+| How to invite (no people search) | author menu + member lists | Decided: CD-2 |
+| Images on immediately published posts | posts with photos start pending | Decided: CD-1 |
 | Member list visibility in open communities | moderators only | CB D-12 |
 | Reply withdrawal | not shown until the backend adds it | CB D-06 |
-| Notification links | routes in 3.1 | CB D-10 |
+| Notifications | four in-app notifications, links to routes in 3.1 | Decided: CD-4 |
+| Appeals for rejected posts | link to `/account/appeals` | Decided: CD-3 |
+| Deleted authors | show "Deleted member" when `author.user_id` is null; hide block and invite for them | Decided: CD-5 |
 | Component tests with a DOM library | not added; Playwright for UI | new dev dependency decision |
