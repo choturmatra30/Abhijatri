@@ -1584,7 +1584,10 @@ def answer_settlement(session: Session, actor: Actor, settlement_id: uuid.UUID, 
         elif s.state == "CONFIRMED":
             if me not in (s.from_participant_id, s.to_participant_id):
                 raise ApiError("FORBIDDEN")
-            alone = me == s.recorded_by_participant_id == s.to_participant_id and participants[s.from_participant_id].user_id is None
+            # When the other side has no account (a placeholder, a companion, a deleted account) nobody can
+            # ever agree, so the side with an account decides alone, whoever recorded it (issue #120).
+            other = s.to_participant_id if me == s.from_participant_id else s.from_participant_id
+            alone = participants[other].user_id is None
             if alone:
                 s.state, action = "VOIDED", "VOIDED"
             elif s.void_requested_by_participant_id is None:

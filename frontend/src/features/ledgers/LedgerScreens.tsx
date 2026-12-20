@@ -662,8 +662,13 @@ export const SettlementsScreen: React.FC = () => {
   const [filter, setFilter] = useState<'' | SettlementView['state']>('');
   const [rejecting, setRejecting] = useState<string | null>(null);
   const [why, setWhy] = useState('');
-  // Nobody else can agree when I recorded money from someone without an account (the server allows it alone).
-  const mineAlone = (s: SettlementView) => s.recorded_by === me && s.to === me && ctx.summary?.participants.find((p) => p.id === s.from)?.kind === 'PLACEHOLDER';
+  // Nobody can agree for someone without an account (a placeholder, a companion, a deleted account), so the side
+  // with an account cancels alone, whoever recorded it. Same test as the server: no user behind them (issue #120).
+  const noAccount = (id: string) => {
+    const p = ctx.summary?.participants.find((x) => x.id === id);
+    return Boolean(p && (p.kind !== 'MEMBER' || p.account_deleted));
+  };
+  const mineAlone = (s: SettlementView) => (s.to === me && noAccount(s.from)) || (s.from === me && noAccount(s.to));
   const waiting = new Set(ctx.ops.filter((op) => op.kind === 'settlement.answer').map((op) => String(op.target_id)));
   const answer = async (s: SettlementView, kind: 'CONFIRM' | 'REJECT' | 'VOID', reason: string | null = null) => {
     const key = crypto.randomUUID();

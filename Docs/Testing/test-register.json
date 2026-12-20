@@ -12948,7 +12948,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0017",
+       "since": "R0027",
        "title": "13.8: both people agree; a payment the receiver recorded for someone without an account needs only the receiver.",
        "kind": "integration",
        "last": "passed"
@@ -14813,6 +14813,112 @@
     "error": 0
    },
    "duration": 19.046000000002095,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0025",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-20 13:58",
+   "branch": "abd",
+   "commit": "2b20f57",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_ledgers_api.py -q",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 45,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 98.65700000000652,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0026",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-20 13:58",
+   "branch": "abd",
+   "commit": "2b20f57",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_ledgers_api.py -q -k cancelling_a_confirmed -p no:warnings",
+   "full": false,
+   "status": "FAILED",
+   "counts": {
+    "passed": 1,
+    "failed": 1,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.109000000011292,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [
+    {
+     "id": "BE-LEDGERS-API-024",
+     "test": "tests/test_ledgers_api.py::test_cancelling_a_confirmed_payment[STANDALONE]",
+     "message": "+ CONFIRMED)"
+    }
+   ],
+   "errors": []
+  },
+  {
+   "id": "R0027",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-20 14:00",
+   "branch": "abd",
+   "commit": "2b20f57",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_ledgers_api.py tests/test_ledger_engine.py -q -p no:warnings",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 112,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 97.67200000000594,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0028",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-20 14:00",
+   "branch": "abd",
+   "commit": "2b20f57",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 391,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 1.826,
    "first_run": false,
    "new": [],
    "removed": [],
