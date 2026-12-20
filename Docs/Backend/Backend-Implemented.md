@@ -2586,16 +2586,26 @@ Run on 20 December 2026 against PostgreSQL 16 (throwaway, local):
 | Downgrading `0029` after an account was deleted | Refused: "cannot be undone" |
 | Live HTTP run (real server and database; stand-ins for sign-in, Redis and Storage) | 13 of 13 steps: open community, field report published by staff, private community, invitation refused for a stranger, posts published from the queue, harassment report hides at once, owner restores, report stays with staff, staff hides, owner cannot undo, appeal, owner deleted and the community passes to the moderator, the deleted member's cookie is cleared, their still-valid token is refused (`403 ACCOUNT_DISABLED`) and their post shows "Deleted member", the deletion job retries while sign-in is unreachable and then finishes |
 
-### 17.3 Not proven here
+### 17.3 Added the same day
+
+- **PostgreSQL 17.12** (the version Supabase and CI use), on a throwaway local server: migrations upgrade, `alembic check`,
+  downgrade to base and upgrade again clean; the full suite **1,431 passed, 0 failed** (the two extra tests are the restore
+  script's).
+- **Restoring a backup:** `scripts/account_deletions.py` saves the list of deleted accounts before a restore and deletes
+  them again afterwards, sign-in accounts included (`Docs/Testing/Security.md` 3.6). `service.reapply` shares one erase step
+  with the normal deletion. Tests: `test_a_restore_cannot_bring_a_deleted_account_back`, `test_the_restore_script_refuses_mistakes`.
+- **Posts carry their community** (`community: { slug, name_bn, name_en }`), so a post opened from a notice can link back.
+- **Screens:** the member screens and the staff screens are built (`Docs/Frontend/Frontend-Implemented.md`, "Community").
+
+### 17.4 Not proven here
 
 - Deleting a real Supabase sign-in account and real Storage files (only stand-ins were used).
-- PostgreSQL 17, which CI and Supabase use; this run used 16.
-- Re-deleting accounts after a backup restore is described in `Docs/Testing/Security.md` 3.6 but has no script.
+- A backup restore rehearsed on Supabase itself.
 
-### 17.4 Before it goes live
+### 17.5 Before it goes live
 
-1. Run migrations `0028` and `0029` on Supabase **before** the new code serves requests.
-2. Add `community` to `FEATURE_FLAGS` in production when the screens exist; until then the API answers `404`.
-3. The member screens (`Docs/Frontend/Community-Frontend.md`) and the staff screens are not built. In the current staff
-   dashboard a community task shows as "content is gone".
+1. Run migrations `0028` and `0029` on Supabase **before** the new code serves requests. The container runs
+   `alembic upgrade head` when it starts, so deploying `main` does this.
+2. Add `community` to `FEATURE_FLAGS` in production; until then the API answers `404` and the screens show "not found".
+3. Before a backup restore, run `scripts/account_deletions.py export` (`Docs/Testing/Security.md` 3.6).
 

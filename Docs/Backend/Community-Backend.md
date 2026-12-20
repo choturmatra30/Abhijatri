@@ -71,8 +71,9 @@ A hard delete would remove other people's tour expenses, lose bans and sanctions
 create the account again. A restriction that is still running is carried over to the verified document and phone as a
 verification ban with the same end date. See `Docs/api/API.md` 5.27.
 
-**Not built:** the member screens (CF) and the staff dashboard screens. In the existing staff dashboard a community task
-shows as "content is gone" until its screens exist. `community` is not in the production `FEATURE_FLAGS`.
+**Added after the build:** every post carries `community: { slug, name_bn, name_en }` (additive), because a post page
+opened from a notice has to link back to its community. The member and staff screens are built
+(`Docs/Frontend/Frontend-Implemented.md`, "Community"). `community` is not yet in the production `FEATURE_FLAGS`.
 
 ---
 

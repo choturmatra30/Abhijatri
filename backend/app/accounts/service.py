@@ -56,6 +56,7 @@ from app.models import (
     Sanction,
     User,
     UserPlatformRole,
+    UserRole,
     Verification,
     VerificationAttributes,
     VerificationBan,
@@ -129,8 +130,53 @@ def delete_account(session: Session, principal: Principal, *, request_id: str | 
     found = blockers(session, user_id)
     if found:
         raise ApiError("ACCOUNT_DELETION_BLOCKED", details={"blockers": found})
+    record = _erase(session, user, datetime.now(UTC))
+    audit.record(session, actor=principal, action="account.deleted", target_type="user", target_id=user_id, request_id=request_id)
+    events.emit(session, "account.deleted", user_id, {"user_id": str(user_id)}, aggregate_type="user")
+    session.flush()
+    return record
 
-    moment, files = datetime.now(UTC), list[dict[str, Any]]()
+
+def reapply(session: Session, user_id: uuid.UUID, deleted_at: datetime) -> str:
+    """Delete again an account that a backup restore brought back (Security.md 3.6). The caller commits.
+
+    Returns what was done: ``erased`` (the restore brought the account back), ``requeued`` (it was already deleted in
+    the restored copy), or ``recorded`` (the account did not exist yet at the restore point). In every case the
+    sign-in account is deleted again by the job, because Supabase keeps it in the same database and restores it too.
+    """
+    _lock_shared(session, user_id)
+    user = session.scalar(select(User).where(User.id == user_id).with_for_update().execution_options(populate_existing=True))
+    record = session.scalar(select(AccountDeletion).where(AccountDeletion.user_id == user_id).with_for_update())
+    moment = datetime.now(UTC)
+    if user is not None and user.status != "deleted":
+        # What blocked the deletion was settled before it happened, so settle it again: staff roles end and tours that
+        # have not started are cancelled. A tour already under way keeps a nameless creator until it ends.
+        revoked = len(session.scalars(update(UserRole).where(UserRole.user_id == user_id, UserRole.revoked_at.is_(None)).values(revoked_at=moment).returning(UserRole.id)).all())
+        open_tours = select(Tour).where(Tour.creator_id == user_id, Tour.lifecycle.in_(tour_policy.OPEN_LIFECYCLES)).order_by(Tour.id).with_for_update()
+        cancelled = [tour_service.cancel(session, tour, by="SYSTEM", reason="ACCOUNT_DELETED", actor_id=None).public_id for tour in session.scalars(open_tours).all()]
+        session.flush()
+        record = _erase(session, user, moment, deleted_at=deleted_at)
+        audit.record(
+            session, actor=None, action="account.deletion_reapplied", target_type="user", target_id=user_id,
+            metadata={"outcome": "erased", "roles_revoked": revoked, "tours_cancelled": cancelled},
+        )
+        events.emit(session, "account.deleted", user_id, {"user_id": str(user_id)}, aggregate_type="user")
+        session.flush()
+        return "erased"
+    outcome = "requeued" if user is not None else "recorded"
+    if record is None:
+        record = AccountDeletion(user_id=user_id, deleted_at=deleted_at, files=[])
+        session.add(record)
+    record.auth_deleted_at = record.completed_at = record.last_error = None
+    record.next_attempt_at = moment
+    audit.record(session, actor=None, action="account.deletion_reapplied", target_type="user", target_id=user_id, metadata={"outcome": outcome})
+    session.flush()
+    return outcome
+
+
+def _erase(session: Session, user: User, moment: datetime, *, deleted_at: datetime | None = None) -> AccountDeletion:
+    """Everything that makes up the deletion, apart from the checks before it and the audit after it."""
+    user_id, files = user.id, list[dict[str, Any]]()
     _appeals(session, user_id)
     _tours(session, user_id, tour_policy.first_name(user.display_name), moment)
     _ledgers(session, user_id, moment)
@@ -142,11 +188,8 @@ def delete_account(session: Session, principal: Principal, *, request_id: str | 
     user.email, user.display_name = f"deleted-{uuid.uuid4().hex}@deleted.invalid", DELETED_MEMBER
     user.email_verified_at = user.first_visit_on = user.last_visit_on = None
     user.status, user.disabled_at = "deleted", moment
-    record = AccountDeletion(user_id=user_id, deleted_at=moment, files=files, next_attempt_at=moment)
+    record = AccountDeletion(user_id=user_id, deleted_at=deleted_at or moment, files=files, next_attempt_at=moment)
     session.add(record)
-    audit.record(session, actor=principal, action="account.deleted", target_type="user", target_id=user_id, request_id=request_id)
-    events.emit(session, "account.deleted", user_id, {"user_id": str(user_id)}, aggregate_type="user")
-    session.flush()
     return record
 
 

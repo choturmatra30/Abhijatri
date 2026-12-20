@@ -245,6 +245,9 @@ function itemTitle(item: QueueItem, t: (bn: string, en: string) => string): stri
       return `${t('আপিল', 'Appeal')} #${subject.reference}`;
     case 'enforcement':
       return `${t('জরুরি টেকডাউন', 'Emergency takedown')}: ${subject.review?.title ?? subject.user?.display_name ?? subject.case_id.slice(0, 8)}`;
+    case 'community_content':
+    case 'community_report':
+      return subject.title ?? (subject.body ?? '').slice(0, 80);
   }
 }
 
@@ -257,6 +260,8 @@ const TYPE_LABEL: Record<QueueItem['task_type'], [string, string]> = {
   tour_report: ['ট্যুর রিপোর্ট', 'Tour report'],
   chat_report: ['চ্যাট রিপোর্ট', 'Chat report'],
   tour_safety: ['ট্যুর নিরাপত্তা', 'Tour safety'],
+  community_content: ['কমিউনিটি', 'Community'],
+  community_report: ['কমিউনিটি রিপোর্ট', 'Community report'],
 };
 
 interface DetailProps {
@@ -295,6 +300,16 @@ function Detail({ lang, role, item, lease, now, busy, onClaim, onRelease, onEsca
       {subject?.kind === 'appeal' && <AppealBody subject={subject} lang={lang} />}
       {subject?.kind === 'enforcement' && <EnforcementBody subject={subject} lang={lang} />}
       {subject?.kind === 'tour_report' && <TourReportBody subject={subject} lang={lang} />}
+      {(subject?.kind === 'community_content' || subject?.kind === 'community_report') && (
+        <>
+          <div className="content-box">
+            {subject.title && <strong>{subject.title}</strong>}
+            <p className="content-text">{subject.body ?? t('(লেখা মুছে ফেলা)', '(text removed)')}</p>
+            <span className="muted small">{subject.target_kind === 'POST' ? t('পোস্ট', 'Post') : t('উত্তর', 'Reply')} · {subject.status}</span>
+          </div>
+          <Notice tone="info">{t('কমিউনিটির কাজের সিদ্ধান্ত "কমিউনিটি" বিভাগে নিন।', 'Decide community tasks in the Community section.')}</Notice>
+        </>
+      )}
       {!subject && <Notice tone="info">{t('এই কাজের বিষয়বস্তু আর নেই।', 'The content of this task is gone.')}</Notice>}
 
       {role === 'superadmin' && !lease && <AssignControl lang={lang} item={item} busy={busy} run={run} />}

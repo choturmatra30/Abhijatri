@@ -56,7 +56,7 @@ export const setCsrfToken = (token: string | null): void => {
 };
 
 interface CallOptions {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: unknown;
   query?: Record<string, string | number | undefined | null>;
   idempotencyKey?: string;
@@ -380,3 +380,62 @@ export const getTourPrivateView = (publicId: string, scope: 'chat' | 'safety' | 
 export type TourReportAction = 'dismiss' | 'noted' | 'hide_message' | 'suspend_tour' | 'restrict_user';
 export const resolveTourReport = (reportId: string, body: { action: TourReportAction; reason_code: string; note: string; days: number; task_id: string; lease_token: string }) =>
   write<{ report_id: string; state: string; action: string }>(`/api/v1/admin/tours/reports/${reportId}/resolve`, { body });
+
+// ---- Community (Docs/api/API.md 5.26, staff part) ----
+
+export type CommunityKind = 'DESTINATION' | 'TOPIC' | 'PRIVATE';
+export type CommunityDecision = 'PUBLISH' | 'REJECT' | 'HIDE' | 'RESTORE' | 'DELETE';
+export interface CommunityReasonCode { code: string; bn: string; en: string }
+export interface CommunityAuthor { user_id: string | null; display_name: string; verified_member: boolean }
+export interface CommunityContent {
+  id: string; post_id?: string; kind?: 'QUESTION' | 'TIP' | 'FIELD_REPORT'; report_subject?: string | null; observed_on?: string | null;
+  freshness?: { age_days: number; stale: boolean; stale_after_days: number } | null;
+  title?: string | null; body: string | null; status: string; author: CommunityAuthor; created_at: string; version: number;
+  media?: { id: string; width: number | null; height: number | null; alt_text: string }[];
+}
+export interface CommunityQueueItem {
+  target_kind: 'POST' | 'REPLY'; id: string; community: { slug: string; name_bn: string | null; name_en: string | null };
+  reason: 'PRE_MODERATION' | 'REPORTED' | 'AUTO_HIDDEN';
+  reports: { id: string; reason: string; details: string | null; created_at: string; reporter?: { user_id: string; display_name: string }; community_decided_at?: string | null }[];
+  content: CommunityContent; version: number; decisions: CommunityDecision[]; flags: string[];
+  task: { id: string; task_type: string; priority: number; claimed_by_me: boolean; lease_active: boolean; lease_expires_at: string | null; lease_token: string | null };
+}
+export interface CommunityRow {
+  id: string; slug: string; kind: CommunityKind; name_bn: string | null; name_en: string | null; status: 'ACTIVE' | 'ARCHIVED';
+  member_count: number; version: number; created_at: string; owner: { user_id: string; display_name: string } | null;
+  destination: { id: string; name_bn: string; name_en: string } | null;
+}
+export interface Promotion {
+  id: string; post_id: string; target: 'ADVISORY_CANDIDATE' | 'PRICE_CANDIDATE'; status: 'OPEN' | 'ACCEPTED' | 'DECLINED';
+  result_ref: string | null; note: string | null; created_at: string; decided_at: string | null;
+  post?: { title: string | null; body: string | null; status: string; report_subject: string | null; observed_on: string | null };
+  community?: { slug: string; name_bn: string | null; name_en: string | null };
+}
+interface CommunityPage<T> { items: T[]; next_cursor: string | null }
+
+export const getCommunityQueue = (reason?: string | null, after?: string | null) =>
+  send<CommunityPage<CommunityQueueItem> & { reason_codes: Record<string, CommunityReasonCode[]> }>('/api/v1/admin/community/queue', { query: { reason, after } });
+/** Posts and replies need the lease of their open task (claim it first); a stale version is refused. */
+export const decideCommunityContent = (
+  kind: 'POST' | 'REPLY',
+  id: string,
+  input: { decision: CommunityDecision; reason_code: string; note?: string | null; expected_version: number; task_id: string; lease_token: string },
+  idempotencyKey: string,
+) => write<CommunityQueueItem>(`/api/v1/admin/community/${kind}/${id}/decisions`, { body: input, idempotencyKey });
+export const communityPhotoUrl = (postId: string, mediaId: string) => send<{ url: string; expires_at: string }>(`/api/v1/admin/community/posts/${postId}/media/${mediaId}`, {});
+export const listStaffCommunities = (filters: { kind?: string; status?: string; q?: string; after?: string | null }) =>
+  send<CommunityPage<CommunityRow>>('/api/v1/admin/community/communities', { query: filters });
+export const createOpenCommunity = (input: { kind: 'DESTINATION' | 'TOPIC'; slug: string; name_bn?: string | null; name_en?: string | null; description_bn?: string | null; description_en?: string | null; destination_id?: string | null }, idempotencyKey: string) =>
+  write<CommunityRow>('/api/v1/admin/community/communities', { body: input, idempotencyKey });
+export const setCommunityModerators = (communityId: string, userIds: string[], expectedVersion: number, idempotencyKey: string) =>
+  write<CommunityRow>(`/api/v1/admin/community/communities/${communityId}/moderators`, { method: 'PUT', body: { moderator_user_ids: userIds, expected_version: expectedVersion }, idempotencyKey });
+export const transferCommunity = (communityId: string, userId: string, expectedVersion: number, idempotencyKey: string) =>
+  write<CommunityRow>(`/api/v1/admin/community/communities/${communityId}/owner-transfer`, { body: { new_owner_user_id: userId, expected_version: expectedVersion }, idempotencyKey });
+export const archiveStaffCommunity = (communityId: string, expectedVersion: number, reasonCode: string, idempotencyKey: string) =>
+  write<CommunityRow>(`/api/v1/admin/community/communities/${communityId}/archive`, { body: { expected_version: expectedVersion, reason_code: reasonCode }, idempotencyKey });
+export const listPromotions = (status?: string | null, after?: string | null) => send<CommunityPage<Promotion>>('/api/v1/admin/community/promotions', { query: { status, after } });
+export const createPromotion = (postId: string, input: { target: Promotion['target']; note?: string | null }, idempotencyKey: string) =>
+  write<Promotion>(`/api/v1/admin/community/posts/${postId}/promotions`, { body: input, idempotencyKey });
+/** ACCEPTED needs `result_ref`: the id of the advisory or price record staff made by hand. Nothing is written there. */
+export const decidePromotion = (promotionId: string, input: { decision: 'ACCEPTED' | 'DECLINED'; result_ref?: string | null; note?: string | null }, idempotencyKey: string) =>
+  write<Promotion>(`/api/v1/admin/community/promotions/${promotionId}/decisions`, { body: input, idempotencyKey });

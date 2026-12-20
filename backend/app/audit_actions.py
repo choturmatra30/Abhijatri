@@ -7,7 +7,7 @@ that is not here, and the test suite turns that into a failure, so a new write c
 # Names written as literals.
 FIXED = frozenset(
     {
-        "account.deleted", "account.deletion_finished",
+        "account.deleted", "account.deletion_finished", "account.deletion_reapplied",
         "appeal.received", "appeal.withdrawn",
         "audit.exported",
         "enforcement.opened",

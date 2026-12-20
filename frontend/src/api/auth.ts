@@ -45,11 +45,13 @@ interface CallOptions {
   headers?: Record<string, string>;
   /** Gives up with a `TIMEOUT` ApiError after this many ms (see `ACCOUNT_FORM_TIMEOUT_MS`). */
   timeoutMs?: number;
+  /** Cancels a read when the page that asked for it goes away. */
+  signal?: AbortSignal;
 }
 
 export async function call<T>(
   path: string,
-  { method = 'POST', body, session = false, idempotencyKey, headers, timeoutMs }: CallOptions = {},
+  { method = 'POST', body, session = false, idempotencyKey, headers, timeoutMs, signal }: CallOptions = {},
 ): Promise<T> {
   const attempt = async (): Promise<T> =>
     apiRequest<T>(path.startsWith('/api/') ? path : `${BASE}${path}`, {
@@ -59,6 +61,7 @@ export async function call<T>(
       headers: { ...headers, ...(session ? { 'X-CSRF-Token': await csrf() } : {}) },
       idempotencyKey,
       timeoutMs,
+      signal,
     });
   try {
     return await attempt();
