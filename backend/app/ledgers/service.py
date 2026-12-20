@@ -628,8 +628,9 @@ def patch_participant(session: Session, actor: Actor, participant_id: uuid.UUID,
             raise invalid("role")
         target.role = body.role
     if body.include_in_new is not None or body.default_weight is not None or body.label is not None:
-        if not self_edit:
-            policy.require(actor.role, "ledger.participants")
+        # Organisers only, on anyone's row including their own (design 8, 12.2). A participant who could switch off
+        # their own inclusion would quietly move their part of every new default split onto the others (#122).
+        policy.require(actor.role, "ledger.participants")
         if body.include_in_new is not None:
             if body.include_in_new and target.left_at is not None:
                 raise invalid("include_in_new", "PARTICIPANT_INACTIVE")
@@ -1548,9 +1549,13 @@ def record_settlement(session: Session, actor: Actor, body: Any) -> tuple[dict[s
 
 def answer_settlement(session: Session, actor: Actor, settlement_id: uuid.UUID, body: Any) -> dict[str, Any]:
     """13.8: CONFIRM or REJECT by the receiver from PENDING; VOID by the recorder from PENDING; from
-    CONFIRMED, VOID needs both people of the payment (one side can never undo a confirmed payment). When the
-    receiver recorded the payment of someone without an account, recorder and receiver are one person and nobody
-    else could ever agree, so the receiver's word is enough."""
+    CONFIRMED, VOID needs both people of the payment (one side can never undo a confirmed payment).
+
+    - When the other side has no account (a placeholder, or a member who deleted the account), nobody could ever
+      agree, so the side with an account decides alone, whoever recorded the payment (#120).
+    - REJECT is allowed on a closed ledger too: it only ends a pending claim and never changes a balance (#121).
+    - KEEP answers an open cancel request: the person who asked withdraws it, the other side declines it (#123).
+    """
     ledger = actor.ledger
     s = session.scalars(select(LedgerSettlement).where(LedgerSettlement.id == settlement_id, LedgerSettlement.ledger_id == ledger.id).with_for_update()).first()
     if s is None:
@@ -1573,9 +1578,14 @@ def answer_settlement(session: Session, actor: Actor, settlement_id: uuid.UUID, 
             s.state, s.confirmed_by_participant_id, s.confirmed_at = "CONFIRMED", me, utcnow()
             action = "CONFIRMED"
         else:
-            if ledger.state != "OPEN":
-                raise ApiError("LEDGER_CLOSED")
             s.state, action = "REJECTED", "REJECTED"
+    elif body.answer == "KEEP":
+        if me not in (s.from_participant_id, s.to_participant_id):
+            raise ApiError("FORBIDDEN")
+        if s.state != "CONFIRMED" or s.void_requested_by_participant_id is None:
+            raise ApiError("INVALID_TRANSITION")  # there is no cancel request to answer
+        action = "VOID_WITHDRAWN" if s.void_requested_by_participant_id == me else "VOID_DECLINED"
+        s.void_requested_by_participant_id = None
     else:
         if s.state == "PENDING":
             if s.recorded_by_participant_id != me:
@@ -1584,7 +1594,8 @@ def answer_settlement(session: Session, actor: Actor, settlement_id: uuid.UUID, 
         elif s.state == "CONFIRMED":
             if me not in (s.from_participant_id, s.to_participant_id):
                 raise ApiError("FORBIDDEN")
-            alone = me == s.recorded_by_participant_id == s.to_participant_id and participants[s.from_participant_id].user_id is None
+            other = s.to_participant_id if me == s.from_participant_id else s.from_participant_id
+            alone = participants[other].user_id is None
             if alone:
                 s.state, action = "VOIDED", "VOIDED"
             elif s.void_requested_by_participant_id is None:
@@ -1601,9 +1612,14 @@ def answer_settlement(session: Session, actor: Actor, settlement_id: uuid.UUID, 
     feed.bump(session, ledger, f"settlement.{action.lower()}", actor=me, subject=s.id)
     session.flush()
     if action != "VOIDED" or s.confirmed_at is not None:  # withdrawing a payment nobody confirmed needs no message
-        told = {participants[s.recorded_by_participant_id].user_id, participants[s.from_participant_id].user_id}
-        if action in ("VOID_REQUESTED", "VOIDED"):
-            told.add(participants[s.to_participant_id].user_id)
+        if action in ("VOID_REQUESTED", "VOID_WITHDRAWN", "VOID_DECLINED"):
+            # Only the other side of the payment can answer a cancel request, so only they are asked (#123).
+            other = s.to_participant_id if me == s.from_participant_id else s.from_participant_id
+            told = {participants[other].user_id}
+        else:
+            told = {participants[s.recorded_by_participant_id].user_id, participants[s.from_participant_id].user_id}
+            if action == "VOIDED":
+                told.add(participants[s.to_participant_id].user_id)
         told.discard(None)
         told.discard(actor.user_id)
         if told:

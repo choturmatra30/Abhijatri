@@ -156,7 +156,7 @@ export interface SettlementBody {
 }
 export const recordSettlement = (ledgerId: string, body: SettlementBody, key: string) =>
   write<{ settlement: SettlementView; ledger: LedgerBrief; warning?: string | null; duplicate_recovered?: boolean }>(`${BASE}/${id(ledgerId)}/settlements`, body, key);
-export const answerSettlement = (ledgerId: string, settlementId: string, answer: 'CONFIRM' | 'REJECT' | 'VOID', expected_version: number, reason: string | null, key: string) =>
+export const answerSettlement = (ledgerId: string, settlementId: string, answer: 'CONFIRM' | 'REJECT' | 'VOID' | 'KEEP', expected_version: number, reason: string | null, key: string) =>
   write<{ settlement: SettlementView; ledger: LedgerBrief }>(`${BASE}/${id(ledgerId)}/settlements/${id(settlementId)}/answer`, { answer, expected_version, reason }, key);
 export const listSettlements = (ledgerId: string, state?: SettlementState) =>
   call<{ items: SettlementView[]; seq: number }>(`${BASE}/${id(ledgerId)}/settlements${q({ state })}`, { method: 'GET' });

@@ -2475,3 +2475,43 @@ setting it. Before that, decide the open points in `Docs/Decisions.md` (7 Decemb
 `tests/test_planner_places.py` (PLN-LIVE-01 to 11, fake transport), `tests/test_planner_suggestions.py` (PLN-SUG-01
 to 09) and PLN-SEED-08 to 11 in `tests/test_planner_seed.py` (sources present and not Google, calendar, demo replaced in
 either order, two totals worked by hand). No migration and no new dependency.
+
+## 16. Cost Splitter: GitHub issues #119 to #123 (20 December 2026)
+
+Five issues found while testing PR #112. All are fixed in the working tree; close each issue after the fix is merged.
+
+| Issue | Problem | Fix | Where |
+| --- | --- | --- | --- |
+| #119 (P1) | `12,34` was saved as ৳1,234.00 | The last comma group must have three digits; `12,34`, `5,50` and `1,00` are `422 INVALID_VALUE`. `1,00,000` and `123,456` still work | `app/ledgers/engine.py`, `frontend/src/features/ledgers/money.ts` |
+| #120 (P2) | A confirmed payment from a placeholder could not be cancelled when an organiser had recorded it | When the other side has no account (placeholder or deleted account), the side with an account cancels alone, whoever recorded it | `answer_settlement` in `app/ledgers/service.py`, `LedgerScreens.tsx` |
+| #121 (P2) | The receiver could not reject a pending payment after the ledger was closed | `REJECT` works on a closed ledger. It changes no balance. New "I paid" claims are still refused | `answer_settlement` |
+| #122 (P2) | A participant could take themselves out of the default split, or change their own weight | `include_in_new`, `default_weight` and `label` need an organiser, also on one's own row. Leaving stays open to everyone. The app already showed these controls to organisers only | `patch_participant` in `app/ledgers/service.py` |
+| #123 (P3) | The recorder was asked to agree but could not, and a cancel request stayed open for good | Only the other side of the payment is notified. New answer `KEEP`: the person who asked withdraws, the other side declines | `answer_settlement`, `app/ledgers/schemas.py`, `app/notify/messages.py`, `LedgerScreens.tsx` |
+
+### 16.1 Contract and database
+
+- **API.** One new value, `KEEP`, for `POST /ledgers/{ledger_id}/settlements/{settlement_id}/answer`. Nothing was
+  removed. Details: `Docs/api/API.md` 5.25.
+- **Migration `0027_settlement_void_answers`.** Allows `VOID_WITHDRAWN` and `VOID_DECLINED` in
+  `ledger_settlement_events`. It changes no rows. **Run it before the new code serves requests**, otherwise `KEEP` fails.
+  The downgrade refuses to run once such rows exist, because they are append-only history.
+- **Existing data.** Amounts already saved from a text like `12,34` are not corrected: the database holds only the final
+  amount, so they cannot be found automatically. Edit them in the app.
+
+### 16.2 Tests
+
+`tests/test_ledger_issues.py` repeats the steps of each issue against PostgreSQL, for standalone and tour ledgers where
+both apply. The money cases are also in `tests/ledger_examples.json`, so the Python and TypeScript parsers are checked
+with the same values.
+
+Run on 20 December 2026:
+
+| Check | Result |
+| --- | --- |
+| Backend, full suite with PostgreSQL | 1,261 passed, 0 failed, 1 skipped |
+| `ruff check`, `mypy` | Clean |
+| Migration `0027`: upgrade, `alembic check`, downgrade, upgrade | Clean |
+| Frontend tests | 392 passed |
+| Frontend type check and production build | Pass on a copy merged with `main`. `backend-dev` alone still has 10 type errors in the planner files, which `main` has already fixed |
+
+**Not done:** no manual browser test of the new "withdraw" and "keep it" buttons, and nothing is deployed.

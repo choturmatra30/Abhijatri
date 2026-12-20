@@ -8604,7 +8604,8 @@
             "enum": [
               "CONFIRM",
               "REJECT",
-              "VOID"
+              "VOID",
+              "KEEP"
             ],
             "title": "Answer",
             "type": "string"

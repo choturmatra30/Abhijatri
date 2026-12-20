@@ -30,6 +30,8 @@ OUTCOME = {
     "CONFIRMED": ("নিশ্চিত", "confirmed"),
     "VOID_REQUESTED": ("অন্যজন বাতিল করতে চান; রাজি হলে খাতায় জানান", "the other person asks to cancel it; agree in the ledger if you accept"),
     "VOIDED": ("বাতিল হয়েছে", "cancelled"),
+    "VOID_WITHDRAWN": ("বাতিলের অনুরোধ তুলে নেওয়া হয়েছে; পরিশোধটি হিসাবে থাকছে", "the cancel request was withdrawn; the payment still counts"),
+    "VOID_DECLINED": ("অন্যজন বাতিলে রাজি নন; পরিশোধটি হিসাবে থাকছে", "the other person did not agree to cancel; the payment still counts"),
 }
 ROLE_NAMES = {"moderator": ("মডারেটর", "moderator"), "superadmin": ("সুপারঅ্যাডমিন", "superadmin"), "none": ("কোনোটি নয়", "none")}
 
