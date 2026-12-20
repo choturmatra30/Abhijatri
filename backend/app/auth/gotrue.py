@@ -193,6 +193,11 @@ class GoTrueClient:
     def admin_delete_factor(self, user_id: str, factor_id: str) -> None:
         self._call("DELETE", f"/admin/users/{user_id}/factors/{factor_id}", service=True)
 
+    def admin_delete_user(self, user_id: str) -> None:
+        """Remove the sign-in account for good. Tokens already issued stay valid until they expire, so the application
+        row must refuse them (``users.status = 'deleted'``). Raises ``GoTrueError`` 404 when it is already gone."""
+        self._call("DELETE", f"/admin/users/{user_id}", service=True)
+
     def admin_ban_user(self, user_id: str, hours: int | None) -> None:
         duration = "none" if hours is None else f"{hours}h"
         self._call("PUT", f"/admin/users/{user_id}", json={"ban_duration": duration}, service=True)

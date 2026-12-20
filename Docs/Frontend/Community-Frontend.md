@@ -2,7 +2,7 @@
 
 **Feature:** Community (Execution step 11, XFR-02). **Source of truth:** `Features/Community.md` (**CM**). **Backend
 contract:** `Docs/Backend/Community-Backend.md` (**CB**); every endpoint, field and error code used here is defined
-there, and section 5 of this document maps each one. **Status:** design, nothing is built. Written 20 December 2026
+there, and section 5 of this document maps each one. **Status:** design; the backend is built, the screens are not. Written 20 December 2026
 against `main` at commit `ab45ff4`.
 
 This covers the **member app** (`frontend/`). Staff screens for the platform queue, open-community creation and
@@ -14,6 +14,24 @@ reason given), **Decision** (needs the owner; CB section 13 numbers them CD-5 to
 `Docs/Decisions.md` "2026-12-20 (Community: owner decisions)" as **CD-1 to CD-5** and referenced where they apply.
 
 ---
+
+## 0. What the built backend changes for these screens (20 December 2026)
+
+The backend exists. CB section 0 lists every difference from the design; these are the ones a screen has to know:
+
+- **Queue items** carry `decisions` (show exactly these buttons) and `flags` (for example `PHONE_NUMBER`); the queue answer
+  carries `reason_codes` with Bangla and English labels, so no list is needed in the app.
+- On a published item with an open report, `RESTORE` means "keep it and dismiss the report"; on a hidden one `HIDE` means
+  "confirm". Word the buttons that way. After an owner keeps content with a serious report, staff still look at it: say so.
+- Photos of a **pending** post can be opened by its author, the community's moderators and staff.
+- Invite only from places where both people are in the same community; every refusal is the same `INVITATION_NOT_ALLOWED`.
+- `share_token` is shown once. After a lost answer, offer to make a new link.
+- The author may appeal `REJECT`, `HIDE` and `DELETE`, and can still open their own deleted post.
+- A repeated create with the same `client_id` is `200`, not `201`.
+- "Deleted member" comes with `user_id: null`: no block, invite or report-person action.
+- Private slugs are lower case. `new`, `invitations`, `join`, `blocked` and `posts` can never be a slug, so the routes of 3.1
+  are safe.
+- A new settings screen can offer **Delete my account** (`Docs/api/API.md` 5.27).
 
 ## 1. Feature overview
 

@@ -95,6 +95,14 @@ paths, or whether an account exists.
 | 403  | `ACCOUNT_DISABLED`                                        | The account has been disabled.                                                                                                           |
 | 403  | `MFA_REQUIRED`                                            | A staff action needs a session that passed TOTP (`aal2`).                                                                                |
 | 403  | `REAUTH_REQUIRED`                                         | A high-impact action needs a password check within the last 10 minutes.                                                                  |
+| 403  | `COMMUNITY_MEMBERSHIP_REQUIRED` | The caller can read this open community but has not joined it. |
+| 403  | `COMMUNITY_MUTED` | Muted by a moderator of this community. |
+| 403  | `BLOCKED_BY_AUTHOR` | One of the two people has blocked the other. |
+| 409  | `COMMUNITY_FULL` | A private community already has 200 members. |
+| 409  | `PRIVATE_COMMUNITY_LIMIT` | The person already owns 3 private communities (create, or receive by transfer). |
+| 409  | `INVITATION_NOT_PENDING` | Already answered, revoked or expired. |
+| 409  | `ACCOUNT_DELETION_BLOCKED` | Section 5.27; `details.blockers` says why. |
+| 422  | `FIELD_REPORT_DATE_INVALID` | `observed_on` is in the future or more than 30 days ago (Asia/Dhaka date). |
 | 403  | `FORBIDDEN`                                               | Authenticated but not permitted.                                                                                                         |
 | 403  | `SELF_MODERATION_FORBIDDEN`                               | A moderator acts on their own review.                                                                                                    |
 | 403  | `CSRF_INVALID`                                            | Missing or wrong `X-CSRF-Token`.                                                                                                         |
@@ -1440,6 +1448,70 @@ settlement records a payment made elsewhere and counts only when the receiver co
   answered by the ledger service for one release; before confirmation they return `409 MODULE_LOCKED`, and a settlement
   recorded there is pending until the receiver confirms.
 
+### 5.26 Community (implemented 20 December 2026)
+
+Specification: `Docs/Backend/Community-Backend.md` (CB; fields, limits and rules in its section 5, differences found while
+building in its section 0). The whole feature answers `404` unless `FEATURE_FLAGS` contains `community`. Every route needs a
+session, is `Cache-Control: no-store`, and every write needs `X-CSRF-Token` and accepts an `Idempotency-Key`. Writing needs
+a Verified Member without a posting restriction. **A private community does not exist for anyone outside it:** every route
+answers `404` for a stranger, a removed member, a moderator of another community and staff. Lists use `after` and `limit`
+(at most 50) and return `{ items, next_cursor }`.
+
+| Method and path | Who | What |
+| --- | --- | --- |
+| `GET /communities` | member | Open communities and one's own. `kind`, `mine`, `q`, `destination_id` |
+| `POST /communities` | verified | Creates a private community; `409 PRIVATE_COMMUNITY_LIMIT` above 3 owned |
+| `GET /communities/{slug}` | reader | Detail with `my_membership`, `permissions`, `moderators` and, for its moderators, `pending_counts` |
+| `POST /communities/{slug}/membership`, `POST /communities/{slug}/membership/leave` | member | Join an open community; leave. An owner must hand over first (`409 OWNER_MUST_TRANSFER`) |
+| `GET /communities/{slug}/members` | members (open: moderators only) | `status` filter |
+| `PUT /communities/{slug}/moderators`, `POST /communities/{slug}/owner-transfer`, `POST /communities/{slug}/archive` | owner | All take `expected_version` |
+| `POST /communities/{slug}/share-link` | owner | `201 { share_token, rotated_at }`, shown **once**. A retry with the same key does not return it again; rotate instead |
+| `GET`/`POST /communities/{slug}/invitations` | owner, moderators | Only for someone the inviter already shares a community with; every refusal is the same `409 INVITATION_NOT_ALLOWED` |
+| `GET /community-invitations`, `POST /community-invitations/{invitation_id}/accept`, `/community-invitations/{invitation_id}/decline`, `/community-invitations/{invitation_id}/revoke` | invitee; sender's side for revoke | Expire after 14 days |
+| `POST`/`GET /communities/{slug}/join-requests`, `GET /community-join-requests/mine`, `POST /community-join-requests/{request_id}/withdraw`, `POST /community-join-requests/{request_id}/decisions` | share-link holder; owner and moderators decide | `APPROVE_JOIN`, `REJECT_JOIN` |
+| `GET`/`POST /communities/{slug}/posts`, `GET /communities/{slug}/my-posts` | reader; member | First 3 posts, and every post with photos, start `PENDING`. `client_id` retry: `200` with the earlier post |
+| `GET /community-posts/{post_id}`, `PATCH /community-posts/{post_id}/pending`, `POST /community-posts/{post_id}/withdraw`, `PUT /community-posts/{post_id}/accepted-reply` | reader; author | `freshness` is set on field reports only |
+| `GET`/`POST /community-posts/{post_id}/replies`, `POST /community-replies/{reply_id}/withdraw` | reader; member; author | `403 BLOCKED_BY_AUTHOR` between blocked people |
+| `POST /community-posts/{post_id}/media-intents`, `POST /community-posts/{post_id}/media/{media_id}/complete`, `POST /community-posts/{post_id}/media/{media_id}/remove`, `GET /community-posts/{post_id}/media/{media_id}` | author; readers for the last | At most 3 photos; the link is private and lasts 10 minutes |
+| `POST /community-reports` | reader | `privacy`, `harassment` and `safety_misinformation` hide the item at once, unless a moderator restored it before |
+| `GET`/`POST /community-blocks`, `POST /community-blocks/{user_id}/remove` | member | The same blocks as `/me/blocks` |
+| `GET /communities/{slug}/moderation/queue`, `POST /communities/{slug}/moderation/{target_kind}/{target_id}/decisions` | owner, moderators | `target_kind`: `POST`, `REPLY`, `MEMBERSHIP`. Each item lists its allowed `decisions` and `flags`; `reason_codes` holds the labels |
+
+Staff (moderator or superadmin, `404` for everybody else):
+
+| Method and path | What |
+| --- | --- |
+| `GET /admin/community/queue` | Posts, replies and serious reports, urgent first, each with its `task` |
+| `POST /admin/community/{target_kind}/{target_id}/decisions` | Posts and replies need `task_id` and `lease_token` from `POST /admin/tasks/{task_id}/claim`; `MEMBERSHIP` needs `community_id`; `COMMUNITY` with `ARCHIVE` needs a superadmin |
+| `GET /admin/community/posts/{post_id}/media/{media_id}` | Private link to a photo under review |
+| `GET`/`POST /admin/community/communities` | List every community; create an open one (superadmin) |
+| `PUT /admin/community/communities/{community_id}/moderators`, `POST /admin/community/communities/{community_id}/owner-transfer`, `POST /admin/community/communities/{community_id}/archive` | Superadmin |
+| `GET /admin/community/promotions`, `POST /admin/community/posts/{post_id}/promotions`, `POST /admin/community/promotions/{promotion_id}/decisions` | Mark a field report as a candidate for an advisory or a price. Nothing is written there: `ACCEPTED` needs `result_ref`, the id of the record staff made by hand |
+
+**Moderation states.** `PENDING` → `PUBLISHED` or `REJECTED`; `PUBLISHED` → `HIDDEN` or `DELETED`; `HIDDEN` → `PUBLISHED` or
+`DELETED`; the author may withdraw from `PENDING` and `PUBLISHED`. With an open report, `RESTORE` on published content means
+"keep it and dismiss the report". Dismissing a **serious** report in the community does not close it: staff still decide.
+
+**Changed for existing clients (additive).** `POST /appeals` accepts `target_type: "community_action"` (the id is in
+`GET /appeals/mine`); `SourceType` gains `COMMUNITY_REPORT`; `GET /admin/queue` accepts `community_content` and
+`community_report`. English and Bangla messages of `ALREADY_MEMBER`, `DUPLICATE_OPEN_REPORT`, `OWNER_MUST_TRANSFER`,
+`INVITATION_NOT_ALLOWED` and `SELF_MODERATION_FORBIDDEN` were reworded; their codes were not.
+
+### 5.27 Deleting an account: `/me/deletion` (implemented 20 December 2026)
+
+Decision CD-5: content stays and shows "Deleted member"; nothing leads back to the person.
+
+- **`GET /me/deletion`** → `{ can_delete, blockers: [{ code, tours: [{ public_id, title }] }] }`. Codes: `STAFF_ROLE` (give up
+  the role first), `TOUR_CREATOR` (a tour that is recruiting, confirmed or running), `ONGOING_TOUR` (travelling right now).
+- **`POST /me/deletion`** `{ "confirmation": "DELETE" }` → `200 { "status": "deleted" }`, and the session cookies are cleared.
+  Needs a password check within the last 10 minutes (`403 REAUTH_REQUIRED`, then `POST /auth/reauth`). With a blocker:
+  `409 ACCOUNT_DELETION_BLOCKED`, `details.blockers` as above. **It happens at once and cannot be undone.** A retry after a
+  lost answer gets `403 ACCOUNT_DISABLED`, which means it worked.
+
+Published reviews, posts and replies stay without an author (`author_type: "MEMBER"`,
+`author_display_name: "Deleted member"`; in the Community `user_id: null`). The rating of a deleted member's review stops
+counting. The email address is free again once the sign-in account is gone, normally within a minute.
+
 ## 6. Changes required in the current code
 
 The routes marked "Change required" in Section 4 differ from this contract as follows. Each item is a code defect, not a
@@ -1486,6 +1558,9 @@ Limits are configuration values. Starting values (PF 14.3):
 | Ledger writes                              | 60 per minute and 1,000 per day per member | n/a                                            | Durable counters; ledger creation 10 per day; invitations 20 per day per ledger                 |
 | Ledger reads                               | n/a                                        | 120 per minute                                 | `changes` 30 per minute per member                                                              |
 | Ledger invitation preview and accept       | 10 per hour per member                     | 30 per minute                                  | One error code for every invalid token                                                          |
+| Community posts, replies, reports | 10, 60 and 20 per 24 h per member (`COMMUNITY_*_PER_DAY`) | 20 times the member limit (`COMMUNITY_NETWORK_LIMIT_FACTOR`) | Durable counters, counted once the request is valid. Only attempts the member may still make count against the network, so one person cannot lock out a shared mobile network |
+| Community writes; invitations; new private communities; share-link guesses | 30 per minute for every write; 30 invitations per 24 h per sender and community; 1 private community per 24 h; 10 wrong share links per hour | n/a | Reads: 120 per minute |
+| Deleting an account | n/a | 10 per hour | Password check within 10 minutes |
 
 The client address is the provider-appended entry only (PF 14.2). IPv6 is truncated to /64 and stored only as a keyed
 digest. Public reads and staff routes have independent limits. Hitting a pending ceiling returns
@@ -1505,7 +1580,7 @@ digest. Public reads and staff routes have independent limits. Hitting a pending
 | `AdvisorySeverity`                   | `INFO`, `CAUTION`, `WARNING`, `CRITICAL`                                                                                                                                |
 | `AdvisoryState`                      | `CURRENT`, `STALE`, `EXPIRED`, `NOT_YET_EFFECTIVE` (Section 5.13)                                                                                                       |
 | `ContactKind`                        | `POLICE`, `TOURIST_POLICE`, `AMBULANCE`, `FIRE`, `HOSPITAL`, `COAST_GUARD`, `FOREST_OFFICE`, `LOCAL_GUIDE`, `OTHER`                                                     |
-| `SourceType`                         | `OFFICIAL`, `TEAM_RESEARCH`, `OPEN_LICENCE`, `VENDOR_LICENSED`, `OTHER`                                                                                                 |
+| `SourceType`                         | `OFFICIAL`, `TEAM_RESEARCH`, `OPEN_LICENCE`, `VENDOR_LICENSED`, `OTHER`, `COMMUNITY_REPORT`                                                                                                 |
 | Pack freshness `status`              | `AVAILABLE`, `WITHDRAWN`, `NOT_FOUND` (Section 5.23)                                                                                                                    |
 | Suggestion `availability`            | `open`, `check_first`, `avoid` (5.24.6)                                                                                                                                 |
 | Suggestion `budget_fit`              | `within`, `tight`, `unknown`, `over` (5.24.6)                                                                                                                           |

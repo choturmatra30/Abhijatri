@@ -72,6 +72,7 @@ audit event. Panels can then declare a stricter permission (section 6).
 | `traffic`  | Today's requests by status class (2xx, 4xx, 5xx), 429s, `CHALLENGE_FAILED`, top route templates by 5xx, `visits_dropped`                                                                                                                                | Redis event counters (section 7)               | Up to 60 s                    |
 | `health`   | API version (commit), environment, uptime; database ready and latency; Alembic revision vs head; pool in use; Redis ping latency, last counter flush, last roll-up day; Turnstile enabled; counter switch                                               | Probes run at request time, config             | Live                          |
 | `members`  | Members, email-verified, active Verified Member badges, staff accounts by role. Shows "member sign-in not built" until R04.                                                                                                                             | Postgres counts                                | Live                          |
+| `community` | Added 20 Dec 2026. Work waiting for staff and its oldest age (24 h warning), open serious reports, posts hidden by a report, join requests, replies; posts and auto-hides per day; communities by kind and status, posts by status, open reports by reason. Counts only: no names, titles or text | Postgres counts | Live |
 
 Not in the dashboard: the moderation queue itself (that is the staff moderation screen), any list of guests or tags,
 review text.
@@ -199,7 +200,6 @@ count("reviews.submitted")          # names must be in EVENT_NAMES
 | `auth` (sign-ins, failed logins, MFA enrolment, locked accounts)     | R04                                                  |
 | `media` (uploads, rejected files, storage used)                      | R07                                                  |
 | `offline-packs` (pack versions, downloads)                           | R12, R13                                             |
-| `community` (communities, posts, reports)                            | Community.md build                                   |
 | `outbox` (pending events, oldest age, failures)                      | PF 15 worker                                         |
 | `backups` (last backup, last restore test)                           | PF 23 jobs                                           |
 | `costs` (Upstash commands, Supabase size, Vercel and API host usage) | When billing APIs are wired; manual entry until then |

@@ -138,9 +138,9 @@ def _expected_totals(session: Session, destination_id: uuid.UUID | None) -> dict
         counted.append(Review.destination_id == destination_id)
     expected: dict[uuid.UUID, _Expected] = defaultdict(_Expected)
     for dest, is_guest, total, count in session.execute(
-        select(Review.destination_id, Review.author_user_id.is_(None), func.sum(Review.counted_rating), func.count(Review.id))
+        select(Review.destination_id, Review.is_guest, func.sum(Review.counted_rating), func.count(Review.id))
         .where(*counted)
-        .group_by(Review.destination_id, Review.author_user_id.is_(None))
+        .group_by(Review.destination_id, Review.is_guest)
     ):
         pair = (int(total or 0), int(count))
         if is_guest:
@@ -150,14 +150,14 @@ def _expected_totals(session: Session, destination_id: uuid.UUID | None) -> dict
     for dest, is_guest, category, total, count in session.execute(
         select(
             Review.destination_id,
-            Review.author_user_id.is_(None),
+            Review.is_guest,
             ReviewCategoryRating.category,
             func.sum(ReviewCategoryRating.rating),
             func.count(ReviewCategoryRating.rating),
         )
         .join(ReviewCategoryRating, ReviewCategoryRating.revision_id == Review.current_revision_id)
         .where(*counted)
-        .group_by(Review.destination_id, Review.author_user_id.is_(None), ReviewCategoryRating.category)
+        .group_by(Review.destination_id, Review.is_guest, ReviewCategoryRating.category)
     ):
         audience = RatingAudience.GUEST if is_guest else RatingAudience.COMMUNITY
         expected[dest].categories[(audience, category)] = (int(total or 0), int(count))

@@ -141,6 +141,13 @@ class FakeGoTrue:
         if email in self.users:
             self.verify_tokens[f"recovery-{email}"] = (email, "recovery")
 
+    def admin_delete_user(self, user_id: str) -> None:
+        self.calls.append("delete_user")
+        email = next((e for e, u in self.users.items() if str(u["id"]) == user_id), None)
+        if email is None:
+            raise GoTrueError(404, "user_not_found")
+        del self.users[email]
+
     def update_password(self, access_token: str, new_password: str) -> None:
         self.calls.append("update_password")
         claims = tokens.verify_access_token(access_token)

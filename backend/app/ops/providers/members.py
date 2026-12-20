@@ -15,7 +15,7 @@ class MembersPanel(Panel):
 
     def collect(self, ctx: PanelContext) -> PanelResult:
         with ctx.sessions() as session:
-            members = int(session.scalar(select(func.count()).select_from(User)) or 0)
+            members = int(session.scalar(select(func.count()).select_from(User).where(User.status != "deleted")) or 0)
             verified_email = int(
                 session.scalar(select(func.count()).where(User.email_verified_at.is_not(None))) or 0
             )

@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session
 from app import idempotency, media
 from app.admin import audit
 from app.admin.cases import reverse_sanction
+from app.community import jobs as community_jobs
 from app.db import SessionLocal
 from app.models import (
     Appeal,
@@ -258,6 +259,8 @@ def run(sessions: Callable[[], Session] = SessionLocal, storage: StorageClient |
     result["sanctions_expired"] = expire_sanctions(sessions, moment)
     result["rejected_reviews"] = purge_rejected_reviews(sessions, store, moment)
     result["report_contacts"] = erase_report_contacts(sessions, moment)
+    result["community_tombstoned"] = community_jobs.tombstone_rejected(sessions, moment)
+    result["community_media"] = community_jobs.purge_media(sessions, store, moment)  # after the erasure above marked its photos
     result["idempotency_keys"] = purge_idempotency(sessions, moment)
     return result
 

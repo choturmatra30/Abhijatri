@@ -44,7 +44,7 @@ from app.models import (
     VerificationEvidence,
 )
 from app.notify import alerts
-from app.services import revision_category_ratings
+from app.services import review_author_name, revision_category_ratings
 from app.storage import StorageClient, StorageUnavailable, get_storage
 
 logger = logging.getLogger(__name__)
@@ -192,7 +192,7 @@ def _run[T](session: Session, principal: Principal, request: Request, action: st
 def queue(
     principal: Staff,
     session: DbSession,
-    task_type: Annotated[str | None, Query(pattern="^(review_moderation|report|verification|appeal|enforcement)$")] = None,
+    task_type: Annotated[str | None, Query(pattern="^(review_moderation|report|verification|appeal|enforcement|community_content|community_report)$")] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> dict[str, Any]:
     statement = (
@@ -239,7 +239,7 @@ def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] |
             "overall_rating": review.overall_rating,
             "title": revision.title,
             "body": revision.body,
-            "author": "member" if review.author_user_id else "guest",
+            "author": "guest" if review.is_guest else "member",
             "guest_display_name": review.guest_display_name,
             "guest_tag": review.guest_tag,
             # The seven ratings the overall rating is calculated from (Review.md A6); older reviews may have fewer.
@@ -247,7 +247,7 @@ def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] |
                 category.value: rating
                 for category, rating in revision_category_ratings(session, [revision.id])[revision.id].items()
             },
-            "author_display_name": session.scalar(select(User.display_name).where(User.id == review.author_user_id)) if review.author_user_id else None,
+            "author_display_name": review_author_name(session, review),
             "media": [
                 media.describe(item)
                 for item in session.scalars(
@@ -314,9 +314,12 @@ def _case_summary(session: Session, task: ModerationTask) -> dict[str, Any] | No
         appeal = session.get(Appeal, task.subject_id)
         if appeal is None:
             return None
-        target = next(t for t in ("moderation_action", "enforcement_case", "verification_case") if getattr(appeal, f"{t}_id"))
+        target = next(t for t in ("moderation_action", "enforcement_case", "verification_case", "community_action") if getattr(appeal, f"{t}_id"))
+        from app.community import appeals as community_appeals
+
         return {
             "kind": "appeal",
+            "community": community_appeals.summary(session, appeal.community_action_id) if appeal.community_action_id else None,
             "appeal_id": str(appeal.id),
             "reference": str(appeal.id)[:8],
             "state": appeal.state,
@@ -329,6 +332,10 @@ def _case_summary(session: Session, task: ModerationTask) -> dict[str, Any] | No
             "deadline_at": appeal.deadline_at.isoformat(),
             "submitted_at": appeal.submitted_at.isoformat(),
         }
+    if task.task_type in ("community_content", "community_report"):
+        from app.community import appeals as community_appeals
+
+        return community_appeals.task_summary(session, task)
     if task.task_type in ("tour_report", "chat_report", "tour_safety"):
         from app.tours import tour_ops
 

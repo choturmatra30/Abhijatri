@@ -129,13 +129,19 @@ def _mirror_members(session: Session, tour: Tour, ledger: Ledger) -> None:
     next_position = (session.scalar(select(LedgerParticipant.position).where(LedgerParticipant.ledger_id == ledger.id).order_by(LedgerParticipant.position.desc()).limit(1)))
     next_position = -1 if next_position is None else next_position
     names = dict(session.execute(select(User.id, User.display_name).where(User.id.in_(list(memberships)))).tuples().all()) if memberships else {}
+    gone = set(session.scalars(select(User.id).where(User.id.in_(list(memberships)), User.status == "deleted"))) if memberships else set()
+    creator_gone = any(m.role == "CREATOR" and m.user_id in gone for m in memberships.values())
     owner_changed = False
     # Demote first, so that the partial unique index on the owner never sees two owners at once.
     ordered = sorted(memberships.values(), key=lambda m: m.role == "CREATOR")
     for member in ordered:
+        if member.user_id in gone:
+            continue  # their row is already "Former participant" and has no account to find it by
         active = member.state in ACTIVE_STATES
         role = role_for(member.role)
         row = rows.get(member.user_id)
+        if creator_gone and row is not None and row.role == "OWNER":
+            role = "OWNER"  # took the ledger over when the creator's account was deleted
         if row is None:
             if not active:
                 continue

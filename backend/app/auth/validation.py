@@ -27,6 +27,9 @@ def normalize_display_name(value: str) -> str:
     return unicodedata.normalize("NFC", value).strip()
 
 
+DELETED_MEMBER = "Deleted member"  # the author of content whose account is gone; the apps translate it (CD-5)
+
+
 def public_author_name(name: str | None) -> str | None:
     """The name shown beside a published review. An email address is never public, so a name that
     contains "@" (an older account whose name was its sign-in email) is withheld and the page says "Member"."""
