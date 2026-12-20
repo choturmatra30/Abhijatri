@@ -37,6 +37,7 @@ from app.models import (
     ReviewStatus,
     RevisionStatus,
     User,
+    Verification,
 )
 from app.notify import events
 from app.schemas import (
@@ -383,6 +384,28 @@ def _lock_review(session: Session, review_id: uuid.UUID) -> Review:
     return review
 
 
+def _lock_author_verification_for_rating(session: Session, review_id: uuid.UUID) -> None:
+    """Serialize a member-review decision with a verification revocation.
+
+    The revocation path locks the active verification before it examines the author's reviews. Taking that
+    same lock first here means publication either completes before revocation (and is then uncounted) or sees
+    the committed revocation and never counts. A guest has no verification row to lock.
+    """
+    author_id = session.scalar(select(Review.author_user_id).where(Review.id == review_id))
+    if author_id is None:
+        return
+    session.scalar(
+        select(Verification.id)
+        .where(
+            Verification.user_id == author_id,
+            Verification.verification_type == "VERIFIED_MEMBER",
+            Verification.status == "APPROVED",
+            Verification.revoked_at.is_(None),
+        )
+        .with_for_update()
+    )
+
+
 def _lock_stats(session: Session, destination_id: uuid.UUID) -> DestinationRatingStats:
     stats = session.scalar(
         select(DestinationRatingStats)
@@ -610,6 +633,7 @@ def moderate_review(
 ) -> Review:
     """Apply one moderation decision. ``keep_rating`` applies to HIDE only: a takedown opened with
     ``counts_toward_rating`` leaves the review's counted rating in the totals (Moderation spec P-00)."""
+    _lock_author_verification_for_rating(session, review_id)
     review = _lock_review(session, review_id)
     if review.version != expected_version:
         raise ReviewConflict("review version changed", "REVIEW_VERSION_CONFLICT")

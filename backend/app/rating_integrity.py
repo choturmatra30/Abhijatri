@@ -9,8 +9,8 @@ Three operations live here, all outside the ordinary one-review-at-a-time modera
   the stored totals. Detecting never writes. Repair is a separate, explicit, audited choice.
 - ``rating_evidence``: the semester evidence figures required by Review.md 6.4.
 
-Lock order is the same as everywhere else: review rows first, then destination aggregate rows in
-destination-id order, so two of these operations, or one of them and a moderator's decision, cannot deadlock.
+Lock order is active verification first, then review rows, then destination aggregate rows in destination-id order,
+so a revocation and a moderator's decision cannot deadlock or leave a newly published rating counted.
 """
 
 import statistics
@@ -80,7 +80,7 @@ def revoke_verification_for_abuse(
     verification.revocation_reason = reason_code[:240]
     session.flush()
 
-    # Every review row first, in id order; the aggregate rows are then locked destination by destination.
+    # The active verification row is locked above. Lock every review row next, in id order; aggregates follow by destination.
     reviews = session.scalars(
         select(Review)
         .where(Review.author_user_id == user_id, Review.status == ReviewStatus.PUBLISHED, Review.counted_rating.is_not(None))
