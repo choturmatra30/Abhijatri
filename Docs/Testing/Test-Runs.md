@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
+| Member app (Vitest) | [R0032](#r0032) | 20 Dec 2026 20:45 | `abd` @ `12aa418` (with uncommitted changes) | full suite | **PASSED**: 428 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | [R0030](#r0030) | 20 Dec 2026 14:49 | `abd` @ `67a354b` (with uncommitted changes) | full suite | **PASSED**: 394 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0032
+
+**Member app (Vitest)** · 20 Dec 2026 20:45 (Dhaka) · **PASSED**
+
+- **Result:** 428 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `12aa418` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (29):** FE-API-COMMUNITY-001, FE-API-COMMUNITY-002, FE-API-COMMUNITY-003, FE-API-COMMUNITY-004, FE-API-COMMUNITY-005, FE-API-COMMUNITY-006, FE-FEATURES-COMMUNITY-COMMUNITY-001, FE-FEATURES-COMMUNITY-COMMUNITY-002, FE-FEATURES-COMMUNITY-COMMUNITY-003, FE-FEATURES-COMMUNITY-COMMUNITY-004, FE-FEATURES-COMMUNITY-COMMUNITY-005, FE-FEATURES-COMMUNITY-COMMUNITY-006, FE-FEATURES-COMMUNITY-COMMUNITY-007, FE-FEATURES-COMMUNITY-COMMUNITY-008, FE-FEATURES-COMMUNITY-COMMUNITY-009, FE-FEATURES-COMMUNITY-COMMUNITY-010, FE-FEATURES-COMMUNITY-COMMUNITY-011, FE-FEATURES-COMMUNITY-COMMUNITY-012, FE-FEATURES-COMMUNITY-COMMUNITY-013, FE-FEATURES-COMMUNITY-COMMUNITY-014, FE-FEATURES-COMMUNITY-COMMUNITY-015, FE-FEATURES-COMMUNITY-COMMUNITY-016, FE-FEATURES-COMMUNITY-COMMUNITY-017, FE-FEATURES-COMMUNITY-COMMUNITY-018, FE-FEATURES-COMMUNITY-COMMUNITY-019, and 4 more
 
 ### R0031
 

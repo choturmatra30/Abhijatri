@@ -183,7 +183,8 @@ describe('words', () => {
   });
 
   it('lists the report reasons in the order of the backend, and the three that hide at once', () => {
-    const source = readFileSync(fileURLToPath(new URL('../../../../backend/app/report_reasons.py', import.meta.url)), 'utf-8');
+    // Windows checkouts have CRLF line endings; the slice below looks for ")\n".
+    const source = readFileSync(fileURLToPath(new URL('../../../../backend/app/report_reasons.py', import.meta.url)), 'utf-8').replace(/\r\n/g, '\n');
     const order = [...source.slice(source.indexOf('REASONS:'), source.indexOf(')\n')).matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
     expect(REPORT_REASONS.map((r) => r.code)).toEqual(order);
     expect(REPORT_REASONS.filter((r) => r.hidesAtOnce).map((r) => r.code).sort()).toEqual(['harassment', 'privacy', 'safety_misinformation']);

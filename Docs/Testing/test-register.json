@@ -4444,6 +4444,46 @@
        "title": "parse money (CST-U01..U03) > CST-U01 1,23,456.25",
        "kind": "unit",
        "last": "passed"
+      },
+      "parse money (CST-U01..U03) > CST-U02 12,34.50": {
+       "id": "FE-FEATURES-LEDGERS-ENGINE-055",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "parse money (CST-U01..U03) > CST-U02 12,34.50",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "parse money (CST-U01..U03) > CST-U01 1,00,000": {
+       "id": "FE-FEATURES-LEDGERS-ENGINE-056",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "parse money (CST-U01..U03) > CST-U01 1,00,000",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "parse money (CST-U01..U03) > CST-U01 10,00,000": {
+       "id": "FE-FEATURES-LEDGERS-ENGINE-057",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "parse money (CST-U01..U03) > CST-U01 10,00,000",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "parse money (CST-U01..U03) > CST-U01 ৫,০০০": {
+       "id": "FE-FEATURES-LEDGERS-ENGINE-058",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "parse money (CST-U01..U03) > CST-U01 ৫,০০০",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -4762,6 +4802,272 @@
        "params": 0,
        "since": "R0029",
        "title": "review labels (H02) > states the prior the explainer prints, and the score follows it",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/api/community.test.ts": {
+     "code": "API-COMMUNITY",
+     "about": "",
+     "added": "2026-12-20",
+     "removed": null,
+     "cases": {
+      "reads > send the session cookie, no CSRF token, and only the filters given": {
+       "id": "FE-API-COMMUNITY-001",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "reads > send the session cookie, no CSRF token, and only the filters given",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "reads > escape ids in paths": {
+       "id": "FE-API-COMMUNITY-002",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "reads > escape ids in paths",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "writes > carry CSRF, the idempotency key and a JSON body on the documented path and method": {
+       "id": "FE-API-COMMUNITY-003",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "writes > carry CSRF, the idempotency key and a JSON body on the documented path and method",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "writes > send the share token in the body only, never in a URL": {
+       "id": "FE-API-COMMUNITY-004",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "writes > send the share token in the body only, never in a URL",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "writes > surface server refusals as ApiError with the code": {
+       "id": "FE-API-COMMUNITY-005",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "writes > surface server refusals as ApiError with the code",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "deleting an account > confirms the password first and sends the typed confirmation": {
+       "id": "FE-API-COMMUNITY-006",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "deleting an account > confirms the password first and sends the typed confirmation",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/community/community.test.ts": {
+     "code": "FEATURES-COMMUNITY-COMMUNITY",
+     "about": "",
+     "added": "2026-12-20",
+     "removed": null,
+     "cases": {
+      "composer > counts code points after NFC and trimming, like the server": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-001",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "composer > counts code points after NFC and trimming, like the server",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "composer > applies the server limits": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-002",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "composer > applies the server limits",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "composer > keeps field-report dates within today and the 30 days before, on the Dhaka date": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-003",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "composer > keeps field-report dates within today and the 30 days before, on the Dhaka date",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "composer > sends a subject and a date only for field reports, and the photo flag": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-004",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "composer > sends a subject and a date only for field reports, and the photo flag",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "composer > accepts only the photo types the server takes": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-005",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "composer > accepts only the photo types the server takes",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "freshness > words the age from the server value and labels stale only when the server says so": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-006",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "freshness > words the age from the server value and labels stale only when the server says so",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "list updates > merges pages by id, replaces and removes in place": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-007",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "list updates > merges pages by id, replaces and removes in place",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "list updates > removes everything a blocked person wrote, and nothing of deleted members by accident": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-008",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "list updates > removes everything a blocked person wrote, and nothing of deleted members by accident",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "list updates > moves the accepted label to one reply only": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-009",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "list updates > moves the accepted label to one reply only",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "share links > puts the token in the fragment only": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-010",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "share links > puts the token in the fragment only",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "share links > refuses malformed fragments": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-011",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "share links > refuses malformed fragments",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "in-memory cache > belongs to one person, expires, evicts the oldest past 50 and clears on sign-out": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-012",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "in-memory cache > belongs to one person, expires, evicts the oldest past 50 and clears on sign-out",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "words > has both languages for every community error code the backend defines": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-013",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "words > has both languages for every community error code the backend defines",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "words > maps both verification codes to the same notice and falls back to the server message": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-014",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "words > maps both verification codes to the same notice and falls back to the server message",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "words > puts server field errors and the date error on their fields": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-015",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "words > puts server field errors and the date error on their fields",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "words > words a decision on reported content as keeping or confirming": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-016",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "words > words a decision on reported content as keeping or confirming",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "words > lists the report reasons in the order of the backend, and the three that hide at once": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-017",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "words > lists the report reasons in the order of the backend, and the three that hide at once",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "nothing stored on the device (CF-14) > the service worker never matches a community or account path": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-018",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "nothing stored on the device (CF-14) > the service worker never matches a community or account path",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "nothing stored on the device (CF-14) > the community code writes nothing to localStorage, IndexedDB or the Cache API": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-019",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0032",
+       "title": "nothing stored on the device (CF-14) > the community code writes nothing to localStorage, IndexedDB or the Cache API",
        "kind": "unit",
        "last": "passed"
       }
@@ -16406,6 +16712,61 @@
     "BE-LEDGER-ISSUES-010",
     "BE-LEDGER-ISSUES-011",
     "BE-LEDGER-ISSUES-012"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0032",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-20 20:45",
+   "branch": "abd",
+   "commit": "12aa418",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 428,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 2.844,
+   "first_run": false,
+   "new": [
+    "FE-API-COMMUNITY-001",
+    "FE-API-COMMUNITY-002",
+    "FE-API-COMMUNITY-003",
+    "FE-API-COMMUNITY-004",
+    "FE-API-COMMUNITY-005",
+    "FE-API-COMMUNITY-006",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-001",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-002",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-003",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-004",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-005",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-006",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-007",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-008",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-009",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-010",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-011",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-012",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-013",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-014",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-015",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-016",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-017",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-018",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-019",
+    "FE-FEATURES-LEDGERS-ENGINE-055",
+    "FE-FEATURES-LEDGERS-ENGINE-056",
+    "FE-FEATURES-LEDGERS-ENGINE-057",
+    "FE-FEATURES-LEDGERS-ENGINE-058"
    ],
    "removed": [],
    "failures": [],
