@@ -6,11 +6,19 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0029](#r0029) | 20 Dec 2026 14:31 | `abd` @ `efbffe4` (with uncommitted changes) | full suite | **PASSED**: 394 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0030](#r0030) | 20 Dec 2026 14:49 | `abd` @ `67a354b` (with uncommitted changes) | full suite | **PASSED**: 394 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0027](#r0027) | 20 Dec 2026 14:00 | `abd` @ `2b20f57` (with uncommitted changes) | pytest tests/test_ledgers_api.py tests/test_ledger_engine.py -q -p no:warnings | **PASSED**: 112 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0030
+
+**Member app (Vitest)** · 20 Dec 2026 14:49 (Dhaka) · **PASSED**
+
+- **Result:** 394 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `67a354b` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
 
 ### R0029
 
