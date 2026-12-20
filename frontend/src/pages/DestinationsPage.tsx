@@ -72,8 +72,8 @@ export const DestinationsPage: React.FC = () => {
       {sort === 'best' && !loading && !error && visible.length > 1 && (
         <p className="text-xs text-on-surface-variant dark:text-on-dark-muted -mt-2">
           {t(
-            'কমিউনিটি রেটিং থাকা গন্তব্য আগে; বাকিগুলো অতিথি মতামত অনুযায়ী। দুটি রেটিং কখনো মেশানো হয় না।',
-            'Destinations with a Community Rating come first; the rest follow by Guest Feedback. The two ratings are never combined.',
+            'কমিউনিটি রেটিং থাকা গন্তব্য আগে; বাকিগুলো অতিথি মতামত অনুযায়ী। দুটি রেটিং কখনো মেশানো হয় না, আর কেউ টাকা দিয়ে ক্রম বদলাতে পারে না।',
+            'Destinations with a Community Rating come first; the rest follow by Guest Feedback. The two ratings are never combined, and no one can pay to move up.',
           )}
         </p>
       )}

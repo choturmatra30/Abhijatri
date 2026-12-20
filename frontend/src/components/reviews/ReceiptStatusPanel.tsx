@@ -8,7 +8,7 @@ import { currentDisplayMonth, formatNumber, formatTimestamp } from '../../utils/
 import { APPEAL_MAX, APPEAL_MIN, appealStatementProblem, canAppealRejection, canEdit, codePoints, type EditableValues } from '../../utils/reviewAuthor';
 import { describeError, SlowNetworkHint } from '../common/StatusViews';
 import { ReviewEditForm } from './ReviewEditForm';
-import { STATUS_LABEL } from './reviewLabels';
+import { STATUS_HELP, STATUS_LABEL } from './reviewLabels';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const FINAL_STATES = new Set(['WITHDRAWN', 'DELETED']);
@@ -195,6 +195,13 @@ export const ReceiptStatusPanel: React.FC = () => {
         // to be inside one, so a screen reader read the whole block again on every keystroke.
         <div className="p-4 rounded-xl bg-surface-container/60 dark:bg-dark-surface-2 flex flex-col gap-2 text-sm">
           <p role="status" className="font-bold font-title text-on-surface dark:text-on-dark">{t(...STATUS_LABEL[status.status])}</p>
+          <p className="text-xs text-on-surface-variant dark:text-on-dark-muted">{t(...STATUS_HELP[status.status])}</p>
+          {/* A guest review counts in Guest Feedback only (Review.md 6.2; H02). */}
+          {status.status === 'PUBLISHED' && (
+            <p className="text-xs text-on-surface-variant dark:text-on-dark-muted">
+              {t('অতিথির রিভিউ শুধু অতিথি মতামতে গোনা হতে পারে, কমিউনিটি রেটিংয়ে কখনো নয়।', 'A guest review can count only in Guest Feedback, never in the Community Rating.')}
+            </p>
+          )}
           {status.published_at && (
             <p className="text-xs text-on-surface-variant dark:text-on-dark-muted">
               {t('প্রকাশ', 'Published')}: {formatTimestamp(status.published_at, language)}

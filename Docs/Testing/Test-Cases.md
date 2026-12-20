@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 20 Dec 2026 14:00 (Dhaka), run R0028.
+**Last updated:** 20 Dec 2026 14:31 (Dhaka), run R0029.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 59 | 775 | R0027, 20 Dec 2026 14:00 | PASSED: 112 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 41 | 390 | R0028, 20 Dec 2026 14:00 | PASSED: 391 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 42 | 393 | R0029, 20 Dec 2026 14:31 | PASSED: 394 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1289,6 +1289,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY](#fe-components-common-route-error-boundary) | `frontend/src/components/common/RouteErrorBoundary.test.ts` |  | 9 | 9 pass |
 | [FE-COMPONENTS-COMMON-STAFF-ONLY](#fe-components-common-staff-only) | `frontend/src/components/common/StaffOnly.test.ts` |  | 5 | 5 pass |
 | [FE-COMPONENTS-DESTINATION-RATING-SUMMARY](#fe-components-destination-rating-summary) | `frontend/src/components/destination/RatingSummary.test.ts` |  | 4 | 4 pass |
+| [FE-COMPONENTS-REVIEWS-REVIEW-LABELS](#fe-components-reviews-review-labels) | `frontend/src/components/reviews/reviewLabels.test.ts` |  | 3 | 3 pass |
 | [FE-DATA-PLACE-IMAGES](#fe-data-place-images) | `frontend/src/data/placeImages.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-LEDGERS-CHANGES](#fe-features-ledgers-changes) | `frontend/src/features/ledgers/changes.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 54 | 54 pass |
@@ -1523,6 +1524,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-COMPONENTS-DESTINATION-RATING-SUMMARY-002 | bayesianScore (fallback for the server score) > has no score without reviews and uses the threshold of five | 2 Dec 2026 | pass |
 | FE-COMPONENTS-DESTINATION-RATING-SUMMARY-003 | bayesianScore (fallback for the server score) > stays between 1 and 5 and rises with the average | 2 Dec 2026 | pass |
 | FE-COMPONENTS-DESTINATION-RATING-SUMMARY-004 | seeded progress (Review.md 6.1: the count is always shown) > says how many verified reviews exist toward the five needed | 2 Dec 2026 | pass |
+
+#### FE-COMPONENTS-REVIEWS-REVIEW-LABELS
+
+`frontend/src/components/reviews/reviewLabels.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-REVIEWS-REVIEW-LABELS-001 | review labels (H02) > explains every review state the server has | 20 Dec 2026 | pass |
+| FE-COMPONENTS-REVIEWS-REVIEW-LABELS-002 | review labels (H02) > explains every rating-eligibility reason the server has, each differently | 20 Dec 2026 | pass |
+| FE-COMPONENTS-REVIEWS-REVIEW-LABELS-003 | review labels (H02) > states the prior the explainer prints, and the score follows it | 20 Dec 2026 | pass |
 
 #### FE-DATA-PLACE-IMAGES
 

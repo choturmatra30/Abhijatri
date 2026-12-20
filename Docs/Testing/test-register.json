@@ -4728,6 +4728,44 @@
        "last": "passed"
       }
      }
+    },
+    "src/components/reviews/reviewLabels.test.ts": {
+     "code": "COMPONENTS-REVIEWS-REVIEW-LABELS",
+     "about": "",
+     "added": "2026-12-20",
+     "removed": null,
+     "cases": {
+      "review labels (H02) > explains every review state the server has": {
+       "id": "FE-COMPONENTS-REVIEWS-REVIEW-LABELS-001",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0029",
+       "title": "review labels (H02) > explains every review state the server has",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "review labels (H02) > explains every rating-eligibility reason the server has, each differently": {
+       "id": "FE-COMPONENTS-REVIEWS-REVIEW-LABELS-002",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0029",
+       "title": "review labels (H02) > explains every rating-eligibility reason the server has, each differently",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "review labels (H02) > states the prior the explainer prints, and the score follows it": {
+       "id": "FE-COMPONENTS-REVIEWS-REVIEW-LABELS-003",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0029",
+       "title": "review labels (H02) > states the prior the explainer prints, and the score follows it",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -14921,6 +14959,35 @@
    "duration": 1.826,
    "first_run": false,
    "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0029",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-20 14:31",
+   "branch": "abd",
+   "commit": "efbffe4",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 394,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 1.784,
+   "first_run": false,
+   "new": [
+    "FE-COMPONENTS-REVIEWS-REVIEW-LABELS-001",
+    "FE-COMPONENTS-REVIEWS-REVIEW-LABELS-002",
+    "FE-COMPONENTS-REVIEWS-REVIEW-LABELS-003"
+   ],
    "removed": [],
    "failures": [],
    "errors": []

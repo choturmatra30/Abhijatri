@@ -23,6 +23,7 @@ import { googleMapsPlaceUrl, googleMapsUrl } from '../utils/destinationSort';
 import { backToDestinations, isPlainClick } from '../utils/pageMorph';
 import { formatCalendarDate, formatNumber, pick, pickLang } from '../utils/format';
 import { PlanCostCard } from '../components/planner/PlanCostCard';
+import { RatingExplainer } from '../components/destination/RatingExplainer';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -144,6 +145,7 @@ export const DestinationDetailPage: React.FC = () => {
               community={destination.community_rating.category_averages}
               guest={destination.guest_feedback.category_averages}
             />
+            <RatingExplainer community={destination.community_rating} guest={destination.guest_feedback} />
             {(destination.seasonality_bn || destination.seasonality_en) && (
               <div className="flex flex-col gap-1.5 border-t border-border pt-4">
                 <h2 className="flex items-center gap-2 text-sm font-bold font-title text-foreground">
