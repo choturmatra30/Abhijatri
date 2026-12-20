@@ -2,7 +2,7 @@
 
 **Feature:** Community (Execution step 11, XFR-02). **Source of truth:** `Features/Community.md` (**CM**). **Backend
 contract:** `Docs/Backend/Community-Backend.md` (**CB**); every endpoint, field and error code used here is defined
-there, and section 5 of this document maps each one. **Status:** design; the backend is built, the screens are not. Written 20 December 2026
+there, and section 5 of this document maps each one. **Status:** built on 20 December 2026; section 0 lists the differences. Written 20 December 2026
 against `main` at commit `ab45ff4`.
 
 This covers the **member app** (`frontend/`). Staff screens for the platform queue, open-community creation and
@@ -32,6 +32,19 @@ The backend exists. CB section 0 lists every difference from the design; these a
 - Private slugs are lower case. `new`, `invitations`, `join`, `blocked` and `posts` can never be a slug, so the routes of 3.1
   are safe.
 - A new settings screen can offer **Delete my account** (`Docs/api/API.md` 5.27).
+
+**Built (20 December 2026)**, with these differences from the sections below:
+
+- **Leaving unsent text:** the app uses `BrowserRouter`, which has no navigation blocker, so `useBlocker` (3.5) is not used.
+  Closing or reloading the tab asks through the browser (`beforeunload`), and the composer's own back link asks first.
+  Leaving through the sidebar does not ask.
+- **Edit route:** editing a pending post is `/communities/posts/:postId/edit` (not listed in 3.1; `posts` is reserved).
+- **Post page:** links back through the new `post.community` field.
+- **Invite:** offered on every living member's post or reply; the dialog lists the private communities the viewer owns or
+  moderates, or says there is none.
+- **Not built:** scroll restoration across back navigation (7.6), the "{n} new posts" pill (7.6), the 150 ms chunk prefetch
+  (7.2), an automatic "Show more" on good connections (7.2), and the Playwright journeys of 12.2 (the journeys were walked
+  by hand in Chrome instead, see `Docs/Frontend/Frontend-Implemented.md`).
 
 ## 1. Feature overview
 

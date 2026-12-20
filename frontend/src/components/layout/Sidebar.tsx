@@ -98,6 +98,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
     },
     // Cost Splitter: signed-in Members only (design 8.2).
     ...(session.kind === 'member' ? [{ to: '/ledgers', labelBn: 'খরচের খাতা', labelEn: 'Ledgers' }] : []),
+    // Community: signed-in Members only; guests can read nothing there (Community-Frontend 4.2, CM 3).
+    ...(session.kind === 'member' ? [{ to: '/communities', labelBn: 'কমিউনিটি', labelEn: 'Community' }] : []),
     {
       to: '/reviews',
       labelBn: 'রিভিউ',

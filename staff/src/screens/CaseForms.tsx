@@ -178,6 +178,15 @@ export function AppealBody({ subject, lang }: { subject: AppealSubject; lang: La
         </span>
       </div>
       <p className="content-text">{subject.reason}</p>
+      {subject.community && (
+        <div className="content-box">
+          <span className="small muted">
+            {(lang === 'bn' ? subject.community.community?.name_bn ?? subject.community.community?.name_en : subject.community.community?.name_en ?? subject.community.community?.name_bn) ?? ''} · {subject.community.target_kind} · {subject.community.decision} ({subject.community.reason_code}) · {t('এখন', 'now')} {subject.community.status}
+          </span>
+          {subject.community.title && <strong>{subject.community.title}</strong>}
+          <p className="content-text">{subject.community.body ?? t('(লেখা মুছে ফেলা)', '(text removed)')}</p>
+        </div>
+      )}
       {subject.original_decider_is_you && (
         <Notice tone="info">{t('মূল সিদ্ধান্তটি আপনার, তাই এই আপিল অন্য কেউ দেখবেন।', 'You made the original decision, so someone else must decide this appeal.')}</Notice>
       )}

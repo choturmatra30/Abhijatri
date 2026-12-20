@@ -38,6 +38,7 @@ from app.models import (
     ReviewRevision,
     ReviewStatus,
     User,
+    UserRole,
     VerificationBan,
     VerificationCase,
     VerificationEvidence,
@@ -564,3 +565,82 @@ def test_the_community_and_deletion_migrations_go_both_ways(postgres_session: Se
         with server.connect() as conn:
             conn.execute(text(f'DROP DATABASE "{name}" WITH (FORCE)'))
         server.dispose()
+
+
+# ---------------------------------------------------------------- after a backup restore
+
+
+def _restore_script() -> Any:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("account_deletions", Path(__file__).resolve().parents[1] / "scripts" / "account_deletions.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.integration
+def test_a_restore_cannot_bring_a_deleted_account_back(world: World, tmp_path: Path) -> None:
+    script, sessions = _restore_script(), sessionmaker(bind=world.db.get_bind(), expire_on_commit=False)
+    place, gone, back = world.destination(), world.person("gone"), world.person("back")
+    sign_in = dict(world.auth.users["gone@example.com"])
+    ok(gone.post(PATH, DELETE))
+    assert _finish(world) == 1 and "gone@example.com" not in world.auth.users
+
+    saved = tmp_path / "deletions.json"
+    world.db.rollback()
+    with sessions() as session:
+        assert script.export(session, saved) == 1
+    exported = json.loads(saved.read_text(encoding="utf-8"))["deletions"]
+    assert [set(item) for item in exported] == [{"user_id", "deleted_at"}], "ids and times only"
+
+    # The restored copy is older: "back" deleted the account after the restore point, after giving up a staff role and
+    # the tour they led, so in the copy all of that is there again. The restore also brought back the sign-in of "gone".
+    slug = world.private("back", name="Back again")
+    post = world.published(slug, "back")
+    tour = tours.create_and_publish(back.browser, place)
+    world.db.add(UserRole(user_id=back.uid, role="moderator"))
+    world.db.commit()
+    world.auth.users["gone@example.com"] = sign_in
+    never = uuid.uuid4()  # an account made after the restore point: nothing of it is in the copy
+    when = datetime(2026, 12, 19, 9, 30, tzinfo=UTC)
+    plan = [(back.uid, when), (gone.uid, datetime.fromisoformat(exported[0]["deleted_at"])), (never, when)]
+
+    world.db.rollback()
+    assert script.reapply(sessions, plan, commit=False) == {"erased": 1, "requeued": 1, "recorded": 1}
+    world.db.expire_all()
+    assert world.db.get_one(User, back.uid).status == "active", "a dry run changes nothing"
+    assert world.db.scalar(select(Tour.lifecycle).where(Tour.public_id == tour["public_id"])) == "RECRUITING"
+
+    assert script.reapply(sessions, plan, commit=True) == {"erased": 1, "requeued": 1, "recorded": 1}
+    world.db.expire_all()
+    person = world.db.get_one(User, back.uid)
+    assert (person.status, person.display_name) == ("deleted", "Deleted member") and person.email.endswith("@deleted.invalid")
+    assert world.db.scalar(text("SELECT author_user_id FROM community_posts WHERE id = :p"), {"p": post["id"]}) is None
+    assert world.db.scalar(text("SELECT count(*) FROM user_roles WHERE user_id = :u AND revoked_at IS NULL"), {"u": back.uid}) == 0
+    cancelled = world.db.scalars(select(Tour).where(Tour.public_id == tour["public_id"])).one()
+    assert (cancelled.lifecycle, cancelled.cancelled_by, cancelled.cancelled_reason) == ("CANCELLED", "SYSTEM", "ACCOUNT_DELETED")
+    assert world.db.get_one(AccountDeletion, back.uid).deleted_at == when, "the deletion keeps its real date"
+    assert world.db.get_one(AccountDeletion, never).completed_at is None
+    assert world.audits("account.deletion_reapplied") == 3
+    refused(back.get("/communities"), 403, "ACCOUNT_DISABLED")
+
+    assert _finish(world) == 3, "every sign-in account is deleted again"
+    assert {"gone@example.com", "back@example.com"}.isdisjoint(world.auth.users)
+    world.db.rollback()
+    assert script.reapply(sessions, plan, commit=True) == {"requeued": 2, "recorded": 1}, "running it twice is safe"
+
+
+def test_the_restore_script_refuses_mistakes(tmp_path: Path) -> None:
+    script = _restore_script()
+    other = tmp_path / "other.json"
+    other.write_text(json.dumps({"format": "something-else", "deletions": []}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="not an export"):
+        script.read(other)
+    naive = tmp_path / "naive.json"
+    naive.write_text(json.dumps({"format": script.FORMAT, "deletions": [{"user_id": str(uuid.uuid4()), "deleted_at": "2026-12-19T09:30:00"}]}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="time zone"):
+        script.read(naive)
+    with pytest.raises(SystemExit, match="exists"):
+        script.main(["export", str(other)])

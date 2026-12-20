@@ -1,0 +1,212 @@
+/** Post page `/communities/posts/:postId` (Community-Frontend 3.4). */
+
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ApiError, newIdempotencyKey } from '../../api/client';
+import { createReply, getPost, listReplies, setAcceptedReply, type Post, type Reply } from '../../api/community';
+import { Notice, primaryButtonClass } from '../../components/auth/AccountUi';
+import { EmptyState, ErrorState } from '../../components/common/StatusViews';
+import { useLanguage } from '../../context/LanguageContext';
+import { useSession } from '../../context/SessionContext';
+import { useIdempotencyKeys } from '../../hooks/useIdempotencyKeys';
+import { useOnlineStatus } from '../../hooks/useNetworkState';
+import { LIMITS, lengthProblem, textLength } from './composer';
+import {
+  ActionMenu,
+  AuthorLine,
+  bodyLang,
+  CommunityGate,
+  communityName,
+  field,
+  FreshnessLine,
+  NotFoundPanel,
+  OfflineNotice,
+  panel,
+  PostImages,
+  PostKindLine,
+  ReplyItem,
+  ShowMore,
+  Skeleton,
+  StatusBanner,
+  VerifiedNotice,
+} from './components';
+import { markAccepted, removeAuthor, removeById, replaceById } from './logic';
+import { communityError, fieldProblem } from './text';
+import { useCursorList } from './useCursorList';
+import { useItemMenu } from './useItemMenu';
+
+export const CommunityPostPage: React.FC = () => {
+  const { postId = '' } = useParams();
+  return <CommunityGate><PostView postId={postId} /></CommunityGate>;
+};
+
+const PostView: React.FC<{ postId: string }> = ({ postId }) => {
+  const { t, language } = useLanguage();
+  const { session } = useSession();
+  const [post, setPost] = useState<Post | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [live, setLive] = useState('');
+  const [gone, setGone] = useState(false);
+  const [accepting, setAccepting] = useState(false);
+  const [acceptError, setAcceptError] = useState<string | null>(null);
+  const acceptKeys = useIdempotencyKeys();
+  useEffect(() => {
+    const controller = new AbortController();
+    setError(null);
+    getPost(postId, controller.signal).then(setPost).catch((problem) => { if (!controller.signal.aborted) setError(problem); });
+    return () => controller.abort();
+  }, [postId, attempt]);
+  const replies = useCursorList(`replies:${postId}`, (after, signal) => listReplies(postId, after, signal));
+  const { update } = replies;
+  const slug = post?.community.slug ?? null;
+  const events = useMemo(() => ({
+    onRemoved: (id: string) => {
+      if (id === postId) setGone(true);
+      else update((items) => removeById(items, id));
+    },
+    onChanged: (item: Post | Reply) => {
+      if ('kind' in item) setPost(item);
+      else update((items) => replaceById(items, item));
+    },
+    onAuthorBlocked: (userId: string) => {
+      update((items) => removeAuthor(items, userId));
+      setPost((current) => { if (current?.author.user_id === userId) setGone(true); return current; });
+    },
+    onNotice: setLive,
+  }), [postId, update]);
+  const { menuFor, dialog } = useItemMenu(slug, events);
+
+  /** Optimistic: the label moves at once and goes back on failure (CF 10.4). */
+  const accept = useCallback(async (replyId: string | null) => {
+    if (!post) return;
+    const before = replies.items;
+    update((items) => markAccepted(items, replyId));
+    setAccepting(true);
+    setAcceptError(null);
+    try {
+      const updated = await setAcceptedReply(post.id, replyId, post.version, acceptKeys.keyFor([post.id, replyId, post.version]));
+      setPost(updated);
+    } catch (problem) {
+      update(() => before);
+      setAcceptError(communityError(t, problem));
+      if (problem instanceof ApiError && (problem.code === 'EDIT_CONFLICT' || problem.code === 'STALE_VERSION')) setAttempt((n) => n + 1);
+    } finally {
+      setAccepting(false);
+    }
+  }, [post, replies.items, update, acceptKeys, t]);
+
+  if (error instanceof ApiError && (error.status === 404 || error.code === 'NOT_FOUND')) return <NotFoundPanel />;
+  if (error) return <ErrorState error={error} onRetry={() => setAttempt((n) => n + 1)} />;
+  if (!post) return <div className="max-w-3xl"><Skeleton count={1} height="h-64" /></div>;
+  if (gone) {
+    return (
+      <div className="max-w-3xl flex flex-col gap-3">
+        <Notice tone="info">{live || t('এই পোস্টটি আর দেখা যাচ্ছে না।', 'This post is no longer shown.')}</Notice>
+        <Link to={`/communities/${post.community.slug}`} className="underline">{t('কমিউনিটিতে ফিরুন', 'Back to the community')}</Link>
+      </div>
+    );
+  }
+  const canAccept = post.actions.includes('accept_answer');
+  const acceptedReply = replies.items.find((r) => r.id === post.accepted_reply_id && r.is_accepted);
+  const verified = session.kind === 'member' && session.verifiedMember;
+  return (
+    <div className="max-w-3xl flex flex-col gap-4 pb-12">
+      <p className="sr-only" aria-live="polite">{live}</p>
+      <Link to={`/communities/${post.community.slug}`} className="underline self-start">{communityName(language, post.community)}</Link>
+      <StatusBanner post={post} />
+      <article className={panel}>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-col gap-1">
+            <PostKindLine post={post} />
+            <h1 className="font-title text-2xl font-bold">{post.title ?? t('(শিরোনাম মুছে ফেলা)', '(title removed)')}</h1>
+          </div>
+          <ActionMenu actions={menuFor(post)} label={t('আরও কাজ', 'More actions')} />
+        </div>
+        {post.observed_on && post.freshness && <FreshnessLine observedOn={post.observed_on} freshness={post.freshness} />}
+        <AuthorLine author={post.author} at={post.published_at ?? post.created_at} />
+        <p lang={bodyLang(post.language)} className="whitespace-pre-line">{post.body ?? t('এই লেখাটি আর নেই।', 'This text is no longer available.')}</p>
+        <PostImages postId={post.id} media={post.media} mode="page" />
+      </article>
+      {acceptedReply && (
+        <section aria-labelledby="accepted-h" className="flex flex-col gap-2">
+          <h2 id="accepted-h" className="font-semibold">{t('গৃহীত উত্তর', 'Accepted answer')}</h2>
+          <ReplyItem reply={acceptedReply} menu={[]} />
+        </section>
+      )}
+      <OfflineNotice />
+      <section aria-labelledby="replies-h" className="flex flex-col gap-3">
+        <h2 id="replies-h" className="text-xl font-bold">{t('উত্তর', 'Replies')}</h2>
+        {acceptError && <Notice tone="error">{acceptError}</Notice>}
+        {replies.loading && <Skeleton count={2} height="h-24" />}
+        {replies.error !== null && !replies.loading && <ErrorState error={replies.error} onRetry={replies.reload} />}
+        {!replies.loading && !replies.error && replies.items.length === 0 && <EmptyState title={t('এখনো কোনো উত্তর নেই', 'No replies yet')} />}
+        <ol className="flex flex-col gap-3">
+          {replies.items.map((reply) => (
+            <li key={reply.id}>
+              <ReplyItem
+                reply={reply}
+                menu={menuFor(reply)}
+                accept={canAccept && reply.status === 'PUBLISHED' ? {
+                  label: reply.is_accepted ? t('গৃহীত উত্তর বাতিল', 'Unaccept') : t('উত্তর হিসেবে গ্রহণ', 'Accept as answer'),
+                  busy: accepting,
+                  onClick: () => void accept(reply.is_accepted ? null : reply.id),
+                } : undefined}
+              />
+            </li>
+          ))}
+        </ol>
+        <ShowMore visible={replies.nextCursor !== null} busy={replies.loadingMore} error={replies.moreError} onMore={replies.loadMore} shown={replies.items.length} />
+      </section>
+      {post.actions.includes('reply') ? (
+        <ReplyForm postId={post.id} onCreated={(reply) => { update((items) => [...items, reply]); setPost({ ...post, reply_count: post.reply_count + 1 }); setLive(t('উত্তর পাঠানো হয়েছে।', 'Reply posted.')); }} />
+      ) : post.status === 'PUBLISHED' && !verified ? (
+        <VerifiedNotice />
+      ) : null}
+      {dialog}
+    </div>
+  );
+};
+
+const ReplyForm: React.FC<{ postId: string; onCreated: (reply: Reply) => void }> = ({ postId, onCreated }) => {
+  const { t } = useLanguage();
+  const online = useOnlineStatus();
+  const keys = useIdempotencyKeys();
+  const [text, setText] = useState('');
+  const [clientId, setClientId] = useState(newIdempotencyKey);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const send = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const wrong = lengthProblem(text, LIMITS.reply);
+    if (wrong) {
+      setProblem(fieldProblem(t, wrong));
+      return;
+    }
+    const body = { body: text.normalize('NFC').trim(), client_id: clientId };
+    setBusy(true);
+    setProblem(null);
+    try {
+      const reply = await createReply(postId, body, keys.keyFor(body));
+      onCreated(reply);
+      setText('');
+      setClientId(newIdempotencyKey());
+      keys.reset();
+    } catch (error) {
+      setProblem(communityError(t, error));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form className={panel} onSubmit={(e) => void send(e)} noValidate>
+      <label className="flex flex-col gap-1">
+        <span className="font-semibold">{t('আপনার উত্তর', 'Your reply')}</span>
+        <textarea className={field} rows={4} value={text} aria-invalid={Boolean(problem)} aria-describedby="reply-count" onChange={(e) => setText(e.target.value)} />
+        <span id="reply-count" className="text-xs text-muted-foreground">{textLength(text)}/{LIMITS.reply[1]}</span>
+      </label>
+      {problem && <Notice tone="error">{problem}</Notice>}
+      <button type="submit" disabled={busy || !online} className={`${primaryButtonClass} px-5 self-start`}>{busy ? t('পাঠানো হচ্ছে…', 'Sending…') : t('উত্তর দিন', 'Reply')}</button>
+    </form>
+  );
+};

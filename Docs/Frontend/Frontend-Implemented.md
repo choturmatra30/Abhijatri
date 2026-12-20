@@ -1572,3 +1572,50 @@ Full record: [Testing-and-Implementation-Irfan.md](Testing-and-Implementation-Ir
 - Staff app: inline evidence viewer; report panel for tour, chat and SOS tasks (`TourReportForms.tsx`); Tour Operations
   uses an inline reason panel instead of `prompt()`.
 - Staff 46 tests and member 192 tests pass; both builds clean.
+
+## Community and account deletion screens (20 December 2026)
+
+Built from `Docs/Frontend/Community-Frontend.md` (CF); its section 0 lists where the build differs. Backend: `Docs/api/API.md`
+5.26 and 5.27.
+
+**Member app (`frontend/`)**
+
+| Part | Where |
+| --- | --- |
+| Client for every member route, types as the server sends them | `src/api/community.ts` |
+| List, create private community, invitations and join requests, share-link join, blocked people, community feed, my posts | `src/features/community/CommunityPages.tsx` |
+| Post page with replies, accepted answer, reply form | `CommunityPost.tsx` |
+| Composer for questions, tips and field reports (subject, Dhaka-date window), photos (CD-1), edit while pending | `CommunityComposer.tsx` |
+| Moderation queue (the server's decisions and flags, reason lists from the server), join requests | `CommunityModeration.tsx` |
+| Members (mute, unmute, remove), manage (share link shown once, invitations, moderators, transfer, archive) | `CommunityManage.tsx` |
+| Cards, freshness line, status banner, photos on request, dialogs, item menu | `components.tsx`, `dialogs.tsx`, `useItemMenu.tsx` |
+| Rules without React: limits as the server counts, freshness words, list updates, share links, in-memory cache | `composer.ts`, `logic.ts`, `text.ts` |
+| Delete my account (blockers, password, typed DELETE) | `src/pages/AccountDeletionPage.tsx`, account menu |
+| Routes, sidebar entry for members, cache cleared on sign-out, community decisions on the appeals page | `App.tsx`, `Sidebar.tsx`, `SessionContext.tsx`, `AppealsPage.tsx` |
+
+Nothing from the Community is stored on the device: no IndexedDB, Cache Storage or `localStorage`, and the service worker
+matches none of its paths (both checked by tests). The share-link token stays in the `#` fragment and leaves the address
+bar on load.
+
+**Staff app (`staff/`)**: a Community section (`src/screens/Community.tsx`) with the queue (claim, lease, the server's
+decisions, reporters' names, photos, field reports as advisory or price candidates), every community (create an open one,
+moderators, transfer, archive) and the candidates. The main queue shows a community task's text and points there; an
+appeal against a community decision shows the decided post.
+
+**Evidence (20 December 2026)**
+
+- Member app 428 tests and staff app 49 tests pass; `tsc` clean; both builds pass; the member bundle has no `/api/v1/admin`
+  path. The Community code is five chunks of about 25 kB gzip together.
+- Chrome, on the local stack (real API and PostgreSQL, stand-ins for sign-in, Redis and Storage), with a superadmin and three
+  members: staff created an open community; a member joined and wrote a field report, which waited for review and was
+  published from the staff queue; a private community, its share link, a join request and its approval; mute and unmute;
+  a question edited while pending, flagged for a phone number and published by the owner; a reply; a privacy report hid the
+  post at once; the owner restored it and the report stayed with staff, who hid it; the author saw the decision and
+  appealed; staff saw the appeal with the post and were told someone else must decide it; an account was deleted with its
+  password and typed DELETE, its post then showed "Deleted member" with only "Report" in its menu, its private community was
+  archived, and signing in with it was refused. No console errors from the app.
+- Fixed during that run: the share-link page lost its token in React's development double render (the reading is now pure);
+  the staff queue showed nothing for community tasks; an appeal did not show the post it was about; a hidden post said
+  "under review" after a moderator had decided.
+
+**Still open:** the items CF section 0 lists as not built; tests with a screen reader and on real phones.

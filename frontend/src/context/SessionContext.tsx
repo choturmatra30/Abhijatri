@@ -5,6 +5,7 @@ import type { AuthSession, StaffRole } from '../types';
 import { ApiError, NETWORK_ERROR, TIMEOUT_ERROR } from '../api/client';
 import { claimBriefs, clearBriefs } from '../offline/briefStore';
 import { claimLedgers, clearLedgerStores } from '../features/ledgers/offlineStore';
+import { clearCommunityCache } from '../features/community/logic';
 import {
   loadGuestName,
   loadGuestTag,
@@ -101,6 +102,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const onAuthRequired = () => {
       if (!accountRef.current) return;
       generation.current += 1;
+      clearCommunityCache(); // community content never outlives the session (Community-Frontend 6.3)
       if (!signingOut.current) setSessionExpired(true);
       setAccount(null);
     };
@@ -206,6 +208,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         await clearBriefs();
         // So do ledger copies and the ledger queue (Cost Splitter 15.2 rule 1; the user was warned).
         await clearLedgerStores();
+        // Community content is kept in memory only, and leaves with the member too (CM 7).
+        clearCommunityCache();
         generation.current += 1;
         setAccount(null);
         setSessionExpired(false);

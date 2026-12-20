@@ -509,7 +509,7 @@ export interface AppealView {
 }
 
 export interface AppealableDecision {
-  target_type: 'moderation_action' | 'enforcement_case' | 'verification_case';
+  target_type: 'moderation_action' | 'enforcement_case' | 'verification_case' | 'community_action';
   target_id: string;
   label: string;
   decided_at: string;

@@ -471,6 +471,7 @@ def posts(session: Session, actor: Actor, rows: Sequence[CommunityPost], access:
         out.append({
             "id": str(post.id),
             "community_id": str(post.community_id),
+            "community": community_label(place.community),
             "kind": post.kind,
             "report_subject": post.report_subject,
             "observed_on": post.observed_on.isoformat() if post.observed_on else None,
