@@ -6,11 +6,36 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | [R0021](#r0021) | 20 Dec 2026 12:28 | `issues/cost-splitter` @ `3b0032b` (with uncommitted changes) | pytest tests/test_rating_integrity.py::test_revocation_racing_a_publish_of_the_same_author_ends_consistent -q | **PASSED**: 0 passed · 0 failed · 1 skipped · 0 errors |
-| Member app (Vitest) | [R0016](#r0016) | 17 Dec 2026 00:00 | `backend-dev` @ `7ef90ff` (with uncommitted changes) | full suite | **PASSED**: 378 passed · 0 failed · 0 skipped · 0 errors |
+| Backend API (pytest) | [R0024](#r0024) | 20 Dec 2026 13:53 | `abd` @ `e20add2` (with uncommitted changes) | pytest -m not integration -q | **PASSED**: 581 passed · 0 failed · 1 skipped · 0 errors |
+| Member app (Vitest) | [R0023](#r0023) | 20 Dec 2026 13:53 | `abd` @ `e20add2` (with uncommitted changes) | full suite | **PASSED**: 391 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0024
+
+**Backend API (pytest)** · 20 Dec 2026 13:53 (Dhaka) · **PASSED**
+
+- **Result:** 581 passed · 0 failed · 1 skipped · 0 errors · 19 s
+- **Code:** `abd` @ `e20add2` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest -m not integration -q`)
+
+### R0023
+
+**Member app (Vitest)** · 20 Dec 2026 13:53 (Dhaka) · **PASSED**
+
+- **Result:** 391 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `e20add2` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (13):** FE-FEATURES-LEDGERS-CHANGES-001, FE-FEATURES-LEDGERS-CHANGES-002, FE-FEATURES-LEDGERS-CHANGES-003, FE-FEATURES-LEDGERS-CHANGES-004, FE-FEATURES-LEDGERS-CHANGES-005, FE-FEATURES-LEDGERS-ENGINE-047, FE-FEATURES-LEDGERS-ENGINE-048, FE-FEATURES-LEDGERS-ENGINE-049, FE-FEATURES-LEDGERS-ENGINE-050, FE-FEATURES-LEDGERS-ENGINE-051, FE-FEATURES-LEDGERS-ENGINE-052, FE-FEATURES-LEDGERS-ENGINE-053, FE-FEATURES-LEDGERS-ENGINE-054
+
+### R0022
+
+**Backend API (pytest)** · 20 Dec 2026 13:52 (Dhaka) · **PASSED**
+
+- **Result:** 67 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `e20add2` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_ledger_engine.py -q`)
 
 ### R0021
 

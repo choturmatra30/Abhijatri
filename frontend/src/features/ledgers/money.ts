@@ -20,7 +20,9 @@ export class InputError extends Error {
 }
 
 const BANGLA = '০১২৩৪৫৬৭৮৯';
-const NUMBER = /^(\d{1,3}(?:,\d{2,3})*|\d+)(?:\.(\d+))?$/;
+// Whole part: plain digits, Western thousands (1,234,567) or lakh grouping (12,34,567). The last comma group
+// always has three digits, so "12,34" or "5,50" is refused, never read as whole taka (issue #119).
+const NUMBER = /^(\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3}|\d+)(?:\.(\d+))?$/;
 
 /** Bangla digits to Latin; anything else unchanged. */
 export function latinDigits(text: string): string {

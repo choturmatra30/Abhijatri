@@ -13,7 +13,7 @@
     {"id": "CST-U02", "text": "abc", "error": "INVALID_VALUE"},
     {"id": "CST-U02", "text": "0", "error": "OUT_OF_RANGE"},
     {"id": "CST-U02", "text": "", "error": "REQUIRED"},
-    {"id": "CST-U02", "text": "1000000.01", "error": "OUT_OF_RANGE"}
+    {"id": "CST-U02", "text": "1000000.01", "error": "OUT_OF_RANGE"}, {"id": "CST-U02", "text": "12,34", "error": "INVALID_VALUE"}, {"id": "CST-U02", "text": "5,50", "error": "INVALID_VALUE"}, {"id": "CST-U02", "text": "1,00", "error": "INVALID_VALUE"}, {"id": "CST-U02", "text": "1,00.50", "error": "INVALID_VALUE"}, {"id": "CST-U02", "text": "123,45,678", "error": "INVALID_VALUE"}, {"id": "CST-U02", "text": "1,2345", "error": "INVALID_VALUE"}, {"id": "CST-U01", "text": "123,456", "paisa": 12345600}, {"id": "CST-U01", "text": "1,23,456.25", "paisa": 12345625}
   ],
   "splits": [
     {"id": "CST-R01", "amount": 100000, "method": "EQUAL", "rotation": 0, "entries": [["A", null], ["B", null], ["C", null]], "shares": {"A": 33334, "B": 33333, "C": 33333}},

@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 20 Dec 2026 12:28 (Dhaka), run R0021.
+**Last updated:** 20 Dec 2026 13:53 (Dhaka), run R0024.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -10,8 +10,8 @@
 
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | `cd backend && uv run pytest` | 59 | 775 | R0021, 20 Dec 2026 12:28 | PASSED: 0 passed · 0 failed · 1 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 40 | 377 | R0016, 17 Dec 2026 00:00 | PASSED: 378 passed · 0 failed · 0 skipped · 0 errors |
+| Backend API (pytest) | `cd backend && uv run pytest` | 59 | 775 | R0024, 20 Dec 2026 13:53 | PASSED: 581 passed · 0 failed · 1 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 41 | 390 | R0023, 20 Dec 2026 13:53 | PASSED: 391 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -27,7 +27,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-API-HTTP](#be-api-http) | `backend/tests/test_api_http.py` | HTTP-level behaviour: guardrails, error fallbacks, rate limits and receipt rotation. | 8 | 8 pass |
 | [BE-AUDIT-ADDITIONS](#be-audit-additions) | `backend/tests/test_audit_additions.py` | Regression tests from the Security & QA audit of 21 Oct 2026 (section 6) and its fixes F-06, F-09. | 9 | 9 pass |
 | [BE-AUDIT-LOG](#be-audit-log) | `backend/tests/test_audit_log.py` | R11 audit log (Moderation spec 6.6, 12.6; Review.md 5.4): immutability, search and paging, the action | 21 | 21 pass |
-| [BE-AUTH](#be-auth) | `backend/tests/test_auth.py` | Member authentication (Gantt R04, API.md 5.17) against a fake Auth provider. | 39 | 39 pass |
+| [BE-AUTH](#be-auth) | `backend/tests/test_auth.py` | Member authentication (Gantt R04, API.md 5.17) against a fake Auth provider. | 39 | 38 pass, 1 skip |
 | [BE-BOOTSTRAP-ADMIN](#be-bootstrap-admin) | `backend/tests/test_bootstrap_admin.py` | The bootstrap command (Platform Foundation 8.4). | 4 | 4 pass |
 | [BE-BREACH](#be-breach) | `backend/tests/test_breach.py` | The leaked-password check: k-anonymity, fail-open behaviour and the two routes that set a password. | 12 | 12 pass |
 | [BE-CASES](#be-cases) | `backend/tests/test_cases.py` | Verification, enforcement, appeals, notifications and retention (Moderation spec 6.2 to 6.7, 10, 11, 14). | 17 | 17 pass |
@@ -213,7 +213,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-AUTH-001 | Every route is 501 until the provider is configured | `test_every_route_is_501_until_the_provider_is_configured` | unit | 2 Dec 2026 | pass |
+| BE-AUTH-001 | Every route is 501 until the provider is configured | `test_every_route_is_501_until_the_provider_is_configured` | unit | 2 Dec 2026 | skip |
 | BE-AUTH-002 | Register answers the same for new and existing addresses | `test_register_answers_the_same_for_new_and_existing_addresses` | integration | 2 Dec 2026 | pass |
 | BE-AUTH-003 | Register rejects invalid input with field errors × 4 | `test_register_rejects_invalid_input_with_field_errors` | integration | 2 Dec 2026 | pass |
 | BE-AUTH-004 | Register refuses reserved and look alike names × 6 | `test_register_refuses_reserved_and_look_alike_names` | integration | 2 Dec 2026 | pass |
@@ -1290,7 +1290,8 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-COMPONENTS-COMMON-STAFF-ONLY](#fe-components-common-staff-only) | `frontend/src/components/common/StaffOnly.test.ts` |  | 5 | 5 pass |
 | [FE-COMPONENTS-DESTINATION-RATING-SUMMARY](#fe-components-destination-rating-summary) | `frontend/src/components/destination/RatingSummary.test.ts` |  | 4 | 4 pass |
 | [FE-DATA-PLACE-IMAGES](#fe-data-place-images) | `frontend/src/data/placeImages.test.ts` |  | 4 | 4 pass |
-| [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 46 | 46 pass |
+| [FE-FEATURES-LEDGERS-CHANGES](#fe-features-ledgers-changes) | `frontend/src/features/ledgers/changes.test.ts` |  | 5 | 5 pass |
+| [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 54 | 54 pass |
 | [FE-FEATURES-LEDGERS-OFFLINE-STORE](#fe-features-ledgers-offline-store) | `frontend/src/features/ledgers/offlineStore.test.ts` |  | 9 | 9 pass |
 | [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 5 | 5 pass |
 | [FE-OFFLINE-ADVISORY-STATE](#fe-offline-advisory-state) | `frontend/src/offline/advisoryState.test.ts` |  | 12 | 12 pass |
@@ -1534,6 +1535,18 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-DATA-PLACE-IMAGES-003 | place photos > carry a complete open licence record, also listed in Docs/Image-Credits.md | 2 Dec 2026 | pass |
 | FE-DATA-PLACE-IMAGES-004 | place photos > returns nothing for an entry without a photo | 2 Dec 2026 | pass |
 
+#### FE-FEATURES-LEDGERS-CHANGES
+
+`frontend/src/features/ledgers/changes.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-LEDGERS-CHANGES-001 | what changed in an expense > shows the current and proposed amount and nothing else | 20 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-CHANGES-002 | what changed in an expense > leaves out fields that were sent but did not change | 20 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-CHANGES-003 | what changed in an expense > describes a new payer, split and date | 20 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-CHANGES-004 | what changed in an expense > compares stored revisions and writes Bangla digits | 20 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-CHANGES-005 | the date a new expense starts with (CS-B2) > is today, or the nearest day the ledger accepts | 20 Dec 2026 | pass |
+
 #### FE-FEATURES-LEDGERS-ENGINE
 
 `frontend/src/features/ledgers/engine.test.ts`
@@ -1586,6 +1599,14 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-LEDGERS-ENGINE-044 | budget basis (CST-B) and currency (CST-C) > CST-C01 | 17 Dec 2026 | pass |
 | FE-FEATURES-LEDGERS-ENGINE-045 | budget basis (CST-B) and currency (CST-C) > CST-C02 | 17 Dec 2026 | pass |
 | FE-FEATURES-LEDGERS-ENGINE-046 | budget basis (CST-B) and currency (CST-C) > CST-C03 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-047 | parse money (CST-U01..U03) > CST-U02 12,34 | 20 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-048 | parse money (CST-U01..U03) > CST-U02 5,50 | 20 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-049 | parse money (CST-U01..U03) > CST-U02 1,00 | 20 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-050 | parse money (CST-U01..U03) > CST-U02 1,00.50 | 20 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-051 | parse money (CST-U01..U03) > CST-U02 123,45,678 | 20 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-052 | parse money (CST-U01..U03) > CST-U02 1,2345 | 20 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-053 | parse money (CST-U01..U03) > CST-U01 123,456 | 20 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-054 | parse money (CST-U01..U03) > CST-U01 1,23,456.25 | 20 Dec 2026 | pass |
 
 #### FE-FEATURES-LEDGERS-OFFLINE-STORE
 
