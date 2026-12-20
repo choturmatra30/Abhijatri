@@ -2475,3 +2475,27 @@ setting it. Before that, decide the open points in `Docs/Decisions.md` (7 Decemb
 `tests/test_planner_places.py` (PLN-LIVE-01 to 11, fake transport), `tests/test_planner_suggestions.py` (PLN-SUG-01
 to 09) and PLN-SEED-08 to 11 in `tests/test_planner_seed.py` (sources present and not Google, calendar, demo replaced in
 either order, two totals worked by hand). No migration and no new dependency.
+
+## 16. Cost Splitter: backend issues from the 20 December test (owner Muhtasim)
+
+Shahriar's browser and API test of the Cost Splitter merge (PR #112, `b4678b9`) opened GitHub issues #119 to #123 on
+20 December 2026. Evidence screenshots: `Docs/Testing/evidence/cost-splitter/`.
+
+### 16.1 Fixed on `abd` (20 December 2026, by Abdullah; backend code changed, please review)
+
+| Issue | Backend change | Frontend change | Tests |
+|---|---|---|---|
+| #119 (P1): `"12,34"` saved as ৳1,234 | `_NUMBER` in `app/ledgers/engine.py`: the last comma group must have three digits (Western `123,456` or lakh `12,34,567`) | `NUMBER` in `frontend/src/features/ledgers/money.ts`, same pattern | `tests/ledger_examples.json` (shared by both suites): `12,34`, `5,50`, `1,00`, `1,00.50`, `123,45,678`, `1,2345` are `INVALID_VALUE`; `123,456` and `1,23,456.25` parse. Commit `2b20f57` |
+| #120 (P2): a confirmed payment from a placeholder recorded by an organiser could never be voided | `answer_settlement` in `app/ledgers/service.py`: `alone` is true when the **other** side has `user_id is None`, whoever recorded it | `mineAlone` in `LedgerScreens.tsx` uses the same test (`kind !== 'MEMBER'` or `account_deleted`) instead of `kind === 'PLACEHOLDER'` | `tests/test_ledgers_api.py::test_cancelling_a_confirmed_payment` adds the issue's steps (owner records Babu → Nila, Nila confirms, Nila voids alone); it fails on the old code. Commit `b7e0b81` |
+
+`Features/Cost-Splitter-System-Design.md` 11.3, 12.8 and the settlement state diagram now state both rules.
+Evidence: 112 ledger tests (engine and API, PostgreSQL 16 locally), 581 backend unit tests, 391 frontend tests pass.
+
+### 16.2 Still open in the backend
+
+| Issue | Severity | What to change | Done when |
+|---|---|---|---|
+| #121 | Medium, P2 | A receiver cannot reject a pending payment after the ledger is closed: `REJECT` returns `409 LEDGER_CLOSED` (the `ledger.state != "OPEN"` check in the REJECT branch of `answer_settlement`), so a false "I paid" stays as pending incoming money for good. Rejecting changes no balance (CS-03). | `REJECT` works on a closed ledger (or Decisions.md says why not); a test covers it. |
+| #122 | Medium, P2 | A plain participant can change their own `include_in_new` and `default_weight` (`patch_participant` skips the `ledger.participants` check when `self_edit`). Design 8 and 12.2 give these to organisers only. | `self_edit` covers only `remove`; a participant changing inclusion or weight gets `403 FORBIDDEN`; a test covers it. |
+| #123 | Low, P3 | (1) `VOID_REQUESTED` also notifies the recorder, who is not allowed to agree (`403`). (2) A cancel request can be neither withdrawn by the asker (`409 INVALID_TRANSITION`) nor declined by the other side (`REJECT` gives `403`), so the "asks to cancel" banner stays for good. | `VOID_REQUESTED` notifies only the other side of the payment (the recorder still hears of `VOIDED`); the asker can withdraw and the other side can decline, each a settlement event, or the design says a request stays open; tests cover it. |
+

@@ -1245,8 +1245,10 @@ planner and splitter.
   JavaScript safe-integer limits. Percentages are integer basis points.
 - Python: `int` in the engine; `Decimal` only for parsing text, planner strings and Phase 5 rates. TypeScript: integer
   paisa `number`s.
-- Parsing (fixes B1): accept `"1200"`, `"1200.5"`, `"1,200.50"`, `"১২০০.৫০"`; refuse more than 2 decimals
-  (`TOO_PRECISE`), exponents, negatives and non-numbers.
+- Parsing (fixes B1): accept `"1200"`, `"1200.5"`, `"1,200.50"`, `"1,20,000.50"`, `"১২০০.৫০"`; refuse more than 2
+  decimals (`TOO_PRECISE`), exponents, negatives and non-numbers. Commas only as thousands (`123,456`) or lakh
+  (`12,34,567`) grouping, so the last group always has three digits: `"12,34"`, `"5,50"` and `"1,00"` are
+  `INVALID_VALUE`, never whole taka (issue #119, 20 Dec 2026).
 - API: every amount as `{ "amount": "1200.50", "currency": "BDT" }` plus `*_paisa` (AM-4).
 
 ### 11.4 Historical integrity, soft delete and membership history
@@ -1668,8 +1670,9 @@ Note that the confirmed balance is unchanged by a pending settlement; the pendin
 
 `POST …/settlements/{sid}/answer` `{ "answer": "CONFIRM" | "REJECT" | "VOID", "expected_version": 1, "reason": "…" }`:
 `CONFIRM`/`REJECT` only by the receiver (or a companion receiver's guardian), only from `PENDING`; `VOID` by the
-recorder from `PENDING`, or by the recorder **and** receiver agreeing from `CONFIRMED` (a confirmed payment cannot be
-undone by one side). Errors: `403 FORBIDDEN`, `409 INVALID_TRANSITION`, `409 STALE_VERSION`, `422 VALIDATION_FAILED`
+recorder from `PENDING`, or by the payer **and** receiver agreeing from `CONFIRMED` (a confirmed payment cannot be
+undone by one side). When the other side has no account (a placeholder, a companion, a deleted account), nobody can
+agree for them, so the side with an account voids alone, whoever recorded it (PR #112; issue #120, 20 Dec 2026). Errors: `403 FORBIDDEN`, `409 INVALID_TRANSITION`, `409 STALE_VERSION`, `422 VALIDATION_FAILED`
 (`counterparty_id` `SELF`, `amount` `TOO_PRECISE`, `note` `LOOKS_LIKE_ACCOUNT_NUMBER`), `409 OVERPAY_NOT_ACKNOWLEDGED`
 with `{ owed_paisa }`.
 
@@ -1994,7 +1997,7 @@ stateDiagram-v2
     PENDING --> CONFIRMED: receiver confirms
     PENDING --> REJECTED: receiver says not received
     PENDING --> VOIDED: recorder withdraws
-    CONFIRMED --> VOIDED: recorder and receiver both agree
+    CONFIRMED --> VOIDED: payer and receiver both agree (or the one with an account, when the other has none)
     REJECTED --> [*]
     VOIDED --> [*]
     CONFIRMED --> [*]
