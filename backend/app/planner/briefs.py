@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from app import fieldcrypt
 from app.errors import ApiError
+from app.models import User
 from app.planner import catalogue as C
 from app.planner import schemas as S
 from app.planner import service
@@ -47,6 +48,15 @@ def _open_contacts(brief: TripBrief) -> list[S.BriefContact]:
     except fieldcrypt.SealError as error:
         raise ApiError("SERVICE_UNAVAILABLE") from error
     return [S.BriefContact(**c) for c in json.loads(raw or "[]")]
+
+
+def _check_limit(session: Session, owner_id: uuid.UUID) -> None:
+    """Refuse a new brief at the limit. The owner's row is locked first, so two saves at the same moment
+    queue up and cannot both pass the count (no 51st brief)."""
+    session.scalar(select(User.id).where(User.id == owner_id).with_for_update())
+    count = session.scalar(select(func.count()).select_from(TripBrief).where(TripBrief.owner_user_id == owner_id))
+    if (count or 0) >= MAX_BRIEFS_PER_MEMBER:
+        raise ApiError("TRIP_BRIEF_LIMIT")
 
 
 def owned(session: Session, owner_id: uuid.UUID, brief_id: uuid.UUID, *, lock: bool = False) -> TripBrief:
@@ -108,9 +118,7 @@ def full(session: Session, brief: TripBrief) -> S.TripBrief:
 
 
 def create(session: Session, owner_id: uuid.UUID, body: S.TripBriefCreate) -> TripBrief:
-    count = session.scalar(select(func.count()).select_from(TripBrief).where(TripBrief.owner_user_id == owner_id))
-    if (count or 0) >= MAX_BRIEFS_PER_MEMBER:
-        raise ApiError("TRIP_BRIEF_LIMIT")
+    _check_limit(session, owner_id)
     estimate = service.calculate(session, body.trip)
     brief_id = uuid.uuid4()
     brief = TripBrief(
@@ -165,9 +173,7 @@ def recalculate(session: Session, owner_id: uuid.UUID, brief_id: uuid.UUID, expe
 
 def copy(session: Session, owner_id: uuid.UUID, brief_id: uuid.UUID) -> TripBrief:
     source = owned(session, owner_id, brief_id)
-    count = session.scalar(select(func.count()).select_from(TripBrief).where(TripBrief.owner_user_id == owner_id))
-    if (count or 0) >= MAX_BRIEFS_PER_MEMBER:
-        raise ApiError("TRIP_BRIEF_LIMIT")
+    _check_limit(session, owner_id)
     new_id = uuid.uuid4()
     title = source.title if len(source.title) > 112 else f"{source.title} (copy)"
     brief = TripBrief(

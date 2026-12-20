@@ -3,21 +3,23 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, BadgeCheck, CalendarDays, MapPin, MessageCircle, Plus, Search, Shield, Users } from 'lucide-react';
 import { sharedDestinationList } from '../hooks/useDestinationCatalog';
 import {
-  acceptInvitation, addExpense, answerCheckin, approveJoinRequest, cancelTour, createTour, declineInvitation,
-  declineJoinRequest, findPeople, findTours, getBudget, getItinerary, getMessages, getSafety, getTourAccess,
+  acceptInvitation, answerCheckin, approveJoinRequest, cancelTour, createTour, declineInvitation,
+  declineJoinRequest, findPeople, findTours, getItinerary, getMessages, getSafety, getTourAccess,
   getTourByCode, getTourDashboard, getTourSummary, getTourWorkspace, getTravelPreferences, invitePerson,
   leaveTour, markMessagesRead, publishTour, raiseSos, regenerateTourCode, removeTourMember,
   reportTour, requestCheckin, requestToJoin, saveDiscovery, saveSafety, saveTravelPreferences, setMemberRole,
-  settleExpense,
-  type BudgetView, type ChatView, type ItineraryView, type SafetyView, type TourAccess, type TourCard,
+  type ChatView, type ItineraryView, type SafetyView, type TourAccess, type TourCard,
   type TourDashboard, type TourWorkspace,
 } from '../api/tours';
 import { ApiError } from '../api/client';
+import { getTourLedger } from '../api/ledgers';
+import { LedgerView } from '../features/ledgers/LedgerView';
 import { Notice, accountErrorMessage, primaryButtonClass } from '../components/auth/AccountUi';
 import { LoadingState } from '../components/common/StatusViews';
 import { useLanguage } from '../context/LanguageContext';
 import { cacheChat, cachedChat, flushChatOutbox, pendingChat, queueChat } from '../offline/tourChat';
 import type { DestinationSummary } from '../types';
+import { formatNumber } from '../utils/format';
 
 const field = 'w-full rounded-xl border border-surface-muted/40 bg-white/70 dark:bg-dark-surface-2 px-3 py-2.5 text-sm';
 const panel = 'tonal-card p-5 flex flex-col gap-3';
@@ -172,10 +174,22 @@ function ChatTab({ tour }: { tour: TourWorkspace }) {
   return <section className={panel}><h2 className="text-xl font-bold flex gap-2"><MessageCircle />Discussion</h2>{queued > 0 && <Notice tone="info">{queued} message(s) waiting to send.</Notice>}{error && <Notice tone={error.startsWith('Not sent') ? 'error' : 'info'}>{error}</Notice>}<div className="max-h-96 overflow-y-auto flex flex-col gap-2">{data?.items.map((message) => <div key={message.seq} className={`rounded-xl p-3 ${message.is_you ? 'bg-forest-primary/10 ml-8' : 'bg-surface-container mr-8'}`}><strong>{message.sender || message.kind}</strong><p>{message.body || `[${message.status}]`}</p><small>{new Date(message.created_at).toLocaleString()} · seen by {message.seen_by}</small></div>)}</div><form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); if (!body.trim()) return; const text = body; setBody(''); void send(text); }}><input className={field} value={body} onChange={(e) => setBody(e.target.value)} placeholder={data?.writable ? 'Message the tour' : 'Discussion is read only'} disabled={!data?.writable} /><button className={`${primaryButtonClass} px-5`} disabled={!data?.writable}>Send</button></form></section>;
 }
 
+/**
+ * The tour's Budget tab is the tour's ledger (Cost Splitter, constraint 5): the same LedgerView as
+ * /ledgers/:id, opened in the transaction that confirmed the tour. Before that it is locked (B11).
+ */
 function BudgetTab({ tour }: { tour: TourWorkspace }) {
-  const [data, setData] = useState<BudgetView | null>(null); const [description, setDescription] = useState(''); const [amount, setAmount] = useState('');
-  const load = useCallback(() => getBudget(tour.public_id).then(setData), [tour.public_id]); useEffect(() => { void load(); }, [load]);
-  return <section className={panel}><h2 className="text-xl font-bold">Budget</h2>{data && <Notice tone="info">{data.notice.en}</Notice>}<p className="text-2xl font-bold">Total ৳{((data?.total_paisa || 0) / 100).toFixed(2)}</p>{data?.expenses.map((item) => <div key={item.id}><strong>{item.description}: ৳{(item.amount_paisa / 100).toFixed(2)}</strong><p>Paid by {item.paid_by_name}</p></div>)}<form className="grid sm:grid-cols-3 gap-2" onSubmit={(event) => { event.preventDefault(); void addExpense(tour.public_id, { description, amount_bdt: Number(amount), category: 'OTHER' }).then((result) => { setData(result); setDescription(''); setAmount(''); }); }}><input className={field} required placeholder="Expense" value={description} onChange={(e) => setDescription(e.target.value)} /><input className={field} required type="number" min="0.01" step="0.01" placeholder="BDT" value={amount} onChange={(e) => setAmount(e.target.value)} /><button className={`${primaryButtonClass} px-4`}>Add</button></form>{data?.transfers.map((transfer) => <div className="flex justify-between gap-3" key={`${transfer.from}-${transfer.to}`}><span>{transfer.from_name} owes {transfer.to_name} ৳{(transfer.amount_paisa / 100).toFixed(2)}</span>{transfer.is_from_you && <button onClick={() => void settleExpense(tour.public_id, transfer.to, transfer.amount_paisa).then(setData)}>Mark settled</button>}</div>)}</section>;
+  const { t, language } = useLanguage();
+  const [state, setState] = useState<{ ledgerId: string | null; locked: boolean } | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  useEffect(() => { void getTourLedger(tour.public_id).then((r) => setState({ ledgerId: r.ledger_id, locked: r.locked })).catch(setError); }, [tour.public_id]);
+  if (error) return <section className={panel}><Notice tone="error">{accountErrorMessage(error, t)}</Notice></section>;
+  if (!state) return <LoadingState />;
+  if (state.locked || !state.ledgerId) {
+    const missing = Math.max(0, tour.members.minimum - tour.members.approved);
+    return <section className={panel}><h2 className="text-xl font-bold">{t('খরচের খাতা', 'Ledger')}</h2><p>{t(`ট্যুর নিশ্চিত হলে খাতা খুলবে (আরও ${formatNumber(missing, language)} জন ট্যুরমেট দরকার)।`, `Opens when the tour is confirmed (${missing} more tourmate${missing === 1 ? '' : 's'} needed).`)}</p></section>;
+  }
+  return <section className={panel}><LedgerView ledgerId={state.ledgerId} tour={{ publicId: tour.public_id, title: tour.title }} /><Link className="underline" to={`/ledgers/${state.ledgerId}`}>{t('পুরো খাতা খুলুন', 'Open the full ledger')}</Link></section>;
 }
 
 function SafetyTab({ tour }: { tour: TourWorkspace }) {

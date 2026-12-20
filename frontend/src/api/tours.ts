@@ -30,13 +30,6 @@ export interface TourInvitation { id: string; expires_at: string; from: string; 
 export interface ChatMessage { seq: number; id: string; client_msg_id: string | null; kind: string; sender: string | null; is_you: boolean; body: string | null; status: string; edited: boolean; pinned: boolean; collapsed: boolean; seen_by: number; created_at: string }
 export interface ChatView { items: ChatMessage[]; last_seq: number; writable: boolean; muted: boolean; last_read_seq: number }
 export interface ItineraryView { days: number; start_date: string; can_edit: boolean; items: { id: string; day: number; position: number; kind: string; title: string; starts_at: string | null; notes: string | null }[] }
-export interface BudgetView {
-  planned: { min_bdt: number | null; max_bdt: number | null; includes: string[] }; total_paisa: number;
-  expenses: { id: string; description: string; category: string; amount_paisa: number; paid_by_name: string; settled: boolean }[];
-  balances: { user_id: string; name: string; net_paisa: number }[];
-  transfers: { from: string; to: string; from_name: string; to_name: string; amount_paisa: number; is_from_you: boolean }[];
-  notice: { bn: string; en: string };
-}
 export interface SafetyView {
   lifecycle: string; mine: { contact: { name: string; relationship: string; phone: string } | null; medical_notes: string | null; required_by: string };
   members: { member_id: string; name: string; role: string; has_contact: boolean }[]; reveal_open: boolean;
@@ -81,9 +74,7 @@ export const declineInvitation = (id: string, dont_invite_again = false) => writ
 
 export const getItinerary = (id: string) => call<ItineraryView>(`/api/v1/tours/${id}/itinerary`, { method: 'GET' });
 export const saveItinerary = (id: string, items: Record<string, unknown>[]) => call<ItineraryView>(`/api/v1/tours/${id}/itinerary`, { method: 'PUT', body: { items }, session: true });
-export const getBudget = (id: string) => call<BudgetView>(`/api/v1/tours/${id}/budget`, { method: 'GET' });
-export const addExpense = (id: string, body: Record<string, unknown>) => write<BudgetView>(`/api/v1/tours/${id}/expenses`, body);
-export const settleExpense = (id: string, to_user: string, amount_paisa: number) => write<BudgetView>(`/api/v1/tours/${id}/settlements`, { to_user, amount_paisa });
+// The Budget tab moved to the Cost Splitter: see api/ledgers.ts (getTourLedger).
 export const getSafety = (id: string) => call<SafetyView>(`/api/v1/tours/${id}/safety`, { method: 'GET' });
 export const saveSafety = (id: string, body: Record<string, unknown>) => call<SafetyView>(`/api/v1/tours/${id}/safety/me`, { method: 'PUT', body, session: true });
 export const addMeetingPoint = (id: string, body: Record<string, unknown>) => write<SafetyView>(`/api/v1/tours/${id}/safety/meeting-points`, body);

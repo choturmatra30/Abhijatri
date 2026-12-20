@@ -989,6 +989,29 @@
         "title": "ChoicesIn",
         "type": "object"
       },
+      "CloseIn": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_unsettled": {
+            "default": false,
+            "title": "Confirm Unsettled",
+            "type": "boolean"
+          },
+          "expected_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          }
+        },
+        "title": "CloseIn",
+        "type": "object"
+      },
       "CodeBody": {
         "additionalProperties": false,
         "properties": {
@@ -1269,6 +1292,150 @@
         ],
         "title": "ContactKind",
         "type": "string"
+      },
+      "CorrectionAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "APPROVE",
+              "REJECT",
+              "WITHDRAW"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "CorrectionAnswer",
+        "type": "object"
+      },
+      "CorrectionChanges": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "incurred_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incurred On"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "payers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PayerIn"
+                },
+                "maxItems": 30,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payers"
+          },
+          "split": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "CorrectionChanges",
+        "type": "object"
+      },
+      "CorrectionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "base_version": {
+            "title": "Base Version",
+            "type": "integer"
+          },
+          "changes": {
+            "$ref": "#/components/schemas/CorrectionChanges"
+          },
+          "justification": {
+            "title": "Justification",
+            "type": "string"
+          }
+        },
+        "required": [
+          "base_version",
+          "justification",
+          "changes"
+        ],
+        "title": "CorrectionCreate",
+        "type": "object"
       },
       "DecisionBody": {
         "additionalProperties": false,
@@ -1593,6 +1760,145 @@
           "name"
         ],
         "title": "DestinationRef",
+        "type": "object"
+      },
+      "DestinationSuggestion": {
+        "properties": {
+          "advisories": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionAdvisory"
+            },
+            "title": "Advisories",
+            "type": "array"
+          },
+          "availability": {
+            "description": "avoid: a critical advisory covers the trip dates; check_first: one is in force today but ends before the trip",
+            "enum": [
+              "open",
+              "check_first",
+              "avoid"
+            ],
+            "title": "Availability",
+            "type": "string"
+          },
+          "budget_fit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "within",
+                  "tight",
+                  "unknown",
+                  "over"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null without a budget; unknown: the priced part fits but some prices are missing",
+            "title": "Budget Fit"
+          },
+          "catalogue_version": {
+            "title": "Catalogue Version",
+            "type": "string"
+          },
+          "choices": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestionChoice"
+            },
+            "title": "Choices",
+            "type": "array"
+          },
+          "complete": {
+            "description": "False when a needed price is missing, so the real cost is higher",
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/Confidence"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/DestinationRef"
+          },
+          "display_per_person": {
+            "$ref": "#/components/schemas/DisplayRange"
+          },
+          "display_total": {
+            "$ref": "#/components/schemas/DisplayRange"
+          },
+          "estimate_choices": {
+            "$ref": "#/components/schemas/ChoicesIn",
+            "description": "Send as `choices` to POST /planner/estimates to get this estimate"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/Bilingual"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SuggestionRating"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until there are enough approved community reviews"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/Notice"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Bilingual"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "total": {
+            "$ref": "#/components/schemas/MoneyRange"
+          }
+        },
+        "required": [
+          "rank",
+          "destination",
+          "region",
+          "availability",
+          "budget_fit",
+          "complete",
+          "missing",
+          "rating",
+          "choices",
+          "estimate_choices",
+          "total",
+          "display_total",
+          "display_per_person",
+          "confidence",
+          "advisories",
+          "reasons",
+          "is_demo",
+          "catalogue_version"
+        ],
+        "title": "DestinationSuggestion",
         "type": "object"
       },
       "DestinationSummary": {
@@ -1928,6 +2234,35 @@
           "reason_code"
         ],
         "title": "EnforcementBody",
+        "type": "object"
+      },
+      "EntryIn": {
+        "additionalProperties": false,
+        "properties": {
+          "participant_id": {
+            "format": "uuid",
+            "title": "Participant Id",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "participant_id"
+        ],
+        "title": "EntryIn",
         "type": "object"
       },
       "EscalateBody": {
@@ -2273,6 +2608,363 @@
           "size_bytes"
         ],
         "title": "EvidenceBody",
+        "type": "object"
+      },
+      "ExpenseCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "currency": {
+            "const": "BDT",
+            "default": "BDT",
+            "title": "Currency",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "incurred_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incurred On"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "original": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForeignIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PayerIn"
+                },
+                "maxItems": 30,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payers"
+          },
+          "receipt_object": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Object"
+          },
+          "split": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "description",
+          "category"
+        ],
+        "title": "ExpenseCreate",
+        "type": "object"
+      },
+      "ExpenseEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "const": "BDT",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "delete": {
+            "default": false,
+            "title": "Delete",
+            "type": "boolean"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "expected_version": {
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "incurred_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incurred On"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "original": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForeignIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "payers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PayerIn"
+                },
+                "maxItems": 30,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payers"
+          },
+          "receipt_object": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Object"
+          },
+          "restore": {
+            "default": false,
+            "title": "Restore",
+            "type": "boolean"
+          },
+          "split": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SplitIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "expected_version"
+        ],
+        "title": "ExpenseEdit",
+        "type": "object"
+      },
+      "FeedbackIn": {
+        "additionalProperties": false,
+        "description": "Phase 5 (16.6): an organiser offers, every participant answers.",
+        "properties": {
+          "action": {
+            "enum": [
+              "OFFER",
+              "AGREE",
+              "DECLINE"
+            ],
+            "title": "Action",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "FeedbackIn",
+        "type": "object"
+      },
+      "FlagIn": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "default": "FLAG",
+            "enum": [
+              "FLAG",
+              "RESOLVE"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "FlagIn",
+        "type": "object"
+      },
+      "ForeignIn": {
+        "additionalProperties": false,
+        "description": "Phase 5 (CS-E2): the amount as paid abroad, with the traveller's own rate (BDT per unit).",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Amount"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "exponent": {
+            "maximum": 4.0,
+            "minimum": 0.0,
+            "title": "Exponent",
+            "type": "integer"
+          },
+          "rate": {
+            "maxLength": 24,
+            "title": "Rate",
+            "type": "string"
+          },
+          "source": {
+            "default": "manual",
+            "maxLength": 40,
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "exponent",
+          "rate"
+        ],
+        "title": "ForeignIn",
         "type": "object"
       },
       "GuestAppealCreated": {
@@ -2729,6 +3421,77 @@
         "title": "HidePendingBody",
         "type": "object"
       },
+      "InvitationCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_in_days": {
+            "anyOf": [
+              {
+                "maximum": 30.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires In Days"
+          },
+          "kind": {
+            "enum": [
+              "LINK",
+              "PERSONAL"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "max_uses": {
+            "anyOf": [
+              {
+                "maximum": 30.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Uses"
+          },
+          "placeholder_participant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Placeholder Participant Id"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "InvitationCreate",
+        "type": "object"
+      },
+      "InvitationPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "revoke": {
+            "const": true,
+            "title": "Revoke",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "revoke"
+        ],
+        "title": "InvitationPatch",
+        "type": "object"
+      },
       "ItemCreate": {
         "additionalProperties": false,
         "properties": {
@@ -3043,6 +3806,140 @@
         "title": "LeaseBody",
         "type": "object"
       },
+      "LedgerCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "client_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "placeholders": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceholderIn"
+            },
+            "maxItems": 29,
+            "title": "Placeholders",
+            "type": "array"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "LedgerCreate",
+        "type": "object"
+      },
+      "LedgerPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "clear_dates": {
+            "default": false,
+            "title": "Clear Dates",
+            "type": "boolean"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "expected_version": {
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "owner_participant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Participant Id"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "expected_version"
+        ],
+        "title": "LedgerPatch",
+        "type": "object"
+      },
       "LiftBanBody": {
         "additionalProperties": false,
         "properties": {
@@ -3057,6 +3954,239 @@
           "reason"
         ],
         "title": "LiftBanBody",
+        "type": "object"
+      },
+      "LinkTourIn": {
+        "additionalProperties": false,
+        "description": "Phase 5 (7.1.3, U-7): link this standalone ledger to a tour the owner created.",
+        "properties": {
+          "expected_version": {
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "tour_public_id": {
+            "maxLength": 20,
+            "title": "Tour Public Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tour_public_id",
+          "expected_version"
+        ],
+        "title": "LinkTourIn",
+        "type": "object"
+      },
+      "LiveAttribution": {
+        "properties": {
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uri"
+          }
+        },
+        "required": [
+          "provider",
+          "uri"
+        ],
+        "title": "LiveAttribution",
+        "type": "object"
+      },
+      "LivePlace": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "attributions": {
+            "description": "Show these next to the place when present",
+            "items": {
+              "$ref": "#/components/schemas/LiveAttribution"
+            },
+            "title": "Attributions",
+            "type": "array"
+          },
+          "google_maps_uri": {
+            "title": "Google Maps Uri",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "place_id": {
+            "title": "Place Id",
+            "type": "string"
+          },
+          "price_level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "free",
+                  "inexpensive",
+                  "moderate",
+                  "expensive",
+                  "very_expensive"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Level"
+          },
+          "price_range": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LivePriceRange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "rating": {
+            "title": "Rating",
+            "type": "number"
+          },
+          "rating_count": {
+            "title": "Rating Count",
+            "type": "integer"
+          },
+          "type_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type Label"
+          }
+        },
+        "required": [
+          "rank",
+          "place_id",
+          "name",
+          "address",
+          "type_label",
+          "rating",
+          "rating_count",
+          "price_level",
+          "price_range",
+          "google_maps_uri",
+          "attributions"
+        ],
+        "title": "LivePlace",
+        "type": "object"
+      },
+      "LivePlaces": {
+        "properties": {
+          "attribution": {
+            "description": "Show this text with the results, unchanged and untranslated",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/DestinationRef"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LivePlace"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "kind": {
+            "enum": [
+              "hotel",
+              "restaurant",
+              "attraction"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "bn",
+              "en"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "note": {
+            "$ref": "#/components/schemas/Bilingual"
+          }
+        },
+        "required": [
+          "destination",
+          "kind",
+          "language",
+          "attribution",
+          "note",
+          "items"
+        ],
+        "title": "LivePlaces",
+        "type": "object"
+      },
+      "LivePriceRange": {
+        "properties": {
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          }
+        },
+        "required": [
+          "currency",
+          "low",
+          "high"
+        ],
+        "title": "LivePriceRange",
         "type": "object"
       },
       "LocalizedText": {
@@ -4705,6 +5835,130 @@
         "title": "PackReviewSnapshot",
         "type": "object"
       },
+      "ParticipantCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "PLACEHOLDER",
+              "COMPANION"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "responsible_participant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsible Participant Id"
+          }
+        },
+        "required": [
+          "kind",
+          "label"
+        ],
+        "title": "ParticipantCreate",
+        "type": "object"
+      },
+      "ParticipantPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "default_weight": {
+            "anyOf": [
+              {
+                "maximum": 99.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Weight"
+          },
+          "include_in_new": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Include In New"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "remove": {
+            "default": false,
+            "title": "Remove",
+            "type": "boolean"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ORGANISER",
+                  "PARTICIPANT"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          }
+        },
+        "title": "ParticipantPatch",
+        "type": "object"
+      },
+      "PayerIn": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Amount"
+          },
+          "participant_id": {
+            "format": "uuid",
+            "title": "Participant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "participant_id",
+          "amount"
+        ],
+        "title": "PayerIn",
+        "type": "object"
+      },
       "PhoneBody": {
         "additionalProperties": false,
         "properties": {
@@ -4719,6 +5973,121 @@
           "phone"
         ],
         "title": "PhoneBody",
+        "type": "object"
+      },
+      "PlaceholderIn": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "PlaceholderIn",
+        "type": "object"
+      },
+      "PlanIn": {
+        "additionalProperties": false,
+        "description": "``PUT /ledgers/{id}/plan`` and the ``plan`` of ``POST /ledgers`` (12.10, CS-05).",
+        "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PER_PERSON_PER_DAY",
+                  "PER_PERSON_PER_TRIP",
+                  "GROUP_PER_TRIP"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis"
+          },
+          "brief_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brief Id"
+          },
+          "expected_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "party_size": {
+            "anyOf": [
+              {
+                "maximum": 30.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Size"
+          },
+          "source": {
+            "enum": [
+              "MANUAL",
+              "TOUR_RANGE",
+              "TRIP_BRIEF",
+              "NONE"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "PlanIn",
         "type": "object"
       },
       "PlannerDestination": {
@@ -7228,6 +8597,172 @@
         "title": "SeasonOut",
         "type": "object"
       },
+      "SettlementAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "enum": [
+              "CONFIRM",
+              "REJECT",
+              "VOID"
+            ],
+            "title": "Answer",
+            "type": "string"
+          },
+          "expected_version": {
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "answer",
+          "expected_version"
+        ],
+        "title": "SettlementAnswer",
+        "type": "object"
+      },
+      "SettlementCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "acknowledge_overpay": {
+            "default": false,
+            "title": "Acknowledge Overpay",
+            "type": "boolean"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Amount"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "counterparty_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counterparty Id"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PAID",
+                  "RECEIVED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "from_participant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Participant Id"
+          },
+          "method_label": {
+            "anyOf": [
+              {
+                "enum": [
+                  "BKASH",
+                  "NAGAD",
+                  "ROCKET",
+                  "CASH",
+                  "BANK",
+                  "OTHER"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method Label"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "paid_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid On"
+          },
+          "to_participant_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Participant Id"
+          }
+        },
+        "required": [
+          "amount"
+        ],
+        "title": "SettlementCreate",
+        "type": "object"
+      },
       "Source": {
         "properties": {
           "label": {
@@ -7302,6 +8837,36 @@
         "title": "SourceType",
         "type": "string"
       },
+      "SplitIn": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/EntryIn"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Entries",
+            "type": "array"
+          },
+          "method": {
+            "enum": [
+              "EQUAL",
+              "EXACT",
+              "PERCENT",
+              "SHARES"
+            ],
+            "title": "Method",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "entries"
+        ],
+        "title": "SplitIn",
+        "type": "object"
+      },
       "SubmitBody": {
         "additionalProperties": false,
         "properties": {
@@ -7326,6 +8891,212 @@
           "declaration"
         ],
         "title": "SubmitBody",
+        "type": "object"
+      },
+      "SuggestionAdvisory": {
+        "properties": {
+          "effective_on": {
+            "format": "date",
+            "title": "Effective On",
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AdvisorySeverity"
+          },
+          "text": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "title": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "valid_until": {
+            "format": "date",
+            "title": "Valid Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "severity",
+          "title",
+          "text",
+          "effective_on",
+          "valid_until"
+        ],
+        "title": "SuggestionAdvisory",
+        "type": "object"
+      },
+      "SuggestionChoice": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Bilingual"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "group_label": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "item_key": {
+            "title": "Item Key",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Bilingual"
+          }
+        },
+        "required": [
+          "group",
+          "group_label",
+          "item_key",
+          "name",
+          "description"
+        ],
+        "title": "SuggestionChoice",
+        "type": "object"
+      },
+      "SuggestionList": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "disclaimer": {
+            "$ref": "#/components/schemas/Bilingual"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DestinationSuggestion"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "as_of",
+          "rules_version",
+          "items",
+          "disclaimer"
+        ],
+        "title": "SuggestionList",
+        "type": "object"
+      },
+      "SuggestionRating": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "score": {
+            "description": "Abhijatri community rating, 1 to 5, one decimal",
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "score",
+          "count"
+        ],
+        "title": "SuggestionRating",
+        "type": "object"
+      },
+      "SuggestionRequest": {
+        "additionalProperties": false,
+        "description": "The trip to find a destination for. The budget is for the whole party, in BDT.",
+        "properties": {
+          "budget_total": {
+            "anyOf": [
+              {
+                "maximum": 100000000.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Total"
+          },
+          "days": {
+            "maximum": 14.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "limit": {
+            "default": 5,
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "meals_per_day": {
+            "default": 3,
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Meals Per Day",
+            "type": "integer"
+          },
+          "nights": {
+            "anyOf": [
+              {
+                "maximum": 14.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nights"
+          },
+          "party": {
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Party",
+            "type": "integer"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "tier": {
+            "$ref": "#/components/schemas/Tier"
+          },
+          "vehicle_days": {
+            "anyOf": [
+              {
+                "maximum": 14.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle Days"
+          }
+        },
+        "required": [
+          "start_date",
+          "days",
+          "party",
+          "tier"
+        ],
+        "title": "SuggestionRequest",
         "type": "object"
       },
       "SuppressionBody": {
@@ -7445,6 +9216,22 @@
         ],
         "title": "Tier",
         "type": "string"
+      },
+      "TokenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "maxLength": 200,
+            "minLength": 20,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "TokenIn",
+        "type": "object"
       },
       "TravellerType": {
         "enum": [
@@ -13807,6 +15594,2062 @@
         "summary": "Health Ready"
       }
     },
+    "/api/v1/ledger-invitations/accept": {
+      "post": {
+        "operationId": "accept_invitation_api_v1_ledger_invitations_accept_post",
+        "parameters": [
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Accept Invitation Api V1 Ledger Invitations Accept Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Accept Invitation",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledger-invitations/preview": {
+      "post": {
+        "operationId": "preview_invitation_api_v1_ledger_invitations_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Preview Invitation Api V1 Ledger Invitations Preview Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Invitation",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers": {
+      "get": {
+        "operationId": "my_ledgers_api_v1_ledgers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response My Ledgers Api V1 Ledgers Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "My Ledgers",
+        "tags": [
+          "ledgers"
+        ]
+      },
+      "post": {
+        "operationId": "create_ledger_api_v1_ledgers_post",
+        "parameters": [
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Create Ledger Api V1 Ledgers Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Ledger",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}": {
+      "get": {
+        "operationId": "get_ledger_api_v1_ledgers__ledger_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Ledger Api V1 Ledgers  Ledger Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Ledger",
+        "tags": [
+          "ledgers"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_ledger_api_v1_ledgers__ledger_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Patch Ledger Api V1 Ledgers  Ledger Id  Patch"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Ledger",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/activity": {
+      "get": {
+        "operationId": "ledger_activity_api_v1_ledgers__ledger_id__activity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before_seq",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before Seq"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ledger Activity Api V1 Ledgers  Ledger Id  Activity Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ledger Activity",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/changes": {
+      "get": {
+        "operationId": "ledger_changes_api_v1_ledgers__ledger_id__changes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after_seq",
+            "required": true,
+            "schema": {
+              "minimum": 0,
+              "title": "After Seq",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ledger Changes Api V1 Ledgers  Ledger Id  Changes Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ledger Changes",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/close": {
+      "post": {
+        "operationId": "close_ledger_api_v1_ledgers__ledger_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Close Ledger Api V1 Ledgers  Ledger Id  Close Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Close Ledger",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/corrections": {
+      "get": {
+        "operationId": "list_corrections_api_v1_ledgers__ledger_id__corrections_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 12,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Corrections Api V1 Ledgers  Ledger Id  Corrections Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Corrections",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/corrections/{correction_id}/answer": {
+      "post": {
+        "operationId": "answer_correction_api_v1_ledgers__ledger_id__corrections__correction_id__answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "correction_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Correction Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionAnswer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Answer Correction Api V1 Ledgers  Ledger Id  Corrections  Correction Id  Answer Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer Correction",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/expenses": {
+      "get": {
+        "operationId": "list_expenses_api_v1_ledgers__ledger_id__expenses_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "payer",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Payer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "participant",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Participant"
+            }
+          },
+          {
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Day"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_deleted",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Deleted",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Expenses Api V1 Ledgers  Ledger Id  Expenses Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Expenses",
+        "tags": [
+          "ledgers"
+        ]
+      },
+      "post": {
+        "operationId": "add_expense_api_v1_ledgers__ledger_id__expenses_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Add Expense Api V1 Ledgers  Ledger Id  Expenses Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Expense",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/expenses/{expense_id}": {
+      "get": {
+        "operationId": "expense_detail_api_v1_ledgers__ledger_id__expenses__expense_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "expense_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expense Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Expense Detail Api V1 Ledgers  Ledger Id  Expenses  Expense Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Expense Detail",
+        "tags": [
+          "ledgers"
+        ]
+      },
+      "patch": {
+        "operationId": "edit_expense_api_v1_ledgers__ledger_id__expenses__expense_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "expense_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expense Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseEdit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Edit Expense Api V1 Ledgers  Ledger Id  Expenses  Expense Id  Patch"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Expense",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/expenses/{expense_id}/corrections": {
+      "post": {
+        "operationId": "request_correction_api_v1_ledgers__ledger_id__expenses__expense_id__corrections_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "expense_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expense Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Request Correction Api V1 Ledgers  Ledger Id  Expenses  Expense Id  Corrections Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Correction",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/expenses/{expense_id}/flag": {
+      "post": {
+        "operationId": "flag_expense_api_v1_ledgers__ledger_id__expenses__expense_id__flag_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "expense_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expense Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlagIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Flag Expense Api V1 Ledgers  Ledger Id  Expenses  Expense Id  Flag Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Flag Expense",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/export.csv": {
+      "get": {
+        "operationId": "export_csv_api_v1_ledgers__ledger_id__export_csv_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Csv",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/feedback": {
+      "post": {
+        "operationId": "planner_feedback_api_v1_ledgers__ledger_id__feedback_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Planner Feedback Api V1 Ledgers  Ledger Id  Feedback Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Planner Feedback",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/invitations": {
+      "get": {
+        "operationId": "list_invitations_api_v1_ledgers__ledger_id__invitations_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Invitations Api V1 Ledgers  Ledger Id  Invitations Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Invitations",
+        "tags": [
+          "ledgers"
+        ]
+      },
+      "post": {
+        "operationId": "create_invitation_api_v1_ledgers__ledger_id__invitations_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Create Invitation Api V1 Ledgers  Ledger Id  Invitations Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Invitation",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/invitations/{invitation_id}": {
+      "patch": {
+        "operationId": "revoke_invitation_api_v1_ledgers__ledger_id__invitations__invitation_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "invitation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invitation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Revoke Invitation Api V1 Ledgers  Ledger Id  Invitations  Invitation Id  Patch"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Invitation",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/link-tour": {
+      "post": {
+        "operationId": "link_tour_api_v1_ledgers__ledger_id__link_tour_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LinkTourIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Link Tour Api V1 Ledgers  Ledger Id  Link Tour Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Link Tour",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/participants": {
+      "post": {
+        "operationId": "add_participant_api_v1_ledgers__ledger_id__participants_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParticipantCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Add Participant Api V1 Ledgers  Ledger Id  Participants Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Add Participant",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/participants/{participant_id}": {
+      "patch": {
+        "operationId": "patch_participant_api_v1_ledgers__ledger_id__participants__participant_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "participant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Participant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParticipantPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Patch Participant Api V1 Ledgers  Ledger Id  Participants  Participant Id  Patch"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Participant",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/participants/{participant_id}/balance": {
+      "get": {
+        "operationId": "participant_balance_api_v1_ledgers__ledger_id__participants__participant_id__balance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "participant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Participant Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Participant Balance Api V1 Ledgers  Ledger Id  Participants  Participant Id  Balance Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Participant Balance",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/plan": {
+      "put": {
+        "operationId": "put_plan_api_v1_ledgers__ledger_id__plan_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Put Plan Api V1 Ledgers  Ledger Id  Plan Put"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Plan",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/plan/comparison": {
+      "get": {
+        "operationId": "plan_comparison_api_v1_ledgers__ledger_id__plan_comparison_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Plan Comparison Api V1 Ledgers  Ledger Id  Plan Comparison Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Plan Comparison",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/reopen": {
+      "post": {
+        "operationId": "reopen_ledger_api_v1_ledgers__ledger_id__reopen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Reopen Ledger Api V1 Ledgers  Ledger Id  Reopen Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reopen Ledger",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/report": {
+      "get": {
+        "operationId": "ledger_report_api_v1_ledgers__ledger_id__report_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ledger Report Api V1 Ledgers  Ledger Id  Report Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ledger Report",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/settlements": {
+      "get": {
+        "operationId": "list_settlements_api_v1_ledgers__ledger_id__settlements_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 12,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Settlements Api V1 Ledgers  Ledger Id  Settlements Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Settlements",
+        "tags": [
+          "ledgers"
+        ]
+      },
+      "post": {
+        "operationId": "record_settlement_api_v1_ledgers__ledger_id__settlements_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettlementCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Record Settlement Api V1 Ledgers  Ledger Id  Settlements Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Settlement",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
+    "/api/v1/ledgers/{ledger_id}/settlements/{settlement_id}/answer": {
+      "post": {
+        "operationId": "answer_settlement_api_v1_ledgers__ledger_id__settlements__settlement_id__answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "settlement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Settlement Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettlementAnswer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Answer Settlement Api V1 Ledgers  Ledger Id  Settlements  Settlement Id  Answer Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Answer Settlement",
+        "tags": [
+          "ledgers"
+        ]
+      }
+    },
     "/api/v1/me/blocks": {
       "get": {
         "operationId": "my_blocks_api_v1_me_blocks_get",
@@ -15114,6 +18957,78 @@
         ]
       }
     },
+    "/api/v1/planner/destinations/{destination_id}/live-places": {
+      "get": {
+        "description": "Hotels, restaurants or sights from Google Maps now, best rated first. Never stored, never part of an estimate.",
+        "operationId": "live_places_api_v1_planner_destinations__destination_id__live_places_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "hotel",
+                "restaurant",
+                "attraction"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "bn",
+              "enum": [
+                "bn",
+                "en"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LivePlaces"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Live Places",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
     "/api/v1/planner/destinations/{destination_id}/options": {
       "get": {
         "description": "What can be chosen for a trip, per tier, with indicative unit prices and the season calendar.",
@@ -15217,6 +19132,48 @@
           }
         },
         "summary": "Planner Rules",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/suggestions": {
+      "post": {
+        "description": "Destinations that suit a trip and budget, best first, each with an estimate and the reasons. Nothing is stored.",
+        "operationId": "suggest_destinations_api_v1_planner_suggestions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Suggest Destinations",
         "tags": [
           "planner"
         ]
@@ -17155,6 +21112,7 @@
     },
     "/api/v1/tours/{public_id}/expenses": {
       "post": {
+        "deprecated": true,
         "operationId": "add_expense_api_v1_tours__public_id__expenses_post",
         "parameters": [
           {
@@ -17227,6 +21185,7 @@
     },
     "/api/v1/tours/{public_id}/expenses/{expense_id}": {
       "patch": {
+        "deprecated": true,
         "operationId": "edit_expense_api_v1_tours__public_id__expenses__expense_id__patch",
         "parameters": [
           {
@@ -18981,6 +22940,7 @@
     },
     "/api/v1/tours/{public_id}/settlements": {
       "post": {
+        "deprecated": true,
         "operationId": "settle_expense_api_v1_tours__public_id__settlements_post",
         "parameters": [
           {

@@ -9,14 +9,43 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
  * The sign-out question for a member with unsent review drafts (guideline 6.7). Loaded only when it is
  * needed, so the dialog code stays out of the first download.
  */
-const SignOutDraftsDialog: React.FC<{ count: number; busy: boolean; onCancel: () => void; onChoose: (removeDrafts: boolean) => void }> = ({
+const SignOutDraftsDialog: React.FC<{ count: number; ledgerCount?: number; busy: boolean; onCancel: () => void; onChoose: (removeDrafts: boolean) => void }> = ({
   count,
+  ledgerCount = 0,
   busy,
   onCancel,
   onChoose,
 }) => {
   const { t, language } = useLanguage();
   const n = formatNumber(count, language);
+  const ledgerWarning = ledgerCount > 0 && (
+    <p role="alert" className="text-sm font-semibold text-error-alert">
+      {t(
+        `খরচের খাতার ${formatNumber(ledgerCount, language)}টি এন্ট্রি এখনো পাঠানো হয়নি। সাইন আউট করলে এগুলো এই ডিভাইস থেকে মুছে যাবে। আগে খাতার "সিঙ্ক" পাতা থেকে এক্সপোর্ট করে রাখুন।`,
+        `${formatNumber(ledgerCount, language)} ledger ${ledgerCount === 1 ? 'entry has' : 'entries have'} not been sent yet. Signing out removes them from this device. Export them first from a ledger's Sync page.`,
+      )}
+    </p>
+  );
+  if (count === 0) {
+    return (
+      <Dialog open onOpenChange={(open) => !open && !busy && onCancel()}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('না পাঠানো খাতার এন্ট্রি আছে', 'You have unsent ledger entries')}</DialogTitle>
+            <DialogDescription>{t('সাইন আউট করলে এই ডিভাইসে রাখা খাতার কপি ও অপেক্ষমাণ এন্ট্রি মুছে যায়।', 'Signing out removes ledger copies and waiting entries from this device.')}</DialogDescription>
+            {ledgerWarning}
+          </DialogHeader>
+          <DialogFooter className="flex-wrap gap-2">
+            <Button type="button" disabled={busy} onClick={onCancel}>{t('বাতিল', 'Cancel')}</Button>
+            <Button type="button" variant="destructive" disabled={busy} onClick={() => onChoose(false)}>
+              <LogOut aria-hidden="true" />
+              {t('মুছে সাইন আউট', 'Remove them and sign out')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
   return (
     <Dialog open onOpenChange={(open) => !open && !busy && onCancel()}>
       <DialogContent>
@@ -28,6 +57,7 @@ const SignOutDraftsDialog: React.FC<{ count: number; busy: boolean; onCancel: ()
               'If you keep them, they stay on this device and show again only when you sign in to this account; nobody else sees them. Deleting cannot be undone.',
             )}
           </DialogDescription>
+          {ledgerWarning}
         </DialogHeader>
         <DialogFooter className="flex-wrap gap-2">
           <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>

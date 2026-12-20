@@ -1,0 +1,68 @@
+{
+  "_about": "Cost Splitter engine vectors (Features/Cost-Splitter-System-Design.md section 18). Read by backend/tests/test_ledger_engine.py and frontend/src/features/ledgers/engine.test.ts, so the Python engine and its TypeScript port must give the same answers.",
+  "parse": [
+    {"id": "CST-U01", "text": "1200", "paisa": 120000},
+    {"id": "CST-U01", "text": "1,200.50", "paisa": 120050},
+    {"id": "CST-U01", "text": "১২০০.৫০", "paisa": 120050},
+    {"id": "CST-U01", "text": "1,20,000.50", "paisa": 12000050},
+    {"id": "CST-U01", "text": "1200.5", "paisa": 120050},
+    {"id": "CST-U03", "text": "0.29", "paisa": 29},
+    {"id": "CST-U02", "text": "10.005", "error": "TOO_PRECISE"},
+    {"id": "CST-U02", "text": "1e3", "error": "INVALID_VALUE"},
+    {"id": "CST-U02", "text": "-5", "error": "OUT_OF_RANGE"},
+    {"id": "CST-U02", "text": "abc", "error": "INVALID_VALUE"},
+    {"id": "CST-U02", "text": "0", "error": "OUT_OF_RANGE"},
+    {"id": "CST-U02", "text": "", "error": "REQUIRED"},
+    {"id": "CST-U02", "text": "1000000.01", "error": "OUT_OF_RANGE"}
+  ],
+  "splits": [
+    {"id": "CST-R01", "amount": 100000, "method": "EQUAL", "rotation": 0, "entries": [["A", null], ["B", null], ["C", null]], "shares": {"A": 33334, "B": 33333, "C": 33333}},
+    {"id": "CST-R02", "amount": 100000, "method": "EQUAL", "rotation": 1, "entries": [["A", null], ["B", null], ["C", null]], "shares": {"A": 33333, "B": 33334, "C": 33333}},
+    {"id": "CST-R03", "amount": 100000, "method": "PERCENT", "rotation": 0, "entries": [["A", "50"], ["B", "30"], ["C", "20"]], "shares": {"A": 50000, "B": 30000, "C": 20000}},
+    {"id": "CST-R04", "amount": 10000, "method": "PERCENT", "rotation": 0, "entries": [["A", "33.33"], ["B", "33.33"], ["C", "33.34"]], "shares": {"A": 3333, "B": 3333, "C": 3334}},
+    {"id": "CST-R05", "amount": 10000, "method": "PERCENT", "rotation": 0, "entries": [["A", "33.33"], ["B", "33.33"], ["C", "33.33"]], "error": "MUST_ADD_UP"},
+    {"id": "CST-R06", "amount": 100100, "method": "SHARES", "rotation": 0, "entries": [["A", "2"], ["B", "1"], ["C", "1"]], "shares": {"A": 50050, "B": 25025, "C": 25025}},
+    {"id": "CST-R07", "amount": 10001, "method": "SHARES", "rotation": 0, "entries": [["A", "2"], ["B", "1"]], "shares": {"A": 6667, "B": 3334}},
+    {"id": "CST-R08", "amount": 50000, "method": "EXACT", "rotation": 0, "entries": [["A", "200"], ["B", "200"], ["C", "100.01"]], "error": "MUST_ADD_UP"},
+    {"id": "CST-R08b", "amount": 50000, "method": "EXACT", "rotation": 0, "entries": [["A", "200"], ["B", "200"], ["C", "100"]], "shares": {"A": 20000, "B": 20000, "C": 10000}},
+    {"id": "CST-R10", "amount": 100, "method": "EQUAL", "rotation": 2, "entries": [["A", null], ["B", null], ["C", null]], "shares": {"A": 33, "B": 33, "C": 34}}
+  ],
+  "positions": {"A": 0, "B": 1, "C": 2, "D": 3, "E": 4},
+  "balances": [
+    {"id": "CST-N01", "participants": ["Rafi", "Nila"], "expenses": [{"payers": {"Rafi": 240000}, "shares": {"Rafi": 120000, "Nila": 120000}}], "settlements": [], "net": {"Rafi": 120000, "Nila": -120000}, "transfers": [["Nila", "Rafi", 120000]]},
+    {"id": "CST-N02", "participants": ["A", "B", "C"], "expenses": [{"payers": {"A": 90000}, "shares": {"B": 45000, "C": 45000}}], "settlements": [], "net": {"A": 90000, "B": -45000, "C": -45000}, "transfers": [["B", "A", 45000], ["C", "A", 45000]]},
+    {"id": "CST-N03", "participants": ["A", "B", "C"], "expenses": [{"payers": {"A": 200000, "B": 100000}, "shares": {"A": 100000, "B": 100000, "C": 100000}}], "settlements": [], "net": {"A": 100000, "B": 0, "C": -100000}, "transfers": [["C", "A", 100000]]},
+    {"id": "CST-N04", "participants": ["Rafi", "Nila"], "expenses": [{"payers": {"Rafi": 240000}, "shares": {"Rafi": 120000, "Nila": 120000}}], "settlements": [["Nila", "Rafi", 120000, "PENDING"]], "net": {"Rafi": 120000, "Nila": -120000}, "pending_outgoing": {"Nila": 120000}, "transfers": [["Nila", "Rafi", 120000]]},
+    {"id": "CST-N05", "participants": ["Rafi", "Nila"], "expenses": [{"payers": {"Rafi": 240000}, "shares": {"Rafi": 120000, "Nila": 120000}}], "settlements": [["Nila", "Rafi", 120000, "CONFIRMED"]], "net": {"Rafi": 0, "Nila": 0}, "transfers": []},
+    {"id": "CST-N06", "participants": ["Rafi", "Nila"], "expenses": [{"payers": {"Rafi": 240000}, "shares": {"Rafi": 120000, "Nila": 120000}}], "settlements": [["Nila", "Rafi", 120000, "REJECTED"]], "net": {"Rafi": 120000, "Nila": -120000}, "pending_outgoing": {"Nila": 0}, "transfers": [["Nila", "Rafi", 120000]]},
+    {"id": "CST-N08", "participants": ["Rafi", "Nila"], "expenses": [{"payers": {"Rafi": 240000}, "shares": {"Rafi": 120000, "Nila": 120000}}], "settlements": [["Nila", "Rafi", 150000, "CONFIRMED"]], "net": {"Rafi": -30000, "Nila": 30000}, "transfers": [["Rafi", "Nila", 30000]]},
+    {"id": "CST-S01", "participants": ["Anika", "Babu", "Chandni", "Dipu"], "expenses": [
+      {"payers": {"Anika": 480000}, "shares": {"Anika": 120000, "Babu": 120000, "Chandni": 120000, "Dipu": 120000}},
+      {"payers": {"Babu": 360000}, "shares": {"Anika": 90000, "Babu": 90000, "Chandni": 90000, "Dipu": 90000}},
+      {"payers": {"Chandni": 150000}, "shares": {"Anika": 50000, "Babu": 50000, "Chandni": 50000}},
+      {"payers": {"Dipu": 100000}, "shares": {"Anika": 25000, "Babu": 25000, "Chandni": 25000, "Dipu": 25000}}
+    ], "settlements": [], "net": {"Anika": 195000, "Babu": 75000, "Chandni": -135000, "Dipu": -135000}, "transfers": [["Dipu", "Anika", 135000], ["Chandni", "Anika", 60000], ["Chandni", "Babu", 75000]], "optimal": true},
+    {"id": "CST-S06", "participants": ["Anika", "Babu", "Chandni", "Dipu"], "expenses": [
+      {"payers": {"Anika": 480000}, "shares": {"Anika": 120000, "Babu": 120000, "Chandni": 120000, "Dipu": 120000}},
+      {"payers": {"Babu": 360000}, "shares": {"Anika": 90000, "Babu": 90000, "Chandni": 90000, "Dipu": 90000}},
+      {"payers": {"Chandni": 150000}, "shares": {"Anika": 50000, "Babu": 50000, "Chandni": 50000}},
+      {"payers": {"Dipu": 100000}, "shares": {"Anika": 25000, "Babu": 25000, "Chandni": 25000, "Dipu": 25000}}
+    ], "settlements": [["Dipu", "Anika", 135000, "PENDING"]], "net": {"Anika": 195000, "Babu": 75000, "Chandni": -135000, "Dipu": -135000}, "transfers": [["Dipu", "Anika", 135000], ["Chandni", "Anika", 60000], ["Chandni", "Babu", 75000]], "optimal": true}
+  ],
+  "transfers": [
+    {"id": "CST-S02", "net": {"A": 60000, "B": 40000, "C": -30000, "D": -30000, "E": -40000}, "transfers": [["E", "B", 40000], ["D", "A", 30000], ["C", "A", 30000]], "optimal": true},
+    {"id": "CST-S03", "net": {"A": -2000, "B": 0, "C": 2000}, "transfers": [["A", "C", 2000]], "optimal": true},
+    {"id": "CST-S04", "net": {"A": 0, "B": 0, "C": 0}, "transfers": [], "optimal": true}
+  ],
+  "budget": [
+    {"id": "CST-B01", "basis": "PER_PERSON_PER_DAY", "low": "2500", "high": "3000", "days": 3, "party": 6, "actual_paisa": 5123050, "group": ["45000.00", "54000.00"], "person_trip": ["7500.00", "9000.00"], "person_day": ["2500.00", "3000.00"], "average_trip": "8538.42", "average_day": "2846.14", "status": "within_range", "remaining_high": "2769.50"},
+    {"id": "CST-B02", "basis": "PER_PERSON_PER_TRIP", "low": "9000", "high": "9000", "days": 3, "party": 4, "group": ["36000.00", "36000.00"], "person_trip": ["9000.00", "9000.00"], "person_day": ["3000.00", "3000.00"]},
+    {"id": "CST-B03", "basis": "GROUP_PER_TRIP", "low": "36560", "high": "36560", "days": 3, "party": 4, "group": ["36560.00", "36560.00"], "person_trip": ["9140.00", "9140.00"], "person_day": ["3046.67", "3046.67"]},
+    {"id": "CST-B04", "basis": "PER_PERSON_PER_DAY", "low": "2500", "high": "3000", "days": null, "party": 6, "error": "DATES_REQUIRED"}
+  ],
+  "currency": [
+    {"id": "CST-C01", "minor": 1234, "exponent": 2, "rate": "122.4500", "paisa": 151103},
+    {"id": "CST-C02", "minor": 1000, "exponent": 0, "rate": "0.8123", "paisa": 81230},
+    {"id": "CST-C03", "minor": 1234, "exponent": 2, "rate": "121.00", "paisa": 149314}
+  ]
+}

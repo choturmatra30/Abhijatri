@@ -6,19 +6,142 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | [R0007](#r0007) | 13 Dec 2026 08:29 | `main` @ `51a2052` | full suite | **PASSED**: 514 passed · 0 failed · 560 skipped · 0 errors |
-| Member app (Vitest) | [R0005](#r0005) | 2 Dec 2026 23:20 | `backend-dev` @ `949c8d0` (with uncommitted changes) | full suite | **PASSED**: 262 passed · 0 failed · 0 skipped · 0 errors |
+| Backend API (pytest) | [R0020](#r0020) | 17 Dec 2026 02:01 | `backend-dev` @ `1d7d02c` (with uncommitted changes) | full suite | **PASSED**: 1,223 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0016](#r0016) | 17 Dec 2026 00:00 | `backend-dev` @ `7ef90ff` (with uncommitted changes) | full suite | **PASSED**: 378 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
 
-### R0007
+### R0020
+
+**Backend API (pytest)** · 17 Dec 2026 02:01 (Dhaka) · **PASSED**
+
+- **Result:** 1,223 passed · 0 failed · 0 skipped · 0 errors · 16 min 29 s
+- **Code:** `backend-dev` @ `1d7d02c` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** full suite (`pytest -q -W ignore`)
+
+### R0019
+
+**Backend API (pytest)** · 17 Dec 2026 01:32 (Dhaka) · **PASSED**
+
+- **Result:** 4 passed · 0 failed · 0 skipped · 0 errors · 8 s
+- **Code:** `backend-dev` @ `1d7d02c` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** partial run (`pytest tests/test_ledgers_api.py -q -W ignore -k rotation or cancelling`)
+
+### R0018
+
+**Backend API (pytest)** · 17 Dec 2026 01:32 (Dhaka) · **FAILED**
+
+- **Result:** 0 passed · 2 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `backend-dev` @ `1d7d02c` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** partial run (`pytest tests/test_ledgers_api.py -q -W ignore -k rotation`)
+
+| Failed | Test | Message |
+|---|---|---|
+| BE-LEDGERS-API-025 | `tests/test_ledgers_api.py::test_rotation_lets_a_client_preview_the_extra_paisa[STANDALONE]` | AttributeError: 'tuple' object has no attribute 'get' |
+| BE-LEDGERS-API-025 | `tests/test_ledgers_api.py::test_rotation_lets_a_client_preview_the_extra_paisa[TOUR]` | AttributeError: 'tuple' object has no attribute 'get' |
+
+### R0017
+
+**Backend API (pytest)** · 17 Dec 2026 01:32 (Dhaka) · **FAILED**
+
+- **Result:** 43 passed · 2 failed · 0 skipped · 0 errors · 1 min 34 s
+- **Code:** `backend-dev` @ `1d7d02c` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** partial run (`pytest tests/test_ledgers_api.py -q`)
+- **New test cases (2):** BE-LEDGERS-API-024, BE-LEDGERS-API-025
+
+| Failed | Test | Message |
+|---|---|---|
+| BE-LEDGERS-API-025 | `tests/test_ledgers_api.py::test_rotation_lets_a_client_preview_the_extra_paisa[STANDALONE]` | AttributeError: 'tuple' object has no attribute 'get' |
+| BE-LEDGERS-API-025 | `tests/test_ledgers_api.py::test_rotation_lets_a_client_preview_the_extra_paisa[TOUR]` | AttributeError: 'tuple' object has no attribute 'get' |
+
+### R0016
+
+**Member app (Vitest)** · 17 Dec 2026 00:00 (Dhaka) · **PASSED**
+
+- **Result:** 378 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `backend-dev` @ `7ef90ff` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** full suite (`vitest run`)
+- **New test cases (117):** FE-API-ACCOUNT-003, FE-OFFLINE-BRIEF-STORE-001, FE-OFFLINE-BRIEF-STORE-002, FE-OFFLINE-BRIEF-STORE-003, FE-OFFLINE-BRIEF-STORE-004, FE-OFFLINE-BRIEF-STORE-005, FE-OFFLINE-BRIEF-STORE-006, FE-OFFLINE-DB-008, FE-OFFLINE-SERVER-REACHABILITY-001, FE-OFFLINE-SERVER-REACHABILITY-002, FE-OFFLINE-SERVER-REACHABILITY-003, FE-OFFLINE-SERVER-REACHABILITY-004, FE-SECURITY-CSP-AND-FONTS-001, FE-SECURITY-CSP-AND-FONTS-002, FE-SECURITY-CSP-AND-FONTS-003, FE-SECURITY-CSP-AND-FONTS-004, FE-UTILS-BANGLA-TYPOGRAPHY-001, FE-UTILS-BANGLA-TYPOGRAPHY-002, FE-UTILS-FORMAT-001, FE-UTILS-FORMAT-002, FE-UTILS-FORMAT-003, FE-UTILS-PLANNER-001, FE-UTILS-PLANNER-002, FE-UTILS-PLANNER-003, FE-UTILS-PLANNER-004, and 92 more
+- **Removed test cases (1):** FE-OFFLINE-DB-001
+
+### R0015
+
+**Backend API (pytest)** · 17 Dec 2026 00:00 (Dhaka) · **PASSED**
+
+- **Result:** 591 passed · 0 failed · 628 skipped · 0 errors · 17 s
+- **Code:** `backend-dev` @ `7ef90ff` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** full suite (`pytest -q -p no:cacheprovider`)
+- **New test cases (46):** BE-LEDGER-ENGINE-001, BE-LEDGER-ENGINE-002, BE-LEDGER-ENGINE-003, BE-LEDGER-ENGINE-004, BE-LEDGER-ENGINE-005, BE-LEDGER-ENGINE-006, BE-LEDGER-ENGINE-007, BE-LEDGER-ENGINE-008, BE-LEDGER-ENGINE-009, BE-LEDGER-ENGINE-010, BE-LEDGER-ENGINE-011, BE-LEDGER-ENGINE-012, BE-LEDGER-ENGINE-013, BE-LEDGER-ENGINE-014, BE-LEDGER-ENGINE-015, BE-LEDGER-ENGINE-016, BE-LEDGER-ENGINE-017, BE-LEDGER-ENGINE-018, BE-LEDGER-ENGINE-019, BE-LEDGER-ENGINE-020, BE-LEDGER-ENGINE-021, BE-LEDGER-ENGINE-022, BE-LEDGER-ENGINE-023, BE-LEDGERS-API-001, BE-LEDGERS-API-002, and 21 more
+- **Removed test cases (1):** BE-STAFF-SITE-001
+
+### R0014
 
 **Backend API (pytest)** · 13 Dec 2026 08:29 (Dhaka) · **PASSED**
 
 - **Result:** 514 passed · 0 failed · 560 skipped · 0 errors · 11 s
 - **Code:** `main` @ `51a2052` · run by Shahriar Islam
 - **Scope:** full suite (`pytest`)
+
+### R0013
+
+**Backend API (pytest)** · 15 Dec 2026 22:25 (Dhaka) · **PASSED**
+
+- **Result:** 29 passed · 0 failed · 11 skipped · 0 errors · 2 s
+- **Code:** `backend-dev` @ `a267026` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** partial run (`pytest -q -p no:cacheprovider tests/test_staff_site.py tests/test_ops.py`)
+
+### R0012
+
+**Backend API (pytest)** · 15 Dec 2026 22:21 (Dhaka) · **PASSED**
+
+- **Result:** 532 passed · 0 failed · 587 skipped · 0 errors · 17 s
+- **Code:** `backend-dev` @ `a267026` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** partial run (`pytest -q -x -p no:cacheprovider`)
+
+### R0011
+
+**Backend API (pytest)** · 15 Dec 2026 22:21 (Dhaka) · **PASSED**
+
+- **Result:** 10 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `backend-dev` @ `a267026` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** partial run (`pytest tests/test_staff_site.py -q`)
+- **New test cases (1):** BE-STAFF-SITE-011
+
+### R0010
+
+**Backend API (pytest)** · 15 Dec 2026 22:20 (Dhaka) · **PASSED**
+
+- **Result:** 9 passed · 0 failed · 0 skipped · 0 errors · 0 s
+- **Code:** `backend-dev` @ `a267026` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** partial run (`pytest tests/test_staff_site.py -q`)
+- **New test cases (7):** BE-STAFF-SITE-004, BE-STAFF-SITE-005, BE-STAFF-SITE-006, BE-STAFF-SITE-007, BE-STAFF-SITE-008, BE-STAFF-SITE-009, BE-STAFF-SITE-010
+
+### R0009
+
+**Backend API (pytest)** · 7 Dec 2026 16:22 (Dhaka) · **PASSED**
+
+- **Result:** 1,111 passed · 0 failed · 1 skipped · 0 errors · 339 min 8 s
+- **Code:** `backend-dev` @ `a267026` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** full suite (`pytest -q`)
+- **New test cases (24):** BE-PLANNER-PLACES-001, BE-PLANNER-PLACES-002, BE-PLANNER-PLACES-003, BE-PLANNER-PLACES-004, BE-PLANNER-PLACES-005, BE-PLANNER-PLACES-006, BE-PLANNER-PLACES-007, BE-PLANNER-PLACES-008, BE-PLANNER-PLACES-009, BE-PLANNER-PLACES-010, BE-PLANNER-PLACES-011, BE-PLANNER-SEED-009, BE-PLANNER-SEED-010, BE-PLANNER-SEED-011, BE-PLANNER-SEED-012, BE-PLANNER-SUGGESTIONS-001, BE-PLANNER-SUGGESTIONS-002, BE-PLANNER-SUGGESTIONS-003, BE-PLANNER-SUGGESTIONS-004, BE-PLANNER-SUGGESTIONS-005, BE-PLANNER-SUGGESTIONS-006, BE-PLANNER-SUGGESTIONS-007, BE-PLANNER-SUGGESTIONS-008, BE-PLANNER-SUGGESTIONS-009
+
+### R0008
+
+**Backend API (pytest)** · 6 Dec 2026 11:15 (Dhaka) · **PASSED**
+
+- **Result:** 94 passed · 0 failed · 61 skipped · 0 errors · 3 s
+- **Code:** `backend-dev` @ `a267026` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** partial run (`pytest -q -p no:cacheprovider tests -k planner or brief`)
+- **New test cases (1):** BE-PLANNER-HTTP-016
+
+### R0007
+
+**Backend API (pytest)** · 6 Dec 2026 10:48 (Dhaka) · **PASSED**
+
+- **Result:** 139 passed · 0 failed · 115 skipped · 0 errors · 5 s
+- **Code:** `backend-dev` @ `a267026` · run by muhtasim-apon
+- **Scope:** partial run (`pytest -q -p no:cacheprovider tests/ -k planner or brief or advisor or audit -rs`)
 
 ### R0006
 

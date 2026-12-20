@@ -96,6 +96,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
       labelBn: 'ট্যুর ও ট্যুরমেটস',
       labelEn: 'Tours & TourMates',
     },
+    // Cost Splitter: signed-in Members only (design 8.2).
+    ...(session.kind === 'member' ? [{ to: '/ledgers', labelBn: 'খরচের খাতা', labelEn: 'Ledgers' }] : []),
     {
       to: '/reviews',
       labelBn: 'রিভিউ',

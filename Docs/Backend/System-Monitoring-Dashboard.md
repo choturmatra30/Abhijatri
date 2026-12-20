@@ -1,7 +1,7 @@
 # System Monitoring Dashboard
 
 **Status:** Phase 1 implemented 22 October 2026 (token access, six panels, operations API, ops app, nightly roll-up); completed 27 October 2026 (catalogue-driven layout, 5xx counting of unhandled errors, `reviews.submitted` counter, full test coverage, test guide in section 12). Proposed 21 October 2026.
-**Live:** dashboard `https://abhijatri-ops-44afee.vercel.app` (Vercel), API `https://abhijatri-backend.up.railway.app` (Railway, `abhijatri-api`).
+**Live:** dashboard `<OPS_URL>` (Vercel; the real address is a team-only secret kept in the untracked `private.local` as `OPS_URL=` and in Railway `CORS_ALLOWED_ORIGINS`, never in the repository), API `https://abhijatri-backend.up.railway.app` (Railway, `abhijatri-api`).
 **Companion:** `Docs/Guest-Identity-and-Visits.md` (produces the visitor numbers). Section 9 describes how the two connect. Issues with the earlier draft: `Docs/Reviews/Guest-Identity-Monitoring-review.md`.
 **Goal from the team chat:** a private System Monitoring Dashboard where the team "sees everything in the system", and where new things can be connected later without rebuilding it.
 
@@ -293,20 +293,20 @@ curl -i "http://localhost:8000/api/v1/ops/overview?token=$T"                 # 4
 
 ### 12.4 Live (Railway API + Vercel dashboard)
 
-Live addresses: dashboard `https://abhijatri-ops-44afee.vercel.app`, API `https://abhijatri-backend.up.railway.app`.
+Live addresses: dashboard `<OPS_URL>`, API `https://abhijatri-backend.up.railway.app`.
 
 1. **Deploy order.** Push `backend-dev` to GitHub and merge to `main` so Railway redeploys the API (Railway builds from `main`). Then redeploy the dashboard from `ops/` (Vercel project root directory `ops`, build `npm run build`, output `dist`). Set the Vercel environment variable `VITE_API_BASE_URL=https://abhijatri-backend.up.railway.app` for Production **before** the build, because Vite bakes it in.
-2. **Railway variables** (service `abhijatri-api`, environment `production`): `OPS_DASHBOARD_TOKEN` (at least 32 characters), `REDIS_URL` (`rediss://…` Upstash), `CORS_ALLOWED_ORIGINS` containing `https://abhijatri-ops-44afee.vercel.app` and your public frontend origin (exact scheme and host, no trailing path, never `*`), `APP_ENV=production`, `CLIENT_ADDRESS_HEADER`, `TURNSTILE_*`. After a change, Railway redeploys; confirm the deploy shows `SUCCESS`.
+2. **Railway variables** (service `abhijatri-api`, environment `production`): `OPS_DASHBOARD_TOKEN` (at least 32 characters), `REDIS_URL` (`rediss://…` Upstash), `CORS_ALLOWED_ORIGINS` containing `<OPS_URL>` and your public frontend origin (exact scheme and host, no trailing path, never `*`), `APP_ENV=production`, `CLIENT_ADDRESS_HEADER`, `TURNSTILE_*`. After a change, Railway redeploys; confirm the deploy shows `SUCCESS`.
 3. **Smoke tests from a terminal:**
 
 ```text
 curl https://abhijatri-backend.up.railway.app/api/v1/health                  # {"status":"ok"}
 curl -i https://abhijatri-backend.up.railway.app/api/v1/ops/panels           # 401 (404 would mean the token is unset)
 curl -i -X OPTIONS https://abhijatri-backend.up.railway.app/api/v1/ops/overview \
-  -H "Origin: https://abhijatri-ops-44afee.vercel.app" \
+  -H "Origin: <OPS_URL>" \
   -H "Access-Control-Request-Method: GET" -H "Access-Control-Request-Headers: authorization"
                                                                               # 200 with access-control-allow-origin = the ops origin
-curl -I https://abhijatri-ops-44afee.vercel.app                              # x-robots-tag: noindex, nofollow, noarchive and a strict content-security-policy
+curl -I <OPS_URL>                              # x-robots-tag: noindex, nofollow, noarchive and a strict content-security-policy
 ```
 
 4. **In the browser:** open the dashboard URL, paste the production token, and repeat 12.3 steps 2 and 8 to 14. The footer of the token page shows `API: <the API it will call>`; it must be the Railway address, not localhost.

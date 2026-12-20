@@ -59,7 +59,7 @@ def load_catalogue(session: Session, destination_id: uuid.UUID) -> C.Catalogue:
         raise ApiError("PLANNER_NO_CATALOGUE") from error
 
 
-def _check_dates(trip: S.TripIn, as_of: date) -> None:
+def check_dates(trip: S.TripDates, as_of: date) -> None:
     if trip.start_date < as_of:
         raise ApiError("VALIDATION_FAILED", field_errors=[{"field": "start_date", "code": "IN_PAST"}])
     if trip.start_date > as_of + timedelta(days=MAX_DAYS_AHEAD):
@@ -69,8 +69,27 @@ def _check_dates(trip: S.TripIn, as_of: date) -> None:
 def calculate(session: Session, request: S.EstimateRequest, *, as_of: date | None = None) -> S.EstimateResult:
     """Validate, price and present one estimate. Raises ``ApiError`` with the standard contract."""
     as_of = as_of or today()
-    _check_dates(request, as_of)
-    catalogue = load_catalogue(session, request.destination_id)
+    check_dates(request, as_of)
+    return price(load_catalogue(session, request.destination_id), request, as_of)
+
+
+def engine_trip(request: S.TripDates) -> E.TripInput:
+    return E.TripInput(
+        start=request.start_date,
+        days=request.days,
+        party=request.party,
+        nights=request.nights,
+        meals_per_day=request.meals_per_day,
+        vehicle_days=request.vehicle_days,
+    )
+
+
+def invalid_trip(error: E.InvalidTrip) -> ApiError:
+    return ApiError("VALIDATION_FAILED", field_errors=[{"field": p.field, "code": "OUT_OF_RANGE"} for p in error.problems])
+
+
+def price(catalogue: C.Catalogue, request: S.EstimateRequest, as_of: date) -> S.EstimateResult:
+    """Price one trip against a loaded catalogue. Dates are already checked."""
     choices = C.Choices(
         intercity_transport=request.choices.intercity_transport,
         accommodation=request.choices.accommodation,
@@ -81,21 +100,11 @@ def calculate(session: Session, request: S.EstimateRequest, *, as_of: date | Non
         requested = C.requested_items(catalogue, choices, request.meals_per_day)
     except C.InvalidChoice as error:
         raise ApiError("VALIDATION_FAILED", field_errors=[{"field": error.field, "code": "INVALID_CHOICE"}]) from error
-    trip = E.TripInput(
-        start=request.start_date,
-        days=request.days,
-        party=request.party,
-        nights=request.nights,
-        meals_per_day=request.meals_per_day,
-        vehicle_days=request.vehicle_days,
-    )
     tier = R.Tier(request.tier)
     try:
-        result = E.estimate(trip, requested, catalogue.records_for(tier), as_of=as_of, season=catalogue.season())
+        result = E.estimate(engine_trip(request), requested, catalogue.records_for(tier), as_of=as_of, season=catalogue.season())
     except E.InvalidTrip as error:
-        raise ApiError(
-            "VALIDATION_FAILED", field_errors=[{"field": p.field, "code": "OUT_OF_RANGE"} for p in error.problems]
-        ) from error
+        raise invalid_trip(error) from error
     return present(result, catalogue, request, tier)
 
 
@@ -136,6 +145,7 @@ def present(result: E.Estimate, catalogue: C.Catalogue, request: S.EstimateReque
         )
     is_demo = any(line.is_demo for line in lines)
     names = {i.key: S.Bilingual(bn=i.row.name_bn, en=i.row.name_en) for i in catalogue.items}
+    names.update({u.item_key: S.Bilingual(bn=u.name_bn, en=u.name_en) for u in catalogue.unpriced_required})
 
     assumptions = [
         S.Notice(code="tier", text=S.Bilingual(bn=f"মান: {T.TIER[tier]['bn']}", en=f"Comfort tier: {T.TIER[tier]['en']}")),
@@ -247,6 +257,23 @@ def options(session: Session, destination_id: uuid.UUID, *, as_of: date | None =
                 category=category,
                 category_label=_bi(T.CATEGORY[category]),
                 tiers=tiers,
+            )
+        )
+    for row in catalogue.unpriced_required:  # shown so travellers know the estimate will be incomplete (D7)
+        category = R.Category(row.category)
+        description = (
+            S.Bilingual(bn=row.description_bn or "", en=row.description_en or "")
+            if row.description_bn or row.description_en
+            else None
+        )
+        groups[("required", "required")].append(
+            S.OptionItem(
+                item_key=row.item_key,
+                name=S.Bilingual(bn=row.name_bn, en=row.name_en),
+                description=description,
+                category=category,
+                category_label=_bi(T.CATEGORY[category]),
+                tiers=[],
             )
         )
     order = ["required", "intercity_transport", "accommodation", "local_transport", "optional"]

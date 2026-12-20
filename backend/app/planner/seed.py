@@ -21,7 +21,10 @@ File format ``abhijatri-planner-seed-1`` (JSON, one file per destination or seve
 
 Keys starting with ``_`` are comments and ignored. Loading is idempotent: items are matched by destination and
 ``item_key``, records and season dates get stable UUIDv5 ids, and a seeded record that disappears from its file
-is retired (never deleted). Every record passes the same contract as staff edits (Cost-Planner.md 4).
+is retired (never deleted). Loading a research file also switches off items of that destination that the file
+no longer lists and that only ever had demo prices; staff items and items with researched prices are kept.
+A research holiday replaces the demo one on the same day.
+Every record passes the same contract as staff edits (Cost-Planner.md 4).
 Demo files (``"is_demo": true``) are refused when the app runs in production.
 """
 
@@ -239,6 +242,8 @@ def load(session: Session, seed: SeedFile, *, production: bool) -> dict[str, int
                 if row.id not in keep:
                     row.status = "retired"  # no longer in its seed file
                     counts["records_retired"] += 1
+        if dest.items and not seed.is_demo:
+            counts["items_deactivated"] += _deactivate_demo_only_items(session, destination.id, {i.item_key for i in dest.items})
     for day in seed.season_dates:
         dest_id = names[day.destination].id if day.destination else None
         season_id = _id(str(dest_id or "nationwide"), day.day.isoformat(), day.band)
@@ -248,11 +253,28 @@ def load(session: Session, seed: SeedFile, *, production: bool) -> dict[str, int
             session.add(PlannerSeasonDate(id=season_id, destination_id=dest_id, day=day.day, band=day.band,
                                           is_demo=seed.is_demo, **values))
             counts["season_created"] += 1
-        else:
+        elif season_row.is_demo or not seed.is_demo:  # demo data never overwrites a researched date
             for name, value in values.items():
                 setattr(season_row, name, value)
+            season_row.is_demo = seed.is_demo
     session.flush()
-    return dict(counts)
+    return {name: n for name, n in counts.items() if n}
+
+
+def _deactivate_demo_only_items(session: Session, destination_id: uuid.UUID, listed: set[str]) -> int:
+    """Switch off items that came from the demo data and are not in the research file. Otherwise a demo-only
+    required item would show as ``no_data`` for ever once the demo prices are gone."""
+    changed = 0
+    for item in session.scalars(
+        select(PlannerItem).where(PlannerItem.destination_id == destination_id, PlannerItem.is_active.is_(True))
+    ):
+        if item.item_key in listed:
+            continue
+        kinds = set(session.scalars(select(PlannerPriceRecord.is_demo).where(PlannerPriceRecord.item_id == item.id)))
+        if kinds == {True}:
+            item.is_active = False
+            changed += 1
+    return changed
 
 
 def remove_demo(session: Session) -> dict[str, int]:

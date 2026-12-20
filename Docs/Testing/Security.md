@@ -92,6 +92,8 @@ The legal register must be reviewed again when law, regulation, hosting region, 
 | Public offline destination pack | Weak-network access | Service Worker and browser storage | Public content only | Step 8 build requirement |
 | Review images | Verified Member review evidence | Private quarantine, then processed storage | May contain personal data | Core (Review.md A1) |
 | Cost planner estimates | Trip cost decision support | Not stored (calculated per request) | Public content, no identifiers | Implemented 2 Dec 2026 (E07) |
+| Destination suggestions | Trip choice decision support | Not stored (calculated per request) | Public content, no identifiers | Implemented 7 Dec 2026 |
+| Live places query and results | Show rated places from Google Maps | Not stored or cached; only a daily call counter is kept (`rate_limit_buckets`, no identifiers) | Public content; Google receives the destination, kind and language only | Implemented 7 Dec 2026; off until a key is set |
 | Saved Trip Brief notes and contacts | A member's own trip plan | PostgreSQL `trip_briefs`; contacts sealed with field encryption (`app/fieldcrypt.py`, AAD bound to the row) | Personal data | Implemented 2 Dec 2026 (E09); hard-deleted on request or with the account; never in logs, audit rows or idempotency replays |
 | Price catalogue provenance (researcher, reviewer) | Accountability of price data | PostgreSQL `planner_price_records` | Staff personal data | Implemented 2 Dec 2026 (E06); staff API only, never in public responses |
 
@@ -172,6 +174,8 @@ Retention jobs run under a dedicated identity, are idempotent, and create an aud
 
 **Deploy gate:** Maintain a processor register for hosting, database, object storage, email, DNS, monitoring, and any CDN or Redis provider. Record purpose, data categories, legal entity, region, subprocessors, security terms, breach commitments, deletion support, and exit procedure.
 
+**Google Maps Platform (added 7 Dec 2026, off until `GOOGLE_PLACES_API_KEY` is set):** Places API (New) Text Search, called by the API server only. Google receives the destination name and coordinates, the kind of place and the language; never a user, address, device or trip detail, and the browser never contacts Google for it. The key is sent in a header, kept out of URLs, answers and logs, and must be restricted in Google Cloud to the Places API (and to the server's address if it is fixed). Set a budget alert as well as the daily limit. Only `https` links from the answer are passed on. Add Google to the processor register and the Privacy page before the key is set in production.
+
 **Upstash (added 22 Oct 2026):** Redis in ap-southeast-1, one database per environment, holding aggregate visit and request counters only (no guest tag, secret, IP, user id or user agent). Purpose: visit statistics and the ops dashboard (`Docs/Decisions.md`, 22 Oct 2026).
 
 No personal data is transferred outside Bangladesh until the legal transfer condition, destination suitability, required consent or contract basis, and actual storage region are documented against the Personal Data Protection Act, 2026 and applicable regulations.
@@ -215,6 +219,8 @@ Guest receipt requirements:
 - A break-glass recovery procedure is time-limited, alerts another owner, and creates an audit event and post-use review.
 - No shared staff accounts. At least two authorised people understand recovery.
 - Active staff access is reviewed quarterly and after team membership changes.
+- Private addresses are never in the repository (owner, 15 Dec 2026). The staff dashboard is served only at `/<STAFF_PATH>/`, a random secret of at least 32 characters set as a Railway variable and kept by the dev team in the untracked `private.local`; there is no `/staff`. The secret is not in the code, the bundle (relative asset paths), the OpenAPI document or the ops counters. The ops dashboard's address is handled the same way (`OPS_URL`).
+- The staff gate: opening the secret address sets the `__Host-abj_staff_gate` cookie (HMAC of the secret; `Secure`, `HttpOnly`, `SameSite=Strict`, 12 hours). Every `/api/v1/admin/*` and `/api/v1/staff/*` request without it gets `404 NOT_FOUND`, and production without `STAFF_PATH` fails closed. This is defence in depth: the role, MFA and reauthentication checks above remain the real protection. Rotating `STAFF_PATH` moves the page and signs every browser out of the gate; rotate it when someone leaves the team or the address may have leaked.
 
 ### 4.4 Database separation of duties
 
@@ -296,7 +302,7 @@ Only the following response classes may be stored in a shared cache:
 | Versioned static assets with hashed filenames | `public, max-age=31536000, immutable`. |
 | Published destination pages and bounded public review feeds | Short explicit TTL, locale-aware key, purge on moderation or deletion. |
 | Versioned public destination packs | Explicit version and maximum age. |
-| Cost planner rules, planner destinations and options (`GET /planner/...`) | `public, max-age=60` with a weak ETag; public catalogue content only. `POST /planner/estimates` and every `/trip-briefs` and `/admin/planner` route are `no-store`. |
+| Cost planner rules, planner destinations and options (`GET /planner/...`) | `public, max-age=60` with a weak ETag; public catalogue content only. `POST /planner/estimates`, `POST /planner/suggestions`, `GET /planner/destinations/{id}/live-places` and every `/trip-briefs` and `/admin/planner` route are `no-store`. |
 | Conditional processed and approved media | Public CDN path with deletion purge. |
 
 Authentication, account, receipt, report, verification, moderation, staff, upload-intent, and cookie-dependent responses use `Cache-Control: no-store`. Responses containing `Set-Cookie` or depending on `Authorization` always bypass shared caches.
@@ -331,6 +337,7 @@ The existing public route `GET /api/v1/destinations/{destination_id}/reviews` re
 - The application calls `navigator.storage.persist()` where supported and handles refusal without claiming durability.
 - Service-worker cache names are versioned. Activation removes obsolete caches only after the replacement is ready.
 - Sign-out clears session-derived local state. Public packs may remain only because they contain no private account data.
+- Amendment AM-5 (16 Dec 2026): IndexedDB may also hold copies of the Cost Splitter ledgers the signed-in member may see and their outbox of unsent ledger writes (`ledger_cache`, `ledger_outbox`). Both are removed at sign-out, and a ledger's copy is removed when the server answers `404` for it (access ended). Settlement notes refuse runs of 11 or more digits so no account number is stored.
 
 ## 8. Object storage and media security
 

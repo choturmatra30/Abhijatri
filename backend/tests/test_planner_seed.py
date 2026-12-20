@@ -1,10 +1,10 @@
-"""E02 to E05 support: planner seed files, the loader, and the demo data. Test IDs PLN-SEED-01 to PLN-SEED-07."""
+"""E02 to E05 support: planner seed files, the loader, and the demo data. Test IDs PLN-SEED-01 to PLN-SEED-11."""
 
 from __future__ import annotations
 
 import copy
 import json
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -13,12 +13,16 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Destination, DestinationStatus
-from app.planner import seed
+from app.planner import rules as R
+from app.planner import schemas as S
+from app.planner import seed, service, suggestions
 from app.planner.models import PlannerItem, PlannerPriceRecord, PlannerSeasonDate
 
 SEED_DIR = Path(__file__).resolve().parents[1] / "scripts" / "planner_seed"
 DEMO = json.loads((SEED_DIR / "demo.json").read_text(encoding="utf-8"))
 TODAY = date(2026, 12, 2)
+RESEARCHED = date(2026, 12, 7)  # the research files were checked on this day
+RESEARCH_FILES = ("bandarban", "calendar", "coxs-bazar", "sajek-valley", "sundarbans", "sylhet")
 DESTINATIONS = ["Cox's Bazar", "Sajek Valley", "Sylhet", "Sundarbans", "Bandarban"]
 
 
@@ -32,12 +36,12 @@ def tiny(**record: Any) -> dict[str, Any]:
          "name_bn": "রুম", "name_en": "Room", "records": [rec]}]}]}
 
 
-# PLN-SEED-01: the committed templates and the demo data are valid.
+# PLN-SEED-01: the committed research files and the demo data are valid.
 def test_committed_seed_files_are_valid() -> None:
     files = sorted(SEED_DIR.glob("*.json"))
-    assert {p.stem for p in files} == {"bandarban", "coxs-bazar", "demo", "sajek-valley", "sundarbans", "sylhet"}
+    assert {p.stem for p in files} == {*RESEARCH_FILES, "demo"}
     for path in files:
-        parsed = seed.read(path, today=TODAY)
+        parsed = seed.read(path, today=RESEARCHED)
         assert parsed.is_demo is (path.stem == "demo")
     demo = seed.read(SEED_DIR / "demo.json", today=TODAY)
     assert [d.name_en for d in demo.destinations] == DESTINATIONS
@@ -161,3 +165,86 @@ def test_unknown_destination(postgres_session: Session) -> None:
     with pytest.raises(seed.SeedError, match="unknown destination"):
         seed.load(postgres_session, seed.parse(data, today=TODAY), production=False)
     assert _count(postgres_session, PlannerItem) == 0
+
+
+def _research() -> list[seed.SeedFile]:
+    return [seed.read(SEED_DIR / f"{name}.json", today=RESEARCHED) for name in RESEARCH_FILES]
+
+
+# PLN-SEED-08: every researched price names an openable source that is not Google, and official means a public body.
+def test_researched_prices_have_real_sources() -> None:
+    public_bodies = ("BRTA", "Bangladesh Railway", "Forest Department", "District Administration")
+    records = [(d.name_en, i.item_key, r) for f in _research() for d in f.destinations for i in d.items for r in i.records]
+    assert {name for name, _, _ in records} == set(DESTINATIONS)
+    for name, key, rec in records:
+        where = (name, key, rec.tier.value)
+        assert rec.source_url and rec.source_url.startswith("https://") and "google." not in rec.source_url, where
+        assert "Tk" in rec.source_ref, where  # the figure the price comes from
+        if rec.source_type is R.SourceType.OFFICIAL:
+            assert any(body in rec.publisher for body in public_bodies), where
+        else:
+            assert rec.reports >= 1, where
+
+
+# PLN-SEED-09: the holiday calendar has each day once, and no invented peak season.
+def test_holiday_calendar() -> None:
+    days = seed.read(SEED_DIR / "calendar.json", today=RESEARCHED).season_dates
+    assert len({(d.day, d.destination) for d in days}) == len(days)
+    assert {d.band for d in days} == {"public_holiday"} and {d.day.year for d in days} == {2026, 2027}
+    assert {d.destination for d in days if d.day == date(2027, 4, 13)} == {"Bandarban", "Sajek Valley"}
+
+
+# PLN-SEED-10: real data replaces the demo data completely, whichever is removed or loaded first.
+@pytest.mark.integration
+@pytest.mark.parametrize("remove_first", [True, False])
+def test_research_replaces_demo(postgres_session: Session, remove_first: bool) -> None:
+    session = postgres_session
+    _destinations(session)
+    seed.load(session, seed.read(SEED_DIR / "demo.json", today=TODAY), production=False)
+    if remove_first:
+        seed.remove_demo(session)
+    for data in _research():
+        seed.load(session, data, production=False)
+    if not remove_first:
+        seed.remove_demo(session)
+    session.commit()
+    calendar = seed.read(SEED_DIR / "calendar.json", today=RESEARCHED).season_dates
+    assert _count(session, PlannerSeasonDate) == len(calendar)
+    assert _count(session, PlannerSeasonDate, PlannerSeasonDate.is_demo.is_(True)) == 0
+    listed = {(d.name_en, i.item_key) for f in _research() for d in f.destinations for i in d.items}
+    active = session.execute(
+        select(Destination.name_en, PlannerItem.item_key)
+        .join(PlannerItem, PlannerItem.destination_id == Destination.id)
+        .where(PlannerItem.is_active.is_(True))
+    )
+    assert {(name, key) for name, key in active} == listed
+    again = [seed.load(session, data, production=False) for data in _research()]
+    assert all(not {"records_created", "records_updated", "records_retired", "items_deactivated"} & c.keys() for c in again)
+
+
+# PLN-SEED-11: the researched catalogue prices real trips; checked by hand for Cox's Bazar.
+@pytest.mark.integration
+def test_researched_catalogue_prices_trips(postgres_session: Session) -> None:
+    session = postgres_session
+    _destinations(session)
+    for data in _research():
+        seed.load(session, data, production=False)
+    session.commit()
+    monday = date(2027, 1, 11)  # no weekend or holiday in the three days
+    request = S.SuggestionRequest(start_date=monday, days=3, party=4, tier=R.Tier.STANDARD, vehicle_days=1)
+    items = {i.destination.name.en: i for i in suggestions.suggest(session, request, as_of=RESEARCHED).items}
+    assert set(items) == set(DESTINATIONS) and not any(i.is_demo for i in items.values())
+    assert {n for n, i in items.items() if not i.complete} == {"Sylhet", "Bandarban"}  # no trusted meal price
+    # Train 4*2886 + 2 rooms*2 nights*4800 + meals 4*3*3*600 + transfer 2*400 + CNG 2*1500 = 56144
+    assert items["Cox's Bazar"].estimate_choices.intercity_transport == "train-dhaka"
+    assert items["Cox's Bazar"].total.expected == "56144"
+    # Bus 4*1950 + package 4*14500 = 65800: the package holds the meals, fees, guide and guard
+    assert items["Sundarbans"].total.expected == "65800"
+    day_after = S.SuggestionRequest(start_date=monday + timedelta(days=1), days=1, party=2, tier=R.Tier.ECONOMY)
+    day_trip = {i.destination.name.en: i for i in suggestions.suggest(session, day_after, as_of=RESEARCHED).items}
+    assert day_trip["Sundarbans"].complete is False
+    with_choices = S.EstimateRequest(
+        destination_id=items["Sylhet"].destination.id, start_date=monday, days=2, party=2, tier=R.Tier.ECONOMY,
+        choices=S.ChoicesIn(intercity_transport="train-dhaka"),
+    )
+    assert [i.item_key for i in service.calculate(session, with_choices, as_of=RESEARCHED).no_data] == ["meals"]

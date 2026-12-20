@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 13 Dec 2026 08:29 (Dhaka), run R0007.
+**Last updated:** 17 Dec 2026 02:01 (Dhaka), run R0020.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -10,8 +10,8 @@
 
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | `cd backend && uv run pytest` | 55 | 695 | R0007, 13 Dec 2026 08:29 | PASSED: 514 passed · 0 failed · 560 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 27 | 261 | R0005, 2 Dec 2026 23:20 | PASSED: 262 passed · 0 failed · 0 skipped · 0 errors |
+| Backend API (pytest) | `cd backend && uv run pytest` | 59 | 775 | R0020, 17 Dec 2026 02:01 | PASSED: 1,223 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 40 | 377 | R0016, 17 Dec 2026 00:00 | PASSED: 378 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -22,61 +22,65 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | Suite ID | Test file | What it covers | Cases | Last results |
 |---|---|---|---|---|
-| [BE-ABUSE](#be-abuse) | `backend/tests/test_abuse.py` | Durable counters, limits, pending ceilings, kill switch and the submission order (PF 14). | 25 | 25 skip |
-| [BE-ADMIN](#be-admin) | `backend/tests/test_admin.py` | Staff API (Moderation-Dashboard-Specification 14; Gantt R10 and R11) against real PostgreSQL. | 27 | 27 skip |
+| [BE-ABUSE](#be-abuse) | `backend/tests/test_abuse.py` | Durable counters, limits, pending ceilings, kill switch and the submission order (PF 14). | 25 | 25 pass |
+| [BE-ADMIN](#be-admin) | `backend/tests/test_admin.py` | Staff API (Moderation-Dashboard-Specification 14; Gantt R10 and R11) against real PostgreSQL. | 27 | 27 pass |
 | [BE-API-HTTP](#be-api-http) | `backend/tests/test_api_http.py` | HTTP-level behaviour: guardrails, error fallbacks, rate limits and receipt rotation. | 8 | 8 pass |
 | [BE-AUDIT-ADDITIONS](#be-audit-additions) | `backend/tests/test_audit_additions.py` | Regression tests from the Security & QA audit of 21 Oct 2026 (section 6) and its fixes F-06, F-09. | 9 | 9 pass |
-| [BE-AUDIT-LOG](#be-audit-log) | `backend/tests/test_audit_log.py` | R11 audit log (Moderation spec 6.6, 12.6; Review.md 5.4): immutability, search and paging, the action | 21 | 3 pass, 18 skip |
-| [BE-AUTH](#be-auth) | `backend/tests/test_auth.py` | Member authentication (Gantt R04, API.md 5.17) against a fake Auth provider. | 39 | 3 pass, 36 skip |
-| [BE-BOOTSTRAP-ADMIN](#be-bootstrap-admin) | `backend/tests/test_bootstrap_admin.py` | The bootstrap command (Platform Foundation 8.4). | 4 | 4 skip |
-| [BE-BREACH](#be-breach) | `backend/tests/test_breach.py` | The leaked-password check: k-anonymity, fail-open behaviour and the two routes that set a password. | 12 | 10 pass, 2 skip |
-| [BE-CASES](#be-cases) | `backend/tests/test_cases.py` | Verification, enforcement, appeals, notifications and retention (Moderation spec 6.2 to 6.7, 10, 11, 14). | 17 | 1 pass, 16 skip |
-| [BE-CATEGORY-RATINGS](#be-category-ratings) | `backend/tests/test_category_ratings.py` | Seven category ratings (Review.md 3.1, amendment A2): validation, storage and aggregates. | 12 | 8 pass, 4 skip |
+| [BE-AUDIT-LOG](#be-audit-log) | `backend/tests/test_audit_log.py` | R11 audit log (Moderation spec 6.6, 12.6; Review.md 5.4): immutability, search and paging, the action | 21 | 21 pass |
+| [BE-AUTH](#be-auth) | `backend/tests/test_auth.py` | Member authentication (Gantt R04, API.md 5.17) against a fake Auth provider. | 39 | 39 pass |
+| [BE-BOOTSTRAP-ADMIN](#be-bootstrap-admin) | `backend/tests/test_bootstrap_admin.py` | The bootstrap command (Platform Foundation 8.4). | 4 | 4 pass |
+| [BE-BREACH](#be-breach) | `backend/tests/test_breach.py` | The leaked-password check: k-anonymity, fail-open behaviour and the two routes that set a password. | 12 | 12 pass |
+| [BE-CASES](#be-cases) | `backend/tests/test_cases.py` | Verification, enforcement, appeals, notifications and retention (Moderation spec 6.2 to 6.7, 10, 11, 14). | 17 | 17 pass |
+| [BE-CATEGORY-RATINGS](#be-category-ratings) | `backend/tests/test_category_ratings.py` | Seven category ratings (Review.md 3.1, amendment A2): validation, storage and aggregates. | 12 | 12 pass |
 | [BE-CLIENT-ADDRESS](#be-client-address) | `backend/tests/test_client_address.py` | The trusted client address is derived in one place and cannot be forged (PF 14.2). | 11 | 11 pass |
 | [BE-CONFIG](#be-config) | `backend/tests/test_config.py` |  | 10 | 10 pass |
 | [BE-DESTINATION-HTTP](#be-destination-http) | `backend/tests/test_destination_http.py` | HTTP behaviour of the public destination routes that needs no database. | 5 | 5 pass |
-| [BE-DESTINATION-POSTGRES](#be-destination-postgres) | `backend/tests/test_destination_postgres.py` | Destination, advisory and contact services against real PostgreSQL. | 11 | 11 skip |
+| [BE-DESTINATION-POSTGRES](#be-destination-postgres) | `backend/tests/test_destination_postgres.py` | Destination, advisory and contact services against real PostgreSQL. | 11 | 11 pass |
 | [BE-DESTINATION-UNIT](#be-destination-unit) | `backend/tests/test_destination_unit.py` | Pure-logic tests for destination services: advisory freshness, cursors, cache helpers. | 10 | 10 pass |
 | [BE-DOCS-SCHEMA](#be-docs-schema) | `backend/tests/test_docs_schema.py` |  | 1 | 1 pass |
 | [BE-ERRORS](#be-errors) | `backend/tests/test_errors.py` | The standard error body (Docs/api/API.md section 2) on every failure path. | 12 | 12 pass |
 | [BE-GMAIL-PROVIDER](#be-gmail-provider) | `backend/tests/test_gmail_provider.py` | The Gmail API provider (EMAIL_PROVIDER=gmail), against a fake Google endpoint. | 4 | 4 pass |
-| [BE-GUEST-TAG](#be-guest-tag) | `backend/tests/test_guest_tag.py` | The guest tag (Guest-Identity-and-Visits 3.1, tests "Tag parity" and "Tag from server only"). | 5 | 4 pass, 1 skip |
-| [BE-GUEST-VISITS](#be-guest-visits) | `backend/tests/test_guest_visits.py` | Visit counting (Guest-Identity-and-Visits 4, 5 and 8): Redis day counters, nothing about who. | 16 | 7 pass, 9 skip |
-| [BE-IDEMPOTENCY-POSTGRES](#be-idempotency-postgres) | `backend/tests/test_idempotency_postgres.py` | R16: Idempotency-Key replay on PostgreSQL (API.md section 3, Gantt R16 acceptance: | 24 | 24 skip |
+| [BE-GUEST-TAG](#be-guest-tag) | `backend/tests/test_guest_tag.py` | The guest tag (Guest-Identity-and-Visits 3.1, tests "Tag parity" and "Tag from server only"). | 5 | 5 pass |
+| [BE-GUEST-VISITS](#be-guest-visits) | `backend/tests/test_guest_visits.py` | Visit counting (Guest-Identity-and-Visits 4, 5 and 8): Redis day counters, nothing about who. | 16 | 16 pass |
+| [BE-IDEMPOTENCY-POSTGRES](#be-idempotency-postgres) | `backend/tests/test_idempotency_postgres.py` | R16: Idempotency-Key replay on PostgreSQL (API.md section 3, Gantt R16 acceptance: | 24 | 24 pass |
 | [BE-IDEMPOTENCY-UNIT](#be-idempotency-unit) | `backend/tests/test_idempotency_unit.py` | R16 and B6 without a database: key parsing, fingerprints, scopes and pooler settings. | 14 | 14 pass |
+| [BE-LEDGER-ENGINE](#be-ledger-engine) | `backend/tests/test_ledger_engine.py` | Cost Splitter engine: CST-U, CST-R, CST-N, CST-S, CST-B and CST-C (Features/Cost-Splitter-System-Design.md 18). | 23 | 23 pass |
+| [BE-LEDGERS-API](#be-ledgers-api) | `backend/tests/test_ledgers_api.py` | Cost Splitter API against real PostgreSQL (Features/Cost-Splitter-System-Design.md 18.9 to 18.11). | 25 | 25 pass |
 | [BE-LOG-REDACTION](#be-log-redaction) | `backend/tests/test_log_redaction.py` | The log filter keeps guest tags and receipts out of log output (Guest-Identity-and-Visits 6). | 2 | 2 pass |
-| [BE-MEDIA](#be-media) | `backend/tests/test_media.py` | Member reviews with photos and videos (Review.md 3.3 and 8; amendment A4 without transcoding). | 12 | 6 pass, 6 skip |
-| [BE-MODERATION-ACTIONS](#be-moderation-actions) | `backend/tests/test_moderation_actions.py` | R11 moderation actions (Review.md 5.4; Moderation spec 11.1, P-00, P-03, P-06): hide pending a decision, a | 40 | 3 pass, 37 skip |
-| [BE-NOTIFICATIONS](#be-notifications) | `backend/tests/test_notifications.py` | Notification system v1.1 (Docs/Notification-Documentation.md): acceptance list (section 14) and | 26 | 1 pass, 25 skip |
+| [BE-MEDIA](#be-media) | `backend/tests/test_media.py` | Member reviews with photos and videos (Review.md 3.3 and 8; amendment A4 without transcoding). | 12 | 12 pass |
+| [BE-MODERATION-ACTIONS](#be-moderation-actions) | `backend/tests/test_moderation_actions.py` | R11 moderation actions (Review.md 5.4; Moderation spec 11.1, P-00, P-03, P-06): hide pending a decision, a | 40 | 40 pass |
+| [BE-NOTIFICATIONS](#be-notifications) | `backend/tests/test_notifications.py` | Notification system v1.1 (Docs/Notification-Documentation.md): acceptance list (section 14) and | 26 | 26 pass |
 | [BE-OPENAPI-CONTRACT](#be-openapi-contract) | `backend/tests/test_openapi_contract.py` |  | 2 | 2 pass |
-| [BE-OPS](#be-ops) | `backend/tests/test_ops.py` | System Monitoring Dashboard API (System-Monitoring-Dashboard 11). | 20 | 9 pass, 11 skip |
+| [BE-OPS](#be-ops) | `backend/tests/test_ops.py` | System Monitoring Dashboard API (System-Monitoring-Dashboard 11). | 20 | 20 pass |
 | [BE-PACK-HTTP](#be-pack-http) | `backend/tests/test_pack_http.py` | HTTP behaviour of the R14 pack routes that needs no database. | 8 | 8 pass |
-| [BE-PACK-POSTGRES](#be-pack-postgres) | `backend/tests/test_pack_postgres.py` | R14 offline packs against real PostgreSQL: contract, versioning, freshness, privacy and concurrency. | 19 | 19 skip |
+| [BE-PACK-POSTGRES](#be-pack-postgres) | `backend/tests/test_pack_postgres.py` | R14 offline packs against real PostgreSQL: contract, versioning, freshness, privacy and concurrency. | 19 | 19 pass |
 | [BE-PACK-UNIT](#be-pack-unit) | `backend/tests/test_pack_unit.py` | R14 offline packs: canonical hashing, versioning rules and freshness arithmetic (no database). | 18 | 18 pass |
-| [BE-PLANNER-ADMIN](#be-planner-admin) | `backend/tests/test_planner_admin.py` | E10: staff maintenance of prices, season dates and advisories (Docs/api/API.md 5.24.4). | 10 | 10 skip |
+| [BE-PLANNER-ADMIN](#be-planner-admin) | `backend/tests/test_planner_admin.py` | E10: staff maintenance of prices, season dates and advisories (Docs/api/API.md 5.24.4). | 10 | 10 pass |
 | [BE-PLANNER-ENGINE](#be-planner-engine) | `backend/tests/test_planner_engine.py` | E07: the rule engine (app/planner/engine.py) reproduces the frozen hand examples and the spec decisions. | 12 | 12 pass |
-| [BE-PLANNER-HTTP](#be-planner-http) | `backend/tests/test_planner_http.py` | E07: the public planner API (Docs/api/API.md 5.24.1 and 5.24.2). Test IDs PLN-E07-20 to PLN-E07-34. | 15 | 15 skip |
+| [BE-PLANNER-HTTP](#be-planner-http) | `backend/tests/test_planner_http.py` | E07: the public planner API (Docs/api/API.md 5.24.1 and 5.24.2). Test IDs PLN-E07-20 to PLN-E07-34. | 16 | 16 pass |
+| [BE-PLANNER-PLACES](#be-planner-places) | `backend/tests/test_planner_places.py` | Live places from Google (API.md 5.24.7): ranking, the request sent, the daily cap and clean failures. | 11 | 11 pass |
 | [BE-PLANNER-RULES](#be-planner-rules) | `backend/tests/test_planner_rules.py` | E01: the frozen cost-planner rules (Features/Cost-Planner.md) agree with the code and the hand examples. | 7 | 7 pass |
-| [BE-PLANNER-SEED](#be-planner-seed) | `backend/tests/test_planner_seed.py` | E02 to E05 support: planner seed files, the loader, and the demo data. Test IDs PLN-SEED-01 to PLN-SEED-07. | 8 | 4 pass, 4 skip |
+| [BE-PLANNER-SEED](#be-planner-seed) | `backend/tests/test_planner_seed.py` | E02 to E05 support: planner seed files, the loader, and the demo data. Test IDs PLN-SEED-01 to PLN-SEED-11. | 12 | 12 pass |
+| [BE-PLANNER-SUGGESTIONS](#be-planner-suggestions) | `backend/tests/test_planner_suggestions.py` | Destination suggestions (API.md 5.24.6): choice of options, order, budget, advisories. Test IDs PLN-SUG-01 to PLN-SUG-09. | 9 | 9 pass |
 | [BE-PLANNER-VALIDATION](#be-planner-validation) | `backend/tests/test_planner_validation.py` | E11/E12: the accuracy metrics of Features/Cost-Planner.md 14 (app/planner/validation.py). PLN-VAL-01 to 03. | 3 | 3 pass |
-| [BE-RATING-EXCLUSION](#be-rating-exclusion) | `backend/tests/test_rating_exclusion.py` | R08: who counts towards a rating, and the Bayesian score (Review.md 6.1, 6.4; Gantt R08). | 23 | 4 pass, 19 skip |
-| [BE-RATING-INTEGRITY](#be-rating-integrity) | `backend/tests/test_rating_integrity.py` | R08: verification revoked for abuse, nightly reconciliation with audited repair, and the semester | 19 | 19 skip |
-| [BE-RECEIPTS](#be-receipts) | `backend/tests/test_receipts.py` | Client-generated receipts, the keyring, and the receipt endpoints (API.md 5.1 to 5.4). | 21 | 9 pass, 12 skip |
-| [BE-REPORTS](#be-reports) | `backend/tests/test_reports.py` | R11 review reporting (Review.md 5.4, 9.2): the nine reasons, member reports and their limits, anonymous reports | 29 | 2 pass, 27 skip |
-| [BE-RESET-MFA](#be-reset-mfa) | `backend/tests/test_reset_mfa.py` | The operator command that removes a lost authenticator (app/jobs/reset_mfa.py). | 2 | 2 skip |
-| [BE-RESTRICTIONS](#be-restrictions) | `backend/tests/test_restrictions.py` | R11 restrictions and sanction expiry (Moderation spec 6.4, P-01), the access matrix of the new routes, and the | 17 | 17 skip |
-| [BE-REVIEW-CRUD](#be-review-crud) | `backend/tests/test_review_crud.py` | R07: edit an unpublished review, owner reads, member history, member withdraw, guest appeal, | 17 | 17 skip |
+| [BE-RATING-EXCLUSION](#be-rating-exclusion) | `backend/tests/test_rating_exclusion.py` | R08: who counts towards a rating, and the Bayesian score (Review.md 6.1, 6.4; Gantt R08). | 23 | 23 pass |
+| [BE-RATING-INTEGRITY](#be-rating-integrity) | `backend/tests/test_rating_integrity.py` | R08: verification revoked for abuse, nightly reconciliation with audited repair, and the semester | 19 | 19 pass |
+| [BE-RECEIPTS](#be-receipts) | `backend/tests/test_receipts.py` | Client-generated receipts, the keyring, and the receipt endpoints (API.md 5.1 to 5.4). | 21 | 21 pass |
+| [BE-REPORTS](#be-reports) | `backend/tests/test_reports.py` | R11 review reporting (Review.md 5.4, 9.2): the nine reasons, member reports and their limits, anonymous reports | 29 | 29 pass |
+| [BE-RESET-MFA](#be-reset-mfa) | `backend/tests/test_reset_mfa.py` | The operator command that removes a lost authenticator (app/jobs/reset_mfa.py). | 2 | 2 pass |
+| [BE-RESTRICTIONS](#be-restrictions) | `backend/tests/test_restrictions.py` | R11 restrictions and sanction expiry (Moderation spec 6.4, P-01), the access matrix of the new routes, and the | 17 | 17 pass |
+| [BE-REVIEW-CRUD](#be-review-crud) | `backend/tests/test_review_crud.py` | R07: edit an unpublished review, owner reads, member history, member withdraw, guest appeal, | 17 | 17 pass |
 | [BE-REVIEW-PARAMETERS](#be-review-parameters) | `backend/tests/test_review_parameters.py` | `GET /review-parameters` publishes exactly the rules `GuestReviewCreate` enforces. | 5 | 5 pass |
-| [BE-REVIEW-POSTGRES](#be-review-postgres) | `backend/tests/test_review_postgres.py` |  | 4 | 4 skip |
+| [BE-REVIEW-POSTGRES](#be-review-postgres) | `backend/tests/test_review_postgres.py` |  | 4 | 4 pass |
 | [BE-REVIEW-UNIT](#be-review-unit) | `backend/tests/test_review_unit.py` |  | 5 | 5 pass |
-| [BE-RLS](#be-rls) | `backend/tests/test_rls.py` |  | 1 | 1 skip |
+| [BE-RLS](#be-rls) | `backend/tests/test_rls.py` |  | 1 | 1 pass |
 | [BE-SEED-CONTENT](#be-seed-content) | `backend/tests/test_seed_content.py` | The destination seed content satisfies the database constraints and PF 17 provenance rules. | 4 | 4 pass |
 | [BE-SMTP-PROVIDER](#be-smtp-provider) | `backend/tests/test_smtp_provider.py` | The SMTP email provider (Gmail and others), against a fake SMTP server. | 4 | 4 pass |
-| [BE-STAFF-SITE](#be-staff-site) | `backend/tests/test_staff_site.py` | The staff dashboard served at /staff, and the same-host exemption in the Origin check. | 3 | 3 pass |
-| [BE-TOURS](#be-tours) | `backend/tests/test_tours.py` | Tours P0/P1 acceptance paths against real PostgreSQL. | 7 | 1 pass, 6 skip |
-| [BE-TRIP-BRIEFS](#be-trip-briefs) | `backend/tests/test_trip_briefs.py` | E09: Saved Trip Briefs (Docs/api/API.md 5.24.3). Test IDs PLN-E09-01 to PLN-E09-10. | 10 | 10 skip |
+| [BE-STAFF-SITE](#be-staff-site) | `backend/tests/test_staff_site.py` | The staff dashboard at its secret address, the gate in front of the staff API, and the same-host Origin check. | 10 | 10 pass |
+| [BE-TOURS](#be-tours) | `backend/tests/test_tours.py` | Tours P0/P1 acceptance paths against real PostgreSQL. | 7 | 7 pass |
+| [BE-TRIP-BRIEFS](#be-trip-briefs) | `backend/tests/test_trip_briefs.py` | E09: Saved Trip Briefs (Docs/api/API.md 5.24.3). Test IDs PLN-E09-01 to PLN-E09-10. | 10 | 10 pass |
 | [BE-TURNSTILE](#be-turnstile) | `backend/tests/test_turnstile.py` | Server-side Turnstile validation against a mocked siteverify endpoint (PF 14.1). | 8 | 8 pass |
-| [BE-VERIFICATION-APPLICATION](#be-verification-application) | `backend/tests/test_verification_application.py` | The Verified Member application (Features/Verified user sign-up form.md): acceptance criteria VF-01 to VF-11 | 17 | 17 skip |
+| [BE-VERIFICATION-APPLICATION](#be-verification-application) | `backend/tests/test_verification_application.py` | The Verified Member application (Features/Verified user sign-up form.md): acceptance criteria VF-01 to VF-11 | 17 | 17 pass |
 
 #### BE-ABUSE
 
@@ -84,31 +88,31 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-ABUSE-001 | Hit counts and reports retry after only over the limit | `test_hit_counts_and_reports_retry_after_only_over_the_limit` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-002 | Window rollover and key isolation | `test_window_rollover_and_key_isolation` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-003 | Concurrent hits are all counted exactly once | `test_concurrent_hits_are_all_counted_exactly_once` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-004 | Purge removes only old windows | `test_purge_removes_only_old_windows` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-005 | Hit purges old windows relative to its own clock | `test_hit_purges_old_windows_relative_to_its_own_clock` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-006 | Third new draft per scope passes and the fourth is rate limited | `test_third_new_draft_per_scope_passes_and_the_fourth_is_rate_limited` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-007 | Recovering a duplicate is free of counters and challenges | `test_recovering_a_duplicate_is_free_of_counters_and_challenges` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-008 | Recovery still works after the scope limit is reached | `test_recovery_still_works_after_the_scope_limit_is_reached` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-009 | Network hourly limit is per trusted address | `test_network_hourly_limit_is_per_trusted_address` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-010 | Forged left most address does not evade the network limit | `test_forged_left_most_address_does_not_evade_the_network_limit` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-011 | Network daily limit | `test_network_daily_limit` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-012 | Attempts are counted even when the business transaction fails | `test_attempts_are_counted_even_when_the_business_transaction_fails` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-013 | Invalid receipt is rejected before anything is counted or challenged | `test_invalid_receipt_is_rejected_before_anything_is_counted_or_challenged` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-014 | Challenge runs once per new draft with the review action | `test_challenge_runs_once_per_new_draft_with_the_review_action` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-015 | Failed challenge creates nothing and counts nothing | `test_failed_challenge_creates_nothing_and_counts_nothing` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-016 | Per destination pending ceiling pauses only that destination | `test_per_destination_pending_ceiling_pauses_only_that_destination` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-017 | Total pending ceiling pauses every destination | `test_total_pending_ceiling_pauses_every_destination` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-018 | Alert is logged at eighty percent | `test_alert_is_logged_at_eighty_percent` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-019 | Emergency switch pauses new guest writes but not reads or recovery | `test_emergency_switch_pauses_new_guest_writes_but_not_reads_or_recovery` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-020 | Per receipt hourly limit | `test_per_receipt_hourly_limit` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-021 | Per network hourly limit across different receipts | `test_per_network_hourly_limit_across_different_receipts` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-022 | Repeated failures trigger a progressive block even for the right receipt | `test_repeated_failures_trigger_a_progressive_block_even_for_the_right_receipt` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-023 | Failures against one receipt block it for every network | `test_failures_against_one_receipt_block_it_for_every_network` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-024 | Withdraw shares the receipt protections | `test_withdraw_shares_the_receipt_protections` | integration | 2 Dec 2026 | skip |
-| BE-ABUSE-025 | In memory prefilter still caps bursts | `test_in_memory_prefilter_still_caps_bursts` | integration | 2 Dec 2026 | skip |
+| BE-ABUSE-001 | Hit counts and reports retry after only over the limit | `test_hit_counts_and_reports_retry_after_only_over_the_limit` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-002 | Window rollover and key isolation | `test_window_rollover_and_key_isolation` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-003 | Concurrent hits are all counted exactly once | `test_concurrent_hits_are_all_counted_exactly_once` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-004 | Purge removes only old windows | `test_purge_removes_only_old_windows` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-005 | Hit purges old windows relative to its own clock | `test_hit_purges_old_windows_relative_to_its_own_clock` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-006 | Third new draft per scope passes and the fourth is rate limited | `test_third_new_draft_per_scope_passes_and_the_fourth_is_rate_limited` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-007 | Recovering a duplicate is free of counters and challenges | `test_recovering_a_duplicate_is_free_of_counters_and_challenges` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-008 | Recovery still works after the scope limit is reached | `test_recovery_still_works_after_the_scope_limit_is_reached` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-009 | Network hourly limit is per trusted address | `test_network_hourly_limit_is_per_trusted_address` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-010 | Forged left most address does not evade the network limit | `test_forged_left_most_address_does_not_evade_the_network_limit` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-011 | Network daily limit | `test_network_daily_limit` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-012 | Attempts are counted even when the business transaction fails | `test_attempts_are_counted_even_when_the_business_transaction_fails` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-013 | Invalid receipt is rejected before anything is counted or challenged | `test_invalid_receipt_is_rejected_before_anything_is_counted_or_challenged` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-014 | Challenge runs once per new draft with the review action | `test_challenge_runs_once_per_new_draft_with_the_review_action` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-015 | Failed challenge creates nothing and counts nothing | `test_failed_challenge_creates_nothing_and_counts_nothing` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-016 | Per destination pending ceiling pauses only that destination | `test_per_destination_pending_ceiling_pauses_only_that_destination` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-017 | Total pending ceiling pauses every destination | `test_total_pending_ceiling_pauses_every_destination` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-018 | Alert is logged at eighty percent | `test_alert_is_logged_at_eighty_percent` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-019 | Emergency switch pauses new guest writes but not reads or recovery | `test_emergency_switch_pauses_new_guest_writes_but_not_reads_or_recovery` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-020 | Per receipt hourly limit | `test_per_receipt_hourly_limit` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-021 | Per network hourly limit across different receipts | `test_per_network_hourly_limit_across_different_receipts` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-022 | Repeated failures trigger a progressive block even for the right receipt | `test_repeated_failures_trigger_a_progressive_block_even_for_the_right_receipt` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-023 | Failures against one receipt block it for every network | `test_failures_against_one_receipt_block_it_for_every_network` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-024 | Withdraw shares the receipt protections | `test_withdraw_shares_the_receipt_protections` | integration | 2 Dec 2026 | pass |
+| BE-ABUSE-025 | In memory prefilter still caps bursts | `test_in_memory_prefilter_still_caps_bursts` | integration | 2 Dec 2026 | pass |
 
 #### BE-ADMIN
 
@@ -116,33 +120,33 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-ADMIN-001 | Staff routes are hidden from members and the public | `test_staff_routes_are_hidden_from_members_and_the_public` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-002 | A moderator without totp cannot use staff routes | `test_a_moderator_without_totp_cannot_use_staff_routes` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-003 | The database allows one active role per user | `test_the_database_allows_one_active_role_per_user` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-004 | Changing a role replaces it and is audited | `test_changing_a_role_replaces_it_and_is_audited` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-005 | Role changes need a superadmin and a recent password check | `test_role_changes_need_a_superadmin_and_a_recent_password_check` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-006 | Denied attempts are audited | `test_denied_attempts_are_audited` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-007 | The last superadmin cannot be removed | `test_the_last_superadmin_cannot_be_removed` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-008 | Two superadmins cannot remove each other at once | `test_two_superadmins_cannot_remove_each_other_at_once` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-009 | New reviews are queued and the queue shows content without leaking leases | `test_new_reviews_are_queued_and_the_queue_shows_content_without_leaking_leases` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-010 | Only one staff member can hold a task | `test_only_one_staff_member_can_hold_a_task` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-011 | Simultaneous claims produce one lease | `test_simultaneous_claims_produce_one_lease` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-012 | An expired lease can be taken over and the old holder is told to reload | `test_an_expired_lease_can_be_taken_over_and_the_old_holder_is_told_to_reload` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-013 | Heartbeat extends and release frees the task | `test_heartbeat_extends_and_release_frees_the_task` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-014 | A stale tab cannot decide a task that was escalated | `test_a_stale_tab_cannot_decide_a_task_that_was_escalated` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-015 | A decision writes action audit and outbox together | `test_a_decision_writes_action_audit_and_outbox_together` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-016 | A stale version is a conflict and changes nothing | `test_a_stale_version_is_a_conflict_and_changes_nothing` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-017 | An invalid transition is 422 and the lease survives | `test_an_invalid_transition_is_422_and_the_lease_survives` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-018 | A decision without the lease of that task is refused | `test_a_decision_without_the_lease_of_that_task_is_refused` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-019 | A retry with the same key returns the original result | `test_a_retry_with_the_same_key_returns_the_original_result` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-020 | Bulk decisions report each item | `test_bulk_decisions_report_each_item` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-021 | Withdrawing a pending review removes it from the queue | `test_withdrawing_a_pending_review_removes_it_from_the_queue` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-022 | Report to decision flow | `test_report_to_decision_flow` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-023 | A superadmin can find accounts by email | `test_a_superadmin_can_find_accounts_by_email` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-024 | Reports have rules | `test_reports_have_rules` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-025 | Audit events are append only and findable by id | `test_audit_events_are_append_only_and_findable_by_id` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-026 | The audit log has no secrets | `test_the_audit_log_has_no_secrets` | integration | 2 Dec 2026 | skip |
-| BE-ADMIN-027 | Monitoring summary counts the queue | `test_monitoring_summary_counts_the_queue` | integration | 2 Dec 2026 | skip |
+| BE-ADMIN-001 | Staff routes are hidden from members and the public | `test_staff_routes_are_hidden_from_members_and_the_public` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-002 | A moderator without totp cannot use staff routes | `test_a_moderator_without_totp_cannot_use_staff_routes` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-003 | The database allows one active role per user | `test_the_database_allows_one_active_role_per_user` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-004 | Changing a role replaces it and is audited | `test_changing_a_role_replaces_it_and_is_audited` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-005 | Role changes need a superadmin and a recent password check | `test_role_changes_need_a_superadmin_and_a_recent_password_check` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-006 | Denied attempts are audited | `test_denied_attempts_are_audited` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-007 | The last superadmin cannot be removed | `test_the_last_superadmin_cannot_be_removed` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-008 | Two superadmins cannot remove each other at once | `test_two_superadmins_cannot_remove_each_other_at_once` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-009 | New reviews are queued and the queue shows content without leaking leases | `test_new_reviews_are_queued_and_the_queue_shows_content_without_leaking_leases` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-010 | Only one staff member can hold a task | `test_only_one_staff_member_can_hold_a_task` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-011 | Simultaneous claims produce one lease | `test_simultaneous_claims_produce_one_lease` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-012 | An expired lease can be taken over and the old holder is told to reload | `test_an_expired_lease_can_be_taken_over_and_the_old_holder_is_told_to_reload` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-013 | Heartbeat extends and release frees the task | `test_heartbeat_extends_and_release_frees_the_task` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-014 | A stale tab cannot decide a task that was escalated | `test_a_stale_tab_cannot_decide_a_task_that_was_escalated` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-015 | A decision writes action audit and outbox together | `test_a_decision_writes_action_audit_and_outbox_together` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-016 | A stale version is a conflict and changes nothing | `test_a_stale_version_is_a_conflict_and_changes_nothing` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-017 | An invalid transition is 422 and the lease survives | `test_an_invalid_transition_is_422_and_the_lease_survives` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-018 | A decision without the lease of that task is refused | `test_a_decision_without_the_lease_of_that_task_is_refused` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-019 | A retry with the same key returns the original result | `test_a_retry_with_the_same_key_returns_the_original_result` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-020 | Bulk decisions report each item | `test_bulk_decisions_report_each_item` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-021 | Withdrawing a pending review removes it from the queue | `test_withdrawing_a_pending_review_removes_it_from_the_queue` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-022 | Report to decision flow | `test_report_to_decision_flow` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-023 | A superadmin can find accounts by email | `test_a_superadmin_can_find_accounts_by_email` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-024 | Reports have rules | `test_reports_have_rules` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-025 | Audit events are append only and findable by id | `test_audit_events_are_append_only_and_findable_by_id` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-026 | The audit log has no secrets | `test_the_audit_log_has_no_secrets` | integration | 2 Dec 2026 | pass |
+| BE-ADMIN-027 | Monitoring summary counts the queue | `test_monitoring_summary_counts_the_queue` | integration | 2 Dec 2026 | pass |
 
 #### BE-API-HTTP
 
@@ -181,27 +185,27 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-AUDIT-LOG-001 | The decision history is append only like the audit log | `test_the_decision_history_is_append_only_like_the_audit_log` | integration | 2 Dec 2026 | skip |
-| BE-AUDIT-LOG-002 | Audit events refuse update delete and truncate | `test_audit_events_refuse_update_delete_and_truncate` | integration | 2 Dec 2026 | skip |
+| BE-AUDIT-LOG-001 | The decision history is append only like the audit log | `test_the_decision_history_is_append_only_like_the_audit_log` | integration | 2 Dec 2026 | pass |
+| BE-AUDIT-LOG-002 | Audit events refuse update delete and truncate | `test_audit_events_refuse_update_delete_and_truncate` | integration | 2 Dec 2026 | pass |
 | BE-AUDIT-LOG-003 | Every action family is listed and denials are always known | `test_every_action_family_is_listed_and_denials_are_always_known` | integration | 2 Dec 2026 | pass |
-| BE-AUDIT-LOG-004 | An unlisted action fails in the suite and only warns in production | `test_an_unlisted_action_fails_in_the_suite_and_only_warns_in_production` | integration | 2 Dec 2026 | skip |
-| BE-AUDIT-LOG-005 | The catalogue endpoint lists actions for staff only | `test_the_catalogue_endpoint_lists_actions_for_staff_only` | integration | 2 Dec 2026 | skip |
-| BE-AUDIT-LOG-006 | Paging never skips or repeats rows that share a timestamp | `test_paging_never_skips_or_repeats_rows_that_share_a_timestamp` | integration | 2 Dec 2026 | skip |
-| BE-AUDIT-LOG-007 | Each filter alone and combined | `test_each_filter_alone_and_combined` | integration | 2 Dec 2026 | skip |
-| BE-AUDIT-LOG-008 | Date range includes from and excludes to | `test_date_range_includes_from_and_excludes_to` | integration | 2 Dec 2026 | skip |
-| BE-AUDIT-LOG-009 | Limit must be between one and one hundred × 3 | `test_limit_must_be_between_one_and_one_hundred` | integration | 2 Dec 2026 | skip |
-| BE-AUDIT-LOG-010 | A bad cursor is refused × 4 | `test_a_bad_cursor_is_refused` | integration | 2 Dec 2026 | skip |
-| BE-AUDIT-LOG-011 | The older before parameter still works | `test_the_older_before_parameter_still_works` | integration | 2 Dec 2026 | skip |
-| BE-AUDIT-LOG-012 | One event by id and unknown ids | `test_one_event_by_id_and_unknown_ids` | integration | 2 Dec 2026 | skip |
-| BE-AUDIT-LOG-013 | The log is for staff only | `test_the_log_is_for_staff_only` | integration | 2 Dec 2026 | skip |
-| BE-AUDIT-LOG-014 | A superadmin exports csv and the export is itself audited | `test_a_superadmin_exports_csv_and_the_export_is_itself_audited` | integration | 2 Dec 2026 | skip |
-| BE-AUDIT-LOG-015 | An export stops at the cap and says so | `test_an_export_stops_at_the_cap_and_says_so` | integration | 2 Dec 2026 | skip |
-| BE-AUDIT-LOG-016 | Export cells cannot run as spreadsheet formulas × 5 | `test_export_cells_cannot_run_as_spreadsheet_formulas` | integration | 2 Dec 2026 | skip |
-| BE-AUDIT-LOG-017 | A moderator cannot export and the attempt is audited | `test_a_moderator_cannot_export_and_the_attempt_is_audited` | integration | 2 Dec 2026 | skip |
-| BE-AUDIT-LOG-018 | An export with inverted dates is refused and not audited | `test_an_export_with_inverted_dates_is_refused_and_not_audited` | integration | 2 Dec 2026 | skip |
+| BE-AUDIT-LOG-004 | An unlisted action fails in the suite and only warns in production | `test_an_unlisted_action_fails_in_the_suite_and_only_warns_in_production` | integration | 2 Dec 2026 | pass |
+| BE-AUDIT-LOG-005 | The catalogue endpoint lists actions for staff only | `test_the_catalogue_endpoint_lists_actions_for_staff_only` | integration | 2 Dec 2026 | pass |
+| BE-AUDIT-LOG-006 | Paging never skips or repeats rows that share a timestamp | `test_paging_never_skips_or_repeats_rows_that_share_a_timestamp` | integration | 2 Dec 2026 | pass |
+| BE-AUDIT-LOG-007 | Each filter alone and combined | `test_each_filter_alone_and_combined` | integration | 2 Dec 2026 | pass |
+| BE-AUDIT-LOG-008 | Date range includes from and excludes to | `test_date_range_includes_from_and_excludes_to` | integration | 2 Dec 2026 | pass |
+| BE-AUDIT-LOG-009 | Limit must be between one and one hundred × 3 | `test_limit_must_be_between_one_and_one_hundred` | integration | 2 Dec 2026 | pass |
+| BE-AUDIT-LOG-010 | A bad cursor is refused × 4 | `test_a_bad_cursor_is_refused` | integration | 2 Dec 2026 | pass |
+| BE-AUDIT-LOG-011 | The older before parameter still works | `test_the_older_before_parameter_still_works` | integration | 2 Dec 2026 | pass |
+| BE-AUDIT-LOG-012 | One event by id and unknown ids | `test_one_event_by_id_and_unknown_ids` | integration | 2 Dec 2026 | pass |
+| BE-AUDIT-LOG-013 | The log is for staff only | `test_the_log_is_for_staff_only` | integration | 2 Dec 2026 | pass |
+| BE-AUDIT-LOG-014 | A superadmin exports csv and the export is itself audited | `test_a_superadmin_exports_csv_and_the_export_is_itself_audited` | integration | 2 Dec 2026 | pass |
+| BE-AUDIT-LOG-015 | An export stops at the cap and says so | `test_an_export_stops_at_the_cap_and_says_so` | integration | 2 Dec 2026 | pass |
+| BE-AUDIT-LOG-016 | Export cells cannot run as spreadsheet formulas × 5 | `test_export_cells_cannot_run_as_spreadsheet_formulas` | integration | 2 Dec 2026 | pass |
+| BE-AUDIT-LOG-017 | A moderator cannot export and the attempt is audited | `test_a_moderator_cannot_export_and_the_attempt_is_audited` | integration | 2 Dec 2026 | pass |
+| BE-AUDIT-LOG-018 | An export with inverted dates is refused and not audited | `test_an_export_with_inverted_dates_is_refused_and_not_audited` | integration | 2 Dec 2026 | pass |
 | BE-AUDIT-LOG-019 | Every state changing staff and report route has a stated audit trail | `test_every_state_changing_staff_and_report_route_has_a_stated_audit_trail` | integration | 2 Dec 2026 | pass |
 | BE-AUDIT-LOG-020 | Every listed action is written somewhere in the code | `test_every_listed_action_is_written_somewhere_in_the_code` | integration | 2 Dec 2026 | pass |
-| BE-AUDIT-LOG-021 | The new actions never write secrets or personal data | `test_the_new_actions_never_write_secrets_or_personal_data` | integration | 2 Dec 2026 | skip |
+| BE-AUDIT-LOG-021 | The new actions never write secrets or personal data | `test_the_new_actions_never_write_secrets_or_personal_data` | integration | 2 Dec 2026 | pass |
 
 #### BE-AUTH
 
@@ -209,45 +213,45 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-AUTH-001 | Every route is 501 until the provider is configured | `test_every_route_is_501_until_the_provider_is_configured` | unit | 2 Dec 2026 | skip |
-| BE-AUTH-002 | Register answers the same for new and existing addresses | `test_register_answers_the_same_for_new_and_existing_addresses` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-003 | Register rejects invalid input with field errors × 4 | `test_register_rejects_invalid_input_with_field_errors` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-004 | Register refuses reserved and look alike names × 6 | `test_register_refuses_reserved_and_look_alike_names` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-005 | Register rejects unknown fields | `test_register_rejects_unknown_fields` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-006 | Register is limited per network | `test_register_is_limited_per_network` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-007 | Verify email confirms without creating a session | `test_verify_email_confirms_without_creating_a_session` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-008 | Verify email rejects a used or wrong link | `test_verify_email_rejects_a_used_or_wrong_link` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-009 | Login sets httponly cookies and never returns a token | `test_login_sets_httponly_cookies_and_never_returns_a_token` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-010 | Login failures look alike and are throttled | `test_login_failures_look_alike_and_are_throttled` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-011 | Unverified email is reported only after the right password | `test_unverified_email_is_reported_only_after_the_right_password` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-012 | A disabled account cannot sign in or use a session | `test_a_disabled_account_cannot_sign_in_or_use_a_session` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-013 | Session is anonymous without cookies and never a 401 | `test_session_is_anonymous_without_cookies_and_never_a_401` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-014 | Session refreshes an expired access token once | `test_session_refreshes_an_expired_access_token_once` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-015 | A tampered or foreign token is not a session | `test_a_tampered_or_foreign_token_is_not_a_session` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-016 | Csrf origin and logout | `test_csrf_origin_and_logout` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-017 | A csrf token belongs to one session | `test_a_csrf_token_belongs_to_one_session` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-018 | Csrf endpoint needs a session | `test_csrf_endpoint_needs_a_session` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-019 | Reset request is identical for known and unknown addresses | `test_reset_request_is_identical_for_known_and_unknown_addresses` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-020 | Reset request is limited per address | `test_reset_request_is_limited_per_address` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-021 | Reset confirm checks the password before spending the link | `test_reset_confirm_checks_the_password_before_spending_the_link` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-022 | Reset to the same password says so | `test_reset_to_the_same_password_says_so` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-023 | A member is counted once per dhaka day | `test_a_member_is_counted_once_per_dhaka_day` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-024 | Staff routes hide from members and demand totp | `test_staff_routes_hide_from_members_and_demand_totp` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-025 | A revoked role loses access even with a valid token | `test_a_revoked_role_loses_access_even_with_a_valid_token` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-026 | Staff writes need a csrf token | `test_staff_writes_need_a_csrf_token` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-027 | A superadmin session ends after inactivity | `test_a_superadmin_session_ends_after_inactivity` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-028 | Mfa enroll verify and reauth | `test_mfa_enroll_verify_and_reauth` | integration | 2 Dec 2026 | skip |
+| BE-AUTH-001 | Every route is 501 until the provider is configured | `test_every_route_is_501_until_the_provider_is_configured` | unit | 2 Dec 2026 | pass |
+| BE-AUTH-002 | Register answers the same for new and existing addresses | `test_register_answers_the_same_for_new_and_existing_addresses` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-003 | Register rejects invalid input with field errors × 4 | `test_register_rejects_invalid_input_with_field_errors` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-004 | Register refuses reserved and look alike names × 6 | `test_register_refuses_reserved_and_look_alike_names` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-005 | Register rejects unknown fields | `test_register_rejects_unknown_fields` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-006 | Register is limited per network | `test_register_is_limited_per_network` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-007 | Verify email confirms without creating a session | `test_verify_email_confirms_without_creating_a_session` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-008 | Verify email rejects a used or wrong link | `test_verify_email_rejects_a_used_or_wrong_link` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-009 | Login sets httponly cookies and never returns a token | `test_login_sets_httponly_cookies_and_never_returns_a_token` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-010 | Login failures look alike and are throttled | `test_login_failures_look_alike_and_are_throttled` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-011 | Unverified email is reported only after the right password | `test_unverified_email_is_reported_only_after_the_right_password` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-012 | A disabled account cannot sign in or use a session | `test_a_disabled_account_cannot_sign_in_or_use_a_session` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-013 | Session is anonymous without cookies and never a 401 | `test_session_is_anonymous_without_cookies_and_never_a_401` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-014 | Session refreshes an expired access token once | `test_session_refreshes_an_expired_access_token_once` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-015 | A tampered or foreign token is not a session | `test_a_tampered_or_foreign_token_is_not_a_session` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-016 | Csrf origin and logout | `test_csrf_origin_and_logout` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-017 | A csrf token belongs to one session | `test_a_csrf_token_belongs_to_one_session` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-018 | Csrf endpoint needs a session | `test_csrf_endpoint_needs_a_session` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-019 | Reset request is identical for known and unknown addresses | `test_reset_request_is_identical_for_known_and_unknown_addresses` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-020 | Reset request is limited per address | `test_reset_request_is_limited_per_address` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-021 | Reset confirm checks the password before spending the link | `test_reset_confirm_checks_the_password_before_spending_the_link` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-022 | Reset to the same password says so | `test_reset_to_the_same_password_says_so` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-023 | A member is counted once per dhaka day | `test_a_member_is_counted_once_per_dhaka_day` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-024 | Staff routes hide from members and demand totp | `test_staff_routes_hide_from_members_and_demand_totp` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-025 | A revoked role loses access even with a valid token | `test_a_revoked_role_loses_access_even_with_a_valid_token` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-026 | Staff writes need a csrf token | `test_staff_writes_need_a_csrf_token` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-027 | A superadmin session ends after inactivity | `test_a_superadmin_session_ends_after_inactivity` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-028 | Mfa enroll verify and reauth | `test_mfa_enroll_verify_and_reauth` | integration | 2 Dec 2026 | pass |
 | BE-AUTH-029 | Recent authentication window | `test_recent_authentication_window` | unit | 2 Dec 2026 | pass |
 | BE-AUTH-030 | Token verification rejects expiry audience and algorithm confusion | `test_token_verification_rejects_expiry_audience_and_algorithm_confusion` | unit | 2 Dec 2026 | pass |
 | BE-AUTH-031 | Validators | `test_validators` | unit | 2 Dec 2026 | pass |
-| BE-AUTH-032 | Skip verification creates a confirmed account without email | `test_skip_verification_creates_a_confirmed_account_without_email` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-033 | App mode sends the verification email itself | `test_app_mode_sends_the_verification_email_itself` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-034 | App mode answers the same for existing and unknown addresses | `test_app_mode_answers_the_same_for_existing_and_unknown_addresses` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-035 | Signing up with a taken address tells the owner by email | `test_signing_up_with_a_taken_address_tells_the_owner_by_email` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-036 | The taken address notice is limited per day and silently | `test_the_taken_address_notice_is_limited_per_day_and_silently` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-037 | Supabase mode sends no notice from this api | `test_supabase_mode_sends_no_notice_from_this_api` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-038 | App mode resend keeps the password | `test_app_mode_resend_keeps_the_password` | integration | 2 Dec 2026 | skip |
-| BE-AUTH-039 | App mode reset link changes the password | `test_app_mode_reset_link_changes_the_password` | integration | 2 Dec 2026 | skip |
+| BE-AUTH-032 | Skip verification creates a confirmed account without email | `test_skip_verification_creates_a_confirmed_account_without_email` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-033 | App mode sends the verification email itself | `test_app_mode_sends_the_verification_email_itself` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-034 | App mode answers the same for existing and unknown addresses | `test_app_mode_answers_the_same_for_existing_and_unknown_addresses` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-035 | Signing up with a taken address tells the owner by email | `test_signing_up_with_a_taken_address_tells_the_owner_by_email` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-036 | The taken address notice is limited per day and silently | `test_the_taken_address_notice_is_limited_per_day_and_silently` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-037 | Supabase mode sends no notice from this api | `test_supabase_mode_sends_no_notice_from_this_api` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-038 | App mode resend keeps the password | `test_app_mode_resend_keeps_the_password` | integration | 2 Dec 2026 | pass |
+| BE-AUTH-039 | App mode reset link changes the password | `test_app_mode_reset_link_changes_the_password` | integration | 2 Dec 2026 | pass |
 
 #### BE-BOOTSTRAP-ADMIN
 
@@ -255,10 +259,10 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-BOOTSTRAP-ADMIN-001 | It promotes a verified account once and audits it | `test_it_promotes_a_verified_account_once_and_audits_it` | integration | 2 Dec 2026 | skip |
-| BE-BOOTSTRAP-ADMIN-002 | It refuses when a superadmin already exists | `test_it_refuses_when_a_superadmin_already_exists` | integration | 2 Dec 2026 | skip |
-| BE-BOOTSTRAP-ADMIN-003 | It refuses unknown or unverified accounts | `test_it_refuses_unknown_or_unverified_accounts` | integration | 2 Dec 2026 | skip |
-| BE-BOOTSTRAP-ADMIN-004 | A wrong confirmation cancels | `test_a_wrong_confirmation_cancels` | integration | 2 Dec 2026 | skip |
+| BE-BOOTSTRAP-ADMIN-001 | It promotes a verified account once and audits it | `test_it_promotes_a_verified_account_once_and_audits_it` | integration | 2 Dec 2026 | pass |
+| BE-BOOTSTRAP-ADMIN-002 | It refuses when a superadmin already exists | `test_it_refuses_when_a_superadmin_already_exists` | integration | 2 Dec 2026 | pass |
+| BE-BOOTSTRAP-ADMIN-003 | It refuses unknown or unverified accounts | `test_it_refuses_unknown_or_unverified_accounts` | integration | 2 Dec 2026 | pass |
+| BE-BOOTSTRAP-ADMIN-004 | A wrong confirmation cancels | `test_a_wrong_confirmation_cancels` | integration | 2 Dec 2026 | pass |
 
 #### BE-BREACH
 
@@ -276,8 +280,8 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-BREACH-008 | The switch turns the check off | `test_the_switch_turns_the_check_off` | unit | 2 Dec 2026 | pass |
 | BE-BREACH-009 | The settings default on with a short timeout | `test_the_settings_default_on_with_a_short_timeout` | unit | 2 Dec 2026 | pass |
 | BE-BREACH-010 | The refusal is a field error on password | `test_the_refusal_is_a_field_error_on_password` | unit | 2 Dec 2026 | pass |
-| BE-BREACH-011 | Register refuses a breached password before the provider | `test_register_refuses_a_breached_password_before_the_provider` | integration | 2 Dec 2026 | skip |
-| BE-BREACH-012 | Reset refuses a breached password and keeps the link | `test_reset_refuses_a_breached_password_and_keeps_the_link` | integration | 2 Dec 2026 | skip |
+| BE-BREACH-011 | Register refuses a breached password before the provider | `test_register_refuses_a_breached_password_before_the_provider` | integration | 2 Dec 2026 | pass |
+| BE-BREACH-012 | Reset refuses a breached password and keeps the link | `test_reset_refuses_a_breached_password_and_keeps_the_link` | integration | 2 Dec 2026 | pass |
 
 #### BE-CASES
 
@@ -285,23 +289,23 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-CASES-001 | A member becomes verified through the queue | `test_a_member_becomes_verified_through_the_queue` | integration | 2 Dec 2026 | skip |
-| BE-CASES-002 | Evidence access is limited to the holder | `test_evidence_access_is_limited_to_the_holder` | integration | 2 Dec 2026 | skip |
-| BE-CASES-003 | Approval needs the checklist and attributes and escalation needs a superadmin | `test_approval_needs_the_checklist_and_attributes_and_escalation_needs_a_superadmin` | integration | 2 Dec 2026 | skip |
-| BE-CASES-004 | Clarification round trip | `test_clarification_round_trip` | integration | 2 Dec 2026 | skip |
-| BE-CASES-005 | Emergency takedown and follow up | `test_emergency_takedown_and_follow_up` | integration | 2 Dec 2026 | skip |
-| BE-CASES-006 | Sanctions restrict and expire | `test_sanctions_restrict_and_expire` | integration | 2 Dec 2026 | skip |
-| BE-CASES-007 | Appeal received independent review and overturn | `test_appeal_received_independent_review_and_overturn` | integration | 2 Dec 2026 | skip |
-| BE-CASES-008 | A late appeal is refused | `test_a_late_appeal_is_refused` | integration | 2 Dec 2026 | skip |
+| BE-CASES-001 | A member becomes verified through the queue | `test_a_member_becomes_verified_through_the_queue` | integration | 2 Dec 2026 | pass |
+| BE-CASES-002 | Evidence access is limited to the holder | `test_evidence_access_is_limited_to_the_holder` | integration | 2 Dec 2026 | pass |
+| BE-CASES-003 | Approval needs the checklist and attributes and escalation needs a superadmin | `test_approval_needs_the_checklist_and_attributes_and_escalation_needs_a_superadmin` | integration | 2 Dec 2026 | pass |
+| BE-CASES-004 | Clarification round trip | `test_clarification_round_trip` | integration | 2 Dec 2026 | pass |
+| BE-CASES-005 | Emergency takedown and follow up | `test_emergency_takedown_and_follow_up` | integration | 2 Dec 2026 | pass |
+| BE-CASES-006 | Sanctions restrict and expire | `test_sanctions_restrict_and_expire` | integration | 2 Dec 2026 | pass |
+| BE-CASES-007 | Appeal received independent review and overturn | `test_appeal_received_independent_review_and_overturn` | integration | 2 Dec 2026 | pass |
+| BE-CASES-008 | A late appeal is refused | `test_a_late_appeal_is_refused` | integration | 2 Dec 2026 | pass |
 | BE-CASES-009 | Deadline is the end of the 30th day in dhaka | `test_deadline_is_the_end_of_the_30th_day_in_dhaka` | integration | 2 Dec 2026 | pass |
-| BE-CASES-010 | Events become notifications once and critical ones are emailed | `test_events_become_notifications_once_and_critical_ones_are_emailed` | integration | 2 Dec 2026 | skip |
-| BE-CASES-011 | An unclear send is ambiguous and a failure is retried | `test_an_unclear_send_is_ambiguous_and_a_failure_is_retried` | integration | 2 Dec 2026 | skip |
-| BE-CASES-012 | A broken event is retried then parked | `test_a_broken_event_is_retried_then_parked` | integration | 2 Dec 2026 | skip |
-| BE-CASES-013 | The daily digest bundles non critical notifications | `test_the_daily_digest_bundles_non_critical_notifications` | integration | 2 Dec 2026 | skip |
-| BE-CASES-014 | The stream route needs a session | `test_the_stream_route_needs_a_session` | integration | 2 Dec 2026 | skip |
-| BE-CASES-015 | Retention keeps what an open appeal needs then shreds | `test_retention_keeps_what_an_open_appeal_needs_then_shreds` | integration | 2 Dec 2026 | skip |
-| BE-CASES-016 | Old notifications are purged by class | `test_old_notifications_are_purged_by_class` | integration | 2 Dec 2026 | skip |
-| BE-CASES-017 | Monitoring counts each concern separately | `test_monitoring_counts_each_concern_separately` | integration | 2 Dec 2026 | skip |
+| BE-CASES-010 | Events become notifications once and critical ones are emailed | `test_events_become_notifications_once_and_critical_ones_are_emailed` | integration | 2 Dec 2026 | pass |
+| BE-CASES-011 | An unclear send is ambiguous and a failure is retried | `test_an_unclear_send_is_ambiguous_and_a_failure_is_retried` | integration | 2 Dec 2026 | pass |
+| BE-CASES-012 | A broken event is retried then parked | `test_a_broken_event_is_retried_then_parked` | integration | 2 Dec 2026 | pass |
+| BE-CASES-013 | The daily digest bundles non critical notifications | `test_the_daily_digest_bundles_non_critical_notifications` | integration | 2 Dec 2026 | pass |
+| BE-CASES-014 | The stream route needs a session | `test_the_stream_route_needs_a_session` | integration | 2 Dec 2026 | pass |
+| BE-CASES-015 | Retention keeps what an open appeal needs then shreds | `test_retention_keeps_what_an_open_appeal_needs_then_shreds` | integration | 2 Dec 2026 | pass |
+| BE-CASES-016 | Old notifications are purged by class | `test_old_notifications_are_purged_by_class` | integration | 2 Dec 2026 | pass |
+| BE-CASES-017 | Monitoring counts each concern separately | `test_monitoring_counts_each_concern_separately` | integration | 2 Dec 2026 | pass |
 
 #### BE-CATEGORY-RATINGS
 
@@ -317,10 +321,10 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-CATEGORY-RATINGS-006 | All seven categories are accepted | `test_all_seven_categories_are_accepted` | unit | 2 Dec 2026 | pass |
 | BE-CATEGORY-RATINGS-007 | Invalid category ratings are rejected × 5 | `test_invalid_category_ratings_are_rejected` | unit | 2 Dec 2026 | pass |
 | BE-CATEGORY-RATINGS-008 | Unknown category is a field error over http | `test_unknown_category_is_a_field_error_over_http` | unit | 2 Dec 2026 | pass |
-| BE-CATEGORY-RATINGS-009 | Category rows follow every rating transition | `test_category_rows_follow_every_rating_transition` | integration | 2 Dec 2026 | skip |
-| BE-CATEGORY-RATINGS-010 | Rejected review never counts categories | `test_rejected_review_never_counts_categories` | integration | 2 Dec 2026 | skip |
-| BE-CATEGORY-RATINGS-011 | Api returns category ratings and averages | `test_api_returns_category_ratings_and_averages` | integration | 2 Dec 2026 | skip |
-| BE-CATEGORY-RATINGS-012 | Moderation queue shows the full review | `test_moderation_queue_shows_the_full_review` | integration | 2 Dec 2026 | skip |
+| BE-CATEGORY-RATINGS-009 | Category rows follow every rating transition | `test_category_rows_follow_every_rating_transition` | integration | 2 Dec 2026 | pass |
+| BE-CATEGORY-RATINGS-010 | Rejected review never counts categories | `test_rejected_review_never_counts_categories` | integration | 2 Dec 2026 | pass |
+| BE-CATEGORY-RATINGS-011 | Api returns category ratings and averages | `test_api_returns_category_ratings_and_averages` | integration | 2 Dec 2026 | pass |
+| BE-CATEGORY-RATINGS-012 | Moderation queue shows the full review | `test_moderation_queue_shows_the_full_review` | integration | 2 Dec 2026 | pass |
 
 #### BE-CLIENT-ADDRESS
 
@@ -375,17 +379,17 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-DESTINATION-POSTGRES-001 | List returns only published destinations in stable pages | `test_list_returns_only_published_destinations_in_stable_pages` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-002 | List item is bilingual and summarises ratings and active advisories | `test_list_item_is_bilingual_and_summarises_ratings_and_active_advisories` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-003 | Non published destination is 404 everywhere | `test_non_published_destination_is_404_everywhere` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-004 | Profile contains guide items advisories contacts and provenance | `test_profile_contains_guide_items_advisories_contacts_and_provenance` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-005 | Expired advisories are hidden unless requested and never current | `test_expired_advisories_are_hidden_unless_requested_and_never_current` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-006 | Advisories are ordered most severe first | `test_advisories_are_ordered_most_severe_first` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-007 | Profile contacts are destination scoped published and ordered | `test_profile_contacts_are_destination_scoped_published_and_ordered` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-008 | Public routes are cacheable and support conditional requests | `test_public_routes_are_cacheable_and_support_conditional_requests` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-009 | Changed content changes the etag | `test_changed_content_changes_the_etag` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-010 | Review feed has a short public ttl | `test_review_feed_has_a_short_public_ttl` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-011 | Database rejects bad coordinates phone and validity window | `test_database_rejects_bad_coordinates_phone_and_validity_window` | integration | 2 Dec 2026 | skip |
+| BE-DESTINATION-POSTGRES-001 | List returns only published destinations in stable pages | `test_list_returns_only_published_destinations_in_stable_pages` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-002 | List item is bilingual and summarises ratings and active advisories | `test_list_item_is_bilingual_and_summarises_ratings_and_active_advisories` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-003 | Non published destination is 404 everywhere | `test_non_published_destination_is_404_everywhere` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-004 | Profile contains guide items advisories contacts and provenance | `test_profile_contains_guide_items_advisories_contacts_and_provenance` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-005 | Expired advisories are hidden unless requested and never current | `test_expired_advisories_are_hidden_unless_requested_and_never_current` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-006 | Advisories are ordered most severe first | `test_advisories_are_ordered_most_severe_first` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-007 | Profile contacts are destination scoped published and ordered | `test_profile_contacts_are_destination_scoped_published_and_ordered` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-008 | Public routes are cacheable and support conditional requests | `test_public_routes_are_cacheable_and_support_conditional_requests` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-009 | Changed content changes the etag | `test_changed_content_changes_the_etag` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-010 | Review feed has a short public ttl | `test_review_feed_has_a_short_public_ttl` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-011 | Database rejects bad coordinates phone and validity window | `test_database_rejects_bad_coordinates_phone_and_validity_window` | integration | 2 Dec 2026 | pass |
 
 #### BE-DESTINATION-UNIT
 
@@ -452,7 +456,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-GUEST-TAG-002 | Tags use the crockford alphabet and differ per secret | `test_tags_use_the_crockford_alphabet_and_differ_per_secret` | unit | 2 Dec 2026 | pass |
 | BE-GUEST-TAG-003 | Display handles reviews written before the tag | `test_display_handles_reviews_written_before_the_tag` | unit | 2 Dec 2026 | pass |
 | BE-GUEST-TAG-004 | A client cannot send its own tag | `test_a_client_cannot_send_its_own_tag` | unit | 2 Dec 2026 | pass |
-| BE-GUEST-TAG-005 | The stored tag is derived from the scope secret | `test_the_stored_tag_is_derived_from_the_scope_secret` | integration | 2 Dec 2026 | skip |
+| BE-GUEST-TAG-005 | The stored tag is derived from the scope secret | `test_the_stored_tag_is_derived_from_the_scope_secret` | integration | 2 Dec 2026 | pass |
 
 #### BE-GUEST-VISITS
 
@@ -467,15 +471,15 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-GUEST-VISITS-005 | Only the first visit flag is accepted × 4 | `test_only_the_first_visit_flag_is_accepted` | unit | 2 Dec 2026 | pass |
 | BE-GUEST-VISITS-006 | The flag is required | `test_the_flag_is_required` | unit | 2 Dec 2026 | pass |
 | BE-GUEST-VISITS-007 | The stats route is gone | `test_the_stats_route_is_gone` | unit | 2 Dec 2026 | pass |
-| BE-GUEST-VISITS-008 | A visit is 204 no store and lands in todays hash | `test_a_visit_is_204_no_store_and_lands_in_todays_hash` | integration | 2 Dec 2026 | skip |
-| BE-GUEST-VISITS-009 | Redis down still answers 204 | `test_redis_down_still_answers_204` | integration | 2 Dec 2026 | skip |
-| BE-GUEST-VISITS-010 | The kill switch counts nothing | `test_the_kill_switch_counts_nothing` | integration | 2 Dec 2026 | skip |
-| BE-GUEST-VISITS-011 | Guest visits are rate limited per network | `test_guest_visits_are_rate_limited_per_network` | integration | 2 Dec 2026 | skip |
-| BE-GUEST-VISITS-012 | Daily stats table has only numbers | `test_daily_stats_table_has_only_numbers` | integration | 2 Dec 2026 | skip |
-| BE-GUEST-VISITS-013 | Rollup copies finished days and is idempotent | `test_rollup_copies_finished_days_and_is_idempotent` | integration | 2 Dec 2026 | skip |
-| BE-GUEST-VISITS-014 | A missing hash never zeroes an existing row | `test_a_missing_hash_never_zeroes_an_existing_row` | integration | 2 Dec 2026 | skip |
-| BE-GUEST-VISITS-015 | The lock stops a second concurrent run | `test_the_lock_stops_a_second_concurrent_run` | integration | 2 Dec 2026 | skip |
-| BE-GUEST-VISITS-016 | Member visit is counted once per day and new only once | `test_member_visit_is_counted_once_per_day_and_new_only_once` | integration | 2 Dec 2026 | skip |
+| BE-GUEST-VISITS-008 | A visit is 204 no store and lands in todays hash | `test_a_visit_is_204_no_store_and_lands_in_todays_hash` | integration | 2 Dec 2026 | pass |
+| BE-GUEST-VISITS-009 | Redis down still answers 204 | `test_redis_down_still_answers_204` | integration | 2 Dec 2026 | pass |
+| BE-GUEST-VISITS-010 | The kill switch counts nothing | `test_the_kill_switch_counts_nothing` | integration | 2 Dec 2026 | pass |
+| BE-GUEST-VISITS-011 | Guest visits are rate limited per network | `test_guest_visits_are_rate_limited_per_network` | integration | 2 Dec 2026 | pass |
+| BE-GUEST-VISITS-012 | Daily stats table has only numbers | `test_daily_stats_table_has_only_numbers` | integration | 2 Dec 2026 | pass |
+| BE-GUEST-VISITS-013 | Rollup copies finished days and is idempotent | `test_rollup_copies_finished_days_and_is_idempotent` | integration | 2 Dec 2026 | pass |
+| BE-GUEST-VISITS-014 | A missing hash never zeroes an existing row | `test_a_missing_hash_never_zeroes_an_existing_row` | integration | 2 Dec 2026 | pass |
+| BE-GUEST-VISITS-015 | The lock stops a second concurrent run | `test_the_lock_stops_a_second_concurrent_run` | integration | 2 Dec 2026 | pass |
+| BE-GUEST-VISITS-016 | Member visit is counted once per day and new only once | `test_member_visit_is_counted_once_per_day_and_new_only_once` | integration | 2 Dec 2026 | pass |
 
 #### BE-IDEMPOTENCY-POSTGRES
 
@@ -483,30 +487,30 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-IDEMPOTENCY-POSTGRES-001 | Guest create with a key stores one response and a retry creates nothing | `test_guest_create_with_a_key_stores_one_response_and_a_retry_creates_nothing` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-002 | Step 3 on its own: with step 2 out of the way, the stored 201 is returned unchanged. | `test_guest_create_replays_the_stored_response_when_the_draft_lookup_cannot` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-003 | A key reused for another draft is refused | `test_a_key_reused_for_another_draft_is_refused` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-004 | A malformed key is refused before anything is written | `test_a_malformed_key_is_refused_before_anything_is_written` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-005 | Without a key nothing is stored | `test_without_a_key_nothing_is_stored` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-006 | The same key in two guest scopes is two requests | `test_the_same_key_in_two_guest_scopes_is_two_requests` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-007 | Member create replays by key | `test_member_create_replays_by_key` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-008 | Handoff R16: the member route has the same client_draft_id recovery as the guest route. | `test_member_create_also_recovers_by_client_draft_id_without_a_key` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-009 | One key on two endpoints is two requests | `test_one_key_on_two_endpoints_is_two_requests` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-010 | A retried member edit replays instead of conflicting | `test_a_retried_member_edit_replays_instead_of_conflicting` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-011 | A retried guest edit replays with the receipt | `test_a_retried_guest_edit_replays_with_the_receipt` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-012 | A different body under the same edit key is refused | `test_a_different_body_under_the_same_edit_key_is_refused` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-013 | A retried guest withdraw replays the first answer | `test_a_retried_guest_withdraw_replays_the_first_answer` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-014 | A wrong receipt never reaches a stored replay | `test_a_wrong_receipt_never_reaches_a_stored_replay` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-015 | A failed write stores nothing and the retry runs again | `test_a_failed_write_stores_nothing_and_the_retry_runs_again` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-016 | A retried guest appeal creates one appeal | `test_a_retried_guest_appeal_creates_one_appeal` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-017 | Nothing secret is stored | `test_nothing_secret_is_stored` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-018 | The primary key is the unique constraint | `test_the_primary_key_is_the_unique_constraint` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-019 | An expired row is replaced and purged | `test_an_expired_row_is_replaced_and_purged` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-020 | A concurrent twin waits and then replays | `test_a_concurrent_twin_waits_and_then_replays` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-021 | A twin runs itself when the first request fails | `test_a_twin_runs_itself_when_the_first_request_fails` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-022 | A twin that waits too long is told to retry | `test_a_twin_that_waits_too_long_is_told_to_retry` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-023 | A guest replay spends no durable counter | `test_a_guest_replay_spends_no_durable_counter` | integration | 2 Dec 2026 | skip |
-| BE-IDEMPOTENCY-POSTGRES-024 | The receipt is proven before the lookup, so its limits keep guarding brute force (API.md section 3). | `test_a_receipt_replay_still_counts_as_a_receipt_operation` | integration | 2 Dec 2026 | skip |
+| BE-IDEMPOTENCY-POSTGRES-001 | Guest create with a key stores one response and a retry creates nothing | `test_guest_create_with_a_key_stores_one_response_and_a_retry_creates_nothing` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-002 | Step 3 on its own: with step 2 out of the way, the stored 201 is returned unchanged. | `test_guest_create_replays_the_stored_response_when_the_draft_lookup_cannot` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-003 | A key reused for another draft is refused | `test_a_key_reused_for_another_draft_is_refused` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-004 | A malformed key is refused before anything is written | `test_a_malformed_key_is_refused_before_anything_is_written` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-005 | Without a key nothing is stored | `test_without_a_key_nothing_is_stored` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-006 | The same key in two guest scopes is two requests | `test_the_same_key_in_two_guest_scopes_is_two_requests` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-007 | Member create replays by key | `test_member_create_replays_by_key` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-008 | Handoff R16: the member route has the same client_draft_id recovery as the guest route. | `test_member_create_also_recovers_by_client_draft_id_without_a_key` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-009 | One key on two endpoints is two requests | `test_one_key_on_two_endpoints_is_two_requests` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-010 | A retried member edit replays instead of conflicting | `test_a_retried_member_edit_replays_instead_of_conflicting` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-011 | A retried guest edit replays with the receipt | `test_a_retried_guest_edit_replays_with_the_receipt` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-012 | A different body under the same edit key is refused | `test_a_different_body_under_the_same_edit_key_is_refused` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-013 | A retried guest withdraw replays the first answer | `test_a_retried_guest_withdraw_replays_the_first_answer` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-014 | A wrong receipt never reaches a stored replay | `test_a_wrong_receipt_never_reaches_a_stored_replay` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-015 | A failed write stores nothing and the retry runs again | `test_a_failed_write_stores_nothing_and_the_retry_runs_again` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-016 | A retried guest appeal creates one appeal | `test_a_retried_guest_appeal_creates_one_appeal` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-017 | Nothing secret is stored | `test_nothing_secret_is_stored` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-018 | The primary key is the unique constraint | `test_the_primary_key_is_the_unique_constraint` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-019 | An expired row is replaced and purged | `test_an_expired_row_is_replaced_and_purged` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-020 | A concurrent twin waits and then replays | `test_a_concurrent_twin_waits_and_then_replays` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-021 | A twin runs itself when the first request fails | `test_a_twin_runs_itself_when_the_first_request_fails` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-022 | A twin that waits too long is told to retry | `test_a_twin_that_waits_too_long_is_told_to_retry` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-023 | A guest replay spends no durable counter | `test_a_guest_replay_spends_no_durable_counter` | integration | 2 Dec 2026 | pass |
+| BE-IDEMPOTENCY-POSTGRES-024 | The receipt is proven before the lookup, so its limits keep guarding brute force (API.md section 3). | `test_a_receipt_replay_still_counts_as_a_receipt_operation` | integration | 2 Dec 2026 | pass |
 
 #### BE-IDEMPOTENCY-UNIT
 
@@ -529,6 +533,68 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-IDEMPOTENCY-UNIT-013 | Connect args always carry the connect timeout | `test_connect_args_always_carry_the_connect_timeout` | unit | 2 Dec 2026 | pass |
 | BE-IDEMPOTENCY-UNIT-014 | The replay window defaults to 72 hours and is bounded | `test_the_replay_window_defaults_to_72_hours_and_is_bounded` | unit | 2 Dec 2026 | pass |
 
+#### BE-LEDGER-ENGINE
+
+`backend/tests/test_ledger_engine.py`: Cost Splitter engine: CST-U, CST-R, CST-N, CST-S, CST-B and CST-C (Features/Cost-Splitter-System-Design.md 18).
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-LEDGER-ENGINE-001 | Parse money × 13 | `test_parse_money` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-002 | Cst u03 no binary float on the way | `test_cst_u03_no_binary_float_on_the_way` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-003 | Paisa text round trips | `test_paisa_text_round_trips` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-004 | Cst u04 engine is pure | `test_cst_u04_engine_is_pure` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-005 | Cst u05 only tour link imports tours | `test_cst_u05_only_tour_link_imports_tours` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-006 | Constraint 6: the splitter reads a brief and labels; it never estimates. | `test_ledgers_never_call_the_planner_engine` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-007 | Splits × 10 | `test_splits` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-008 | Extra paisa is named | `test_extra_paisa_is_named` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-009 | Rotation moves the extra paisa round the group | `test_rotation_moves_the_extra_paisa_round_the_group` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-010 | Positions in a ledger have gaps (people leave); the tie-break uses each person's rank in this split. | `test_rotation_uses_rank_not_raw_position` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-011 | Cst r09 shares always add up and stay within a paisa | `test_cst_r09_shares_always_add_up_and_stay_within_a_paisa` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-012 | Split refuses bad entries | `test_split_refuses_bad_entries` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-013 | Balances and transfers × 9 | `test_balances_and_transfers` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-014 | Minimum transfers × 3 | `test_minimum_transfers` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-015 | Cst s02 greedy alone needs four | `test_cst_s02_greedy_alone_needs_four` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-016 | Cst s05 large group falls back to greedy | `test_cst_s05_large_group_falls_back_to_greedy` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-017 | Cst s07 exact minimum and determinism | `test_cst_s07_exact_minimum_and_determinism` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-018 | Unbalanced nets raise not assert | `test_unbalanced_nets_raise_not_assert` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-019 | Companion share counts for the guardian | `test_companion_share_counts_for_the_guardian` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-020 | Overpay is measured against the confirmed debt | `test_overpay_is_measured_against_the_confirmed_debt` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-021 | Budget basis × 4 | `test_budget_basis` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-022 | Currency × 3 | `test_currency` | unit | 17 Dec 2026 | pass |
+| BE-LEDGER-ENGINE-023 | Convert rounds half up | `test_convert_rounds_half_up` | unit | 17 Dec 2026 | pass |
+
+#### BE-LEDGERS-API
+
+`backend/tests/test_ledgers_api.py`: Cost Splitter API against real PostgreSQL (Features/Cost-Splitter-System-Design.md 18.9 to 18.11).
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-LEDGERS-API-001 | Cst n04 n05 pending never counts until the receiver confirms × 2 | `test_cst_n04_n05_pending_never_counts_until_the_receiver_confirms` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-002 | Cst n08 overpay needs acknowledgement × 2 | `test_cst_n08_overpay_needs_acknowledgement` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-003 | Settlement note never holds an account number × 2 | `test_settlement_note_never_holds_an_account_number` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-004 | Received is the receivers own confirmation × 2 | `test_received_is_the_receivers_own_confirmation` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-005 | Cst z01 outsider and z14 staff get 404 × 2 | `test_cst_z01_outsider_and_z14_staff_get_404` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-006 | Cst z02 to z05 only the author edits and corrections need approval × 2 | `test_cst_z02_to_z05_only_the_author_edits_and_corrections_need_approval` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-007 | Cst z06 correction is superseded by a later author edit × 2 | `test_cst_z06_correction_is_superseded_by_a_later_author_edit` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-008 | Stale author edit names the current version × 2 | `test_stale_author_edit_names_the_current_version` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-009 | Cst z15 writes need the csrf token × 2 | `test_cst_z15_writes_need_the_csrf_token` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-010 | Unknown fields and float amounts are refused × 2 | `test_unknown_fields_and_float_amounts_are_refused` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-011 | Cst z13 another members brief is 404 × 2 | `test_cst_z13_another_members_brief_is_404` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-012 | Manual plan and comparison × 2 | `test_manual_plan_and_comparison` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-013 | Cst z10 z11 invitations | `test_cst_z10_z11_invitations` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-014 | Cst z12 tour ledgers use tour membership | `test_cst_z12_tour_ledgers_use_tour_membership` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-015 | Standalone close with debts needs confirmation | `test_standalone_close_with_debts_needs_confirmation` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-016 | Cst x02 x03 retries never duplicate × 2 | `test_cst_x02_x03_retries_never_duplicate` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-017 | Changes feed and csv reconcile × 2 | `test_changes_feed_and_csv_reconcile` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-018 | Participant balance equation × 2 | `test_participant_balance_equation` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-019 | Cst k01 parallel creates keep seq and balances × 2 | `test_cst_k01_parallel_creates_keep_seq_and_balances` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-020 | Cst k02 parallel edits one wins × 2 | `test_cst_k02_parallel_edits_one_wins` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-021 | Cst k05 confirm and void race has one outcome × 2 | `test_cst_k05_confirm_and_void_race_has_one_outcome` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-022 | Cst m01 m02 migration keeps every balance | `test_cst_m01_m02_migration_keeps_every_balance` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-023 | Cst m03 corrupt data aborts with the tour id | `test_cst_m03_corrupt_data_aborts_with_the_tour_id` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-024 | 13.8: both people agree; a payment the receiver recorded for someone without an account needs only the receiver. × 2 | `test_cancelling_a_confirmed_payment` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-025 | The form must be able to show who gets the extra paisa: deleted expenses count, and an edit keeps its own rotation. × 2 | `test_rotation_lets_a_client_preview_the_extra_paisa` | integration | 17 Dec 2026 | pass |
+
 #### BE-LOG-REDACTION
 
 `backend/tests/test_log_redaction.py`: The log filter keeps guest tags and receipts out of log output (Guest-Identity-and-Visits 6).
@@ -550,12 +616,12 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-MEDIA-004 | Gif and oversized images are refused | `test_gif_and_oversized_images_are_refused` | unit | 2 Dec 2026 | pass |
 | BE-MEDIA-005 | A valid mp4 is accepted and its metadata blanked in place | `test_a_valid_mp4_is_accepted_and_its_metadata_blanked_in_place` | unit | 2 Dec 2026 | pass |
 | BE-MEDIA-006 | Bad videos are refused × 5 | `test_bad_videos_are_refused` | unit | 2 Dec 2026 | pass |
-| BE-MEDIA-007 | A signed in member submits a review in their own name | `test_a_signed_in_member_submits_a_review_in_their_own_name` | integration | 2 Dec 2026 | skip |
-| BE-MEDIA-008 | Photos and a video are checked moderated and then shown | `test_photos_and_a_video_are_checked_moderated_and_then_shown` | integration | 2 Dec 2026 | skip |
-| BE-MEDIA-009 | Upload rules | `test_upload_rules` | integration | 2 Dec 2026 | skip |
-| BE-MEDIA-010 | A rejected review rejects its media | `test_a_rejected_review_rejects_its_media` | integration | 2 Dec 2026 | skip |
-| BE-MEDIA-011 | Abandoned uploads are purged after a day | `test_abandoned_uploads_are_purged_after_a_day` | integration | 2 Dec 2026 | skip |
-| BE-MEDIA-012 | Staff can correct a media decision and it is audited | `test_staff_can_correct_a_media_decision_and_it_is_audited` | integration | 2 Dec 2026 | skip |
+| BE-MEDIA-007 | A signed in member submits a review in their own name | `test_a_signed_in_member_submits_a_review_in_their_own_name` | integration | 2 Dec 2026 | pass |
+| BE-MEDIA-008 | Photos and a video are checked moderated and then shown | `test_photos_and_a_video_are_checked_moderated_and_then_shown` | integration | 2 Dec 2026 | pass |
+| BE-MEDIA-009 | Upload rules | `test_upload_rules` | integration | 2 Dec 2026 | pass |
+| BE-MEDIA-010 | A rejected review rejects its media | `test_a_rejected_review_rejects_its_media` | integration | 2 Dec 2026 | pass |
+| BE-MEDIA-011 | Abandoned uploads are purged after a day | `test_abandoned_uploads_are_purged_after_a_day` | integration | 2 Dec 2026 | pass |
+| BE-MEDIA-012 | Staff can correct a media decision and it is audited | `test_staff_can_correct_a_media_decision_and_it_is_audited` | integration | 2 Dec 2026 | pass |
 
 #### BE-MODERATION-ACTIONS
 
@@ -563,46 +629,46 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-MODERATION-ACTIONS-001 | A moderator hides a reported review until a decision is recorded | `test_a_moderator_hides_a_reported_review_until_a_decision_is_recorded` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-002 | The author is told when their review is hidden | `test_the_author_is_told_when_their_review_is_hidden` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-003 | The moderator chooses whether the rating stays × 2 | `test_the_moderator_chooses_whether_the_rating_stays` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-004 | Hide pending refuses the unauthorised the stale and the already hidden | `test_hide_pending_refuses_the_unauthorised_the_stale_and_the_already_hidden` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-005 | A moderator cannot hide their own review this way | `test_a_moderator_cannot_hide_their_own_review_this_way` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-006 | A failure while hiding leaves no half state | `test_a_failure_while_hiding_leaves_no_half_state` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-007 | Restoring after a hide pending counts the rating again | `test_restoring_after_a_hide_pending_counts_the_rating_again` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-008 | A kept rating stays in the totals while the review is hidden | `test_a_kept_rating_stays_in_the_totals_while_the_review_is_hidden` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-009 | A plain hide removes the rating by default | `test_a_plain_hide_removes_the_rating_by_default` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-010 | Changing the flag later moves the totals | `test_changing_the_flag_later_moves_the_totals` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-011 | A kept rating is still subject to the eligibility rules | `test_a_kept_rating_is_still_subject_to_the_eligibility_rules` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-012 | A kept guest rating stays in guest feedback | `test_a_kept_guest_rating_stays_in_guest_feedback` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-013 | Withdrawing a kept review uncounts it once | `test_withdrawing_a_kept_review_uncounts_it_once` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-014 | Reconciliation finds a kept rating missing from the totals | `test_reconciliation_finds_a_kept_rating_missing_from_the_totals` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-015 | A takedown opened over http keeps the rating only when asked | `test_a_takedown_opened_over_http_keeps_the_rating_only_when_asked` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-016 | Random takedowns keep the totals equal to a full recompute | `test_random_takedowns_keep_the_totals_equal_to_a_full_recompute` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-017 | Restore racing a flag change ends consistent | `test_restore_racing_a_flag_change_ends_consistent` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-018 | A superadmin reopens a rejected review inside the window × 2 | `test_a_superadmin_reopens_a_rejected_review_inside_the_window` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-019 | The window closes after thirty days | `test_the_window_closes_after_thirty_days` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-020 | A purged review cannot be reopened | `test_a_purged_review_cannot_be_reopened` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-021 | Only a superadmin can reopen and a refusal is audited | `test_only_a_superadmin_can_reopen_and_a_refusal_is_audited` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-022 | Reopen validates state version reason and input | `test_reopen_validates_state_version_reason_and_input` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-023 | A moderator cannot reopen their own rejected review | `test_a_moderator_cannot_reopen_their_own_rejected_review` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-024 | The lists show the recovery window and page without repeats | `test_the_lists_show_the_recovery_window_and_page_without_repeats` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-025 | A purged review shows no text and no deadline | `test_a_purged_review_shows_no_text_and_no_deadline` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-026 | List parameters are validated × 5 | `test_list_parameters_are_validated` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-027 | The lists are for staff only | `test_the_lists_are_for_staff_only` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-028 | Retention redacts a rejected review after thirty days | `test_retention_redacts_a_rejected_review_after_thirty_days` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-029 | A review rejected twenty nine days ago is kept | `test_a_review_rejected_twenty_nine_days_ago_is_kept` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-030 | An open appeal blocks the purge until it is decided | `test_an_open_appeal_blocks_the_purge_until_it_is_decided` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-031 | A reopened review is never purged | `test_a_reopened_review_is_never_purged` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-032 | A review another run is working on is skipped | `test_a_review_another_run_is_working_on_is_skipped` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-033 | Purged text never reaches an api response | `test_purged_text_never_reaches_an_api_response` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-034 | The catalogue is served to staff with both languages | `test_the_catalogue_is_served_to_staff_with_both_languages` | integration | 2 Dec 2026 | skip |
+| BE-MODERATION-ACTIONS-001 | A moderator hides a reported review until a decision is recorded | `test_a_moderator_hides_a_reported_review_until_a_decision_is_recorded` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-002 | The author is told when their review is hidden | `test_the_author_is_told_when_their_review_is_hidden` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-003 | The moderator chooses whether the rating stays × 2 | `test_the_moderator_chooses_whether_the_rating_stays` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-004 | Hide pending refuses the unauthorised the stale and the already hidden | `test_hide_pending_refuses_the_unauthorised_the_stale_and_the_already_hidden` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-005 | A moderator cannot hide their own review this way | `test_a_moderator_cannot_hide_their_own_review_this_way` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-006 | A failure while hiding leaves no half state | `test_a_failure_while_hiding_leaves_no_half_state` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-007 | Restoring after a hide pending counts the rating again | `test_restoring_after_a_hide_pending_counts_the_rating_again` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-008 | A kept rating stays in the totals while the review is hidden | `test_a_kept_rating_stays_in_the_totals_while_the_review_is_hidden` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-009 | A plain hide removes the rating by default | `test_a_plain_hide_removes_the_rating_by_default` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-010 | Changing the flag later moves the totals | `test_changing_the_flag_later_moves_the_totals` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-011 | A kept rating is still subject to the eligibility rules | `test_a_kept_rating_is_still_subject_to_the_eligibility_rules` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-012 | A kept guest rating stays in guest feedback | `test_a_kept_guest_rating_stays_in_guest_feedback` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-013 | Withdrawing a kept review uncounts it once | `test_withdrawing_a_kept_review_uncounts_it_once` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-014 | Reconciliation finds a kept rating missing from the totals | `test_reconciliation_finds_a_kept_rating_missing_from_the_totals` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-015 | A takedown opened over http keeps the rating only when asked | `test_a_takedown_opened_over_http_keeps_the_rating_only_when_asked` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-016 | Random takedowns keep the totals equal to a full recompute | `test_random_takedowns_keep_the_totals_equal_to_a_full_recompute` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-017 | Restore racing a flag change ends consistent | `test_restore_racing_a_flag_change_ends_consistent` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-018 | A superadmin reopens a rejected review inside the window × 2 | `test_a_superadmin_reopens_a_rejected_review_inside_the_window` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-019 | The window closes after thirty days | `test_the_window_closes_after_thirty_days` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-020 | A purged review cannot be reopened | `test_a_purged_review_cannot_be_reopened` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-021 | Only a superadmin can reopen and a refusal is audited | `test_only_a_superadmin_can_reopen_and_a_refusal_is_audited` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-022 | Reopen validates state version reason and input | `test_reopen_validates_state_version_reason_and_input` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-023 | A moderator cannot reopen their own rejected review | `test_a_moderator_cannot_reopen_their_own_rejected_review` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-024 | The lists show the recovery window and page without repeats | `test_the_lists_show_the_recovery_window_and_page_without_repeats` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-025 | A purged review shows no text and no deadline | `test_a_purged_review_shows_no_text_and_no_deadline` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-026 | List parameters are validated × 5 | `test_list_parameters_are_validated` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-027 | The lists are for staff only | `test_the_lists_are_for_staff_only` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-028 | Retention redacts a rejected review after thirty days | `test_retention_redacts_a_rejected_review_after_thirty_days` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-029 | A review rejected twenty nine days ago is kept | `test_a_review_rejected_twenty_nine_days_ago_is_kept` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-030 | An open appeal blocks the purge until it is decided | `test_an_open_appeal_blocks_the_purge_until_it_is_decided` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-031 | A reopened review is never purged | `test_a_reopened_review_is_never_purged` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-032 | A review another run is working on is skipped | `test_a_review_another_run_is_working_on_is_skipped` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-033 | Purged text never reaches an api response | `test_purged_text_never_reaches_an_api_response` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-034 | The catalogue is served to staff with both languages | `test_the_catalogue_is_served_to_staff_with_both_languages` | integration | 2 Dec 2026 | pass |
 | BE-MODERATION-ACTIONS-035 | Every strict group refuses codes from another group | `test_every_strict_group_refuses_codes_from_another_group` | integration | 2 Dec 2026 | pass |
-| BE-MODERATION-ACTIONS-036 | Decision routes apply the catalogue | `test_decision_routes_apply_the_catalogue` | integration | 2 Dec 2026 | skip |
-| BE-MODERATION-ACTIONS-037 | Old free text reasons still render in the lists | `test_old_free_text_reasons_still_render_in_the_lists` | integration | 2 Dec 2026 | skip |
+| BE-MODERATION-ACTIONS-036 | Decision routes apply the catalogue | `test_decision_routes_apply_the_catalogue` | integration | 2 Dec 2026 | pass |
+| BE-MODERATION-ACTIONS-037 | Old free text reasons still render in the lists | `test_old_free_text_reasons_still_render_in_the_lists` | integration | 2 Dec 2026 | pass |
 | BE-MODERATION-ACTIONS-038 | The service refuses an unknown decision group | `test_the_service_refuses_an_unknown_decision_group` | integration | 2 Dec 2026 | pass |
 | BE-MODERATION-ACTIONS-039 | The staff screens fall back to their own lists when the catalogue cannot be loaded. Those lists are the codes | `test_the_staff_app_built_in_reason_lists_match_the_servers_catalogue` | integration | 2 Dec 2026 | pass |
-| BE-MODERATION-ACTIONS-040 | Found in the browser: a hide-pending takedown stayed open as taken_down after the review was restored. | `test_restoring_from_the_report_closes_the_takedown_it_opened` | integration | 2 Dec 2026 | skip |
+| BE-MODERATION-ACTIONS-040 | Found in the browser: a hide-pending takedown stayed open as taken_down after the review was restored. | `test_restoring_from_the_report_closes_the_takedown_it_opened` | integration | 2 Dec 2026 | pass |
 
 #### BE-NOTIFICATIONS
 
@@ -610,32 +676,32 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-NOTIFICATIONS-001 | A rolled back decision leaves no event | `test_a_rolled_back_decision_leaves_no_event` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-002 | Events wait for a stopped worker and are deduplicated | `test_events_wait_for_a_stopped_worker_and_are_deduplicated` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-003 | Two workers create one notification | `test_two_workers_create_one_notification` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-004 | A failing event is retried then dead lettered | `test_a_failing_event_is_retried_then_dead_lettered` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-005 | Inbox pages marks read archives and counts | `test_inbox_pages_marks_read_archives_and_counts` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-006 | Retries follow the schedule then fail permanently | `test_retries_follow_the_schedule_then_fail_permanently` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-007 | A permanent rejection is not retried | `test_a_permanent_rejection_is_not_retried` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-008 | A crash after the provider call is recorded as ambiguous | `test_a_crash_after_the_provider_call_is_recorded_as_ambiguous` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-009 | The current verified address is used at send time | `test_the_current_verified_address_is_used_at_send_time` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-010 | Suppressed addresses are skipped and suppressions are audited | `test_suppressed_addresses_are_skipped_and_suppressions_are_audited` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-011 | Superadmins retry only retryable deliveries and it is audited | `test_superadmins_retry_only_retryable_deliveries_and_it_is_audited` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-012 | Preferences choose standard email but never delay critical | `test_preferences_choose_standard_email_but_never_delay_critical` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-013 | The digest is sent once at the local time | `test_the_digest_is_sent_once_at_the_local_time` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-014 | Resend webhooks are verified and deduplicated | `test_resend_webhooks_are_verified_and_deduplicated` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-015 | Brevo webhooks need the token | `test_brevo_webhooks_need_the_token` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-016 | A revoked moderator is told but loses staff notices | `test_a_revoked_moderator_is_told_but_loses_staff_notices` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-017 | Staff captured at event time are rechecked before delivery | `test_staff_captured_at_event_time_are_rechecked_before_delivery` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-018 | Assignment notifies assignee and previous assignee | `test_assignment_notifies_assignee_and_previous_assignee` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-019 | Template versions are validated activated and audited | `test_template_versions_are_validated_activated_and_audited` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-020 | A rule can turn email off but not invent recipients | `test_a_rule_can_turn_email_off_but_not_invent_recipients` | integration | 2 Dec 2026 | skip |
+| BE-NOTIFICATIONS-001 | A rolled back decision leaves no event | `test_a_rolled_back_decision_leaves_no_event` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-002 | Events wait for a stopped worker and are deduplicated | `test_events_wait_for_a_stopped_worker_and_are_deduplicated` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-003 | Two workers create one notification | `test_two_workers_create_one_notification` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-004 | A failing event is retried then dead lettered | `test_a_failing_event_is_retried_then_dead_lettered` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-005 | Inbox pages marks read archives and counts | `test_inbox_pages_marks_read_archives_and_counts` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-006 | Retries follow the schedule then fail permanently | `test_retries_follow_the_schedule_then_fail_permanently` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-007 | A permanent rejection is not retried | `test_a_permanent_rejection_is_not_retried` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-008 | A crash after the provider call is recorded as ambiguous | `test_a_crash_after_the_provider_call_is_recorded_as_ambiguous` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-009 | The current verified address is used at send time | `test_the_current_verified_address_is_used_at_send_time` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-010 | Suppressed addresses are skipped and suppressions are audited | `test_suppressed_addresses_are_skipped_and_suppressions_are_audited` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-011 | Superadmins retry only retryable deliveries and it is audited | `test_superadmins_retry_only_retryable_deliveries_and_it_is_audited` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-012 | Preferences choose standard email but never delay critical | `test_preferences_choose_standard_email_but_never_delay_critical` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-013 | The digest is sent once at the local time | `test_the_digest_is_sent_once_at_the_local_time` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-014 | Resend webhooks are verified and deduplicated | `test_resend_webhooks_are_verified_and_deduplicated` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-015 | Brevo webhooks need the token | `test_brevo_webhooks_need_the_token` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-016 | A revoked moderator is told but loses staff notices | `test_a_revoked_moderator_is_told_but_loses_staff_notices` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-017 | Staff captured at event time are rechecked before delivery | `test_staff_captured_at_event_time_are_rechecked_before_delivery` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-018 | Assignment notifies assignee and previous assignee | `test_assignment_notifies_assignee_and_previous_assignee` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-019 | Template versions are validated activated and audited | `test_template_versions_are_validated_activated_and_audited` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-020 | A rule can turn email off but not invent recipients | `test_a_rule_can_turn_email_off_but_not_invent_recipients` | integration | 2 Dec 2026 | pass |
 | BE-NOTIFICATIONS-021 | The catalogue is consistent | `test_the_catalogue_is_consistent` | integration | 2 Dec 2026 | pass |
-| BE-NOTIFICATIONS-022 | Scanners alert once per window | `test_scanners_alert_once_per_window` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-023 | Repeated denials alert superadmins | `test_repeated_denials_alert_superadmins` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-024 | Expired notifications linked to an open appeal are kept | `test_expired_notifications_linked_to_an_open_appeal_are_kept` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-025 | A password change sends a security notice | `test_a_password_change_sends_a_security_notice` | integration | 2 Dec 2026 | skip |
-| BE-NOTIFICATIONS-026 | Logs never contain addresses or bodies | `test_logs_never_contain_addresses_or_bodies` | integration | 2 Dec 2026 | skip |
+| BE-NOTIFICATIONS-022 | Scanners alert once per window | `test_scanners_alert_once_per_window` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-023 | Repeated denials alert superadmins | `test_repeated_denials_alert_superadmins` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-024 | Expired notifications linked to an open appeal are kept | `test_expired_notifications_linked_to_an_open_appeal_are_kept` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-025 | A password change sends a security notice | `test_a_password_change_sends_a_security_notice` | integration | 2 Dec 2026 | pass |
+| BE-NOTIFICATIONS-026 | Logs never contain addresses or bodies | `test_logs_never_contain_addresses_or_bodies` | integration | 2 Dec 2026 | pass |
 
 #### BE-OPENAPI-CONTRACT
 
@@ -653,13 +719,13 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
 | BE-OPS-001 | Every route is 404 while the token is unset × 6 | `test_every_route_is_404_while_the_token_is_unset` | unit | 2 Dec 2026 | pass |
-| BE-OPS-002 | Wrong token is 401 then 429 and never logged | `test_wrong_token_is_401_then_429_and_never_logged` | integration | 2 Dec 2026 | skip |
-| BE-OPS-003 | Token in the url is not accepted | `test_token_in_the_url_is_not_accepted` | integration | 2 Dec 2026 | skip |
-| BE-OPS-004 | Overview returns every panel in the shared shape without identifiers | `test_overview_returns_every_panel_in_the_shared_shape_without_identifiers` | integration | 2 Dec 2026 | skip |
-| BE-OPS-005 | Missing past days are gaps not zeros | `test_missing_past_days_are_gaps_not_zeros` | integration | 2 Dec 2026 | skip |
-| BE-OPS-006 | Redis down makes visitors degraded with nulls | `test_redis_down_makes_visitors_degraded_with_nulls` | integration | 2 Dec 2026 | skip |
-| BE-OPS-007 | Unknown panel and days outside the selector | `test_unknown_panel_and_days_outside_the_selector` | integration | 2 Dec 2026 | skip |
-| BE-OPS-008 | Rollup route is idempotent | `test_rollup_route_is_idempotent` | integration | 2 Dec 2026 | skip |
+| BE-OPS-002 | Wrong token is 401 then 429 and never logged | `test_wrong_token_is_401_then_429_and_never_logged` | integration | 2 Dec 2026 | pass |
+| BE-OPS-003 | Token in the url is not accepted | `test_token_in_the_url_is_not_accepted` | integration | 2 Dec 2026 | pass |
+| BE-OPS-004 | Overview returns every panel in the shared shape without identifiers | `test_overview_returns_every_panel_in_the_shared_shape_without_identifiers` | integration | 2 Dec 2026 | pass |
+| BE-OPS-005 | Missing past days are gaps not zeros | `test_missing_past_days_are_gaps_not_zeros` | integration | 2 Dec 2026 | pass |
+| BE-OPS-006 | Redis down makes visitors degraded with nulls | `test_redis_down_makes_visitors_degraded_with_nulls` | integration | 2 Dec 2026 | pass |
+| BE-OPS-007 | Unknown panel and days outside the selector | `test_unknown_panel_and_days_outside_the_selector` | integration | 2 Dec 2026 | pass |
+| BE-OPS-008 | Rollup route is idempotent | `test_rollup_route_is_idempotent` | integration | 2 Dec 2026 | pass |
 | BE-OPS-009 | One failing or slow provider leaves the others ok | `test_one_failing_or_slow_provider_leaves_the_others_ok` | unit | 2 Dec 2026 | pass |
 | BE-OPS-010 | Every registered panel declares its catalogue fields | `test_every_registered_panel_declares_its_catalogue_fields` | unit | 2 Dec 2026 | pass |
 | BE-OPS-011 | Unknown event names are rejected | `test_unknown_event_names_are_rejected` | unit | 2 Dec 2026 | pass |
@@ -668,10 +734,10 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-OPS-014 | A 5xx is counted by route template never by raw path | `test_a_5xx_is_counted_by_route_template_never_by_raw_path` | unit | 2 Dec 2026 | pass |
 | BE-OPS-015 | The disabled api still sends no store × 6 | `test_the_disabled_api_still_sends_no_store` | unit | 2 Dec 2026 | pass |
 | BE-OPS-016 | The ops origin passes the preflight with the authorization header | `test_the_ops_origin_passes_the_preflight_with_the_authorization_header` | unit | 2 Dec 2026 | pass |
-| BE-OPS-017 | More than 60 requests a minute are rate limited | `test_more_than_60_requests_a_minute_are_rate_limited` | integration | 2 Dec 2026 | skip |
-| BE-OPS-018 | Error responses are never cached | `test_error_responses_are_never_cached` | integration | 2 Dec 2026 | skip |
-| BE-OPS-019 | Content and traffic panels show real counts | `test_content_and_traffic_panels_show_real_counts` | integration | 2 Dec 2026 | skip |
-| BE-OPS-020 | Health panel reports database and redis state | `test_health_panel_reports_database_and_redis_state` | integration | 2 Dec 2026 | skip |
+| BE-OPS-017 | More than 60 requests a minute are rate limited | `test_more_than_60_requests_a_minute_are_rate_limited` | integration | 2 Dec 2026 | pass |
+| BE-OPS-018 | Error responses are never cached | `test_error_responses_are_never_cached` | integration | 2 Dec 2026 | pass |
+| BE-OPS-019 | Content and traffic panels show real counts | `test_content_and_traffic_panels_show_real_counts` | integration | 2 Dec 2026 | pass |
+| BE-OPS-020 | Health panel reports database and redis state | `test_health_panel_reports_database_and_redis_state` | integration | 2 Dec 2026 | pass |
 
 #### BE-PACK-HTTP
 
@@ -694,25 +760,25 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-PACK-POSTGRES-001 | Manifest describes exactly the served bytes | `test_manifest_describes_exactly_the_served_bytes` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-002 | Pack without version returns the current pack | `test_pack_without_version_returns_the_current_pack` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-003 | Repeated reads reuse one build | `test_repeated_reads_reuse_one_build` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-004 | Content change makes a new version and supersedes the old | `test_content_change_makes_a_new_version_and_supersedes_the_old` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-005 | A removed review leaves the next pack × 2 | `test_a_removed_review_leaves_the_next_pack` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-006 | An old build is refreshed with the same content version | `test_an_old_build_is_refreshed_with_the_same_content_version` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-007 | Snapshot limit keeps the newest reviews | `test_snapshot_limit_keeps_the_newest_reviews` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-008 | Matching etags return 304 on every route | `test_matching_etags_return_304_on_every_route` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-009 | Concurrent first requests build exactly once | `test_concurrent_first_requests_build_exactly_once` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-010 | A draft is indistinguishable from an unknown id | `test_a_draft_is_indistinguishable_from_an_unknown_id` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-011 | An archived destination is withdrawn | `test_an_archived_destination_is_withdrawn` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-012 | Freshness reports each pack in request order | `test_freshness_reports_each_pack_in_request_order` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-013 | Advisory window and states | `test_advisory_window_and_states` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-014 | A destination without advisories has no verification date | `test_a_destination_without_advisories_has_no_verification_date` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-015 | The pack holds only public content | `test_the_pack_holds_only_public_content` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-016 | Responses do not reflect request headers | `test_responses_do_not_reflect_request_headers` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-017 | Cors allows the public app without credentials | `test_cors_allows_the_public_app_without_credentials` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-018 | Pack downloads are rate limited | `test_pack_downloads_are_rate_limited` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-019 | A finished pack read must not keep its pooled connection idle in a transaction: under load | `test_every_path_ends_its_transaction` | integration | 2 Dec 2026 | skip |
+| BE-PACK-POSTGRES-001 | Manifest describes exactly the served bytes | `test_manifest_describes_exactly_the_served_bytes` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-002 | Pack without version returns the current pack | `test_pack_without_version_returns_the_current_pack` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-003 | Repeated reads reuse one build | `test_repeated_reads_reuse_one_build` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-004 | Content change makes a new version and supersedes the old | `test_content_change_makes_a_new_version_and_supersedes_the_old` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-005 | A removed review leaves the next pack × 2 | `test_a_removed_review_leaves_the_next_pack` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-006 | An old build is refreshed with the same content version | `test_an_old_build_is_refreshed_with_the_same_content_version` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-007 | Snapshot limit keeps the newest reviews | `test_snapshot_limit_keeps_the_newest_reviews` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-008 | Matching etags return 304 on every route | `test_matching_etags_return_304_on_every_route` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-009 | Concurrent first requests build exactly once | `test_concurrent_first_requests_build_exactly_once` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-010 | A draft is indistinguishable from an unknown id | `test_a_draft_is_indistinguishable_from_an_unknown_id` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-011 | An archived destination is withdrawn | `test_an_archived_destination_is_withdrawn` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-012 | Freshness reports each pack in request order | `test_freshness_reports_each_pack_in_request_order` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-013 | Advisory window and states | `test_advisory_window_and_states` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-014 | A destination without advisories has no verification date | `test_a_destination_without_advisories_has_no_verification_date` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-015 | The pack holds only public content | `test_the_pack_holds_only_public_content` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-016 | Responses do not reflect request headers | `test_responses_do_not_reflect_request_headers` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-017 | Cors allows the public app without credentials | `test_cors_allows_the_public_app_without_credentials` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-018 | Pack downloads are rate limited | `test_pack_downloads_are_rate_limited` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-019 | A finished pack read must not keep its pooled connection idle in a transaction: under load | `test_every_path_ends_its_transaction` | integration | 2 Dec 2026 | pass |
 
 #### BE-PACK-UNIT
 
@@ -745,16 +811,16 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-PLANNER-ADMIN-001 | Access | `test_access` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-ADMIN-002 | Create publish and audit | `test_create_publish_and_audit` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-ADMIN-003 | Record validation × 8 | `test_record_validation` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-ADMIN-004 | Update with version and history | `test_update_with_version_and_history` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-ADMIN-005 | Retire and verify | `test_retire_and_verify` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-ADMIN-006 | Season dates | `test_season_dates` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-ADMIN-007 | Coverage | `test_coverage` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-ADMIN-008 | Items | `test_items` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-ADMIN-009 | Advisories | `test_advisories` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-ADMIN-010 | Record create is idempotent | `test_record_create_is_idempotent` | integration | 2 Dec 2026 | skip |
+| BE-PLANNER-ADMIN-001 | Access | `test_access` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-ADMIN-002 | Create publish and audit | `test_create_publish_and_audit` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-ADMIN-003 | Record validation × 8 | `test_record_validation` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-ADMIN-004 | Update with version and history | `test_update_with_version_and_history` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-ADMIN-005 | Retire and verify | `test_retire_and_verify` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-ADMIN-006 | Season dates | `test_season_dates` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-ADMIN-007 | Coverage | `test_coverage` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-ADMIN-008 | Items | `test_items` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-ADMIN-009 | Advisories | `test_advisories` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-ADMIN-010 | Record create is idempotent | `test_record_create_is_idempotent` | integration | 2 Dec 2026 | pass |
 
 #### BE-PLANNER-ENGINE
 
@@ -781,21 +847,40 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-PLANNER-HTTP-001 | Rules are public and cached | `test_rules_are_public_and_cached` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-HTTP-002 | Destinations list only published destinations with published prices | `test_destinations_list_only_published_destinations_with_published_prices` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-HTTP-003 | Options group the catalogue and answer 304 | `test_options_group_the_catalogue_and_answer_304` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-HTTP-004 | Estimate matches the hand calculation | `test_estimate_matches_the_hand_calculation` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-HTTP-005 | Season factors reach the estimate | `test_season_factors_reach_the_estimate` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-HTTP-006 | A tier without a record is no data never another tier | `test_a_tier_without_a_record_is_no_data_never_another_tier` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-HTTP-007 | Choices meals and record states | `test_choices_meals_and_record_states` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-HTTP-008 | Only published records are priced | `test_only_published_records_are_priced` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-HTTP-009 | Invalid input is a 422 with field errors × 11 | `test_invalid_input_is_a_422_with_field_errors` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-HTTP-010 | Start date window × 2 | `test_start_date_window` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-HTTP-011 | Traveller types are shown and must add up | `test_traveller_types_are_shown_and_must_add_up` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-HTTP-012 | Unknown unpublished or unpriced destinations are 404 | `test_unknown_unpublished_or_unpriced_destinations_are_404` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-HTTP-013 | Estimates are anonymous and stateless | `test_estimates_are_anonymous_and_stateless` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-HTTP-014 | Estimates are rate limited | `test_estimates_are_rate_limited` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-HTTP-015 | Estimates are deterministic and versioned | `test_estimates_are_deterministic_and_versioned` | integration | 2 Dec 2026 | skip |
+| BE-PLANNER-HTTP-001 | Rules are public and cached | `test_rules_are_public_and_cached` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-HTTP-002 | Destinations list only published destinations with published prices | `test_destinations_list_only_published_destinations_with_published_prices` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-HTTP-003 | Options group the catalogue and answer 304 | `test_options_group_the_catalogue_and_answer_304` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-HTTP-004 | Estimate matches the hand calculation | `test_estimate_matches_the_hand_calculation` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-HTTP-005 | Season factors reach the estimate | `test_season_factors_reach_the_estimate` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-HTTP-006 | A tier without a record is no data never another tier | `test_a_tier_without_a_record_is_no_data_never_another_tier` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-HTTP-007 | Choices meals and record states | `test_choices_meals_and_record_states` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-HTTP-008 | Only published records are priced | `test_only_published_records_are_priced` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-HTTP-009 | Invalid input is a 422 with field errors × 11 | `test_invalid_input_is_a_422_with_field_errors` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-HTTP-010 | Start date window × 2 | `test_start_date_window` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-HTTP-011 | Traveller types are shown and must add up | `test_traveller_types_are_shown_and_must_add_up` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-HTTP-012 | Unknown unpublished or unpriced destinations are 404 | `test_unknown_unpublished_or_unpriced_destinations_are_404` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-HTTP-013 | Estimates are anonymous and stateless | `test_estimates_are_anonymous_and_stateless` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-HTTP-014 | Estimates are rate limited | `test_estimates_are_rate_limited` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-HTTP-015 | Estimates are deterministic and versioned | `test_estimates_are_deterministic_and_versioned` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-HTTP-016 | Required item without any published record is no data | `test_required_item_without_any_published_record_is_no_data` | integration | 6 Dec 2026 | pass |
+
+#### BE-PLANNER-PLACES
+
+`backend/tests/test_planner_places.py`: Live places from Google (API.md 5.24.7): ranking, the request sent, the daily cap and clean failures.
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-PLANNER-PLACES-001 | Many good ratings beat a few perfect ones | `test_many_good_ratings_beat_a_few_perfect_ones` | unit | 7 Dec 2026 | pass |
+| BE-PLANNER-PLACES-002 | Closed unrated and malformed places are left out | `test_closed_unrated_and_malformed_places_are_left_out` | unit | 7 Dec 2026 | pass |
+| BE-PLANNER-PLACES-003 | Prices and credits are read | `test_prices_and_credits_are_read` | unit | 7 Dec 2026 | pass |
+| BE-PLANNER-PLACES-004 | The request has the key in a header and no user data | `test_the_request_has_the_key_in_a_header_and_no_user_data` | unit | 7 Dec 2026 | pass |
+| BE-PLANNER-PLACES-005 | Bad answers raise without google text × 3 | `test_bad_answers_raise_without_google_text` | unit | 7 Dec 2026 | pass |
+| BE-PLANNER-PLACES-006 | Live places over http | `test_live_places_over_http` | integration | 7 Dec 2026 | pass |
+| BE-PLANNER-PLACES-007 | Without a key google is not called | `test_without_a_key_google_is_not_called` | integration | 7 Dec 2026 | pass |
+| BE-PLANNER-PLACES-008 | The daily limit stops calls | `test_the_daily_limit_stops_calls` | integration | 7 Dec 2026 | pass |
+| BE-PLANNER-PLACES-009 | A google failure is a clean 503 | `test_a_google_failure_is_a_clean_503` | integration | 7 Dec 2026 | pass |
+| BE-PLANNER-PLACES-010 | Unknown drafts and bad kinds are refused before any call | `test_unknown_drafts_and_bad_kinds_are_refused_before_any_call` | integration | 7 Dec 2026 | pass |
+| BE-PLANNER-PLACES-011 | Live places never change an estimate | `test_live_places_never_change_an_estimate` | integration | 7 Dec 2026 | pass |
 
 #### BE-PLANNER-RULES
 
@@ -813,7 +898,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 #### BE-PLANNER-SEED
 
-`backend/tests/test_planner_seed.py`: E02 to E05 support: planner seed files, the loader, and the demo data. Test IDs PLN-SEED-01 to PLN-SEED-07.
+`backend/tests/test_planner_seed.py`: E02 to E05 support: planner seed files, the loader, and the demo data. Test IDs PLN-SEED-01 to PLN-SEED-11.
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
@@ -821,10 +906,30 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-PLANNER-SEED-002 | Demo data covers the catalogue | `test_demo_data_covers_the_catalogue` | unit | 2 Dec 2026 | pass |
 | BE-PLANNER-SEED-003 | Bad records are rejected × 6 | `test_bad_records_are_rejected` | unit | 2 Dec 2026 | pass |
 | BE-PLANNER-SEED-004 | Structural problems are rejected | `test_structural_problems_are_rejected` | unit | 2 Dec 2026 | pass |
-| BE-PLANNER-SEED-005 | Demo loads idempotently | `test_demo_loads_idempotently` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-SEED-006 | Demo is refused in production and removable | `test_demo_is_refused_in_production_and_removable` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-SEED-007 | Research files sync | `test_research_files_sync` | integration | 2 Dec 2026 | skip |
-| BE-PLANNER-SEED-008 | Unknown destination | `test_unknown_destination` | integration | 2 Dec 2026 | skip |
+| BE-PLANNER-SEED-005 | Demo loads idempotently | `test_demo_loads_idempotently` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-SEED-006 | Demo is refused in production and removable | `test_demo_is_refused_in_production_and_removable` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-SEED-007 | Research files sync | `test_research_files_sync` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-SEED-008 | Unknown destination | `test_unknown_destination` | integration | 2 Dec 2026 | pass |
+| BE-PLANNER-SEED-009 | Researched prices have real sources | `test_researched_prices_have_real_sources` | unit | 7 Dec 2026 | pass |
+| BE-PLANNER-SEED-010 | Holiday calendar | `test_holiday_calendar` | unit | 7 Dec 2026 | pass |
+| BE-PLANNER-SEED-011 | Research replaces demo × 2 | `test_research_replaces_demo` | integration | 7 Dec 2026 | pass |
+| BE-PLANNER-SEED-012 | Researched catalogue prices trips | `test_researched_catalogue_prices_trips` | integration | 7 Dec 2026 | pass |
+
+#### BE-PLANNER-SUGGESTIONS
+
+`backend/tests/test_planner_suggestions.py`: Destination suggestions (API.md 5.24.6): choice of options, order, budget, advisories. Test IDs PLN-SUG-01 to PLN-SUG-09.
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-PLANNER-SUGGESTIONS-001 | The cheapest option is used and matches the estimate | `test_the_cheapest_option_is_used_and_matches_the_estimate` | integration | 7 Dec 2026 | pass |
+| BE-PLANNER-SUGGESTIONS-002 | Budget fit × 4 | `test_budget_fit` | integration | 7 Dec 2026 | pass |
+| BE-PLANNER-SUGGESTIONS-003 | Community rating decides then cost then name | `test_community_rating_decides_then_cost_then_name` | integration | 7 Dec 2026 | pass |
+| BE-PLANNER-SUGGESTIONS-004 | A critical advisory on the trip dates goes last | `test_a_critical_advisory_on_the_trip_dates_goes_last` | integration | 7 Dec 2026 | pass |
+| BE-PLANNER-SUGGESTIONS-005 | Past future and unpublished advisories do not count | `test_past_future_and_unpublished_advisories_do_not_count` | integration | 7 Dec 2026 | pass |
+| BE-PLANNER-SUGGESTIONS-006 | Missing prices are said and rank below complete | `test_missing_prices_are_said_and_rank_below_complete` | integration | 7 Dec 2026 | pass |
+| BE-PLANNER-SUGGESTIONS-007 | A day trip needs no room but a package is not dropped | `test_a_day_trip_needs_no_room_but_a_package_is_not_dropped` | integration | 7 Dec 2026 | pass |
+| BE-PLANNER-SUGGESTIONS-008 | Only published destinations priced in the tier | `test_only_published_destinations_priced_in_the_tier` | integration | 7 Dec 2026 | pass |
+| BE-PLANNER-SUGGESTIONS-009 | Bad requests are 422 even with no destination × 6 | `test_bad_requests_are_422_even_with_no_destination` | integration | 7 Dec 2026 | pass |
 
 #### BE-PLANNER-VALIDATION
 
@@ -846,25 +951,25 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-RATING-EXCLUSION-002 | Score is hidden below five reviews and shown from five | `test_score_is_hidden_below_five_reviews_and_shown_from_five` | integration | 2 Dec 2026 | pass |
 | BE-RATING-EXCLUSION-003 | Score stays between one and five and moves towards the mean × 4 | `test_score_stays_between_one_and_five_and_moves_towards_the_mean` | integration | 2 Dec 2026 | pass |
 | BE-RATING-EXCLUSION-004 | Score is monotonic in the sum and in the count of good reviews | `test_score_is_monotonic_in_the_sum_and_in_the_count_of_good_reviews` | integration | 2 Dec 2026 | pass |
-| BE-RATING-EXCLUSION-005 | A verified member review counts | `test_a_verified_member_review_counts` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-006 | Guest review feeds guest feedback only | `test_guest_review_feeds_guest_feedback_only` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-007 | Conflict declared review counts nowhere | `test_conflict_declared_review_counts_nowhere` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-008 | Project team account is excluded | `test_project_team_account_is_excluded` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-009 | Only an active verification counts × 4 | `test_only_an_active_verification_counts` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-010 | Review.md 6.3: eligibility is frozen at publication; ordinary expiry never removes a rating. | `test_verification_expiry_after_publication_does_not_uncount` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-011 | A future visit month is not counted | `test_a_future_visit_month_is_not_counted` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-012 | A review without text is not counted | `test_a_review_without_text_is_not_counted` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-013 | The current month is allowed | `test_the_current_month_is_allowed` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-014 | A duplicate counts once and takes over when the first leaves | `test_a_duplicate_counts_once_and_takes_over_when_the_first_leaves` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-015 | An open serious report suspends the rating until it closes × 3 | `test_an_open_serious_report_suspends_the_rating_until_it_closes` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-016 | A routine report does not touch the rating × 6 | `test_a_routine_report_does_not_touch_the_rating` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-017 | Recheck changes nothing when the answer is the same | `test_recheck_changes_nothing_when_the_answer_is_the_same` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-018 | An unpublished review is never eligible | `test_an_unpublished_review_is_never_eligible` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-019 | The score appears with the fifth eligible review | `test_the_score_appears_with_the_fifth_eligible_review` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-020 | Guest and ineligible reviews never reach the score | `test_guest_and_ineligible_reviews_never_reach_the_score` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-021 | Hidden rejected withdrawn and deleted reviews are excluded everywhere | `test_hidden_rejected_withdrawn_and_deleted_reviews_are_excluded_everywhere` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-022 | Restoring a hidden review brings it back | `test_restoring_a_hidden_review_brings_it_back` | integration | 2 Dec 2026 | skip |
-| BE-RATING-EXCLUSION-023 | Random transitions keep the totals equal to a full recompute | `test_random_transitions_keep_the_totals_equal_to_a_full_recompute` | integration | 2 Dec 2026 | skip |
+| BE-RATING-EXCLUSION-005 | A verified member review counts | `test_a_verified_member_review_counts` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-006 | Guest review feeds guest feedback only | `test_guest_review_feeds_guest_feedback_only` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-007 | Conflict declared review counts nowhere | `test_conflict_declared_review_counts_nowhere` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-008 | Project team account is excluded | `test_project_team_account_is_excluded` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-009 | Only an active verification counts × 4 | `test_only_an_active_verification_counts` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-010 | Review.md 6.3: eligibility is frozen at publication; ordinary expiry never removes a rating. | `test_verification_expiry_after_publication_does_not_uncount` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-011 | A future visit month is not counted | `test_a_future_visit_month_is_not_counted` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-012 | A review without text is not counted | `test_a_review_without_text_is_not_counted` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-013 | The current month is allowed | `test_the_current_month_is_allowed` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-014 | A duplicate counts once and takes over when the first leaves | `test_a_duplicate_counts_once_and_takes_over_when_the_first_leaves` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-015 | An open serious report suspends the rating until it closes × 3 | `test_an_open_serious_report_suspends_the_rating_until_it_closes` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-016 | A routine report does not touch the rating × 6 | `test_a_routine_report_does_not_touch_the_rating` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-017 | Recheck changes nothing when the answer is the same | `test_recheck_changes_nothing_when_the_answer_is_the_same` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-018 | An unpublished review is never eligible | `test_an_unpublished_review_is_never_eligible` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-019 | The score appears with the fifth eligible review | `test_the_score_appears_with_the_fifth_eligible_review` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-020 | Guest and ineligible reviews never reach the score | `test_guest_and_ineligible_reviews_never_reach_the_score` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-021 | Hidden rejected withdrawn and deleted reviews are excluded everywhere | `test_hidden_rejected_withdrawn_and_deleted_reviews_are_excluded_everywhere` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-022 | Restoring a hidden review brings it back | `test_restoring_a_hidden_review_brings_it_back` | integration | 2 Dec 2026 | pass |
+| BE-RATING-EXCLUSION-023 | Random transitions keep the totals equal to a full recompute | `test_random_transitions_keep_the_totals_equal_to_a_full_recompute` | integration | 2 Dec 2026 | pass |
 
 #### BE-RATING-INTEGRITY
 
@@ -872,25 +977,25 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-RATING-INTEGRITY-001 | Revoking verification uncounts every rating of that member only | `test_revoking_verification_uncounts_every_rating_of_that_member_only` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-002 | A member whose verification was revoked no longer counts on new reviews | `test_a_member_whose_verification_was_revoked_no_longer_counts_on_new_reviews` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-003 | Revoking twice or without a record is not found and your own is forbidden | `test_revoking_twice_or_without_a_record_is_not_found_and_your_own_is_forbidden` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-004 | Revocation racing a publish of the same author ends consistent | `test_revocation_racing_a_publish_of_the_same_author_ends_consistent` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-005 | A failure midway leaves nothing half applied | `test_a_failure_midway_leaves_nothing_half_applied` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-006 | A consistent database reconciles clean | `test_a_consistent_database_reconciles_clean` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-007 | Drift is detected without writing and repair fixes it with an audit event | `test_drift_is_detected_without_writing_and_repair_fixes_it_with_an_audit_event` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-008 | A destination with counted reviews but no totals row is repaired | `test_a_destination_with_counted_reviews_but_no_totals_row_is_repaired` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-009 | A review row that disagrees with itself is reported but not repaired | `test_a_review_row_that_disagrees_with_itself_is_reported_but_not_repaired` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-010 | Reconciling one destination ignores the others | `test_reconciling_one_destination_ignores_the_others` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-011 | A run is audited and drift raises one alert a day | `test_a_run_is_audited_and_drift_raises_one_alert_a_day` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-012 | The nightly job detects then repairs | `test_the_nightly_job_detects_then_repairs` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-013 | Evidence reports members turnaround and the mode of each destination | `test_evidence_reports_members_turnaround_and_the_mode_of_each_destination` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-014 | Evidence with no data is empty not an error | `test_evidence_with_no_data_is_empty_not_an_error` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-015 | The routes are closed to the public and to members × 3 | `test_the_routes_are_closed_to_the_public_and_to_members` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-016 | A moderator can revoke and read evidence but not reconcile | `test_a_moderator_can_revoke_and_read_evidence_but_not_reconcile` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-017 | Revoking requires the csrf token and a totp session | `test_revoking_requires_the_csrf_token_and_a_totp_session` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-018 | A superadmin can reconcile and repair over http | `test_a_superadmin_can_reconcile_and_repair_over_http` | integration | 2 Dec 2026 | skip |
-| BE-RATING-INTEGRITY-019 | The ops route detects without repairing | `test_the_ops_route_detects_without_repairing` | integration | 2 Dec 2026 | skip |
+| BE-RATING-INTEGRITY-001 | Revoking verification uncounts every rating of that member only | `test_revoking_verification_uncounts_every_rating_of_that_member_only` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-002 | A member whose verification was revoked no longer counts on new reviews | `test_a_member_whose_verification_was_revoked_no_longer_counts_on_new_reviews` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-003 | Revoking twice or without a record is not found and your own is forbidden | `test_revoking_twice_or_without_a_record_is_not_found_and_your_own_is_forbidden` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-004 | Revocation racing a publish of the same author ends consistent | `test_revocation_racing_a_publish_of_the_same_author_ends_consistent` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-005 | A failure midway leaves nothing half applied | `test_a_failure_midway_leaves_nothing_half_applied` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-006 | A consistent database reconciles clean | `test_a_consistent_database_reconciles_clean` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-007 | Drift is detected without writing and repair fixes it with an audit event | `test_drift_is_detected_without_writing_and_repair_fixes_it_with_an_audit_event` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-008 | A destination with counted reviews but no totals row is repaired | `test_a_destination_with_counted_reviews_but_no_totals_row_is_repaired` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-009 | A review row that disagrees with itself is reported but not repaired | `test_a_review_row_that_disagrees_with_itself_is_reported_but_not_repaired` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-010 | Reconciling one destination ignores the others | `test_reconciling_one_destination_ignores_the_others` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-011 | A run is audited and drift raises one alert a day | `test_a_run_is_audited_and_drift_raises_one_alert_a_day` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-012 | The nightly job detects then repairs | `test_the_nightly_job_detects_then_repairs` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-013 | Evidence reports members turnaround and the mode of each destination | `test_evidence_reports_members_turnaround_and_the_mode_of_each_destination` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-014 | Evidence with no data is empty not an error | `test_evidence_with_no_data_is_empty_not_an_error` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-015 | The routes are closed to the public and to members × 3 | `test_the_routes_are_closed_to_the_public_and_to_members` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-016 | A moderator can revoke and read evidence but not reconcile | `test_a_moderator_can_revoke_and_read_evidence_but_not_reconcile` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-017 | Revoking requires the csrf token and a totp session | `test_revoking_requires_the_csrf_token_and_a_totp_session` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-018 | A superadmin can reconcile and repair over http | `test_a_superadmin_can_reconcile_and_repair_over_http` | integration | 2 Dec 2026 | pass |
+| BE-RATING-INTEGRITY-019 | The ops route detects without repairing | `test_the_ops_route_detects_without_repairing` | integration | 2 Dec 2026 | pass |
 
 #### BE-RECEIPTS
 
@@ -907,18 +1012,18 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-RECEIPTS-007 | Default keyring is the pepper | `test_default_keyring_is_the_pepper` | unit | 2 Dec 2026 | pass |
 | BE-RECEIPTS-008 | Invalid keyring is rejected × 5 | `test_invalid_keyring_is_rejected` | unit | 2 Dec 2026 | pass |
 | BE-RECEIPTS-009 | Current key must exist | `test_current_key_must_exist` | unit | 2 Dec 2026 | pass |
-| BE-RECEIPTS-010 | Submit returns 201 without any receipt | `test_submit_returns_201_without_any_receipt` | integration | 2 Dec 2026 | skip |
-| BE-RECEIPTS-011 | Retry with the same receipt is 200 and creates nothing new | `test_retry_with_the_same_receipt_is_200_and_creates_nothing_new` | integration | 2 Dec 2026 | skip |
-| BE-RECEIPTS-012 | Retry with a different receipt is 409 and hides the review | `test_retry_with_a_different_receipt_is_409_and_hides_the_review` | integration | 2 Dec 2026 | skip |
-| BE-RECEIPTS-013 | A receipt cannot be bound to two reviews | `test_a_receipt_cannot_be_bound_to_two_reviews` | integration | 2 Dec 2026 | skip |
-| BE-RECEIPTS-014 | Malformed or weak receipt is 422 invalid receipt format × 3 | `test_malformed_or_weak_receipt_is_422_invalid_receipt_format` | integration | 2 Dec 2026 | skip |
-| BE-RECEIPTS-015 | Unknown request fields are 422 | `test_unknown_request_fields_are_422` | integration | 2 Dec 2026 | skip |
-| BE-RECEIPTS-016 | Status requires the right receipt | `test_status_requires_the_right_receipt` | integration | 2 Dec 2026 | skip |
-| BE-RECEIPTS-017 | Legacy exchange route is gone | `test_legacy_exchange_route_is_gone` | integration | 2 Dec 2026 | skip |
-| BE-RECEIPTS-018 | Rejected review reports reason and appeal deadline | `test_rejected_review_reports_reason_and_appeal_deadline` | integration | 2 Dec 2026 | skip |
-| BE-RECEIPTS-019 | Withdraw is idempotent and checks the receipt | `test_withdraw_is_idempotent_and_checks_the_receipt` | integration | 2 Dec 2026 | skip |
-| BE-RECEIPTS-020 | Withdraw with a stale version conflicts while active | `test_withdraw_with_a_stale_version_conflicts_while_active` | integration | 2 Dec 2026 | skip |
-| BE-RECEIPTS-021 | Key rotation keeps receipts and drafts working | `test_key_rotation_keeps_receipts_and_drafts_working` | integration | 2 Dec 2026 | skip |
+| BE-RECEIPTS-010 | Submit returns 201 without any receipt | `test_submit_returns_201_without_any_receipt` | integration | 2 Dec 2026 | pass |
+| BE-RECEIPTS-011 | Retry with the same receipt is 200 and creates nothing new | `test_retry_with_the_same_receipt_is_200_and_creates_nothing_new` | integration | 2 Dec 2026 | pass |
+| BE-RECEIPTS-012 | Retry with a different receipt is 409 and hides the review | `test_retry_with_a_different_receipt_is_409_and_hides_the_review` | integration | 2 Dec 2026 | pass |
+| BE-RECEIPTS-013 | A receipt cannot be bound to two reviews | `test_a_receipt_cannot_be_bound_to_two_reviews` | integration | 2 Dec 2026 | pass |
+| BE-RECEIPTS-014 | Malformed or weak receipt is 422 invalid receipt format × 3 | `test_malformed_or_weak_receipt_is_422_invalid_receipt_format` | integration | 2 Dec 2026 | pass |
+| BE-RECEIPTS-015 | Unknown request fields are 422 | `test_unknown_request_fields_are_422` | integration | 2 Dec 2026 | pass |
+| BE-RECEIPTS-016 | Status requires the right receipt | `test_status_requires_the_right_receipt` | integration | 2 Dec 2026 | pass |
+| BE-RECEIPTS-017 | Legacy exchange route is gone | `test_legacy_exchange_route_is_gone` | integration | 2 Dec 2026 | pass |
+| BE-RECEIPTS-018 | Rejected review reports reason and appeal deadline | `test_rejected_review_reports_reason_and_appeal_deadline` | integration | 2 Dec 2026 | pass |
+| BE-RECEIPTS-019 | Withdraw is idempotent and checks the receipt | `test_withdraw_is_idempotent_and_checks_the_receipt` | integration | 2 Dec 2026 | pass |
+| BE-RECEIPTS-020 | Withdraw with a stale version conflicts while active | `test_withdraw_with_a_stale_version_conflicts_while_active` | integration | 2 Dec 2026 | pass |
+| BE-RECEIPTS-021 | Key rotation keeps receipts and drafts working | `test_key_rotation_keeps_receipts_and_drafts_working` | integration | 2 Dec 2026 | pass |
 
 #### BE-REPORTS
 
@@ -927,33 +1032,33 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
 | BE-REPORTS-001 | The reason lists agree with each other | `test_the_reason_lists_agree_with_each_other` | integration | 2 Dec 2026 | pass |
-| BE-REPORTS-002 | Every reason is accepted and queued with its priority × 9 | `test_every_reason_is_accepted_and_queued_with_its_priority` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-003 | The old offensive code is stored as harassment | `test_the_old_offensive_code_is_stored_as_harassment` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-004 | Unknown reasons and the removal code are refused for members × 6 | `test_unknown_reasons_and_the_removal_code_are_refused_for_members` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-005 | Only published reviews by someone else can be reported | `test_only_published_reviews_by_someone_else_can_be_reported` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-006 | A visitor or a request without csrf cannot report | `test_a_visitor_or_a_request_without_csrf_cannot_report` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-007 | A second open report is a conflict until the first is closed | `test_a_second_open_report_is_a_conflict_until_the_first_is_closed` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-008 | Details are limited to a thousand characters | `test_details_are_limited_to_a_thousand_characters` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-009 | Member limits count attempts and reset by window | `test_member_limits_count_attempts_and_reset_by_window` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-010 | The per review limit counts failed attempts too | `test_the_per_review_limit_counts_failed_attempts_too` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-011 | A restricted member cannot report | `test_a_restricted_member_cannot_report` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-012 | A member report writes the audit row and the outbox event together | `test_a_member_report_writes_the_audit_row_and_the_outbox_event_together` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-013 | A serious member report suspends the rating and closing it restores it × 3 | `test_a_serious_member_report_suspends_the_rating_and_closing_it_restores_it` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-014 | My reports lists only my own without staff fields | `test_my_reports_lists_only_my_own_without_staff_fields` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-015 | An anonymous report is accepted queued and keeps no address | `test_an_anonymous_report_is_accepted_queued_and_keeps_no_address` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-016 | An anonymous report is audited without personal data | `test_an_anonymous_report_is_audited_without_personal_data` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-017 | A failed challenge or a foreign origin creates nothing | `test_a_failed_challenge_or_a_foreign_origin_creates_nothing` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-018 | The network limit applies to everyone behind one address | `test_the_network_limit_applies_to_everyone_behind_one_address` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-019 | A repeat report from the same visitor answers the same and makes no second row | `test_a_repeat_report_from_the_same_visitor_answers_the_same_and_makes_no_second_row` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-020 | Unpublished and unknown reviews answer the same and create nothing | `test_unpublished_and_unknown_reviews_answer_the_same_and_create_nothing` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-021 | Malformed anonymous reports are refused × 9 | `test_malformed_anonymous_reports_are_refused` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-022 | The contact is for staff only | `test_the_contact_is_for_staff_only` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-023 | A removal request becomes a high priority report with a required contact | `test_a_removal_request_becomes_a_high_priority_report_with_a_required_contact` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-024 | A removal request needs a valid contact and a real statement × 6 | `test_a_removal_request_needs_a_valid_contact_and_a_real_statement` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-025 | Removal requests share the network limit and the challenge | `test_removal_requests_share_the_network_limit_and_the_challenge` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-026 | A phone number is a valid contact | `test_a_phone_number_is_a_valid_contact` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-027 | A nul character in a report is a validation error not a server error × 2 | `test_a_nul_character_in_a_report_is_a_validation_error_not_a_server_error` | integration | 2 Dec 2026 | skip |
-| BE-REPORTS-028 | A nul character in a member report is refused | `test_a_nul_character_in_a_member_report_is_refused` | integration | 2 Dec 2026 | skip |
+| BE-REPORTS-002 | Every reason is accepted and queued with its priority × 9 | `test_every_reason_is_accepted_and_queued_with_its_priority` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-003 | The old offensive code is stored as harassment | `test_the_old_offensive_code_is_stored_as_harassment` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-004 | Unknown reasons and the removal code are refused for members × 6 | `test_unknown_reasons_and_the_removal_code_are_refused_for_members` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-005 | Only published reviews by someone else can be reported | `test_only_published_reviews_by_someone_else_can_be_reported` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-006 | A visitor or a request without csrf cannot report | `test_a_visitor_or_a_request_without_csrf_cannot_report` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-007 | A second open report is a conflict until the first is closed | `test_a_second_open_report_is_a_conflict_until_the_first_is_closed` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-008 | Details are limited to a thousand characters | `test_details_are_limited_to_a_thousand_characters` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-009 | Member limits count attempts and reset by window | `test_member_limits_count_attempts_and_reset_by_window` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-010 | The per review limit counts failed attempts too | `test_the_per_review_limit_counts_failed_attempts_too` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-011 | A restricted member cannot report | `test_a_restricted_member_cannot_report` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-012 | A member report writes the audit row and the outbox event together | `test_a_member_report_writes_the_audit_row_and_the_outbox_event_together` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-013 | A serious member report suspends the rating and closing it restores it × 3 | `test_a_serious_member_report_suspends_the_rating_and_closing_it_restores_it` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-014 | My reports lists only my own without staff fields | `test_my_reports_lists_only_my_own_without_staff_fields` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-015 | An anonymous report is accepted queued and keeps no address | `test_an_anonymous_report_is_accepted_queued_and_keeps_no_address` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-016 | An anonymous report is audited without personal data | `test_an_anonymous_report_is_audited_without_personal_data` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-017 | A failed challenge or a foreign origin creates nothing | `test_a_failed_challenge_or_a_foreign_origin_creates_nothing` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-018 | The network limit applies to everyone behind one address | `test_the_network_limit_applies_to_everyone_behind_one_address` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-019 | A repeat report from the same visitor answers the same and makes no second row | `test_a_repeat_report_from_the_same_visitor_answers_the_same_and_makes_no_second_row` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-020 | Unpublished and unknown reviews answer the same and create nothing | `test_unpublished_and_unknown_reviews_answer_the_same_and_create_nothing` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-021 | Malformed anonymous reports are refused × 9 | `test_malformed_anonymous_reports_are_refused` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-022 | The contact is for staff only | `test_the_contact_is_for_staff_only` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-023 | A removal request becomes a high priority report with a required contact | `test_a_removal_request_becomes_a_high_priority_report_with_a_required_contact` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-024 | A removal request needs a valid contact and a real statement × 6 | `test_a_removal_request_needs_a_valid_contact_and_a_real_statement` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-025 | Removal requests share the network limit and the challenge | `test_removal_requests_share_the_network_limit_and_the_challenge` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-026 | A phone number is a valid contact | `test_a_phone_number_is_a_valid_contact` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-027 | A nul character in a report is a validation error not a server error × 2 | `test_a_nul_character_in_a_report_is_a_validation_error_not_a_server_error` | integration | 2 Dec 2026 | pass |
+| BE-REPORTS-028 | A nul character in a member report is refused | `test_a_nul_character_in_a_member_report_is_refused` | integration | 2 Dec 2026 | pass |
 | BE-REPORTS-029 | The same sample list is in `frontend/src/api/reports.test.ts`; a rule changed on one side must change on both. | `test_the_contact_check_agrees_with_the_one_in_the_public_form` | integration | 2 Dec 2026 | pass |
 
 #### BE-RESET-MFA
@@ -962,8 +1067,8 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-RESET-MFA-001 | It removes every factor audits and tells the person | `test_it_removes_every_factor_audits_and_tells_the_person` | integration | 2 Dec 2026 | skip |
-| BE-RESET-MFA-002 | It refuses unknown accounts and a wrong confirmation | `test_it_refuses_unknown_accounts_and_a_wrong_confirmation` | integration | 2 Dec 2026 | skip |
+| BE-RESET-MFA-001 | It removes every factor audits and tells the person | `test_it_removes_every_factor_audits_and_tells_the_person` | integration | 2 Dec 2026 | pass |
+| BE-RESET-MFA-002 | It refuses unknown accounts and a wrong confirmation | `test_it_refuses_unknown_accounts_and_a_wrong_confirmation` | integration | 2 Dec 2026 | pass |
 
 #### BE-RESTRICTIONS
 
@@ -971,23 +1076,23 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-RESTRICTIONS-001 | A restricted member cannot post edit attach or report but can still withdraw appeal and read | `test_a_restricted_member_cannot_post_edit_attach_or_report_but_can_still_withdraw_appeal_and_read` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-002 | A warning blocks nothing | `test_a_warning_blocks_nothing` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-003 | A suspended account is refused everywhere | `test_a_suspended_account_is_refused_everywhere` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-004 | A restriction created through the staff api takes effect at once | `test_a_restriction_created_through_the_staff_api_takes_effect_at_once` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-005 | An expired restriction stops blocking without the job and is ended and audited | `test_an_expired_restriction_stops_blocking_without_the_job_and_is_ended_and_audited` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-006 | An expired suspension re enables the account on the next request | `test_an_expired_suspension_re_enables_the_account_on_the_next_request` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-007 | A sanction with only a review date stays in force | `test_a_sanction_with_only_a_review_date_stays_in_force` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-008 | A reversed sanction does not block | `test_a_reversed_sanction_does_not_block` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-009 | The daily job still sweeps what no request met | `test_the_daily_job_still_sweeps_what_no_request_met` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-010 | Expiry by a request and by the job at once happens exactly once | `test_expiry_by_a_request_and_by_the_job_at_once_happens_exactly_once` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-011 | The retention route needs the token and is idempotent | `test_the_retention_route_needs_the_token_and_is_idempotent` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-012 | A wrong role request is audited with the route and what was needed | `test_a_wrong_role_request_is_audited_with_the_route_and_what_was_needed` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-013 | A stranger probing staff routes leaves no trace in the log | `test_a_stranger_probing_staff_routes_leaves_no_trace_in_the_log` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-014 | Repeated denials raise the security alert once | `test_repeated_denials_raise_the_security_alert_once` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-015 | Every caller gets the right answer on each new staff route × 7 | `test_every_caller_gets_the_right_answer_on_each_new_staff_route` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-016 | Staff writes need the csrf token and a trusted origin × 2 | `test_staff_writes_need_the_csrf_token_and_a_trusted_origin` | integration | 2 Dec 2026 | skip |
-| BE-RESTRICTIONS-017 | Hostile input is refused or harmless and never leaks internals × 5 | `test_hostile_input_is_refused_or_harmless_and_never_leaks_internals` | integration | 2 Dec 2026 | skip |
+| BE-RESTRICTIONS-001 | A restricted member cannot post edit attach or report but can still withdraw appeal and read | `test_a_restricted_member_cannot_post_edit_attach_or_report_but_can_still_withdraw_appeal_and_read` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-002 | A warning blocks nothing | `test_a_warning_blocks_nothing` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-003 | A suspended account is refused everywhere | `test_a_suspended_account_is_refused_everywhere` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-004 | A restriction created through the staff api takes effect at once | `test_a_restriction_created_through_the_staff_api_takes_effect_at_once` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-005 | An expired restriction stops blocking without the job and is ended and audited | `test_an_expired_restriction_stops_blocking_without_the_job_and_is_ended_and_audited` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-006 | An expired suspension re enables the account on the next request | `test_an_expired_suspension_re_enables_the_account_on_the_next_request` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-007 | A sanction with only a review date stays in force | `test_a_sanction_with_only_a_review_date_stays_in_force` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-008 | A reversed sanction does not block | `test_a_reversed_sanction_does_not_block` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-009 | The daily job still sweeps what no request met | `test_the_daily_job_still_sweeps_what_no_request_met` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-010 | Expiry by a request and by the job at once happens exactly once | `test_expiry_by_a_request_and_by_the_job_at_once_happens_exactly_once` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-011 | The retention route needs the token and is idempotent | `test_the_retention_route_needs_the_token_and_is_idempotent` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-012 | A wrong role request is audited with the route and what was needed | `test_a_wrong_role_request_is_audited_with_the_route_and_what_was_needed` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-013 | A stranger probing staff routes leaves no trace in the log | `test_a_stranger_probing_staff_routes_leaves_no_trace_in_the_log` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-014 | Repeated denials raise the security alert once | `test_repeated_denials_raise_the_security_alert_once` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-015 | Every caller gets the right answer on each new staff route × 7 | `test_every_caller_gets_the_right_answer_on_each_new_staff_route` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-016 | Staff writes need the csrf token and a trusted origin × 2 | `test_staff_writes_need_the_csrf_token_and_a_trusted_origin` | integration | 2 Dec 2026 | pass |
+| BE-RESTRICTIONS-017 | Hostile input is refused or harmless and never leaks internals × 5 | `test_hostile_input_is_refused_or_harmless_and_never_leaks_internals` | integration | 2 Dec 2026 | pass |
 
 #### BE-REVIEW-CRUD
 
@@ -995,23 +1100,23 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-REVIEW-CRUD-001 | A member edits a pending review as a new revision | `test_a_member_edits_a_pending_review_as_a_new_revision` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-002 | Edit validation and credentials | `test_edit_validation_and_credentials` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-003 | A guest edits with the receipt | `test_a_guest_edits_with_the_receipt` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-004 | Only unpublished reviews can be edited × 5 | `test_only_unpublished_reviews_can_be_edited` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-005 | Moving a member review onto a taken month is refused | `test_moving_a_member_review_onto_a_taken_month_is_refused` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-006 | Request changes sends a review back and the author resubmits | `test_request_changes_sends_a_review_back_and_the_author_resubmits` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-007 | The owner and staff can read one review and nobody else | `test_the_owner_and_staff_can_read_one_review_and_nobody_else` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-008 | Member history pages without gaps or repeats | `test_member_history_pages_without_gaps_or_repeats` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-009 | A member withdraws their own review by session | `test_a_member_withdraws_their_own_review_by_session` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-010 | A guest still withdraws with the receipt | `test_a_guest_still_withdraws_with_the_receipt` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-011 | B1, API.md 5.10: counted_rating is the contribution in an aggregate, for a Guest review as well. | `test_a_published_guest_review_reports_its_counted_rating` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-012 | A guest appeals a rejection with the receipt | `test_a_guest_appeals_a_rejection_with_the_receipt` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-013 | A late guest appeal is refused | `test_a_late_guest_appeal_is_refused` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-014 | My reviews keyword search and short note | `test_my_reviews_keyword_search_and_short_note` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-015 | My reviews reported filter only after a moderator decided | `test_my_reviews_reported_filter_only_after_a_moderator_decided` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-016 | Server calculates the overall rating for members | `test_server_calculates_the_overall_rating_for_members` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-CRUD-017 | Guest lists own reviews by scope secret without id or receipt | `test_guest_lists_own_reviews_by_scope_secret_without_id_or_receipt` | integration | 2 Dec 2026 | skip |
+| BE-REVIEW-CRUD-001 | A member edits a pending review as a new revision | `test_a_member_edits_a_pending_review_as_a_new_revision` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-002 | Edit validation and credentials | `test_edit_validation_and_credentials` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-003 | A guest edits with the receipt | `test_a_guest_edits_with_the_receipt` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-004 | Only unpublished reviews can be edited × 5 | `test_only_unpublished_reviews_can_be_edited` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-005 | Moving a member review onto a taken month is refused | `test_moving_a_member_review_onto_a_taken_month_is_refused` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-006 | Request changes sends a review back and the author resubmits | `test_request_changes_sends_a_review_back_and_the_author_resubmits` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-007 | The owner and staff can read one review and nobody else | `test_the_owner_and_staff_can_read_one_review_and_nobody_else` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-008 | Member history pages without gaps or repeats | `test_member_history_pages_without_gaps_or_repeats` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-009 | A member withdraws their own review by session | `test_a_member_withdraws_their_own_review_by_session` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-010 | A guest still withdraws with the receipt | `test_a_guest_still_withdraws_with_the_receipt` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-011 | B1, API.md 5.10: counted_rating is the contribution in an aggregate, for a Guest review as well. | `test_a_published_guest_review_reports_its_counted_rating` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-012 | A guest appeals a rejection with the receipt | `test_a_guest_appeals_a_rejection_with_the_receipt` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-013 | A late guest appeal is refused | `test_a_late_guest_appeal_is_refused` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-014 | My reviews keyword search and short note | `test_my_reviews_keyword_search_and_short_note` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-015 | My reviews reported filter only after a moderator decided | `test_my_reviews_reported_filter_only_after_a_moderator_decided` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-016 | Server calculates the overall rating for members | `test_server_calculates_the_overall_rating_for_members` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-CRUD-017 | Guest lists own reviews by scope secret without id or receipt | `test_guest_lists_own_reviews_by_scope_secret_without_id_or_receipt` | integration | 2 Dec 2026 | pass |
 
 #### BE-REVIEW-PARAMETERS
 
@@ -1031,10 +1136,10 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-REVIEW-POSTGRES-001 | Guest vertical slice and retry deduplication | `test_guest_vertical_slice_and_retry_deduplication` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-POSTGRES-002 | Concurrent publish counts once | `test_concurrent_publish_counts_once` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-POSTGRES-003 | Random rating transitions equal full recompute | `test_random_rating_transitions_equal_full_recompute` | integration | 2 Dec 2026 | skip |
-| BE-REVIEW-POSTGRES-004 | Conflict flag uses locked rating delta | `test_conflict_flag_uses_locked_rating_delta` | integration | 2 Dec 2026 | skip |
+| BE-REVIEW-POSTGRES-001 | Guest vertical slice and retry deduplication | `test_guest_vertical_slice_and_retry_deduplication` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-POSTGRES-002 | Concurrent publish counts once | `test_concurrent_publish_counts_once` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-POSTGRES-003 | Random rating transitions equal full recompute | `test_random_rating_transitions_equal_full_recompute` | integration | 2 Dec 2026 | pass |
+| BE-REVIEW-POSTGRES-004 | Conflict flag uses locked rating delta | `test_conflict_flag_uses_locked_rating_delta` | integration | 2 Dec 2026 | pass |
 
 #### BE-REVIEW-UNIT
 
@@ -1054,7 +1159,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-RLS-001 | Every public table has row level security | `test_every_public_table_has_row_level_security` | integration | 2 Dec 2026 | skip |
+| BE-RLS-001 | Every public table has row level security | `test_every_public_table_has_row_level_security` | integration | 2 Dec 2026 | pass |
 
 #### BE-SEED-CONTENT
 
@@ -1064,7 +1169,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 |---|---|---|---|---|---|
 | BE-SEED-CONTENT-001 | The five semester destinations are present once | `test_the_five_semester_destinations_are_present_once` | unit | 2 Dec 2026 | pass |
 | BE-SEED-CONTENT-002 | Destination profile fields × 5 | `test_destination_profile_fields` | unit | 2 Dec 2026 | pass |
-| BE-SEED-CONTENT-003 | Every record has provenance and fits its columns × 54 | `test_every_record_has_provenance_and_fits_its_columns` | unit | 2 Dec 2026 | pass |
+| BE-SEED-CONTENT-003 | Every record has provenance and fits its columns × 56 | `test_every_record_has_provenance_and_fits_its_columns` | unit | 2 Dec 2026 | pass |
 | BE-SEED-CONTENT-004 | Record keys are unique within each destination | `test_record_keys_are_unique_within_each_destination` | unit | 2 Dec 2026 | pass |
 
 #### BE-SMTP-PROVIDER
@@ -1080,13 +1185,20 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 #### BE-STAFF-SITE
 
-`backend/tests/test_staff_site.py`: The staff dashboard served at /staff, and the same-host exemption in the Origin check.
+`backend/tests/test_staff_site.py`: The staff dashboard at its secret address, the gate in front of the staff API, and the same-host Origin check.
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-STAFF-SITE-001 | Staff site is served with its own headers | `test_staff_site_is_served_with_its_own_headers` | unit | 2 Dec 2026 | pass |
 | BE-STAFF-SITE-002 | Nothing is mounted without a bundle | `test_nothing_is_mounted_without_a_bundle` | unit | 2 Dec 2026 | pass |
 | BE-STAFF-SITE-003 | Origin of the api own host is accepted and foreign is refused | `test_origin_of_the_api_own_host_is_accepted_and_foreign_is_refused` | unit | 2 Dec 2026 | pass |
+| BE-STAFF-SITE-004 | Staff site is served only at the secret address | `test_staff_site_is_served_only_at_the_secret_address` | unit | 15 Dec 2026 | pass |
+| BE-STAFF-SITE-005 | The page and enter set a strict gate cookie | `test_the_page_and_enter_set_a_strict_gate_cookie` | unit | 15 Dec 2026 | pass |
+| BE-STAFF-SITE-006 | Nothing is mounted without a secret | `test_nothing_is_mounted_without_a_secret` | unit | 15 Dec 2026 | pass |
+| BE-STAFF-SITE-007 | Short or unsafe secrets are refused | `test_short_or_unsafe_secrets_are_refused` | unit | 15 Dec 2026 | pass |
+| BE-STAFF-SITE-008 | Staff api paths | `test_staff_api_paths` | unit | 15 Dec 2026 | pass |
+| BE-STAFF-SITE-009 | Gate needs the cookie once a secret is set | `test_gate_needs_the_cookie_once_a_secret_is_set` | unit | 15 Dec 2026 | pass |
+| BE-STAFF-SITE-010 | Without a secret the gate is open in development only | `test_without_a_secret_the_gate_is_open_in_development_only` | unit | 15 Dec 2026 | pass |
+| BE-STAFF-SITE-011 | The app hides the staff api behind the gate | `test_the_app_hides_the_staff_api_behind_the_gate` | unit | 15 Dec 2026 | pass |
 
 #### BE-TOURS
 
@@ -1094,13 +1206,13 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-TOURS-001 | Ac01 unverified member sees landing state but no tour data | `test_ac01_unverified_member_sees_landing_state_but_no_tour_data` | integration | 2 Dec 2026 | skip |
-| BE-TOURS-002 | Tour creation idempotency replays and rejects key reuse | `test_tour_creation_idempotency_replays_and_rejects_key_reuse` | integration | 2 Dec 2026 | skip |
-| BE-TOURS-003 | Ac04 policy uses verified attributes not request data | `test_ac04_policy_uses_verified_attributes_not_request_data` | integration | 2 Dec 2026 | skip |
-| BE-TOURS-004 | Ac06 confirmation chat budget and safety are transactional | `test_ac06_confirmation_chat_budget_and_safety_are_transactional` | integration | 2 Dec 2026 | skip |
-| BE-TOURS-005 | Ac13 code rotation and staff suspend restore | `test_ac13_code_rotation_and_staff_suspend_restore` | integration | 2 Dec 2026 | skip |
+| BE-TOURS-001 | Ac01 unverified member sees landing state but no tour data | `test_ac01_unverified_member_sees_landing_state_but_no_tour_data` | integration | 2 Dec 2026 | pass |
+| BE-TOURS-002 | Tour creation idempotency replays and rejects key reuse | `test_tour_creation_idempotency_replays_and_rejects_key_reuse` | integration | 2 Dec 2026 | pass |
+| BE-TOURS-003 | Ac04 policy uses verified attributes not request data | `test_ac04_policy_uses_verified_attributes_not_request_data` | integration | 2 Dec 2026 | pass |
+| BE-TOURS-004 | Ac06 confirmation chat budget and safety are transactional | `test_ac06_confirmation_chat_budget_and_safety_are_transactional` | integration | 2 Dec 2026 | pass |
+| BE-TOURS-005 | Ac13 code rotation and staff suspend restore | `test_ac13_code_rotation_and_staff_suspend_restore` | integration | 2 Dec 2026 | pass |
 | BE-TOURS-006 | Permission matrix matches spec table | `test_permission_matrix_matches_spec_table` | integration | 2 Dec 2026 | pass |
-| BE-TOURS-007 | Chat and tour reports reach the staff queue and resolve under lease | `test_chat_and_tour_reports_reach_the_staff_queue_and_resolve_under_lease` | integration | 2 Dec 2026 | skip |
+| BE-TOURS-007 | Chat and tour reports reach the staff queue and resolve under lease | `test_chat_and_tour_reports_reach_the_staff_queue_and_resolve_under_lease` | integration | 2 Dec 2026 | pass |
 
 #### BE-TRIP-BRIEFS
 
@@ -1108,16 +1220,16 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-TRIP-BRIEFS-001 | Briefs need a member session and csrf | `test_briefs_need_a_member_session_and_csrf` | integration | 2 Dec 2026 | skip |
-| BE-TRIP-BRIEFS-002 | Create calculates on the server and seals contacts | `test_create_calculates_on_the_server_and_seals_contacts` | integration | 2 Dec 2026 | skip |
-| BE-TRIP-BRIEFS-003 | Create is idempotent without storing personal data | `test_create_is_idempotent_without_storing_personal_data` | integration | 2 Dec 2026 | skip |
-| BE-TRIP-BRIEFS-004 | Briefs are private to their owner | `test_briefs_are_private_to_their_owner` | integration | 2 Dec 2026 | skip |
-| BE-TRIP-BRIEFS-005 | Updates use the version | `test_updates_use_the_version` | integration | 2 Dec 2026 | skip |
-| BE-TRIP-BRIEFS-006 | Recalculate uses the current catalogue | `test_recalculate_uses_the_current_catalogue` | integration | 2 Dec 2026 | skip |
-| BE-TRIP-BRIEFS-007 | Copy and delete | `test_copy_and_delete` | integration | 2 Dec 2026 | skip |
-| BE-TRIP-BRIEFS-008 | List pages with a cursor | `test_list_pages_with_a_cursor` | integration | 2 Dec 2026 | skip |
-| BE-TRIP-BRIEFS-009 | The brief limit | `test_the_brief_limit` | integration | 2 Dec 2026 | skip |
-| BE-TRIP-BRIEFS-010 | Brief validation × 4 | `test_brief_validation` | integration | 2 Dec 2026 | skip |
+| BE-TRIP-BRIEFS-001 | Briefs need a member session and csrf | `test_briefs_need_a_member_session_and_csrf` | integration | 2 Dec 2026 | pass |
+| BE-TRIP-BRIEFS-002 | Create calculates on the server and seals contacts | `test_create_calculates_on_the_server_and_seals_contacts` | integration | 2 Dec 2026 | pass |
+| BE-TRIP-BRIEFS-003 | Create is idempotent without storing personal data | `test_create_is_idempotent_without_storing_personal_data` | integration | 2 Dec 2026 | pass |
+| BE-TRIP-BRIEFS-004 | Briefs are private to their owner | `test_briefs_are_private_to_their_owner` | integration | 2 Dec 2026 | pass |
+| BE-TRIP-BRIEFS-005 | Updates use the version | `test_updates_use_the_version` | integration | 2 Dec 2026 | pass |
+| BE-TRIP-BRIEFS-006 | Recalculate uses the current catalogue | `test_recalculate_uses_the_current_catalogue` | integration | 2 Dec 2026 | pass |
+| BE-TRIP-BRIEFS-007 | Copy and delete | `test_copy_and_delete` | integration | 2 Dec 2026 | pass |
+| BE-TRIP-BRIEFS-008 | List pages with a cursor | `test_list_pages_with_a_cursor` | integration | 2 Dec 2026 | pass |
+| BE-TRIP-BRIEFS-009 | The brief limit | `test_the_brief_limit` | integration | 2 Dec 2026 | pass |
+| BE-TRIP-BRIEFS-010 | Brief validation × 4 | `test_brief_validation` | integration | 2 Dec 2026 | pass |
 
 #### BE-TURNSTILE
 
@@ -1140,23 +1252,23 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-VERIFICATION-APPLICATION-001 | Vf01 an unverified email cannot start | `test_vf01_an_unverified_email_cannot_start` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-002 | Vf02 under 18 is refused at step 2 and nothing is uploaded | `test_vf02_under_18_is_refused_at_step_2_and_nothing_is_uploaded` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-003 | Vf03 a linked phone or document is refused without naming the account | `test_vf03_a_linked_phone_or_document_is_refused_without_naming_the_account` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-004 | The same image on another account is a risk flag and escalates | `test_the_same_image_on_another_account_is_a_risk_flag_and_escalates` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-005 | A new account is flagged and a moderator cannot approve it | `test_a_new_account_is_flagged_and_a_moderator_cannot_approve_it` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-006 | Vf04 a selfie needs a server issued challenge | `test_vf04_a_selfie_needs_a_server_issued_challenge` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-007 | Evidence is cleaned sealed and the original deleted | `test_evidence_is_cleaned_sealed_and_the_original_deleted` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-008 | Vf05 approval writes one verification and one attribute row and destroys the number | `test_vf05_approval_writes_one_verification_and_one_attribute_row_and_destroys_the_number` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-009 | Vf06 two moderators cannot decide the same application | `test_vf06_two_moderators_cannot_decide_the_same_application` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-010 | Vf09 cooldowns grow and a fake document bans the person and the document | `test_vf09_cooldowns_grow_and_a_fake_document_bans_the_person_and_the_document` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-011 | Asking to reapply on the new form is no strike | `test_asking_to_reapply_on_the_new_form_is_no_strike` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-012 | Phone codes are limited and expire after three wrong tries | `test_phone_codes_are_limited_and_expire_after_three_wrong_tries` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-013 | Drafts expire and renewal reminders go out once | `test_drafts_expire_and_renewal_reminders_go_out_once` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-014 | A retried submit returns the first answer | `test_a_retried_submit_returns_the_first_answer` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-015 | An overturned appeal writes the attributes | `test_an_overturned_appeal_writes_the_attributes` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-016 | Before the fix: the badge said Verified Member, Tours said NOT_VERIFIED and a new application said ALREADY_VERIFIED. | `test_an_approval_without_identity_details_is_not_shown_as_verified_and_may_apply` | integration | 2 Dec 2026 | skip |
-| BE-VERIFICATION-APPLICATION-017 | Phone auto verify marks the phone verified when the code is requested | `test_phone_auto_verify_marks_the_phone_verified_when_the_code_is_requested` | integration | 2 Dec 2026 | skip |
+| BE-VERIFICATION-APPLICATION-001 | Vf01 an unverified email cannot start | `test_vf01_an_unverified_email_cannot_start` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-002 | Vf02 under 18 is refused at step 2 and nothing is uploaded | `test_vf02_under_18_is_refused_at_step_2_and_nothing_is_uploaded` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-003 | Vf03 a linked phone or document is refused without naming the account | `test_vf03_a_linked_phone_or_document_is_refused_without_naming_the_account` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-004 | The same image on another account is a risk flag and escalates | `test_the_same_image_on_another_account_is_a_risk_flag_and_escalates` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-005 | A new account is flagged and a moderator cannot approve it | `test_a_new_account_is_flagged_and_a_moderator_cannot_approve_it` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-006 | Vf04 a selfie needs a server issued challenge | `test_vf04_a_selfie_needs_a_server_issued_challenge` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-007 | Evidence is cleaned sealed and the original deleted | `test_evidence_is_cleaned_sealed_and_the_original_deleted` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-008 | Vf05 approval writes one verification and one attribute row and destroys the number | `test_vf05_approval_writes_one_verification_and_one_attribute_row_and_destroys_the_number` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-009 | Vf06 two moderators cannot decide the same application | `test_vf06_two_moderators_cannot_decide_the_same_application` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-010 | Vf09 cooldowns grow and a fake document bans the person and the document | `test_vf09_cooldowns_grow_and_a_fake_document_bans_the_person_and_the_document` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-011 | Asking to reapply on the new form is no strike | `test_asking_to_reapply_on_the_new_form_is_no_strike` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-012 | Phone codes are limited and expire after three wrong tries | `test_phone_codes_are_limited_and_expire_after_three_wrong_tries` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-013 | Drafts expire and renewal reminders go out once | `test_drafts_expire_and_renewal_reminders_go_out_once` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-014 | A retried submit returns the first answer | `test_a_retried_submit_returns_the_first_answer` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-015 | An overturned appeal writes the attributes | `test_an_overturned_appeal_writes_the_attributes` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-016 | Before the fix: the badge said Verified Member, Tours said NOT_VERIFIED and a new application said ALREADY_VERIFIED. | `test_an_approval_without_identity_details_is_not_shown_as_verified_and_may_apply` | integration | 2 Dec 2026 | pass |
+| BE-VERIFICATION-APPLICATION-017 | Phone auto verify marks the phone verified when the code is requested | `test_phone_auto_verify_marks_the_phone_verified_when_the_code_is_requested` | integration | 2 Dec 2026 | pass |
 
 ### 2.2 Member app (Vitest)
 
@@ -1164,7 +1276,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 
 | Suite ID | Test file | What it covers | Cases | Last results |
 |---|---|---|---|---|
-| [FE-API-ACCOUNT](#fe-api-account) | `frontend/src/api/account.test.ts` |  | 2 | 2 pass |
+| [FE-API-ACCOUNT](#fe-api-account) | `frontend/src/api/account.test.ts` |  | 3 | 3 pass |
 | [FE-API-AUTH](#fe-api-auth) | `frontend/src/api/auth.test.ts` |  | 10 | 10 pass |
 | [FE-API-CLIENT](#fe-api-client) | `frontend/src/api/client.test.ts` |  | 12 | 12 pass |
 | [FE-API-GUESTS](#fe-api-guests) | `frontend/src/api/guests.test.ts` |  | 18 | 18 pass |
@@ -1173,24 +1285,37 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-REVIEW-AUTHOR](#fe-api-review-author) | `frontend/src/api/reviewAuthor.test.ts` |  | 12 | 12 pass |
 | [FE-API-REVIEWS](#fe-api-reviews) | `frontend/src/api/reviews.test.ts` |  | 20 | 20 pass |
 | [FE-COMPONENTS-AUTH-ACCOUNT-UI](#fe-components-auth-account-ui) | `frontend/src/components/auth/AccountUi.test.ts` |  | 1 | 1 pass |
+| [FE-COMPONENTS-COMMON-LEGAL-DOCUMENT](#fe-components-common-legal-document) | `frontend/src/components/common/LegalDocument.test.ts` |  | 2 | 2 pass |
+| [FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY](#fe-components-common-route-error-boundary) | `frontend/src/components/common/RouteErrorBoundary.test.ts` |  | 9 | 9 pass |
 | [FE-COMPONENTS-COMMON-STAFF-ONLY](#fe-components-common-staff-only) | `frontend/src/components/common/StaffOnly.test.ts` |  | 5 | 5 pass |
 | [FE-COMPONENTS-DESTINATION-RATING-SUMMARY](#fe-components-destination-rating-summary) | `frontend/src/components/destination/RatingSummary.test.ts` |  | 4 | 4 pass |
 | [FE-DATA-PLACE-IMAGES](#fe-data-place-images) | `frontend/src/data/placeImages.test.ts` |  | 4 | 4 pass |
+| [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 46 | 46 pass |
+| [FE-FEATURES-LEDGERS-OFFLINE-STORE](#fe-features-ledgers-offline-store) | `frontend/src/features/ledgers/offlineStore.test.ts` |  | 9 | 9 pass |
 | [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 5 | 5 pass |
 | [FE-OFFLINE-ADVISORY-STATE](#fe-offline-advisory-state) | `frontend/src/offline/advisoryState.test.ts` |  | 12 | 12 pass |
+| [FE-OFFLINE-BRIEF-STORE](#fe-offline-brief-store) | `frontend/src/offline/briefStore.test.ts` |  | 6 | 6 pass |
 | [FE-OFFLINE-DB](#fe-offline-db) | `frontend/src/offline/db.test.ts` |  | 7 | 7 pass |
 | [FE-OFFLINE-DESTINATION-SOURCE](#fe-offline-destination-source) | `frontend/src/offline/destinationSource.test.ts` |  | 6 | 6 pass |
 | [FE-OFFLINE-DRAFT-STORE](#fe-offline-draft-store) | `frontend/src/offline/draftStore.test.ts` |  | 11 | 11 pass |
 | [FE-OFFLINE-FRESHNESS](#fe-offline-freshness) | `frontend/src/offline/freshness.test.ts` |  | 10 | 10 pass |
 | [FE-OFFLINE-OFFLINE-IMAGES](#fe-offline-offline-images) | `frontend/src/offline/offlineImages.test.ts` |  | 4 | 4 pass |
 | [FE-OFFLINE-PACKS](#fe-offline-packs) | `frontend/src/offline/packs.test.ts` |  | 14 | 14 pass |
+| [FE-OFFLINE-SERVER-REACHABILITY](#fe-offline-server-reachability) | `frontend/src/offline/serverReachability.test.ts` |  | 4 | 4 pass |
 | [FE-OFFLINE-SUBMIT-DRAFT](#fe-offline-submit-draft) | `frontend/src/offline/submitDraft.test.ts` |  | 34 | 34 pass |
+| [FE-SECURITY-CSP-AND-FONTS](#fe-security-csp-and-fonts) | `frontend/src/security/cspAndFonts.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-AUTH-VALIDATION](#fe-utils-auth-validation) | `frontend/src/utils/authValidation.test.ts` |  | 6 | 6 pass |
+| [FE-UTILS-BANGLA-TYPOGRAPHY](#fe-utils-bangla-typography) | `frontend/src/utils/banglaTypography.test.ts` |  | 2 | 2 pass |
 | [FE-UTILS-DESTINATION-SORT](#fe-utils-destination-sort) | `frontend/src/utils/destinationSort.test.ts` |  | 13 | 13 pass |
+| [FE-UTILS-FORMAT](#fe-utils-format) | `frontend/src/utils/format.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-NOTIFICATIONS](#fe-utils-notifications) | `frontend/src/utils/notifications.test.ts` |  | 3 | 3 pass |
+| [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 14 | 14 pass |
+| [FE-UTILS-RETURN-TO](#fe-utils-return-to) | `frontend/src/utils/returnTo.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-REVIEW-AUTHOR](#fe-utils-review-author) | `frontend/src/utils/reviewAuthor.test.ts` |  | 19 | 19 pass |
-| [FE-UTILS-REVIEW-PHOTOS](#fe-utils-review-photos) | `frontend/src/utils/reviewPhotos.test.ts` |  | 7 | 7 pass |
+| [FE-UTILS-REVIEW-PHOTOS](#fe-utils-review-photos) | `frontend/src/utils/reviewPhotos.test.ts` |  | 8 | 8 pass |
 | [FE-UTILS-SAFE-STORAGE](#fe-utils-safe-storage) | `frontend/src/utils/safeStorage.test.ts` |  | 3 | 3 pass |
+| [FE-UTILS-TRIP-BRIEFS](#fe-utils-trip-briefs) | `frontend/src/utils/tripBriefs.test.ts` |  | 9 | 9 pass |
+| [FE-UTILS-VERIFICATION-LABELS](#fe-utils-verification-labels) | `frontend/src/utils/verificationLabels.test.ts` |  | 2 | 2 pass |
 
 #### FE-API-ACCOUNT
 
@@ -1200,6 +1325,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 |---|---|---|---|
 | FE-API-ACCOUNT-001 | notification calls (API.md 5.21) > saves only the editable preference fields | 2 Dec 2026 | pass |
 | FE-API-ACCOUNT-002 | notification calls (API.md 5.21) > marks one item with PATCH and builds the inbox query | 2 Dec 2026 | pass |
+| FE-API-ACCOUNT-003 | verification submit (M1-03) > sends the Turnstile token with the declaration | 17 Dec 2026 | pass |
 
 #### FE-API-AUTH
 
@@ -1349,6 +1475,31 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 |---|---|---|---|
 | FE-COMPONENTS-AUTH-ACCOUNT-UI-001 | problemMessage: a password found in a data breach > names the problem in the reader language, not the generic letter-and-digit rule | 2 Dec 2026 | pass |
 
+#### FE-COMPONENTS-COMMON-LEGAL-DOCUMENT
+
+`frontend/src/components/common/LegalDocument.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-LEGAL-DOCUMENT-001 | Legal pages (Privacy, Terms, Takedown) > uses an ISO calendar date for LEGAL_VERSION | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-LEGAL-DOCUMENT-002 | Legal pages (Privacy, Terms, Takedown) > registers /privacy, /terms and /takedown in App.tsx and links them in Sidebar.tsx | 17 Dec 2026 | pass |
+
+#### FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY
+
+`frontend/src/components/common/RouteErrorBoundary.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-001 | isChunkLoadError > detects Chrome/Edge dynamic import failures | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-002 | isChunkLoadError > detects Firefox dynamic import failures | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-003 | isChunkLoadError > detects Safari dynamic import failures | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-004 | isChunkLoadError > detects Vite CSS preload and named ChunkLoadError failures | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-005 | isChunkLoadError > ignores non-chunk errors and non-objects | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-006 | classifyRouteError > returns offline-chunk when a chunk fails while offline | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-007 | classifyRouteError > returns stale-chunk when a chunk fails while online | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-008 | classifyRouteError > returns unexpected for non-chunk errors regardless of connection state | 17 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-009 | BoundaryCore > captures a thrown error in getDerivedStateFromError | 17 Dec 2026 | pass |
+
 #### FE-COMPONENTS-COMMON-STAFF-ONLY
 
 `frontend/src/components/common/StaffOnly.test.ts`
@@ -1383,6 +1534,75 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-DATA-PLACE-IMAGES-003 | place photos > carry a complete open licence record, also listed in Docs/Image-Credits.md | 2 Dec 2026 | pass |
 | FE-DATA-PLACE-IMAGES-004 | place photos > returns nothing for an entry without a photo | 2 Dec 2026 | pass |
 
+#### FE-FEATURES-LEDGERS-ENGINE
+
+`frontend/src/features/ledgers/engine.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-LEDGERS-ENGINE-001 | parse money (CST-U01..U03) > CST-U01 1200 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-002 | parse money (CST-U01..U03) > CST-U01 1,200.50 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-003 | parse money (CST-U01..U03) > CST-U01 ১২০০.৫০ | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-004 | parse money (CST-U01..U03) > CST-U01 1,20,000.50 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-005 | parse money (CST-U01..U03) > CST-U01 1200.5 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-006 | parse money (CST-U01..U03) > CST-U03 0.29 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-007 | parse money (CST-U01..U03) > CST-U02 10.005 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-008 | parse money (CST-U01..U03) > CST-U02 1e3 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-009 | parse money (CST-U01..U03) > CST-U02 -5 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-010 | parse money (CST-U01..U03) > CST-U02 abc | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-011 | parse money (CST-U01..U03) > CST-U02 0 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-012 | parse money (CST-U01..U03) > CST-U02 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-013 | parse money (CST-U01..U03) > CST-U02 1000000.01 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-014 | parse money (CST-U01..U03) > refuses a float and keeps 0.29 exact | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-015 | parse money (CST-U01..U03) > round-trips paisa text and shows Bangla digits with lakh groups | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-016 | splits (CST-R) > CST-R01 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-017 | splits (CST-R) > CST-R02 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-018 | splits (CST-R) > CST-R03 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-019 | splits (CST-R) > CST-R04 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-020 | splits (CST-R) > CST-R05 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-021 | splits (CST-R) > CST-R06 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-022 | splits (CST-R) > CST-R07 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-023 | splits (CST-R) > CST-R08 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-024 | splits (CST-R) > CST-R08b | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-025 | splits (CST-R) > CST-R10 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-026 | splits (CST-R) > CST-R09: random splits always add up and stay within a paisa | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-027 | balances and transfers (CST-N, CST-S) > CST-N01 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-028 | balances and transfers (CST-N, CST-S) > CST-N02 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-029 | balances and transfers (CST-N, CST-S) > CST-N03 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-030 | balances and transfers (CST-N, CST-S) > CST-N04 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-031 | balances and transfers (CST-N, CST-S) > CST-N05 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-032 | balances and transfers (CST-N, CST-S) > CST-N06 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-033 | balances and transfers (CST-N, CST-S) > CST-N08 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-034 | balances and transfers (CST-N, CST-S) > CST-S01 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-035 | balances and transfers (CST-N, CST-S) > CST-S06 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-036 | balances and transfers (CST-N, CST-S) > CST-S02 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-037 | balances and transfers (CST-N, CST-S) > CST-S03 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-038 | balances and transfers (CST-N, CST-S) > CST-S04 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-039 | balances and transfers (CST-N, CST-S) > CST-S02: greedy alone needs four transfers, the exact minimiser three | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-040 | budget basis (CST-B) and currency (CST-C) > CST-B01 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-041 | budget basis (CST-B) and currency (CST-C) > CST-B02 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-042 | budget basis (CST-B) and currency (CST-C) > CST-B03 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-043 | budget basis (CST-B) and currency (CST-C) > CST-B04 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-044 | budget basis (CST-B) and currency (CST-C) > CST-C01 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-045 | budget basis (CST-B) and currency (CST-C) > CST-C02 | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-046 | budget basis (CST-B) and currency (CST-C) > CST-C03 | 17 Dec 2026 | pass |
+
+#### FE-FEATURES-LEDGERS-OFFLINE-STORE
+
+`frontend/src/features/ledgers/offlineStore.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-001 | queue (15.3, 15.4) > CST-X01/X02: a queued create keeps its client_id and key across retries, and is removed once sent | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-002 | queue (15.3, 15.4) > CST-X05: an edit of a queued create is merged into the create, a delete removes it | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-003 | queue (15.3, 15.4) > CST-X04: a conflict waits with both versions and is never resolved automatically | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-004 | queue (15.3, 15.4) > a confirmation the recorder voided meanwhile is dropped with a notice | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-005 | queue (15.3, 15.4) > CST-X10: access ended removes the device copy but keeps unsynced writes for export | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-006 | queue (15.3, 15.4) > CST-X08: importing the same export twice queues each write once | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-007 | queue (15.3, 15.4) > CST-X07: sign-out clears copies and the queue; another member never sees them | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-008 | provisional view (15.3 display) > counts queued expenses with the shared engine and labels them provisional | 17 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-OFFLINE-STORE-009 | provisional view (15.3 display) > CST-X06: a queued confirmation is "will be sent", never confirmed | 17 Dec 2026 | pass |
+
 #### FE-HOOKS-USE-DESTINATION-CATALOG
 
 `frontend/src/hooks/useDestinationCatalog.test.ts`
@@ -1414,19 +1634,32 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-ADVISORY-STATE-011 | packAdapter > turns pack reviews into published reviews without media links | 2 Dec 2026 | pass |
 | FE-OFFLINE-ADVISORY-STATE-012 | packAdapter > marks a pack out of date after expires_at | 2 Dec 2026 | pass |
 
+#### FE-OFFLINE-BRIEF-STORE
+
+`frontend/src/offline/briefStore.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-OFFLINE-BRIEF-STORE-001 | trip brief copies on the device (E09) > keeps a brief with its contacts and remembers the owner | 17 Dec 2026 | pass |
+| FE-OFFLINE-BRIEF-STORE-002 | trip brief copies on the device (E09) > never shows one member another member’s copy | 17 Dec 2026 | pass |
+| FE-OFFLINE-BRIEF-STORE-003 | trip brief copies on the device (E09) > lists the newest change first | 17 Dec 2026 | pass |
+| FE-OFFLINE-BRIEF-STORE-004 | trip brief copies on the device (E09) > drops copies the server no longer lists, and single deletions | 17 Dec 2026 | pass |
+| FE-OFFLINE-BRIEF-STORE-005 | trip brief copies on the device (E09) > removes another member’s copies when someone else signs in | 17 Dec 2026 | pass |
+| FE-OFFLINE-BRIEF-STORE-006 | trip brief copies on the device (E09) > sign-out removes every copy and the remembered owner | 17 Dec 2026 | pass |
+
 #### FE-OFFLINE-DB
 
 `frontend/src/offline/db.test.ts`
 
 | ID | Test case | Added | Last result |
 |---|---|---|---|
-| FE-OFFLINE-DB-001 | offline database > creates the packs, drafts and meta stores | 2 Dec 2026 | pass |
 | FE-OFFLINE-DB-002 | offline database > stores and reads a pack by destination id | 2 Dec 2026 | pass |
 | FE-OFFLINE-DB-003 | offline database > indexes drafts by state | 2 Dec 2026 | pass |
 | FE-OFFLINE-DB-004 | offline database > never throws: a failing operation becomes an honest result | 2 Dec 2026 | pass |
 | FE-OFFLINE-DB-005 | offline database > reports storage as unavailable when IndexedDB is missing | 2 Dec 2026 | pass |
 | FE-OFFLINE-DB-006 | offline database > classifies storage errors | 2 Dec 2026 | pass |
 | FE-OFFLINE-DB-007 | storage status > says unknown, not durable, when the browser reports nothing | 2 Dec 2026 | pass |
+| FE-OFFLINE-DB-008 | offline database > creates the packs, drafts, meta, chat, trip brief and ledger stores | 17 Dec 2026 | pass |
 
 #### FE-OFFLINE-DESTINATION-SOURCE
 
@@ -1508,6 +1741,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-PACKS-013 | packStore > saves, lists, replaces in place and deletes one pack only | 2 Dec 2026 | pass |
 | FE-OFFLINE-PACKS-014 | packStore > records a freshness check without changing the content | 2 Dec 2026 | pass |
 
+#### FE-OFFLINE-SERVER-REACHABILITY
+
+`frontend/src/offline/serverReachability.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-OFFLINE-SERVER-REACHABILITY-001 | serverReachability > starts unknown and does not fire recovery on initial reachable answer | 17 Dec 2026 | pass |
+| FE-OFFLINE-SERVER-REACHABILITY-002 | serverReachability > fires onServerRecovered once when recovering from unreachable | 17 Dec 2026 | pass |
+| FE-OFFLINE-SERVER-REACHABILITY-003 | apiRequest reachability integration > marks unreachable on network error and recovers on subsequent live 200 | 17 Dec 2026 | pass |
+| FE-OFFLINE-SERVER-REACHABILITY-004 | apiRequest reachability integration > marks unreachable on 503 and does not recover on a service-worker saved copy | 17 Dec 2026 | pass |
+
 #### FE-OFFLINE-SUBMIT-DRAFT
 
 `frontend/src/offline/submitDraft.test.ts`
@@ -1549,6 +1793,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-SUBMIT-DRAFT-033 | guest scope write-through (Decisions 2026-11-08) > restores a lost localStorage value from IndexedDB, so the guest tag stays the same | 2 Dec 2026 | pass |
 | FE-OFFLINE-SUBMIT-DRAFT-034 | guest scope write-through (Decisions 2026-11-08) > makes nothing up when both are empty | 2 Dec 2026 | pass |
 
+#### FE-SECURITY-CSP-AND-FONTS
+
+`frontend/src/security/cspAndFonts.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-SECURITY-CSP-AND-FONTS-001 | Self-hosted fonts and CSP > removes Google Fonts and inline scripts/styles from index.html | 17 Dec 2026 | pass |
+| FE-SECURITY-CSP-AND-FONTS-002 | Self-hosted fonts and CSP > ships valid WOFF2 font files and license in public/fonts | 17 Dec 2026 | pass |
+| FE-SECURITY-CSP-AND-FONTS-003 | Self-hosted fonts and CSP > caches same-origin /fonts/ instead of Google Fonts in sw.ts | 17 Dec 2026 | pass |
+| FE-SECURITY-CSP-AND-FONTS-004 | Self-hosted fonts and CSP > defines a strict Content-Security-Policy and font cache rule in vercel.json | 17 Dec 2026 | pass |
+
 #### FE-UTILS-AUTH-VALIDATION
 
 `frontend/src/utils/authValidation.test.ts`
@@ -1561,6 +1816,15 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-AUTH-VALIDATION-004 | passwordProblem (same rules as the API) > allows spaces and symbols (paste friendly) | 2 Dec 2026 | pass |
 | FE-UTILS-AUTH-VALIDATION-005 | displayNameProblem > requires a name of at most 80 characters, trimmed | 2 Dec 2026 | pass |
 | FE-UTILS-AUTH-VALIDATION-006 | passwordStrength > only rises with a valid, varied, longer password | 2 Dec 2026 | pass |
+
+#### FE-UTILS-BANGLA-TYPOGRAPHY
+
+`frontend/src/utils/banglaTypography.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-BANGLA-TYPOGRAPHY-001 | Bangla typography safeguards (F03 / U16) > resets letter-spacing and uppercase text-transform for :lang(bn) in global.css | 17 Dec 2026 | pass |
+| FE-UTILS-BANGLA-TYPOGRAPHY-002 | Bangla typography safeguards (F03 / U16) > scopes uppercase tracking-wider on ReviewsPage eyebrow to English mode | 17 Dec 2026 | pass |
 
 #### FE-UTILS-DESTINATION-SORT
 
@@ -1582,6 +1846,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-DESTINATION-SORT-012 | googleMapsPlaceUrl > leaves out a missing region | 2 Dec 2026 | pass |
 | FE-UTILS-DESTINATION-SORT-013 | googleMapsPlaceUrl > falls back to the point without a name, and gives no link without either | 2 Dec 2026 | pass |
 
+#### FE-UTILS-FORMAT
+
+`frontend/src/utils/format.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-FORMAT-001 | numbers in the page language (M1-26) > formats counts with Bangla numerals in Bangla | 17 Dec 2026 | pass |
+| FE-UTILS-FORMAT-002 | numbers in the page language (M1-26) > converts the digits of fixed-form strings only in Bangla | 17 Dec 2026 | pass |
+| FE-UTILS-FORMAT-003 | fallback text keeps its own language (M1-27) > names the fallback language only when the other one is shown | 17 Dec 2026 | pass |
+
 #### FE-UTILS-NOTIFICATIONS
 
 `frontend/src/utils/notifications.test.ts`
@@ -1591,6 +1865,38 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-NOTIFICATIONS-001 | notification helpers > merges live items with a refetch, newest first and without duplicates | 2 Dec 2026 | pass |
 | FE-UTILS-NOTIFICATIONS-002 | notification helpers > takes the category from the kind when the server does not send one | 2 Dec 2026 | pass |
 | FE-UTILS-NOTIFICATIONS-003 | notification helpers > sends staff links to the staff dashboard and refuses anything that is not a route | 2 Dec 2026 | pass |
+
+#### FE-UTILS-PLANNER
+
+`frontend/src/utils/planner.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-PLANNER-001 | addDays > crosses months and years without time-zone drift | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-002 | validatePlannerForm > accepts a complete form | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-003 | validatePlannerForm > needs a destination and a start date | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-004 | validatePlannerForm > refuses past dates and dates more than 730 days ahead | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-005 | validatePlannerForm > checks the limits of section 3 | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-006 | validatePlannerForm > keeps nights and vehicle days within the number of days | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-007 | validatePlannerForm > requires traveller types to add up to the party when any is given | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-008 | buildEstimateRequest > leaves defaults to the server and sends "not needed" as null | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-009 | buildEstimateRequest > sends nights, vehicle days and traveller types only when given | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-010 | buildEstimateRequest > drops vehicle days when no local transport is chosen | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-011 | plannerFieldErrors > puts server field errors on the matching fields and keeps the rest | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-012 | plannerFieldErrors > ignores errors that are not API errors | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-013 | optionTier and noticeLine > never falls back to another tier | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-014 | optionTier and noticeLine > finds the line a notice names | 17 Dec 2026 | pass |
+
+#### FE-UTILS-RETURN-TO
+
+`frontend/src/utils/returnTo.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-RETURN-TO-001 | post sign-in return path (M1-10) > prefers the page the person came from, then ?next=, then the dashboard | 17 Dec 2026 | pass |
+| FE-UTILS-RETURN-TO-002 | post sign-in return path (M1-10) > never returns to a sign-in or account page (the "Please wait…" loop) | 17 Dec 2026 | pass |
+| FE-UTILS-RETURN-TO-003 | post sign-in return path (M1-10) > accepts only paths on this site | 17 Dec 2026 | pass |
+| FE-UTILS-RETURN-TO-004 | post sign-in return path (M1-10) > hands a safe return path on to the next account page | 17 Dec 2026 | pass |
 
 #### FE-UTILS-REVIEW-AUTHOR
 
@@ -1631,6 +1937,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-REVIEW-PHOTOS-005 | limits > allows 20 megapixels and rejects more | 2 Dec 2026 | pass |
 | FE-UTILS-REVIEW-PHOTOS-006 | limits > allows a 60-second video and rejects longer ones | 2 Dec 2026 | pass |
 | FE-UTILS-REVIEW-PHOTOS-007 | media metadata > needs a description and the ownership declaration | 2 Dec 2026 | pass |
+| FE-UTILS-REVIEW-PHOTOS-008 | media metadata > counts live existing media towards the quota and ignores removed or rejected items | 17 Dec 2026 | pass |
 
 #### FE-UTILS-SAFE-STORAGE
 
@@ -1641,6 +1948,31 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-SAFE-STORAGE-001 | safeStorage (UI-Architecture U12) > returns null and does not throw when storage access is blocked | 2 Dec 2026 | pass |
 | FE-UTILS-SAFE-STORAGE-002 | safeStorage (UI-Architecture U12) > reads and writes when storage works | 2 Dec 2026 | pass |
 | FE-UTILS-SAFE-STORAGE-003 | safeStorage (UI-Architecture U12) > survives a full quota on write | 2 Dec 2026 | pass |
+
+#### FE-UTILS-TRIP-BRIEFS
+
+`frontend/src/utils/tripBriefs.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-TRIP-BRIEFS-001 | validateBriefDraft > accepts a title alone | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-002 | validateBriefDraft > needs a title of at most 120 characters, counted as the server counts | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-003 | validateBriefDraft > limits notes to 2,000 characters | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-004 | validateBriefDraft > checks each contact row on its own | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-005 | validateBriefDraft > refuses letters in a phone number | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-006 | briefBody > trims and sends empty optional parts as null | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-007 | briefBody > round-trips server contacts into editable rows | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-008 | helpers > counts code points | 17 Dec 2026 | pass |
+| FE-UTILS-TRIP-BRIEFS-009 | helpers > gives the last day of the trip | 17 Dec 2026 | pass |
+
+#### FE-UTILS-VERIFICATION-LABELS
+
+`frontend/src/utils/verificationLabels.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-VERIFICATION-LABELS-001 | verificationLabels > provides non-empty Bangla and English labels for every code | 17 Dec 2026 | pass |
+| FE-UTILS-VERIFICATION-LABELS-002 | verificationLabels > returns the localized label or falls back cleanly | 17 Dec 2026 | pass |
 
 ### 2.3 Staff app (Vitest)
 
@@ -1733,5 +2065,8 @@ Checked by hand; record a manual pass in the run log with `python tools/test-rec
 
 ## 4. Removed test cases
 
-None so far.
+| ID | Test case | File | Added | Removed |
+|---|---|---|---|---|
+| BE-STAFF-SITE-001 | `test_staff_site_is_served_with_its_own_headers` | `backend/tests/test_staff_site.py` | 2 Dec 2026 | 17 Dec 2026 |
+| FE-OFFLINE-DB-001 | `offline database > creates the packs, drafts and meta stores` | `frontend/src/offline/db.test.ts` | 2 Dec 2026 | 17 Dec 2026 |
 

@@ -313,7 +313,7 @@ def test_the_disabled_api_still_sends_no_store(
 def test_the_ops_origin_passes_the_preflight_with_the_authorization_header(
     fake: fakeredis.FakeRedis, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    ops_origin = "https://abhijatri-ops-44afee.vercel.app"
+    ops_origin = "https://ops.example.test"
     monkeypatch.setenv("CORS_ALLOWED_ORIGINS", f"http://localhost:5173,{ops_origin}")
     get_settings.cache_clear()
     try:

@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Destination, DestinationStatus, OutboxEvent
-from app.tours import policy, workspace
+from app.tours import policy
 from app.tours.models import SafetyProfile, Tour, TourMember
 
 auth_env = support.auth_env
@@ -159,10 +159,13 @@ def test_ac06_confirmation_chat_budget_and_safety_are_transactional(
         json={"amount_paisa": 900, "description": "Tea", "category": "FOOD", "paid_by": user_ids[0], "shares": {value: 300 for value in user_ids}},
     )
     assert expense.status_code == 201, expense.text
-    row = postgres_session.scalar(select(Tour).where(Tour.public_id == tour["public_id"]))
-    assert row is not None
-    net, transfers = workspace.balances(postgres_session, row.id)
-    assert sum(net.values()) == 0 and sum(item["amount_paisa"] for item in transfers) == 600
+    # The Budget tab is the tour's ledger (Cost Splitter, AM-7), opened in the confirmation transaction.
+    budget = owner.get(f"/api/v1/tours/{tour['public_id']}/budget")
+    assert budget.status_code == 200, budget.text
+    summary = budget.json()["summary"]
+    assert budget.json()["locked"] is False and budget.json()["ledger_id"] == expense.json()["ledger_id"]
+    assert sum(p["confirmed_balance_paisa"] for p in summary["participants"]) == 0
+    assert sum(item["amount_paisa"] for item in summary["transfers"]) == 600
 
     contact = first.put(f"/api/v1/tours/{tour['public_id']}/safety/me", json={"contact": {"name": "Mina", "relationship": "Sister", "phone": "+8801711000000"}, "medical_notes": "Peanut allergy"})
     assert contact.status_code == 200, contact.text

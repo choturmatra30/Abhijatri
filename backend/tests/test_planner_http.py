@@ -156,6 +156,26 @@ def test_only_published_records_are_priced(client: TestClient, postgres_session:
     assert [n["item_key"] for n in body["no_data"]] == ["meals"]  # priced only in economy: no fallback
 
 
+# PLN-E07-35: a required item whose only record is retired is still requested, so it is reported as no_data
+# with "incomplete" and the label can never be High (Cost-Planner.md D7), instead of vanishing from the total.
+def test_required_item_without_any_published_record_is_no_data(client: TestClient, postgres_session: Session) -> None:
+    cat = P.build(postgres_session)
+    before = client.get(f"{BASE}/destinations/{cat.destination.id}/options").json()["catalogue_version"]
+    cat.records["entry"].status = "retired"
+    postgres_session.commit()
+    body = estimate(client, P.trip(cat)).json()
+    assert "entry" not in [ln["item_key"] for ln in body["lines"]]
+    assert [n["item_key"] for n in body["no_data"]] == ["entry"]
+    assert body["no_data"][0]["name"]["en"]
+    assert "incomplete" in [w["code"] for w in body["warnings"]]
+    assert body["confidence"]["label"] != "High"
+    options = client.get(f"{BASE}/destinations/{cat.destination.id}/options").json()
+    required = next(g for g in options["groups"] if g["group"] == "required")
+    entry = next(i for i in required["items"] if i["item_key"] == "entry")
+    assert entry["tiers"] == []
+    assert options["catalogue_version"] != before
+
+
 @pytest.mark.parametrize(
     ("override", "field", "code"),
     [

@@ -27,10 +27,11 @@ Job = Callable[[Session, datetime], int]
 
 
 def jobs() -> list[tuple[str, Job]]:
+    from app.ledgers import jobs as ledger_jobs
     from app.tours import jobs as tour_jobs
     from app.verification import jobs as verification_jobs
 
-    return [*verification_jobs.JOBS, *tour_jobs.JOBS]
+    return [*verification_jobs.JOBS, *tour_jobs.JOBS, *ledger_jobs.JOBS]
 
 
 def run_once(sessions: Callable[[], Session], now: datetime | None = None) -> dict[str, int]:

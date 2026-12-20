@@ -42,7 +42,7 @@ Errors always come back in one shape (`app/errors.py`). Settings come from envir
 
 | File | What it does |
 |---|---|
-| `main.py` | Creates the FastAPI app: a logging filter that hides receipts and guest tags, security headers on every response, request id, CORS, event counters, all routers, the background scheduler and notification worker, and the staff dashboard at `/staff`. |
+| `main.py` | Creates the FastAPI app: a logging filter that hides receipts and guest tags, security headers on every response, request id, CORS, event counters, all routers, the background scheduler and notification worker, the staff gate (staff API answers `404` without the gate cookie), and the staff dashboard at its secret address. |
 | `config.py` | All settings (`Settings`) read from environment variables, with checks that refuse unsafe production values. |
 | `db.py` | Database engine, connection pool, per-connection timeouts, and `get_session` (one transaction per request). |
 | `models.py` | The SQLAlchemy tables: destinations, users, roles, reviews, ratings, reports, moderation tasks, audit events, verification cases, sanctions and more. Tours have their own `tours/models.py`. |
@@ -64,7 +64,7 @@ Errors always come back in one shape (`app/errors.py`). Settings come from envir
 | `audit_actions.py` | The list of every action name written to the audit log. |
 | `scheduler.py` | One loop each minute for time-based work (expiries, tour transitions). |
 | `sms.py` | SMS one-time codes behind a swappable gateway (the development one shows the code in Mailpit). |
-| `staff_site.py` | Serves the built staff dashboard at `/staff` with its own strict headers. |
+| `staff_site.py` | Serves the built staff dashboard only at the secret `/<STAFF_PATH>/` (Railway variable, never committed) with its own strict headers, sets the staff gate cookie, and decides whether a staff API request has passed the gate. |
 
 ## `app/auth/`: accounts and sessions
 
@@ -74,7 +74,7 @@ Errors always come back in one shape (`app/errors.py`). Settings come from envir
 | `gotrue.py` | Small client for Supabase Auth (create user, issue links, sign in, sessions, factors). |
 | `sessions.py` | The `__Host-` session cookies and the signed-in "principal" for each request. |
 | `tokens.py` | Verifies Supabase access tokens (JWTs). |
-| `csrf.py` | CSRF tokens and the Origin check (it allows the API's own host, which is how `/staff` signs in). |
+| `csrf.py` | CSRF tokens and the Origin check (it allows the API's own host, which is how the staff dashboard signs in). |
 | `mail.py` | Builds and sends the verification, reset and "you already have an account" emails. |
 | `validation.py`, `breach.py` | Input rules for sign-up and passwords, and the leaked-password check. |
 

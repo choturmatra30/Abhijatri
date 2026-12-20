@@ -35,8 +35,8 @@ import type {
 } from './types';
 
 /**
- * Empty in the deployed build: the staff site forwards `/api/*` to the API itself (vercel.json), so the
- * session cookies belong to the staff site and are never cross-site.
+ * Empty in the deployed build: the API serves this app itself at its secret address (`make staff-bundle`), so
+ * `/api/*` is same-origin and the session and staff-gate cookies are never cross-site.
  */
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000').replace(/\/+$/, '');
 

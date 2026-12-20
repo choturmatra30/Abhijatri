@@ -35,6 +35,9 @@ EVENT_NAMES = frozenset(
         "ops.auth_failed",
         "breach_check.refused",
         "breach_check.skipped",
+        "live_places.requested",
+        "live_places.failed",
+        "live_places.capped",
     }
 )
 
