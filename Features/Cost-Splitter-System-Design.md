@@ -1245,8 +1245,10 @@ planner and splitter.
   JavaScript safe-integer limits. Percentages are integer basis points.
 - Python: `int` in the engine; `Decimal` only for parsing text, planner strings and Phase 5 rates. TypeScript: integer
   paisa `number`s.
-- Parsing (fixes B1): accept `"1200"`, `"1200.5"`, `"1,200.50"`, `"১২০০.৫০"`; refuse more than 2 decimals
-  (`TOO_PRECISE`), exponents, negatives and non-numbers.
+- Parsing (fixes B1): accept `"1200"`, `"1200.5"`, `"1,200.50"`, `"1,20,000.50"`, `"১২০০.৫০"`; refuse more than 2
+  decimals (`TOO_PRECISE`), exponents, negatives and non-numbers. Commas only as thousands (`123,456`) or lakh
+  (`12,34,567`) grouping, so the last group always has three digits: `"12,34"`, `"5,50"` and `"1,00"` are
+  `INVALID_VALUE`, never whole taka (issue #119, 20 Dec 2026).
 - API: every amount as `{ "amount": "1200.50", "currency": "BDT" }` plus `*_paisa` (AM-4).
 
 ### 11.4 Historical integrity, soft delete and membership history

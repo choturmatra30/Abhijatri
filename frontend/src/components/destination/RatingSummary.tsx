@@ -8,8 +8,8 @@ import { formatNumber } from '../../utils/format';
 export const COMMUNITY_RATING_THRESHOLD = 5;
 
 /** Review.md 6.1: fixed semester prior C = 3.5, confidence weight m = 5. */
-const PRIOR_MEAN = 3.5;
-const PRIOR_WEIGHT = 5;
+export const PRIOR_MEAN = 3.5;
+export const PRIOR_WEIGHT = 5;
 
 /** "1 of 5 verified reviews": how many eligible reviews exist toward the threshold of Review.md 6.4. */
 export function seededProgress(count: number): string {

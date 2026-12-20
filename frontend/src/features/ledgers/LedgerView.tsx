@@ -6,7 +6,7 @@
 
 import React, { createContext, useContext, useState } from 'react';
 import { Link, Navigate, NavLink, Route, Routes } from 'react-router-dom';
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Clock, CloudOff, Plus, RefreshCw } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Clock, CloudOff, Plus, RefreshCw } from 'lucide-react';
 import { answerSettlement, type LedgerSummary, type TransferView } from '../../api/ledgers';
 import { Notice, primaryButtonClass } from '../../components/auth/AccountUi';
 import { ErrorState, LoadingState } from '../../components/common/StatusViews';
@@ -75,6 +75,17 @@ export interface LedgerViewProps {
   tour?: { publicId: string; title: string } | null;
 }
 
+/** Back to the ledger list, on every ledger page outside a tour (the same link style as other back links). */
+export const BackToLedgers: React.FC = () => {
+  const { t } = useLanguage();
+  return (
+    <Link to="/ledgers" className="self-start inline-flex items-center gap-1.5 min-h-11 text-sm font-semibold text-primary underline-offset-4 hover:underline">
+      <ArrowLeft size={14} aria-hidden="true" />
+      {t('সব খরচের খাতা', 'All ledgers')}
+    </Link>
+  );
+};
+
 /** The ledger's screens, routed under `/ledgers/:ledgerId/*`; in a tour tab only the dashboard. */
 export const LedgerView: React.FC<LedgerViewProps> = ({ ledgerId, tour = null }) => {
   const state = useLedger(ledgerId);
@@ -82,8 +93,10 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ ledgerId, tour = null })
   const { session } = useSession();
   const summary = state.summary;
   const base = `/ledgers/${ledgerId}`;
-  if (state.gone) return <Notice tone="error">{t('এই খাতাটি আর আপনার জন্য খোলা নেই। এই ফোনের কপি সরানো হয়েছে; না পাঠানো এন্ট্রি "সিঙ্ক" পাতা থেকে এক্সপোর্ট করা যায়।', 'This ledger is no longer open to you. The copy on this phone was removed; unsent entries can be exported from the Sync page.')}</Notice>;
-  if (!summary) return state.loading ? <LoadingState /> : <ErrorState error={state.error} onRetry={() => void state.reload()} />;
+  // Outside a tour every state keeps a way back to the list, also while loading or after an error.
+  const back = tour ? null : <BackToLedgers />;
+  if (state.gone) return <div className="flex flex-col gap-4">{back}<Notice tone="error">{t('এই খাতাটি আর আপনার জন্য খোলা নেই। এই ফোনের কপি সরানো হয়েছে; না পাঠানো এন্ট্রি "সিঙ্ক" পাতা থেকে এক্সপোর্ট করা যায়।', 'This ledger is no longer open to you. The copy on this phone was removed; unsent entries can be exported from the Sync page.')}</Notice></div>;
+  if (!summary) return <div className="flex flex-col gap-4">{back}{state.loading ? <LoadingState /> : <ErrorState error={state.error} onRetry={() => void state.reload()} />}</div>;
   const value: LedgerContextValue = {
     ...state,
     ledgerId,
@@ -105,7 +118,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ ledgerId, tour = null })
       <div className="flex flex-col gap-4 pb-24">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            {summary.ledger.tour_public_id && !tour && <Link className="text-sm underline min-h-11 inline-flex items-center" to={`/tours/${summary.ledger.tour_public_id}/budget`}>← {t('ট্যুরে ফিরুন', 'Back to tour')}</Link>}
+            {!tour && (summary.ledger.tour_public_id ? <Link className="text-sm underline min-h-11 inline-flex items-center" to={`/tours/${summary.ledger.tour_public_id}/budget`}>← {t('ট্যুরে ফিরুন', 'Back to tour')}</Link> : back)}
             <h1 className="text-2xl font-bold">{tour ? term(t, 'ledger') : summary.ledger.title}</h1>
             {summary.ledger.state !== 'OPEN' && <p className="text-sm font-semibold">{t('খাতাটি বন্ধ: শুধু পাওয়া টাকা লেখা ও নিশ্চিত করা যায়।', 'This ledger is closed: only money received can still be recorded and confirmed.')}</p>}
           </div>

@@ -4364,6 +4364,86 @@
        "title": "budget basis (CST-B) and currency (CST-C) > CST-C03",
        "kind": "unit",
        "last": "passed"
+      },
+      "parse money (CST-U01..U03) > CST-U02 12,34": {
+       "id": "FE-FEATURES-LEDGERS-ENGINE-047",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0023",
+       "title": "parse money (CST-U01..U03) > CST-U02 12,34",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "parse money (CST-U01..U03) > CST-U02 5,50": {
+       "id": "FE-FEATURES-LEDGERS-ENGINE-048",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0023",
+       "title": "parse money (CST-U01..U03) > CST-U02 5,50",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "parse money (CST-U01..U03) > CST-U02 1,00": {
+       "id": "FE-FEATURES-LEDGERS-ENGINE-049",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0023",
+       "title": "parse money (CST-U01..U03) > CST-U02 1,00",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "parse money (CST-U01..U03) > CST-U02 1,00.50": {
+       "id": "FE-FEATURES-LEDGERS-ENGINE-050",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0023",
+       "title": "parse money (CST-U01..U03) > CST-U02 1,00.50",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "parse money (CST-U01..U03) > CST-U02 123,45,678": {
+       "id": "FE-FEATURES-LEDGERS-ENGINE-051",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0023",
+       "title": "parse money (CST-U01..U03) > CST-U02 123,45,678",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "parse money (CST-U01..U03) > CST-U02 1,2345": {
+       "id": "FE-FEATURES-LEDGERS-ENGINE-052",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0023",
+       "title": "parse money (CST-U01..U03) > CST-U02 1,2345",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "parse money (CST-U01..U03) > CST-U01 123,456": {
+       "id": "FE-FEATURES-LEDGERS-ENGINE-053",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0023",
+       "title": "parse money (CST-U01..U03) > CST-U01 123,456",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "parse money (CST-U01..U03) > CST-U01 1,23,456.25": {
+       "id": "FE-FEATURES-LEDGERS-ENGINE-054",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0023",
+       "title": "parse money (CST-U01..U03) > CST-U01 1,23,456.25",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -4586,6 +4666,102 @@
        "params": 0,
        "since": "R0016",
        "title": "BoundaryCore > captures a thrown error in getDerivedStateFromError",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/ledgers/changes.test.ts": {
+     "code": "FEATURES-LEDGERS-CHANGES",
+     "about": "",
+     "added": "2026-12-20",
+     "removed": null,
+     "cases": {
+      "what changed in an expense > shows the current and proposed amount and nothing else": {
+       "id": "FE-FEATURES-LEDGERS-CHANGES-001",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0023",
+       "title": "what changed in an expense > shows the current and proposed amount and nothing else",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "what changed in an expense > leaves out fields that were sent but did not change": {
+       "id": "FE-FEATURES-LEDGERS-CHANGES-002",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0023",
+       "title": "what changed in an expense > leaves out fields that were sent but did not change",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "what changed in an expense > describes a new payer, split and date": {
+       "id": "FE-FEATURES-LEDGERS-CHANGES-003",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0023",
+       "title": "what changed in an expense > describes a new payer, split and date",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "what changed in an expense > compares stored revisions and writes Bangla digits": {
+       "id": "FE-FEATURES-LEDGERS-CHANGES-004",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0023",
+       "title": "what changed in an expense > compares stored revisions and writes Bangla digits",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the date a new expense starts with (CS-B2) > is today, or the nearest day the ledger accepts": {
+       "id": "FE-FEATURES-LEDGERS-CHANGES-005",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0023",
+       "title": "the date a new expense starts with (CS-B2) > is today, or the nearest day the ledger accepts",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/reviews/reviewLabels.test.ts": {
+     "code": "COMPONENTS-REVIEWS-REVIEW-LABELS",
+     "about": "",
+     "added": "2026-12-20",
+     "removed": null,
+     "cases": {
+      "review labels (H02) > explains every review state the server has": {
+       "id": "FE-COMPONENTS-REVIEWS-REVIEW-LABELS-001",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0029",
+       "title": "review labels (H02) > explains every review state the server has",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "review labels (H02) > explains every rating-eligibility reason the server has, each differently": {
+       "id": "FE-COMPONENTS-REVIEWS-REVIEW-LABELS-002",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0029",
+       "title": "review labels (H02) > explains every rating-eligibility reason the server has, each differently",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "review labels (H02) > states the prior the explainer prints, and the score follows it": {
+       "id": "FE-COMPONENTS-REVIEWS-REVIEW-LABELS-003",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0029",
+       "title": "review labels (H02) > states the prior the explainer prints, and the score follows it",
        "kind": "unit",
        "last": "passed"
       }
@@ -5548,8 +5724,8 @@
        "title": "Every route is 501 until the provider is configured",
        "kind": "unit",
        "params": 0,
-       "last": "passed",
-       "since": "R0020"
+       "last": "skipped",
+       "since": "R0024"
       },
       "test_register_answers_the_same_for_new_and_existing_addresses": {
        "id": "BE-AUTH-002",
@@ -12810,7 +12986,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0017",
+       "since": "R0027",
        "title": "13.8: both people agree; a payment the receiver recorded for someone without an account needs only the receiver.",
        "kind": "integration",
        "last": "passed"
@@ -14586,6 +14762,255 @@
     "error": 0
    },
    "duration": 0.45046770805492997,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0022",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-20 13:52",
+   "branch": "abd",
+   "commit": "e20add2",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_ledger_engine.py -q",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 67,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 1.7660000000032596,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0023",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-20 13:53",
+   "branch": "abd",
+   "commit": "e20add2",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 391,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 1.709,
+   "first_run": false,
+   "new": [
+    "FE-FEATURES-LEDGERS-CHANGES-001",
+    "FE-FEATURES-LEDGERS-CHANGES-002",
+    "FE-FEATURES-LEDGERS-CHANGES-003",
+    "FE-FEATURES-LEDGERS-CHANGES-004",
+    "FE-FEATURES-LEDGERS-CHANGES-005",
+    "FE-FEATURES-LEDGERS-ENGINE-047",
+    "FE-FEATURES-LEDGERS-ENGINE-048",
+    "FE-FEATURES-LEDGERS-ENGINE-049",
+    "FE-FEATURES-LEDGERS-ENGINE-050",
+    "FE-FEATURES-LEDGERS-ENGINE-051",
+    "FE-FEATURES-LEDGERS-ENGINE-052",
+    "FE-FEATURES-LEDGERS-ENGINE-053",
+    "FE-FEATURES-LEDGERS-ENGINE-054"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0024",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-20 13:53",
+   "branch": "abd",
+   "commit": "e20add2",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest -m not integration -q",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 581,
+    "failed": 0,
+    "skipped": 1,
+    "error": 0
+   },
+   "duration": 19.046000000002095,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0025",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-20 13:58",
+   "branch": "abd",
+   "commit": "2b20f57",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_ledgers_api.py -q",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 45,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 98.65700000000652,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0026",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-20 13:58",
+   "branch": "abd",
+   "commit": "2b20f57",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_ledgers_api.py -q -k cancelling_a_confirmed -p no:warnings",
+   "full": false,
+   "status": "FAILED",
+   "counts": {
+    "passed": 1,
+    "failed": 1,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.109000000011292,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [
+    {
+     "id": "BE-LEDGERS-API-024",
+     "test": "tests/test_ledgers_api.py::test_cancelling_a_confirmed_payment[STANDALONE]",
+     "message": "+ CONFIRMED)"
+    }
+   ],
+   "errors": []
+  },
+  {
+   "id": "R0027",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-20 14:00",
+   "branch": "abd",
+   "commit": "2b20f57",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_ledgers_api.py tests/test_ledger_engine.py -q -p no:warnings",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 112,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 97.67200000000594,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0028",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-20 14:00",
+   "branch": "abd",
+   "commit": "2b20f57",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 391,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 1.826,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0029",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-20 14:31",
+   "branch": "abd",
+   "commit": "efbffe4",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 394,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 1.784,
+   "first_run": false,
+   "new": [
+    "FE-COMPONENTS-REVIEWS-REVIEW-LABELS-001",
+    "FE-COMPONENTS-REVIEWS-REVIEW-LABELS-002",
+    "FE-COMPONENTS-REVIEWS-REVIEW-LABELS-003"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0030",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-20 14:49",
+   "branch": "abd",
+   "commit": "67a354b",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 394,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 1.926,
    "first_run": false,
    "new": [],
    "removed": [],

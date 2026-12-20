@@ -171,6 +171,15 @@ def test_cancelling_a_confirmed_payment(group: Group, postgres_session: Session)
         alone = owner.post(group.url(f"/settlements/{cash['id']}/answer"), json={"answer": "VOID", "expected_version": cash["version"]})
         assert alone.status_code == 200 and alone.json()["settlement"]["state"] == "VOIDED", alone.text
 
+        # Issue #120: an organiser records Babu -> Nila and Nila confirms; Nila can still cancel it alone.
+        recorded = owner.post(group.url("/settlements"), json={"from_participant_id": babu, "to_participant_id": group.pid["nila"], "amount": "100", "acknowledge_overpay": True})
+        assert recorded.status_code == 201, recorded.text
+        by_owner = recorded.json()["settlement"]
+        confirmed = nila.post(group.url(f"/settlements/{by_owner['id']}/answer"), json={"answer": "CONFIRM", "expected_version": by_owner["version"]}).json()["settlement"]
+        assert confirmed["state"] == "CONFIRMED"
+        cancelled = nila.post(group.url(f"/settlements/{by_owner['id']}/answer"), json={"answer": "VOID", "expected_version": confirmed["version"]})
+        assert cancelled.status_code == 200 and cancelled.json()["settlement"]["state"] == "VOIDED", cancelled.text
+
 
 def test_cst_n08_overpay_needs_acknowledgement(group: Group) -> None:
     add(group)
