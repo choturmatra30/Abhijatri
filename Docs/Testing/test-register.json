@@ -2002,6 +2002,46 @@
        "params": 0,
        "last": "passed",
        "since": "R0002"
+      },
+      "planFreshness for packs this app cannot read (H03) > downloads them again whatever the versions, and removes them only on a clear answer": {
+       "id": "FE-OFFLINE-FRESHNESS-011",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0036",
+       "title": "planFreshness for packs this app cannot read (H03) > downloads them again whatever the versions, and removes them only on a clear answer",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "checkFreshness (reconnect run) > replaces a pack in an older format on reconnect, and never shows it meanwhile (H03)": {
+       "id": "FE-OFFLINE-FRESHNESS-012",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0036",
+       "title": "checkFreshness (reconnect run) > replaces a pack in an older format on reconnect, and never shows it meanwhile (H03)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "checkFreshness (reconnect run) > keeps a pack in an older format when the check or the download fails": {
+       "id": "FE-OFFLINE-FRESHNESS-013",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0036",
+       "title": "checkFreshness (reconnect run) > keeps a pack in an older format when the check or the download fails",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "checkFreshness (reconnect run) > removes a pack in an older format when the destination was withdrawn, naming it in the notice": {
+       "id": "FE-OFFLINE-FRESHNESS-014",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0036",
+       "title": "checkFreshness (reconnect run) > removes a pack in an older format when the destination was withdrawn, naming it in the notice",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -5128,6 +5168,54 @@
        "params": 0,
        "since": "R0035",
        "title": "new posts found on return (CF 6.4, 7.6) > marks a gap when more arrived than one page holds",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/offline/packFormat.test.ts": {
+     "code": "OFFLINE-PACK-FORMAT",
+     "about": "",
+     "added": "2026-12-20",
+     "removed": null,
+     "cases": {
+      "isReadablePack > accepts a pack in this format": {
+       "id": "FE-OFFLINE-PACK-FORMAT-001",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0036",
+       "title": "isReadablePack > accepts a pack in this format",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "isReadablePack > refuses another format version, a missing part, a bad date or no pack at all": {
+       "id": "FE-OFFLINE-PACK-FORMAT-002",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0036",
+       "title": "isReadablePack > refuses another format version, a missing part, a bad date or no pack at all",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "splitPacks > keeps readable packs for the readers and lists the rest with what can still be said about them": {
+       "id": "FE-OFFLINE-PACK-FORMAT-003",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0036",
+       "title": "splitPacks > keeps readable packs for the readers and lists the rest with what can still be said about them",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "splitPacks > treats a pack stored under the wrong destination as needing an update": {
+       "id": "FE-OFFLINE-PACK-FORMAT-004",
+       "added": "2026-12-20",
+       "removed": null,
+       "params": 0,
+       "since": "R0036",
+       "title": "splitPacks > treats a pack stored under the wrong destination as needing an update",
        "kind": "unit",
        "last": "passed"
       }
@@ -16911,6 +16999,65 @@
     "FE-FEATURES-COMMUNITY-COMMUNITY-024",
     "FE-FEATURES-COMMUNITY-COMMUNITY-025"
    ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0036",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-20 23:28",
+   "branch": "abd",
+   "commit": "2e2ec73",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 442,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 1.934,
+   "first_run": false,
+   "new": [
+    "FE-OFFLINE-FRESHNESS-011",
+    "FE-OFFLINE-FRESHNESS-012",
+    "FE-OFFLINE-FRESHNESS-013",
+    "FE-OFFLINE-FRESHNESS-014",
+    "FE-OFFLINE-PACK-FORMAT-001",
+    "FE-OFFLINE-PACK-FORMAT-002",
+    "FE-OFFLINE-PACK-FORMAT-003",
+    "FE-OFFLINE-PACK-FORMAT-004"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0037",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-20 23:30",
+   "branch": "abd",
+   "commit": "2e2ec73",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 442,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 2.182,
+   "first_run": false,
+   "new": [],
    "removed": [],
    "failures": [],
    "errors": []

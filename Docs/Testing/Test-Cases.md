@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 20 Dec 2026 22:30 (Dhaka), run R0035.
+**Last updated:** 20 Dec 2026 23:30 (Dhaka), run R0037.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 44 | 428 | R0035, 20 Dec 2026 22:30 | PASSED: 434 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 45 | 436 | R0037, 20 Dec 2026 23:30 | PASSED: 442 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1470,8 +1470,9 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-OFFLINE-DB](#fe-offline-db) | `frontend/src/offline/db.test.ts` |  | 7 | 7 pass |
 | [FE-OFFLINE-DESTINATION-SOURCE](#fe-offline-destination-source) | `frontend/src/offline/destinationSource.test.ts` |  | 6 | 6 pass |
 | [FE-OFFLINE-DRAFT-STORE](#fe-offline-draft-store) | `frontend/src/offline/draftStore.test.ts` |  | 11 | 11 pass |
-| [FE-OFFLINE-FRESHNESS](#fe-offline-freshness) | `frontend/src/offline/freshness.test.ts` |  | 10 | 10 pass |
+| [FE-OFFLINE-FRESHNESS](#fe-offline-freshness) | `frontend/src/offline/freshness.test.ts` |  | 14 | 14 pass |
 | [FE-OFFLINE-OFFLINE-IMAGES](#fe-offline-offline-images) | `frontend/src/offline/offlineImages.test.ts` |  | 4 | 4 pass |
+| [FE-OFFLINE-PACK-FORMAT](#fe-offline-pack-format) | `frontend/src/offline/packFormat.test.ts` |  | 4 | 4 pass |
 | [FE-OFFLINE-PACKS](#fe-offline-packs) | `frontend/src/offline/packs.test.ts` |  | 14 | 14 pass |
 | [FE-OFFLINE-SERVER-REACHABILITY](#fe-offline-server-reachability) | `frontend/src/offline/serverReachability.test.ts` |  | 4 | 4 pass |
 | [FE-OFFLINE-SUBMIT-DRAFT](#fe-offline-submit-draft) | `frontend/src/offline/submitDraft.test.ts` |  | 34 | 34 pass |
@@ -1959,6 +1960,10 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-FRESHNESS-008 | checkFreshness (reconnect run) > removes a withdrawn pack with a notice, marks an unchanged one checked | 2 Dec 2026 | pass |
 | FE-OFFLINE-FRESHNESS-009 | checkFreshness (reconnect run) > keeps the pack and marks it "update available" when the update download fails | 2 Dec 2026 | pass |
 | FE-OFFLINE-FRESHNESS-010 | checkFreshness (reconnect run) > does nothing and asks nothing when no pack is stored | 2 Dec 2026 | pass |
+| FE-OFFLINE-FRESHNESS-011 | planFreshness for packs this app cannot read (H03) > downloads them again whatever the versions, and removes them only on a clear answer | 20 Dec 2026 | pass |
+| FE-OFFLINE-FRESHNESS-012 | checkFreshness (reconnect run) > replaces a pack in an older format on reconnect, and never shows it meanwhile (H03) | 20 Dec 2026 | pass |
+| FE-OFFLINE-FRESHNESS-013 | checkFreshness (reconnect run) > keeps a pack in an older format when the check or the download fails | 20 Dec 2026 | pass |
+| FE-OFFLINE-FRESHNESS-014 | checkFreshness (reconnect run) > removes a pack in an older format when the destination was withdrawn, naming it in the notice | 20 Dec 2026 | pass |
 
 #### FE-OFFLINE-OFFLINE-IMAGES
 
@@ -1970,6 +1975,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-OFFLINE-IMAGES-002 | offlineImageUrls > is empty for a destination without photos | 2 Dec 2026 | pass |
 | FE-OFFLINE-OFFLINE-IMAGES-003 | offlineImageUrls > only ever names self-hosted /images/ files | 2 Dec 2026 | pass |
 | FE-OFFLINE-OFFLINE-IMAGES-004 | MAP_TILE_PATH > matches map tile addresses only | 2 Dec 2026 | pass |
+
+#### FE-OFFLINE-PACK-FORMAT
+
+`frontend/src/offline/packFormat.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-OFFLINE-PACK-FORMAT-001 | isReadablePack > accepts a pack in this format | 20 Dec 2026 | pass |
+| FE-OFFLINE-PACK-FORMAT-002 | isReadablePack > refuses another format version, a missing part, a bad date or no pack at all | 20 Dec 2026 | pass |
+| FE-OFFLINE-PACK-FORMAT-003 | splitPacks > keeps readable packs for the readers and lists the rest with what can still be said about them | 20 Dec 2026 | pass |
+| FE-OFFLINE-PACK-FORMAT-004 | splitPacks > treats a pack stored under the wrong destination as needing an update | 20 Dec 2026 | pass |
 
 #### FE-OFFLINE-PACKS
 

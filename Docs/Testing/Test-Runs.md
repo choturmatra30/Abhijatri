@@ -6,11 +6,28 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0035](#r0035) | 20 Dec 2026 22:30 | `abd` @ `4fd96bb` (with uncommitted changes) | full suite | **PASSED**: 434 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0037](#r0037) | 20 Dec 2026 23:30 | `abd` @ `2e2ec73` (with uncommitted changes) | full suite | **PASSED**: 442 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0037
+
+**Member app (Vitest)** · 20 Dec 2026 23:30 (Dhaka) · **PASSED**
+
+- **Result:** 442 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `2e2ec73` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0036
+
+**Member app (Vitest)** · 20 Dec 2026 23:28 (Dhaka) · **PASSED**
+
+- **Result:** 442 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `2e2ec73` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (8):** FE-OFFLINE-FRESHNESS-011, FE-OFFLINE-FRESHNESS-012, FE-OFFLINE-FRESHNESS-013, FE-OFFLINE-FRESHNESS-014, FE-OFFLINE-PACK-FORMAT-001, FE-OFFLINE-PACK-FORMAT-002, FE-OFFLINE-PACK-FORMAT-003, FE-OFFLINE-PACK-FORMAT-004
 
 ### R0035
 
