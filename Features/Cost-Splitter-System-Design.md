@@ -1,10 +1,23 @@
 # Abhijatri Cost Splitter: Competitor Research, Audit and System Design
 
-**Status:** Revision 2, 15 December 2026. Product decisions CS-01 to CS-05 approved by the owner on 13 December 2026 (section 0) and applied throughout. Implemented 16 December 2026 (Phases 1 to 5; uncommitted): backend `app/ledgers/` with migration `0026_ledgers`, frontend `src/features/ledgers/`; amendments AM-1 to AM-8 applied (7.9). Still open: reference FX rates (U-4, manual rates only), receipt upload, and a run of the Postgres integration tests and the migration on a test database. Section 3 describes the code as it was before this work.
-**Feature:** the **Cost Splitter** (Bangla: খরচ ভাগাভাগি), an independent expense-sharing module whose unit is a **ledger** (খরচের খাতা). A ledger is standalone or linked to a TourMate tour. In a tour, it appears as the existing **Budget** (বাজেট) tab (S11 of `Features/Verified Users Interface.md` 13.3).
-**Builds on (read first):** `Features/Verified Users Interface.md` 13.1 to 13.3, `Features/Verified Users Interface Architechture.md` 4, 5.5, 6.3, 6.4 and 12, `Features/Cost-Planner.md` (frozen rules `planner-rules-1.0.0`), `Docs/api/API.md` 1 to 3 and 5.24, `Features/Platform-Foundation.md` 11.3, `Docs/Offline-Frontend-Guideline.md`, `Docs/Design.md`, `Docs/UI-Architecture.md`, `Docs/Decisions.md`.
-**Code read:** `backend/app/tours/workspace.py`, `backend/app/tours/models.py`, `backend/app/tours/routes.py`, `backend/app/tours/policy.py`, `backend/app/idempotency.py`, `backend/app/planner/` (engine, briefs, schemas), `backend/app/notify/registry.py`, `frontend/src/pages/ToursPage.tsx`, `frontend/src/api/tours.ts`, `frontend/src/offline/db.ts`, `frontend/src/offline/tourChat.ts`, `frontend/src/utils/format.ts`.
-**Relationship to existing documents:** this is the specification of the Cost Splitter. `Features/Verified Users Interface.md` 13.3 remains the TourMate summary of the Budget tab; section 7.9 lists the amendments that other documents need. No other file was changed.
+**Status:** Revision 2, 15 December 2026. Product decisions CS-01 to CS-05 approved by the owner on 13 December 2026
+(section 0) and applied throughout. Implemented 16 December 2026 (Phases 1 to 5; uncommitted): backend `app/ledgers/`
+with migration `0026_ledgers`, frontend `src/features/ledgers/`; amendments AM-1 to AM-8 applied (7.9). Still open:
+reference FX rates (U-4, manual rates only), receipt upload, and a run of the Postgres integration tests and the
+migration on a test database. Section 3 describes the code as it was before this work. **Feature:** the **Cost
+Splitter** (Bangla: খরচ ভাগাভাগি), an independent expense-sharing module whose unit is a **ledger** (খরচের খাতা). A
+ledger is standalone or linked to a TourMate tour. In a tour, it appears as the existing **Budget** (বাজেট) tab (S11 of
+`Features/Verified Users Interface.md` 13.3). **Builds on (read first):** `Features/Verified Users Interface.md` 13.1 to
+13.3, `Features/Verified Users Interface Architechture.md` 4, 5.5, 6.3, 6.4 and 12, `Features/Cost-Planner.md` (frozen
+rules `planner-rules-1.0.0`), `Docs/api/API.md` 1 to 3 and 5.24, `Features/Platform-Foundation.md` 11.3,
+`Docs/Offline-Frontend-Guideline.md`, `Docs/Design.md`, `Docs/UI-Architecture.md`, `Docs/Decisions.md`. **Code read:**
+`backend/app/tours/workspace.py`, `backend/app/tours/models.py`, `backend/app/tours/routes.py`,
+`backend/app/tours/policy.py`, `backend/app/idempotency.py`, `backend/app/planner/` (engine, briefs, schemas),
+`backend/app/notify/registry.py`, `frontend/src/pages/ToursPage.tsx`, `frontend/src/api/tours.ts`,
+`frontend/src/offline/db.ts`, `frontend/src/offline/tourChat.ts`, `frontend/src/utils/format.ts`. **Relationship to
+existing documents:** this is the specification of the Cost Splitter. `Features/Verified Users Interface.md` 13.3
+remains the TourMate summary of the Budget tab; section 7.9 lists the amendments that other documents need. No other
+file was changed.
 
 ### How to read the labels
 
@@ -44,23 +57,36 @@ Product constraints that come with the decisions:
 | 6   | The Cost Planner estimates; the Cost Splitter handles actual shared expenses and settlements. | The splitter only copies a saved estimate snapshot (16)                                                     |
 | 7   | All financial calculations use precision-safe money.                                          | Integer paisa; decimal text parsing; no floats (11.3)                                                       |
 
-The owner's direction on architecture: the Cost Splitter is **not dependent on TourMate**. It is an independent expense-management module that TourMate uses through an optional link (section 10).
+The owner's direction on architecture: the Cost Splitter is **not dependent on TourMate**. It is an independent
+expense-management module that TourMate uses through an optional link (section 10).
 
 ---
 
 ## 1. Executive Summary
 
-**A first version of the splitter already exists inside TourMate.** [V] The tour workspace "Budget" tab (S11) is implemented in `backend/app/tours/workspace.py` with tables `expenses`, `expense_shares`, `expense_history` and `settlements` (migration `0024`), money in integer paisa, a deferred trigger that forces shares to add up, a greedy "who owes whom" calculation and an idempotent `POST /tours/{public_id}/expenses`. A minimal `BudgetTab` sits in `frontend/src/pages/ToursPage.tsx:175`. Separately, the frozen Cost Planner (`Features/Cost-Planner.md`, `backend/app/planner/`) makes pre-trip estimates and saves them as Trip Briefs.
+**A first version of the splitter already exists inside TourMate.** [V] The tour workspace "Budget" tab (S11) is
+implemented in `backend/app/tours/workspace.py` with tables `expenses`, `expense_shares`, `expense_history` and
+`settlements` (migration `0024`), money in integer paisa, a deferred trigger that forces shares to add up, a greedy "who
+owes whom" calculation and an idempotent `POST /tours/{public_id}/expenses`. A minimal `BudgetTab` sits in
+`frontend/src/pages/ToursPage.tsx:175`. Separately, the frozen Cost Planner (`Features/Cost-Planner.md`,
+`backend/app/planner/`) makes pre-trip estimates and saves them as Trip Briefs.
 
-Following CS-01, this design **moves that code into an independent `ledgers` module** inside the same FastAPI service and database, makes **standalone ledgers** available to every Member, and lets a TourMate tour open a **linked ledger** through a small adapter. The existing tour budget data is migrated into the new tables with a balance check (11.9). The defects found in today's code (section 3.3) are fixed along the way. The Cost Planner is only read, never re-run (section 16).
+Following CS-01, this design **moves that code into an independent `ledgers` module** inside the same FastAPI service
+and database, makes **standalone ledgers** available to every Member, and lets a TourMate tour open a **linked ledger**
+through a small adapter. The existing tour budget data is migrated into the new tables with a balance check (11.9). The
+defects found in today's code (section 3.3) are fixed along the way. The Cost Planner is only read, never re-run
+(section 16).
 
 What competitors teach (sections 4 to 6):
 
 - Equal, unequal and weighted splits and minimised repayments are table stakes. [V]
-- The recurring complaints are paywalls on basic use (Splitwise's daily expense limit), data loss on device or account change, and "simplified" debts that do not match who actually paid whom. [R]
-- None of the six products studied ties actual group spending to a sourced, explainable pre-trip estimate, works Bangla-first, or is designed around bKash, Nagad and cash. [V]/[I]
+- The recurring complaints are paywalls on basic use (Splitwise's daily expense limit), data loss on device or account
+  change, and "simplified" debts that do not match who actually paid whom. [R]
+- None of the six products studied ties actual group spending to a sourced, explainable pre-trip estimate, works
+  Bangla-first, or is designed around bKash, Nagad and cash. [V]/[I]
 
-**Positioning:** _the shared trip ledger that starts from an honest Bangladeshi estimate, works on a weak network, explains every taka in Bangla, and never touches your money._
+**Positioning:** _the shared trip ledger that starts from an honest Bangladeshi estimate, works on a weak network,
+explains every taka in Bangla, and never touches your money._
 
 Key decisions (details in the sections named):
 
@@ -93,7 +119,8 @@ Key decisions (details in the sections named):
 | O-7 | No paywall on recording expenses or settling up.                                                                  | Product rule.                                                                                                                    |
 | O-8 | Any Member can share costs for a trip without a TourMate tour (CS-01).                                            | Standalone ledger created and joined by invitation in under 2 minutes in usability tests.                                        |
 
-Non-objectives: payment processing, wallet top-ups, bank or bKash API integration, receipt OCR in the MVP, itinerary planning (owned by the Itinerary tab), price estimation (owned by the Cost Planner).
+Non-objectives: payment processing, wallet top-ups, bank or bKash API integration, receipt OCR in the MVP, itinerary
+planning (owned by the Itinerary tab), price estimation (owned by the Cost Planner).
 
 ---
 
@@ -101,7 +128,11 @@ Non-objectives: payment processing, wallet top-ups, bank or bKash API integratio
 
 ### 3.1 Which document was treated as the audit report
 
-The repository has no document titled "audit report". The closest is **`Docs/ISSUES_M1_FRONTEND.md`** ("M1 Frontend UI Issues Tracker", audit date 5 December 2026, 55 issues). [V] It **explicitly excludes** `ToursPage`, `PlannerPage` and `SavedTripsPage` from scope, so it contains no finding about the Budget tab. It is used here as the primary input for **cross-cutting UI rules** that the Cost Splitter must not repeat. The backend audit of the Budget module in section 3.3 was done for this document, because no existing audit covers it.
+The repository has no document titled "audit report". The closest is **`Docs/ISSUES_M1_FRONTEND.md`** ("M1 Frontend UI
+Issues Tracker", audit date 5 December 2026, 55 issues). [V] It **explicitly excludes** `ToursPage`, `PlannerPage` and
+`SavedTripsPage` from scope, so it contains no finding about the Budget tab. It is used here as the primary input for
+**cross-cutting UI rules** that the Cost Splitter must not repeat. The backend audit of the Budget module in section 3.3
+was done for this document, because no existing audit covers it.
 
 | Audit finding (ISSUES_M1_FRONTEND)                          | Rule this design adopts                                                                               |
 | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -156,12 +187,17 @@ Found by reading the code on 13 December 2026. File and line refer to that readi
 
 ### 3.4 Constraints this design must respect
 
-1. **No money movement** and no payment account numbers (SRS C3, C8; VUI 13.3.5; Execution rule 11 keeps even the sandbox payment demo separate). [V]
-2. **Cost Planner is frozen** (`planner-rules-1.0.0`); any change to its constants needs a version bump and an amended document (Cost-Planner 10). The splitter must not change it. [V]
-3. **Planner responses carry no personal data** (Cost-Planner 15). Actual spending is personal and must not flow back into planner records automatically. [V]
-4. **The tour Budget tab opens at tour confirmation** (VUI 13.1). [V] This applies to tour-linked ledgers only; standalone ledgers open when created.
+1. **No money movement** and no payment account numbers (SRS C3, C8; VUI 13.3.5; Execution rule 11 keeps even the
+   sandbox payment demo separate). [V]
+2. **Cost Planner is frozen** (`planner-rules-1.0.0`); any change to its constants needs a version bump and an amended
+   document (Cost-Planner 10). The splitter must not change it. [V]
+3. **Planner responses carry no personal data** (Cost-Planner 15). Actual spending is personal and must not flow back
+   into planner records automatically. [V]
+4. **The tour Budget tab opens at tour confirmation** (VUI 13.1). [V] This applies to tour-linked ledgers only;
+   standalone ledgers open when created.
 5. **Staff cannot read expenses as a routine**; only break-glass with a reason, 60 minutes, audited (VUI 16.3). [V]
-6. **IndexedDB holds only listed kinds of data** and never a `no-store` response unless a decision allows it (Offline guideline 2.1 to 2.3, Security 7.4). Chat messages and Trip Briefs are already stored by explicit decision. [V]
+6. **IndexedDB holds only listed kinds of data** and never a `no-store` response unless a decision allows it (Offline
+   guideline 2.1 to 2.3, Security 7.4). Chat messages and Trip Briefs are already stored by explicit decision. [V]
 7. **Bangla is the default**, Bangla digits in Bangla mode, fixed terms (UI-Architecture L7, L10). [V]
 8. Supabase Auth is used through the API's cookie session; the browser talks only to the API (API 1.1). [V]
 
@@ -169,7 +205,9 @@ Found by reading the code on 13 December 2026. File and line refer to that readi
 
 ## 4. Competitor Research
 
-Sources were read between 4 and 13 December 2026 (store listings and help pages are living documents; prices vary by country and the App Store listings do not say which price belongs to which period). Where a fact comes from a third-party article rather than the vendor, the row says so.
+Sources were read between 4 and 13 December 2026 (store listings and help pages are living documents; prices vary by
+country and the App Store listings do not say which price belongs to which period). Where a fact comes from a
+third-party article rather than the vendor, the row says so.
 
 ### 4.1 Splitwise
 
@@ -260,7 +298,8 @@ Sources were read between 4 and 13 December 2026 (store listings and help pages 
 
 ### 4.7 Other relevant product: none added
 
-Settle Up's group-level one-time purchase and Tricount's bank integration were the only business models materially different from Splitwise's. No other product added a capability Abhijatri should copy, so the list stays at six.
+Settle Up's group-level one-time purchase and Tricount's bank integration were the only business models materially
+different from Splitwise's. No other product added a capability Abhijatri should copy, so the list stays at six.
 
 ### 4.8 Bangladesh context
 
@@ -270,13 +309,15 @@ Settle Up's group-level one-time purchase and Tricount's bank integration were t
 | Group trips are settled by mobile money (bKash, Nagad) and cash; the existing Budget notice already says so.                                                                                                                                             | `workspace.py:313-316`                                                                                                                              | [V]   |
 | Many destinations (hill tracts, Sundarbans, haor) have weak or no mobile data; the platform's performance budget targets a mid-range Android phone on 3G.                                                                                                | VUI Architecture 12; PF 19                                                                                                                          | [V]   |
 
-None of the six competitors names bKash or Nagad, offers a Bangla interface according to their listings, or uses BDT as anything more than one currency in a list. [I] (from the listings read; not every in-app language list was checked)
+None of the six competitors names bKash or Nagad, offers a Bangla interface according to their listings, or uses BDT as
+anything more than one currency in a list. [I] (from the listings read; not every in-app language list was checked)
 
 ---
 
 ## 5. Comparative Evaluation Matrix
 
-Scores are a judgement on a 1 to 5 scale from the sources above (5 = best). "?" means the sources do not say. The Abhijatri column shows **today's implementation** and, after the arrow, the **target** of this design.
+Scores are a judgement on a 1 to 5 scale from the sources above (5 = best). "?" means the sources do not say. The
+Abhijatri column shows **today's implementation** and, after the arrow, the **target** of this design.
 
 | Dimension                    | Splitwise                 | Tricount             | Splid             | Settle Up                       | TravelSpend      | Wanderlog | Abhijatri now → target                           |
 | ---------------------------- | ------------------------- | -------------------- | ----------------- | ------------------------------- | ---------------- | --------- | ------------------------------------------------ |
@@ -293,7 +334,8 @@ Scores are a judgement on a 1 to 5 scale from the sources above (5 = best). "?" 
 | Bangladesh suitability       | 2                         | 2                    | 2                 | 2                               | 2                | 2         | 3 (BDT, bKash notice) → 5                        |
 | Privacy                      | 3                         | 2 (tracking label)   | 4 (no account)    | 2 (tracking label)              | ?                | ?         | 4 → 5 (no ads, no tracking, no payment data)     |
 
-How to read the privacy scores: only Tricount and Settle Up publish privacy labels that mention tracking or advertising in the pages read. A "?" is not a criticism.
+How to read the privacy scores: only Tricount and Settle Up publish privacy labels that mention tracking or advertising
+in the pages read. A "?" is not a criticism.
 
 ---
 
@@ -322,33 +364,48 @@ How to read the privacy scores: only Tricount and Settle Up publish privacy labe
 
 ### 6.3 Deliberately avoid
 
-- **Moving or requesting money**, payment links that look like requests, or storing bKash numbers (SRS C3, C8). Users pay outside the app.
+- **Moving or requesting money**, payment links that look like requests, or storing bKash numbers (SRS C3, C8). Users
+  pay outside the app.
 - **Ads, tracking SDKs or selling spending data.**
-- **Receipt OCR in the MVP**: a heavy feature behind Splitwise's paywall that is not needed to split costs fairly. Plain photo attachment is enough (Phase 5).
-- **Turning simplification off** in the MVP: Splitwise's help page shows that switching after payments causes confusion; explanations solve the same need.
-- **Live currency feeds in the MVP**: domestic trips are BDT; a foreign feed adds a dependency and a privacy surface for little value.
+- **Receipt OCR in the MVP**: a heavy feature behind Splitwise's paywall that is not needed to split costs fairly. Plain
+  photo attachment is enough (Phase 5).
+- **Turning simplification off** in the MVP: Splitwise's help page shows that switching after payments causes confusion;
+  explanations solve the same need.
+- **Live currency feeds in the MVP**: domestic trips are BDT; a foreign feed adds a dependency and a privacy surface for
+  little value.
 - **A separate microservice or datastore** (VUI Architecture principle 5: modular monolith first).
 
 ### 6.4 Gaps nobody fills well
 
-1. **Estimate to actual loop:** compare a sourced, per-category estimate with what the group actually spent, per category and per person.
+1. **Estimate to actual loop:** compare a sourced, per-category estimate with what the group actually spent, per
+   category and per person.
 2. **Bangla-first financial wording**, with Bangla digits and fixed terms.
-3. **Trust in a group of strangers:** TourMate groups are verified adults who may not know each other; confirmation of settlements, an audit trail and dispute flags matter more than for friends.
-4. **Optional, consented contribution of anonymised actual costs** to improve the planner's held-out validation (Cost-Planner 14), never automatic (Phase 5).
+3. **Trust in a group of strangers:** TourMate groups are verified adults who may not know each other; confirmation of
+   settlements, an audit trail and dispute flags matter more than for friends.
+4. **Optional, consented contribution of anonymised actual costs** to improve the planner's held-out validation
+   (Cost-Planner 14), never automatic (Phase 5).
 
 ### 6.5 Positioning statement
 
-> **For** travellers in Bangladesh, whether friends planning their own trip or a TourMate group of verified strangers, **the Cost Splitter is** a Bangla-first shared trip ledger **that** starts from an honest, sourced estimate, records spending even without a network, and shows exactly who owes whom and why. **Unlike** Splitwise, Tricount or TravelSpend, it has no expense cap or ads, settles in the way Bangladeshis actually pay (bKash, Nagad, cash) without ever touching the money, and measures the trip against a Cost Planner estimate rather than a number someone typed.
+> **For** travellers in Bangladesh, whether friends planning their own trip or a TourMate group of verified strangers,
+> **the Cost Splitter is** a Bangla-first shared trip ledger **that** starts from an honest, sourced estimate, records
+> spending even without a network, and shows exactly who owes whom and why. **Unlike** Splitwise, Tricount or
+> TravelSpend, it has no expense cap or ads, settles in the way Bangladeshis actually pay (bKash, Nagad, cash) without
+> ever touching the money, and measures the trip against a Cost Planner estimate rather than a number someone typed.
 
 ---
 
 ## 7. Abhijatri-Specific Product Requirements
 
-IDs `CS-A1` and similar are requirement IDs of this design. The owner's approved decisions keep their own IDs `CS-01` to `CS-05` (section 0). "VUI" means `Features/Verified Users Interface.md`.
+IDs `CS-A1` and similar are requirement IDs of this design. The owner's approved decisions keep their own IDs `CS-01` to
+`CS-05` (section 0). "VUI" means `Features/Verified Users Interface.md`.
 
 ### 7.1 Ledgers and participants (A)
 
-The Cost Splitter is an **independent module**. Its unit is a **ledger** (খরচের খাতা): a shared expense group for one trip. A ledger is either **standalone** (created by any Member) or **tour-linked** (created for a TourMate tour). Both kinds use the same tables, service, engine, API and screens (CS-01; constraint 5). The only differences are listed in 7.1.3.
+The Cost Splitter is an **independent module**. Its unit is a **ledger** (খরচের খাতা): a shared expense group for one
+trip. A ledger is either **standalone** (created by any Member) or **tour-linked** (created for a TourMate tour). Both
+kinds use the same tables, service, engine, API and screens (CS-01; constraint 5). The only differences are listed in
+7.1.3.
 
 #### 7.1.1 Common rules
 
@@ -386,7 +443,7 @@ The Cost Splitter is an **independent module**. Its unit is a **ledger** (খর
 | Dates               | Optional, set by an organiser                                                                                                                                                                               | The tour's dates                                                                     |
 | Budget plan default | None until set                                                                                                                                                                                              | The tour's range, basis per person per day (CS-05)                                   |
 | Opens               | At creation                                                                                                                                                                                                 | At tour confirmation (Budget tab locked before)                                      |
-| Linking             | A standalone ledger can later be linked to a tour the owner creates, only before that tour is confirmed and only if every ledger member is an approved tour member [A]. A tour-linked ledger never unlinks. |
+| Linking             | A standalone ledger can later be linked to a tour the owner creates, only before that tour is confirmed and only if every ledger member is an approved tour member [A]. A tour-linked ledger never unlinks. |                                                                                      |
 
 ### 7.2 Expense management (B)
 
@@ -403,7 +460,8 @@ The Cost Splitter is an **independent module**. Its unit is a **ledger** (খর
 
 #### 7.2.1 Authorised corrections (CS-02)
 
-A correction is a proposed change to an expense that the requester did not author, with a **written justification** (10 to 500 characters, required).
+A correction is a proposed change to an expense that the requester did not author, with a **written justification** (10
+to 500 characters, required).
 
 | Step               | Rule                                                                                                                                                                                                                                                                                                                                                 |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -431,7 +489,9 @@ A correction is a proposed change to an expense that the requester did not autho
 
 ### 7.4 Categories
 
-The splitter uses the **planner's eight categories** so that a comparison is one to one (fixes B14): `intercity_transport`, `accommodation`, `food`, `local_transport`, `entry_fee`, `guide_permit`, `activity`, `other` (Cost-Planner 4). Labels come from the planner's bilingual labels. Legacy tour values map as in section 16.4.
+The splitter uses the **planner's eight categories** so that a comparison is one to one (fixes B14):
+`intercity_transport`, `accommodation`, `food`, `local_transport`, `entry_fee`, `guide_permit`, `activity`, `other`
+(Cost-Planner 4). Labels come from the planner's bilingual labels. Legacy tour values map as in section 16.4.
 
 ### 7.5 Currency (E)
 
@@ -465,7 +525,10 @@ The splitter uses the **planner's eight categories** so that a comparison is one
 
 ### 7.8 Approved decisions applied
 
-The open questions of the first revision are answered (section 0). CS-01 made standalone ledgers part of the MVP and the module independent of TourMate; CS-02 replaced "organisers edit any expense" with authorised corrections; CS-03 confirmed receiver confirmation; CS-04 approved the device ledger cache; CS-05 made per person per day the default budget basis with two alternatives.
+The open questions of the first revision are answered (section 0). CS-01 made standalone ledgers part of the MVP and the
+module independent of TourMate; CS-02 replaced "organisers edit any expense" with authorised corrections; CS-03
+confirmed receiver confirmation; CS-04 approved the device ledger cache; CS-05 made per person per day the default
+budget basis with two alternatives.
 
 ### 7.9 Amendments to other documents (for the owner to apply)
 
@@ -486,13 +549,23 @@ The open questions of the first revision are answered (section 0). CS-01 made st
 
 ### 8.1 Design system rules applied
 
-- **Theme:** the live palette of `Docs/Decisions.md` 2026-11-22: white and near-black with neutral greys, one grass-green accent (#3F7A2B light, #6FAF4F dark) for buttons, links and the current item; red only for errors and Delete; amber for warnings (offline, unsynced, pending). Design.md 2.1 and 2.2 are superseded and not used. [V]
-- **Components:** shadcn/Radix primitives in `frontend/src/components/ui/` (`button`, `card`, `dialog` (native `<dialog>` since M1-02), `input`, `select`, `badge`, `separator`, `sonner`) and shared states in `components/common/StatusViews.tsx`. Lucide icons, no emoji (Design.md 1). [V]
-- **Type:** Hind Siliguri titles, Noto Serif Bengali body, Inter only for Latin codes; Bangla digits in Bangla mode (M1-26). Amounts as `৳১,২০০.০০` / `৳1,200.00` via `formatNumber(value, language, 2)`; lakh grouping follows the locale formatter. [Rec]
+- **Theme:** the live palette of `Docs/Decisions.md` 2026-11-22: white and near-black with neutral greys, one
+  grass-green accent (#3F7A2B light, #6FAF4F dark) for buttons, links and the current item; red only for errors and
+  Delete; amber for warnings (offline, unsynced, pending). Design.md 2.1 and 2.2 are superseded and not used. [V]
+- **Components:** shadcn/Radix primitives in `frontend/src/components/ui/` (`button`, `card`, `dialog` (native
+  `<dialog>` since M1-02), `input`, `select`, `badge`, `separator`, `sonner`) and shared states in
+  `components/common/StatusViews.tsx`. Lucide icons, no emoji (Design.md 1). [V]
+- **Type:** Hind Siliguri titles, Noto Serif Bengali body, Inter only for Latin codes; Bangla digits in Bangla mode
+  (M1-26). Amounts as `৳১,২০০.০০` / `৳1,200.00` via `formatNumber(value, language, 2)`; lakh grouping follows the locale
+  formatter. [Rec]
 - **Owe and owed** never by colour alone: "আপনি দেবেন / You owe", "আপনি পাবেন / You get back", plus an arrow icon.
-- **Pending is never paid (constraint 3):** pending settlements use an amber clock icon and the words "Waiting for {name} to confirm"; they never use the green check, the word "paid" or "settled", and their amount is shown **beside** the confirmed balance, never subtracted from it.
+- **Pending is never paid (constraint 3):** pending settlements use an amber clock icon and the words "Waiting for
+  {name} to confirm"; they never use the green check, the word "paid" or "settled", and their amount is shown **beside**
+  the confirmed balance, never subtracted from it.
 - **Touch targets** 44 × 44 px; primary buttons pill-shaped (Design.md 5.1).
-- **One set of screens for both ledger kinds** (constraint 5). The tour Budget tab and `/ledgers/:ledgerId` render the same `LedgerView`; only the header (tour name and link back to the tour, or the ledger title) and the participant management panel differ.
+- **One set of screens for both ledger kinds** (constraint 5). The tour Budget tab and `/ledgers/:ledgerId` render the
+  same `LedgerView`; only the header (tour name and link back to the tour, or the ledger title) and the participant
+  management panel differ.
 - **Fixed terms** (to add to `Docs/UI-Architecture.md` 1.1):
 
 | English                       | Bangla                 | Rule                                                     |
@@ -706,8 +779,10 @@ flowchart TD
 
 ### 9.1 Journey 1: friends start a standalone ledger (CS-01)
 
-1. Nila (a Member, not verified) opens Ledgers → New: "সিলেট ভ্রমণ", 5 to 8 February, adds placeholders Mitu and Sajid, sets ৳2,000 to ৳3,000 per person per day.
-2. She copies the invite link into the friends' Messenger group. Mitu signs in, opens the link, taps "This is me: Mitu" and claims the placeholder; Sajid does the same with his personal link.
+1. Nila (a Member, not verified) opens Ledgers → New: "সিলেট ভ্রমণ", 5 to 8 February, adds placeholders Mitu and Sajid,
+   sets ৳2,000 to ৳3,000 per person per day.
+2. She copies the invite link into the friends' Messenger group. Mitu signs in, opens the link, taps "This is me: Mitu"
+   and claims the placeholder; Sajid does the same with his personal link.
 3. Expenses Nila recorded for "Mitu" before she joined now appear in Mitu's own balance; nothing is re-entered.
 
 ### 9.2 Journey 2: record a bus fare on the road, offline (CS-04)
@@ -733,24 +808,31 @@ sequenceDiagram
 
 1. Dipu's dashboard: "You owe ৳1,350.00"; Who owes whom: "Dipu → Anika ৳1,350.00".
 2. Dipu pays Anika by bKash outside Abhijatri, taps "Record payment", picks bKash, saves.
-3. Dipu's card still says "You owe ৳1,350.00" with "৳1,350.00 waiting for Anika to confirm" under it. Anika gets "Dipu says they paid you ৳1,350.00 by bKash".
-4. Anika taps Confirm. Both confirmed balances update; the row leaves Who owes whom; the settlement history shows "Recorded by Dipu · Confirmed by Anika".
+3. Dipu's card still says "You owe ৳1,350.00" with "৳1,350.00 waiting for Anika to confirm" under it. Anika gets "Dipu
+   says they paid you ৳1,350.00 by bKash".
+4. Anika taps Confirm. Both confirmed balances update; the row leaves Who owes whom; the settlement history shows
+   "Recorded by Dipu · Confirmed by Anika".
 
 ### 9.4 Journey 4: an organiser fixes a wrong amount (CS-02)
 
-1. Babu entered the hotel as ৳4,800; the receipt in the chat says ৳4,200. Nila (organiser) opens the expense, taps "Request a correction", changes the amount and writes the reason.
+1. Babu entered the hotel as ৳4,800; the receipt in the chat says ৳4,200. Nila (organiser) opens the expense, taps
+   "Request a correction", changes the amount and writes the reason.
 2. Babu gets "Nila asks to correct your expense 'Hotel'", sees both versions and the reason, and approves.
-3. The expense gets revision 3 "Corrected", which names Nila, Babu and the reason; everyone whose balance moved is notified with before and after.
+3. The expense gets revision 3 "Corrected", which names Nila, Babu and the reason; everyone whose balance moved is
+   notified with before and after.
 
 ### 9.5 Journey 5: compare with the plan after a tour (CS-05)
 
 1. Before the tour, Anika made a Trip Brief in the Cost Planner (4 people, standard tier, expected ৳36,560).
-2. On confirmation, the tour's ledger opens with the tour's range (per person per day). Anika switches the plan to her Trip Brief.
-3. After the trip, Budget versus actual shows, for example, actual ৳38,900 against expected ৳36,560 and each category inside, above or below its planned range (illustrative figures).
+2. On confirmation, the tour's ledger opens with the tour's range (per person per day). Anika switches the plan to her
+   Trip Brief.
+3. After the trip, Budget versus actual shows, for example, actual ৳38,900 against expected ৳36,560 and each category
+   inside, above or below its planned range (illustrative figures).
 
 ### 9.6 Journey 6: a tourmate leaves halfway
 
-Babu leaves the tour on day 2 (safe checkout). In the ledger he becomes a former participant: not included in new expenses, still sees his confirmed balance (+৳750.00) and can confirm Chandni's payment to him.
+Babu leaves the tour on day 2 (safe checkout). In the ledger he becomes a former participant: not included in new
+expenses, still sees his confirmed balance (+৳750.00) and can confirm Chandni's payment to him.
 
 ---
 
@@ -758,9 +840,17 @@ Babu leaves the tour on day 2 (safe checkout). In the ledger he becomes a former
 
 ### 10.1 Principles
 
-1. **An independent module in the same service.** The Cost Splitter is a new backend package `backend/app/ledgers/` inside the FastAPI modular monolith and a new frontend area `frontend/src/features/ledgers/`. It owns its tables and exposes a service interface; no other module reads or writes them (the module rule of VUI Architecture 4). Same Supabase Postgres; Redis is not used for ledger data. No new service, datastore or library. (CS-01)
-2. **TourMate is an optional client of the module.** The tours module calls `ledgers.tour_link` on confirmation and on membership changes, and the tour's Budget tab renders the shared ledger components. The ledger module never imports tour internals; it receives what it needs through a small adapter interface. (CS-01, constraint 5)
-3. **One engine.** Split allocation, balances, transfer minimisation and budget comparison live in `backend/app/ledgers/engine.py`, a pure module with no database, web or network import (like `app/planner/engine.py`, PLN-E01-07), and a TypeScript port `frontend/src/features/ledgers/engine.ts`. Both run the same JSON vectors (`backend/tests/ledger_examples.json`).
+1. **An independent module in the same service.** The Cost Splitter is a new backend package `backend/app/ledgers/`
+   inside the FastAPI modular monolith and a new frontend area `frontend/src/features/ledgers/`. It owns its tables and
+   exposes a service interface; no other module reads or writes them (the module rule of VUI Architecture 4). Same
+   Supabase Postgres; Redis is not used for ledger data. No new service, datastore or library. (CS-01)
+2. **TourMate is an optional client of the module.** The tours module calls `ledgers.tour_link` on confirmation and on
+   membership changes, and the tour's Budget tab renders the shared ledger components. The ledger module never imports
+   tour internals; it receives what it needs through a small adapter interface. (CS-01, constraint 5)
+3. **One engine.** Split allocation, balances, transfer minimisation and budget comparison live in
+   `backend/app/ledgers/engine.py`, a pure module with no database, web or network import (like `app/planner/engine.py`,
+   PLN-E01-07), and a TypeScript port `frontend/src/features/ledgers/engine.ts`. Both run the same JSON vectors
+   (`backend/tests/ledger_examples.json`).
 4. **The server is the source of truth.** Device numbers are labelled provisional until synced.
 5. **The planner is read, never re-run** (constraint 6; section 16).
 
@@ -915,13 +1005,18 @@ flowchart TD
 
 ### 10.8 Authentication and authorisation
 
-- **Authentication:** member session cookies, `X-CSRF-Token` on writes, API-proxied Supabase Auth (API 1.1, 1.2). Standalone ledgers need a signed-in Member with a verified email address. Tour-linked ledgers additionally need the tour's existing gates, checked by `tour_link.role_for`.
-- **Authorisation:** every call resolves the viewer's participant row in that ledger and checks `ledgers.policy.can(role, action)` (14.2). Someone who is not a participant gets `404 NOT_FOUND`, never `403`.
+- **Authentication:** member session cookies, `X-CSRF-Token` on writes, API-proxied Supabase Auth (API 1.1, 1.2).
+  Standalone ledgers need a signed-in Member with a verified email address. Tour-linked ledgers additionally need the
+  tour's existing gates, checked by `tour_link.role_for`.
+- **Authorisation:** every call resolves the viewer's participant row in that ledger and checks
+  `ledgers.policy.can(role, action)` (14.2). Someone who is not a participant gets `404 NOT_FOUND`, never `403`.
 - **Feature flags:** `ledgers` (standalone) and the existing `tours_budget` (tour-linked) can be rolled out separately.
 
 ### 10.9 Currency conversion
 
-Phases 1 to 4: none (BDT only). Phase 5: `engine.convert(original_minor, exponent, rate) -> paisa` (Decimal, half up) with user-entered rates; an optional reference-rate table only after the owner picks a source (U-4). Nothing re-converts stored expenses.
+Phases 1 to 4: none (BDT only). Phase 5: `engine.convert(original_minor, exponent, rate) -> paisa` (Decimal, half up)
+with user-entered rates; an optional reference-rate table only after the owner picks a source (U-4). Nothing re-converts
+stored expenses.
 
 ### 10.10 Notifications
 
@@ -949,7 +1044,9 @@ Traceability (constraint 1) is kept in three separate places (constraint 2):
 | `ledger_settlement_events` | Every state change of every settlement (recorded, confirmed, rejected, voided), with actor and note                                                     | Participants                                                    |
 | `ledger_events`            | Append-only change feed for everything (also ledger settings, participants, invitations, plan, corrections), numbered by `seq`; used for sync and audit | Participants (as an activity feed); operators only in aggregate |
 
-Staff have no routine access; break-glass reads (VUI 16.3 pattern) go to `audit_events` with a reason. Logs carry request id, route, status, latency and ledger id, never names, descriptions, notes or amounts with names. Errors use the bilingual error body (API 2); invariant failures are `500` plus an operations alert.
+Staff have no routine access; break-glass reads (VUI 16.3 pattern) go to `audit_events` with a reason. Logs carry
+request id, route, status, latency and ledger id, never names, descriptions, notes or amounts with names. Errors use the
+bilingual error body (API 2); invariant failures are `500` plus an operations alert.
 
 ---
 
@@ -957,9 +1054,14 @@ Staff have no routine access; break-glass reads (VUI 16.3 pattern) go to `audit_
 
 ### 11.1 Approach
 
-Postgres (Supabase) with Alembic migration `0026_ledgers` (next after `0025_planner_catalogue`). The `ledgers` module owns **new tables with a `ledger_` prefix**; the tour budget tables of migration `0024` (`expenses`, `expense_shares`, `expense_history`, `settlements`) are migrated into them and dropped one release later (11.9). This gives the independent module its own schema (CS-01) instead of hanging standalone ledgers off tour tables.
+Postgres (Supabase) with Alembic migration `0026_ledgers` (next after `0025_planner_catalogue`). The `ledgers` module
+owns **new tables with a `ledger_` prefix**; the tour budget tables of migration `0024` (`expenses`, `expense_shares`,
+`expense_history`, `settlements`) are migrated into them and dropped one release later (11.9). This gives the
+independent module its own schema (CS-01) instead of hanging standalone ledgers off tour tables.
 
-All tables: UUID primary keys `gen_random_uuid()` (except `ledger_events`), `created_at`, `updated_at`, **RLS enabled with no `anon` or `authenticated` grants** (the API uses its service role and enforces `can()`; VUI Architecture 5). Enumerations are text with CHECK constraints, as in existing tables. Money is `BIGINT` paisa (11.3).
+All tables: UUID primary keys `gen_random_uuid()` (except `ledger_events`), `created_at`, `updated_at`, **RLS enabled
+with no `anon` or `authenticated` grants** (the API uses its service role and enforces `can()`; VUI Architecture 5).
+Enumerations are text with CHECK constraints, as in existing tables. Money is `BIGINT` paisa (11.3).
 
 ### 11.2 Entities
 
@@ -985,7 +1087,9 @@ All tables: UUID primary keys `gen_random_uuid()` (except `ledger_events`), `cre
 | `plan_brief_id`, `plan_rules_version`, `plan_catalogue_version`, `plan_linked_by`, `plan_linked_at` | NULL                                                      | Provenance of the snapshot (no FK to the brief)                                                             |
 | `closed_at`, `closed_by`                                                                            | NULL                                                      |                                                                                                             |
 
-CHECK: `(kind = 'TOUR') = (tour_id IS NOT NULL)`; `budget_basis IS NULL OR budget_min_paisa IS NOT NULL`; `budget_basis <> 'PER_PERSON_PER_DAY' OR start_date IS NOT NULL` is enforced in the service with a clear error (dates can be set later). Index: unique `(tour_id)` where not null.
+CHECK: `(kind = 'TOUR') = (tour_id IS NOT NULL)`; `budget_basis IS NULL OR budget_min_paisa IS NOT NULL`;
+`budget_basis <> 'PER_PERSON_PER_DAY' OR start_date IS NOT NULL` is enforced in the service with a clear error (dates
+can be set later). Index: unique `(tour_id)` where not null.
 
 #### `ledger_participants` — "ExpenseParticipant"
 
@@ -1005,7 +1109,9 @@ CHECK: `(kind = 'TOUR') = (tour_id IS NOT NULL)`; `budget_basis IS NULL OR budge
 | `claimed_from_placeholder_at` | timestamptz NULL                            | Set when a Member claims a placeholder row                                                               |
 | `external_ref`                | text NULL                                   | `tour_member:<uuid>` for tour-linked rows; the module stores the reference, not a foreign key into tours |
 
-Constraints: unique `(ledger_id, user_id)` where `user_id` not null; unique `(ledger_id, position)`; CHECK `kind = 'COMPANION'` ⇔ `responsible_participant_id IS NOT NULL`; CHECK `kind <> 'MEMBER' OR role IS NOT NULL`; exactly one `OWNER` per ledger (partial unique index on `(ledger_id) WHERE role = 'OWNER' AND left_at IS NULL`).
+Constraints: unique `(ledger_id, user_id)` where `user_id` not null; unique `(ledger_id, position)`; CHECK
+`kind = 'COMPANION'` ⇔ `responsible_participant_id IS NOT NULL`; CHECK `kind <> 'MEMBER' OR role IS NOT NULL`; exactly
+one `OWNER` per ledger (partial unique index on `(ledger_id) WHERE role = 'OWNER' AND left_at IS NULL`).
 
 #### `ledger_invitations` (standalone ledgers only)
 
@@ -1046,11 +1152,14 @@ Index: `(ledger_id, deleted_at, incurred_on)`.
 
 #### `ledger_expense_payers`
 
-`(expense_id FK CASCADE, participant_id FK RESTRICT)` PK, `amount_paisa bigint > 0`. Deferred constraint trigger: sum equals the expense amount.
+`(expense_id FK CASCADE, participant_id FK RESTRICT)` PK, `amount_paisa bigint > 0`. Deferred constraint trigger: sum
+equals the expense amount.
 
 #### `ledger_expense_shares` — "ExpenseSplit"
 
-`(expense_id FK CASCADE, participant_id FK RESTRICT)` PK, `share_paisa bigint >= 0`, `input_value numeric(9,2) NULL` (percent, weight or exact BDT, per method). Deferred constraint trigger: sum equals the expense amount (same function as today's `expense_shares_add_up`).
+`(expense_id FK CASCADE, participant_id FK RESTRICT)` PK, `share_paisa bigint >= 0`, `input_value numeric(9,2) NULL`
+(percent, weight or exact BDT, per method). Deferred constraint trigger: sum equals the expense amount (same function as
+today's `expense_shares_add_up`).
 
 #### `ledger_expense_revisions` — expense history
 
@@ -1083,7 +1192,8 @@ Before/after is the pair of consecutive versions. Append-only (trigger rejects u
 
 #### `ledger_correction_approvals`
 
-`(correction_id, participant_id)` PK, `decision` (`APPROVE`, `REJECT`), `reason` NULL, `decided_at`. CHECK the approver is not the requester (enforced in the service).
+`(correction_id, participant_id)` PK, `decision` (`APPROVE`, `REJECT`), `reason` NULL, `decided_at`. CHECK the approver
+is not the requester (enforced in the service).
 
 #### `ledger_settlements` — "Settlement"
 
@@ -1106,15 +1216,19 @@ CHECK: `state <> 'CONFIRMED' OR confirmed_by_participant_id IS NOT NULL`. Index 
 
 #### `ledger_settlement_events` — settlement history (separate from expense history, constraint 2)
 
-`id`, `settlement_id` FK, `action` (`RECORDED`, `CONFIRMED`, `REJECTED`, `VOIDED`), `actor_participant_id`, `reason` NULL, `created_at`. Append-only.
+`id`, `settlement_id` FK, `action` (`RECORDED`, `CONFIRMED`, `REJECTED`, `VOIDED`), `actor_participant_id`, `reason`
+NULL, `created_at`. Append-only.
 
 #### `ledger_events` — "ExpenseAuditLog" and sync feed
 
-`id bigint identity` PK, `ledger_id` FK, `seq bigint` (unique per ledger), `kind` (e.g. `expense.created`, `correction.approved`, `settlement.confirmed`, `participant.left`, `plan.changed`), `actor_participant_id` NULL, `subject_id` NULL, `payload jsonb` (ids, amounts, versions; no free text), `created_at`. Append-only.
+`id bigint identity` PK, `ledger_id` FK, `seq bigint` (unique per ledger), `kind` (e.g. `expense.created`,
+`correction.approved`, `settlement.confirmed`, `participant.left`, `plan.changed`), `actor_participant_id` NULL,
+`subject_id` NULL, `payload jsonb` (ids, amounts, versions; no free text), `created_at`. Append-only.
 
 #### Sync metadata
 
-No per-device table. Sync uses `ledgers.seq`, `ledger_events.seq`, row `version`s, `client_id`s and the existing `request_idempotency` table; the device keeps its own outbox (section 15).
+No per-device table. Sync uses `ledgers.seq`, `ledger_events.seq`, row `version`s, `client_id`s and the existing
+`request_idempotency` table; the device keeps its own outbox (section 15).
 
 #### `ledger_reference_rates` (Phase 5, only if U-4 is decided)
 
@@ -1122,31 +1236,44 @@ No per-device table. Sync uses `ledgers.seq`, `ledger_events.seq`, row `version`
 
 #### `ExpenseCategory`
 
-Not a table: the planner's fixed category list with bilingual labels (`GET /planner/rules`, `categories`). One list for planner and splitter.
+Not a table: the planner's fixed category list with bilingual labels (`GET /planner/rules`, `categories`). One list for
+planner and splitter.
 
 ### 11.3 Monetary precision
 
-- `BIGINT` paisa everywhere; per-expense cap 10^8 paisa and the ledger caps keep every sum far below the `bigint` and JavaScript safe-integer limits. Percentages are integer basis points.
-- Python: `int` in the engine; `Decimal` only for parsing text, planner strings and Phase 5 rates. TypeScript: integer paisa `number`s.
-- Parsing (fixes B1): accept `"1200"`, `"1200.5"`, `"1,200.50"`, `"১২০০.৫০"`; refuse more than 2 decimals (`TOO_PRECISE`), exponents, negatives and non-numbers.
+- `BIGINT` paisa everywhere; per-expense cap 10^8 paisa and the ledger caps keep every sum far below the `bigint` and
+  JavaScript safe-integer limits. Percentages are integer basis points.
+- Python: `int` in the engine; `Decimal` only for parsing text, planner strings and Phase 5 rates. TypeScript: integer
+  paisa `number`s.
+- Parsing (fixes B1): accept `"1200"`, `"1200.5"`, `"1,200.50"`, `"১২০০.৫০"`; refuse more than 2 decimals
+  (`TOO_PRECISE`), exponents, negatives and non-numbers.
 - API: every amount as `{ "amount": "1200.50", "currency": "BDT" }` plus `*_paisa` (AM-4).
 
 ### 11.4 Historical integrity, soft delete and membership history
 
-- Expenses are soft-deleted and restorable; each change is a revision. Settlements are never deleted: they are voided or rejected, each step a settlement event.
-- Payers, shares and settlements reference **participants** with `ON DELETE RESTRICT`. Account deletion sets `user_id = NULL` and replaces the label; no money row changes (fixes B6).
+- Expenses are soft-deleted and restorable; each change is a revision. Settlements are never deleted: they are voided or
+  rejected, each step a settlement event.
+- Payers, shares and settlements reference **participants** with `ON DELETE RESTRICT`. Account deletion sets
+  `user_id = NULL` and replaces the label; no money row changes (fixes B6).
 - A placeholder claimed by a Member keeps its row id, so every historical line stays attached.
 - Hard deletion only with the ledger at the end of its retention period [A, U-6].
 
 ### 11.5 Idempotency
 
-The 72-hour `Idempotency-Key` replay (`request_idempotency`) on every write, plus a permanent `client_id` unique constraint on expense and settlement creates. New `idempotency.Endpoint` names: `LEDGER_CREATE`, `LEDGER_EXPENSE_CREATE`, `LEDGER_EXPENSE_EDIT`, `LEDGER_SETTLEMENT_CREATE`, `LEDGER_SETTLEMENT_ANSWER`, `LEDGER_CORRECTION_CREATE`, `LEDGER_CORRECTION_ANSWER`, `LEDGER_INVITATION_ACCEPT`, `LEDGER_PLAN`. The existing `TOUR_EXPENSE` stays for the alias route until it is removed.
+The 72-hour `Idempotency-Key` replay (`request_idempotency`) on every write, plus a permanent `client_id` unique
+constraint on expense and settlement creates. New `idempotency.Endpoint` names: `LEDGER_CREATE`,
+`LEDGER_EXPENSE_CREATE`, `LEDGER_EXPENSE_EDIT`, `LEDGER_SETTLEMENT_CREATE`, `LEDGER_SETTLEMENT_ANSWER`,
+`LEDGER_CORRECTION_CREATE`, `LEDGER_CORRECTION_ANSWER`, `LEDGER_INVITATION_ACCEPT`, `LEDGER_PLAN`. The existing
+`TOUR_EXPENSE` stays for the alias route until it is removed.
 
 ### 11.6 Transactions and concurrency
 
-- Every ledger write runs in one transaction that first takes `SELECT … FROM ledgers WHERE id = :id FOR UPDATE`: writes are serialised per ledger and `seq` is totally ordered.
-- Lock order: tour row (only membership transactions, which already lock it), then ledger row, then expense or settlement rows. Ledger writes never lock a tour row, so no deadlock with tour transactions.
-- Edits, corrections and settlement answers carry versions; a mismatch is `409 STALE_VERSION` (edits) or moves a correction to `SUPERSEDED`.
+- Every ledger write runs in one transaction that first takes `SELECT … FROM ledgers WHERE id = :id FOR UPDATE`: writes
+  are serialised per ledger and `seq` is totally ordered.
+- Lock order: tour row (only membership transactions, which already lock it), then ledger row, then expense or
+  settlement rows. Ledger writes never lock a tour row, so no deadlock with tour transactions.
+- Edits, corrections and settlement answers carry versions; a mismatch is `409 STALE_VERSION` (edits) or moves a
+  correction to `SUPERSEDED`.
 - Deferred triggers check payer and share sums at commit.
 
 ### 11.7 ER diagram
@@ -1294,13 +1421,19 @@ erDiagram
 ### 11.9 Migration of the existing tour budget (`0026_ledgers`)
 
 1. Create the new tables.
-2. For every tour with `confirmed_at`, insert a `ledgers` row (`kind TOUR`, title and dates from the tour, `plan_source TOUR_RANGE`, `budget_basis PER_PERSON_PER_DAY` with the tour's min and max × 100 when set).
-3. Insert participants from `tour_members` (all states; role from the tour role; `left_at` from membership end; `position` by join time).
-4. Copy `expenses` → `ledger_expenses` (same ids; `split_method EXACT` unless shares differ by at most 1 paisa, then `EQUAL`; `rotation 0`; `incurred_on` = Dhaka date of `created_at`), `paid_by` → one payer row, `expense_shares` → shares, `expense_history` → revisions (versions numbered in time order).
-5. Copy `settlements` → `ledger_settlements` as `CONFIRMED`, confirmer = the receiver, with a `RECORDED` and a `CONFIRMED` settlement event marked `migrated` (they were counted before; CS-03 applies to new settlements).
+2. For every tour with `confirmed_at`, insert a `ledgers` row (`kind TOUR`, title and dates from the tour,
+   `plan_source TOUR_RANGE`, `budget_basis PER_PERSON_PER_DAY` with the tour's min and max × 100 when set).
+3. Insert participants from `tour_members` (all states; role from the tour role; `left_at` from membership end;
+   `position` by join time).
+4. Copy `expenses` → `ledger_expenses` (same ids; `split_method EXACT` unless shares differ by at most 1 paisa, then
+   `EQUAL`; `rotation 0`; `incurred_on` = Dhaka date of `created_at`), `paid_by` → one payer row, `expense_shares` →
+   shares, `expense_history` → revisions (versions numbered in time order).
+5. Copy `settlements` → `ledger_settlements` as `CONFIRMED`, confirmer = the receiver, with a `RECORDED` and a
+   `CONFIRMED` settlement event marked `migrated` (they were counted before; CS-03 applies to new settlements).
 6. One `ledger.migrated` event per ledger; set `seq`.
 7. Verify per ledger that the old and new balances are identical; abort the migration otherwise.
-8. Switch reads and writes to the `ledgers` module in the same release; old tables become read-only and are dropped one release later.
+8. Switch reads and writes to the `ledgers` module in the same release; old tables become read-only and are dropped one
+   release later.
 
 ---
 
@@ -1308,9 +1441,16 @@ erDiagram
 
 ### 12.1 Conventions (inherited)
 
-Base `/api/v1`; JSON UTF-8; UUIDs; UTC timestamps, Asia/Dhaka dates; bilingual error body (API 2); `Cache-Control: no-store` on every ledger route; member session cookie and `X-CSRF-Token` on writes; `Idempotency-Key` (UUID) on every write, **stable across retries of one user action** (fixes B2); unknown fields refused with `422 VALIDATION_FAILED` / `UNKNOWN_FIELD`. A caller who is not a participant (current or former, as allowed) gets `404 NOT_FOUND`. Methods stay within the CORS list (`GET`, `POST`, `PUT`, `PATCH`; API 1.2), so delete and restore are `PATCH` actions, as in today's tour route.
+Base `/api/v1`; JSON UTF-8; UUIDs; UTC timestamps, Asia/Dhaka dates; bilingual error body (API 2);
+`Cache-Control: no-store` on every ledger route; member session cookie and `X-CSRF-Token` on writes; `Idempotency-Key`
+(UUID) on every write, **stable across retries of one user action** (fixes B2); unknown fields refused with
+`422 VALIDATION_FAILED` / `UNKNOWN_FIELD`. A caller who is not a participant (current or former, as allowed) gets
+`404 NOT_FOUND`. Methods stay within the CORS list (`GET`, `POST`, `PUT`, `PATCH`; API 1.2), so delete and restore are
+`PATCH` actions, as in today's tour route.
 
-**One API for both ledger kinds** (CS-01, constraint 5). Tour-linked ledgers are reached through the same `/ledgers/{ledger_id}` routes; the tour only tells the client which ledger is its own. **No endpoint estimates costs**: `/planner/*` and `/trip-briefs/*` are unchanged (constraint 6).
+**One API for both ledger kinds** (CS-01, constraint 5). Tour-linked ledgers are reached through the same
+`/ledgers/{ledger_id}` routes; the tour only tells the client which ledger is its own. **No endpoint estimates costs**:
+`/planner/*` and `/trip-briefs/*` are unchanged (constraint 6).
 
 ### 12.2 Endpoint list
 
@@ -1363,13 +1503,23 @@ Request:
 }
 ```
 
-Response `201` with `Location: /api/v1/ledgers/{id}`: the ledger summary, the creator as `OWNER`, placeholders as participants. Errors: `422 VALIDATION_FAILED` (`title`, `end_date` `BEFORE_START`, `plan.max` `BELOW_MINIMUM`, `plan.basis` `DATES_REQUIRED` when per-day basis has no dates), `409 LEDGER_LIMIT` (20 open), `403 EMAIL_NOT_VERIFIED`.
+Response `201` with `Location: /api/v1/ledgers/{id}`: the ledger summary, the creator as `OWNER`, placeholders as
+participants. Errors: `422 VALIDATION_FAILED` (`title`, `end_date` `BEFORE_START`, `plan.max` `BELOW_MINIMUM`,
+`plan.basis` `DATES_REQUIRED` when per-day basis has no dates), `409 LEDGER_LIMIT` (20 open), `403 EMAIL_NOT_VERIFIED`.
 
 ### 12.4 Invitations
 
-`POST /ledgers/{id}/invitations` `{ "kind": "LINK", "max_uses": 10, "expires_in_days": 7 }` or `{ "kind": "PERSONAL", "placeholder_participant_id": "p-mitu" }` → `201 { "invitation_id": "…", "token": "<43 base64url chars>", "expires_at": "…" }`. The **token is returned once** and is never stored in plain form. The share link is `https://app.<domain>/ledgers/join#<token>`: the fragment is not sent to servers or logs, and the page posts the token in the body (API 1 secrets rule).
+`POST /ledgers/{id}/invitations` `{ "kind": "LINK", "max_uses": 10, "expires_in_days": 7 }` or
+`{ "kind": "PERSONAL", "placeholder_participant_id": "p-mitu" }` →
+`201 { "invitation_id": "…", "token": "<43 base64url chars>", "expires_at": "…" }`. The **token is returned once** and
+is never stored in plain form. The share link is `https://app.<domain>/ledgers/join#<token>`: the fragment is not sent
+to servers or logs, and the page posts the token in the body (API 1 secrets rule).
 
-`POST /ledger-invitations/accept` `{ "token": "…" }` → `200 { ledger_id, participant_id, claimed_placeholder: true|false }`. Errors: `404 INVITATION_INVALID` (unknown, expired, revoked or used up; one code so tokens cannot be probed), `409 ALREADY_PARTICIPANT`, `409 LEDGER_FULL`, `409 LEDGER_CLOSED`, `429 RATE_LIMITED` (10 accept attempts per hour per member). Tour-linked ledgers refuse invitations (`409 TOUR_LEDGER_USES_TOUR_MEMBERSHIP`).
+`POST /ledger-invitations/accept` `{ "token": "…" }` →
+`200 { ledger_id, participant_id, claimed_placeholder: true|false }`. Errors: `404 INVITATION_INVALID` (unknown,
+expired, revoked or used up; one code so tokens cannot be probed), `409 ALREADY_PARTICIPANT`, `409 LEDGER_FULL`,
+`409 LEDGER_CLOSED`, `429 RATE_LIMITED` (10 accept attempts per hour per member). Tour-linked ledgers refuse invitations
+(`409 TOUR_LEDGER_USES_TOUR_MEMBERSHIP`).
 
 ### 12.5 `POST /ledgers/{ledger_id}/expenses`
 
@@ -1397,7 +1547,8 @@ Request:
 }
 ```
 
-`split.entries[].value` is required for `EXACT` (decimal BDT string), `PERCENT` (2 places, total `"100.00"`) and `SHARES` (integer 0 to 99). `payers` defaults to the author with the full amount.
+`split.entries[].value` is required for `EXACT` (decimal BDT string), `PERCENT` (2 places, total `"100.00"`) and
+`SHARES` (integer 0 to 99). `payers` defaults to the author with the full amount.
 
 Response `201`:
 
@@ -1416,9 +1567,7 @@ Response `201`:
     "amount": { "amount": "3600.00", "currency": "BDT" },
     "amount_paisa": 360000,
     "incurred_on": "2027-01-14",
-    "payers": [
-      { "participant_id": "p-anika", "name": "Anika", "amount_paisa": 360000 }
-    ],
+    "payers": [{ "participant_id": "p-anika", "name": "Anika", "amount_paisa": 360000 }],
     "split": {
       "method": "EQUAL",
       "extra_paisa_to": [],
@@ -1459,7 +1608,11 @@ Errors:
 
 ### 12.6 `PATCH /ledgers/{ledger_id}/expenses/{expense_id}` (author only)
 
-Body: any create field plus required `expected_version`; or `{ "expected_version": 3, "delete": true }`; or `{ "expected_version": 4, "restore": true }`. Response `200`: `{ expense, ledger, changed_balances: [{ participant_id, before_paisa, after_paisa }] }`. Errors: `409 STALE_VERSION` with `current`; `403 NOT_AUTHOR` with the hint "Ask the author or request a correction" (bilingual); `409 LEDGER_CLOSED`; validation as 12.5.
+Body: any create field plus required `expected_version`; or `{ "expected_version": 3, "delete": true }`; or
+`{ "expected_version": 4, "restore": true }`. Response `200`:
+`{ expense, ledger, changed_balances: [{ participant_id, before_paisa, after_paisa }] }`. Errors: `409 STALE_VERSION`
+with `current`; `403 NOT_AUTHOR` with the hint "Ask the author or request a correction" (bilingual);
+`409 LEDGER_CLOSED`; validation as 12.5.
 
 ### 12.7 Corrections (CS-02)
 
@@ -1476,9 +1629,15 @@ Body: any create field plus required `expected_version`; or `{ "expected_version
 }
 ```
 
-Response `201`: `{ correction: { id, state: "PENDING", approval_rule: "AUTHOR", approvers_needed: [{ participant_id: "p-anika" }], preview: { changed_balances: [...] } } }`. The preview is computed by the engine but nothing is applied.
+Response `201`:
+`{ correction: { id, state: "PENDING", approval_rule: "AUTHOR", approvers_needed: [{ participant_id: "p-anika" }], preview: { changed_balances: [...] } } }`.
+The preview is computed by the engine but nothing is applied.
 
-`POST /ledgers/{id}/corrections/{cid}/answer` `{ "decision": "APPROVE" | "REJECT" | "WITHDRAW", "reason": "…" }`. When the approval rule is met, the change is applied in the same transaction (new revision `CORRECTED` pointing to the correction) and notifications go out. Errors: `403 FORBIDDEN` (not an approver, or the requester approving their own request), `409 CORRECTION_SUPERSEDED` (expense version moved on), `409 INVALID_TRANSITION`, `422 VALIDATION_FAILED` (`justification` `TOO_SHORT`).
+`POST /ledgers/{id}/corrections/{cid}/answer` `{ "decision": "APPROVE" | "REJECT" | "WITHDRAW", "reason": "…" }`. When
+the approval rule is met, the change is applied in the same transaction (new revision `CORRECTED` pointing to the
+correction) and notifications go out. Errors: `403 FORBIDDEN` (not an approver, or the requester approving their own
+request), `409 CORRECTION_SUPERSEDED` (expense version moved on), `409 INVALID_TRANSITION`, `422 VALIDATION_FAILED`
+(`justification` `TOO_SHORT`).
 
 ### 12.8 Settlements (CS-03)
 
@@ -1497,13 +1656,22 @@ Response `201`: `{ correction: { id, state: "PENDING", approval_rule: "AUTHOR", 
 }
 ```
 
-`PAID`: the viewer paid the counterparty → `PENDING`. `RECEIVED`: the viewer received from the counterparty; this is the receiver's own confirmation → `CONFIRMED`. Organisers may record between two others with `from_participant_id` and `to_participant_id` → always `PENDING`.
+`PAID`: the viewer paid the counterparty → `PENDING`. `RECEIVED`: the viewer received from the counterparty; this is the
+receiver's own confirmation → `CONFIRMED`. Organisers may record between two others with `from_participant_id` and
+`to_participant_id` → always `PENDING`.
 
-Response `201`: `{ "settlement": { "id": "s-…", "state": "PENDING", "from": {...}, "to": {...}, "amount_paisa": 135000, "method_label": "BKASH" }, "ledger": { "seq": 57, "my_confirmed_balance_paisa": -135000, "my_pending_outgoing_paisa": 135000 } }`.
+Response `201`:
+`{ "settlement": { "id": "s-…", "state": "PENDING", "from": {...}, "to": {...}, "amount_paisa": 135000, "method_label": "BKASH" }, "ledger": { "seq": 57, "my_confirmed_balance_paisa": -135000, "my_pending_outgoing_paisa": 135000 } }`.
 
-Note that the confirmed balance is unchanged by a pending settlement; the pending amount is reported separately (constraint 3).
+Note that the confirmed balance is unchanged by a pending settlement; the pending amount is reported separately
+(constraint 3).
 
-`POST …/settlements/{sid}/answer` `{ "answer": "CONFIRM" | "REJECT" | "VOID", "expected_version": 1, "reason": "…" }`: `CONFIRM`/`REJECT` only by the receiver (or a companion receiver's guardian), only from `PENDING`; `VOID` by the recorder from `PENDING`, or by the recorder **and** receiver agreeing from `CONFIRMED` (a confirmed payment cannot be undone by one side). Errors: `403 FORBIDDEN`, `409 INVALID_TRANSITION`, `409 STALE_VERSION`, `422 VALIDATION_FAILED` (`counterparty_id` `SELF`, `amount` `TOO_PRECISE`, `note` `LOOKS_LIKE_ACCOUNT_NUMBER`), `409 OVERPAY_NOT_ACKNOWLEDGED` with `{ owed_paisa }`.
+`POST …/settlements/{sid}/answer` `{ "answer": "CONFIRM" | "REJECT" | "VOID", "expected_version": 1, "reason": "…" }`:
+`CONFIRM`/`REJECT` only by the receiver (or a companion receiver's guardian), only from `PENDING`; `VOID` by the
+recorder from `PENDING`, or by the recorder **and** receiver agreeing from `CONFIRMED` (a confirmed payment cannot be
+undone by one side). Errors: `403 FORBIDDEN`, `409 INVALID_TRANSITION`, `409 STALE_VERSION`, `422 VALIDATION_FAILED`
+(`counterparty_id` `SELF`, `amount` `TOO_PRECISE`, `note` `LOOKS_LIKE_ACCOUNT_NUMBER`), `409 OVERPAY_NOT_ACKNOWLEDGED`
+with `{ owed_paisa }`.
 
 ### 12.9 `GET /ledgers/{ledger_id}`
 
@@ -1542,9 +1710,7 @@ Note that the confirmed balance is unchanged by a pending settlement; the pendin
       "pending_incoming_paisa": 135000
     }
   ],
-  "transfers": [
-    { "from": "p-chandni", "to": "p-anika", "amount_paisa": 60000 }
-  ],
+  "transfers": [{ "from": "p-chandni", "to": "p-anika", "amount_paisa": 60000 }],
   "transfers_optimal": true,
   "pending_settlements": [
     {
@@ -1569,7 +1735,8 @@ Note that the confirmed balance is unchanged by a pending settlement; the pendin
 }
 ```
 
-Transfers are computed from **confirmed** balances. If a pending settlement would cover a suggested transfer, the client shows the transfer as "Waiting for confirmation", not as paid.
+Transfers are computed from **confirmed** balances. If a pending settlement would cover a suggested transfer, the client
+shows the transfer as "Waiting for confirmation", not as paid.
 
 ### 12.10 Budget plan and comparison (CS-05)
 
@@ -1581,7 +1748,10 @@ Transfers are computed from **confirmed** balances. If a pending settlement woul
 { "expected_version": 2, "source": "TOUR_RANGE" }
 ```
 
-`basis` is one of `PER_PERSON_PER_DAY` (default when omitted), `PER_PERSON_PER_TRIP`, `GROUP_PER_TRIP`. `TRIP_BRIEF` loads the brief with `planner.briefs.owned(session, viewer.user_id, brief_id)`: only its owner can link it, another member's brief is `404`; the `estimate`, `rules_version` and `catalogue_version` are copied, notes and contacts never. `TOUR_RANGE` is only for tour-linked ledgers.
+`basis` is one of `PER_PERSON_PER_DAY` (default when omitted), `PER_PERSON_PER_TRIP`, `GROUP_PER_TRIP`. `TRIP_BRIEF`
+loads the brief with `planner.briefs.owned(session, viewer.user_id, brief_id)`: only its owner can link it, another
+member's brief is `404`; the `estimate`, `rules_version` and `catalogue_version` are copied, notes and contacts never.
+`TOUR_RANGE` is only for tour-linked ledgers.
 
 `GET /ledgers/{id}/plan/comparison`:
 
@@ -1613,11 +1783,17 @@ Transfers are computed from **confirmed** balances. If a pending settlement woul
 }
 ```
 
-With `TRIP_BRIEF` the response adds `by_category` rows (16.4) and the planner's `low`/`expected`/`high` (exact strings, displayed with the planner's ৳10 rounding). Errors: `404 NOT_FOUND` (brief not yours), `409 STALE_VERSION`, `422 VALIDATION_FAILED` (`basis` `DATES_REQUIRED`, `max` `BELOW_MINIMUM`, `brief_id` `DESTINATION_NOT_IN_TOUR` for a tour-linked ledger whose tour does not include the brief's destination).
+With `TRIP_BRIEF` the response adds `by_category` rows (16.4) and the planner's `low`/`expected`/`high` (exact strings,
+displayed with the planner's ৳10 rounding). Errors: `404 NOT_FOUND` (brief not yours), `409 STALE_VERSION`,
+`422 VALIDATION_FAILED` (`basis` `DATES_REQUIRED`, `max` `BELOW_MINIMUM`, `brief_id` `DESTINATION_NOT_IN_TOUR` for a
+tour-linked ledger whose tour does not include the brief's destination).
 
 ### 12.11 `GET /ledgers/{ledger_id}/changes?after_seq=57`
 
-Returns `{ seq, expenses: [...], settlements: [...], corrections: [...], participants: [...], ledger: {...} | null, full_resync: false }` with every row changed after `after_seq`. `full_resync: true` when the events are older than 30 days or the ledger was migrated.
+Returns
+`{ seq, expenses: [...], settlements: [...], corrections: [...], participants: [...], ledger: {...} | null, full_resync: false }`
+with every row changed after `after_seq`. `full_resync: true` when the events are older than 30 days or the ledger was
+migrated.
 
 ### 12.12 New error codes (for `errors.py` and API 2)
 
@@ -1634,17 +1810,20 @@ Returns `{ seq, expenses: [...], settlements: [...], corrections: [...], partici
 | 409         | `ALREADY_PARTICIPANT`, `TOUR_LEDGER_USES_TOUR_MEMBERSHIP`                                                                                                                    |                                                    |
 | Field codes | `TOO_PRECISE`, `MUST_ADD_UP` (exists), `PARTICIPANT_INACTIVE`, `SELF`, `LOOKS_LIKE_ACCOUNT_NUMBER`, `DESTINATION_NOT_IN_TOUR`, `DATES_REQUIRED`, `BEFORE_START`, `TOO_SHORT` |                                                    |
 
-Reused: `STALE_VERSION`, `INVALID_TRANSITION`, `FORBIDDEN`, `NOT_FOUND`, `EMAIL_NOT_VERIFIED`, `RATE_LIMITED`, `IDEMPOTENCY_*`, `CSRF_INVALID`.
+Reused: `STALE_VERSION`, `INVALID_TRANSITION`, `FORBIDDEN`, `NOT_FOUND`, `EMAIL_NOT_VERIFIED`, `RATE_LIMITED`,
+`IDEMPOTENCY_*`, `CSRF_INVALID`.
 
 ---
 
 ## 13. Business Logic and Algorithms
 
-All amounts are integers in paisa. All functions below live in `backend/app/ledgers/engine.py` and `frontend/src/features/ledgers/engine.ts`, are pure, and serve standalone and tour-linked ledgers alike (constraint 5).
+All amounts are integers in paisa. All functions below live in `backend/app/ledgers/engine.py` and
+`frontend/src/features/ledgers/engine.ts`, are pure, and serve standalone and tour-linked ledgers alike (constraint 5).
 
 ### 13.1 One allocation routine for every split method
 
-Every method reduces to **allocating an integer amount `A` in proportion to integer weights `w_i`** with the largest remainder method:
+Every method reduces to **allocating an integer amount `A` in proportion to integer weights `w_i`** with the largest
+remainder method:
 
 | Method    | Weights `w_i`                                                    |
 | --------- | ---------------------------------------------------------------- |
@@ -1668,10 +1847,14 @@ function allocate(A, entries, rotation):
 ```
 
 - Exact: shares always add up to `A`; nobody is off by more than 1 paisa from their exact proportional value.
-- **Tie-break that rotates:** `rotation` is the ledger `seq` when the expense was created, so for equal remainders the extra paisa moves around the group from one expense to the next instead of always landing on the same person (today `_split` gives it to the lowest UUIDs every time). Deterministic and explainable: "Babu pays 1 paisa more on this expense".
+- **Tie-break that rotates:** `rotation` is the ledger `seq` when the expense was created, so for equal remainders the
+  extra paisa moves around the group from one expense to the next instead of always landing on the same person (today
+  `_split` gives it to the lowest UUIDs every time). Deterministic and explainable: "Babu pays 1 paisa more on this
+  expense".
 - A participant with weight 0 is listed with share 0 (allowed for `SHARES`; for `EQUAL` they are simply not included).
 
-Worked: `allocate(100000, [A,B,C equal], rotation 0)` → A 33,334, B 33,333, C 33,333. With rotation 1 → B gets the extra paisa. `allocate(10001, [A weight 2, B weight 1])` → A 6,667, B 3,334 (B's remainder 2 beats A's 1).
+Worked: `allocate(100000, [A,B,C equal], rotation 0)` → A 33,334, B 33,333, C 33,333. With rotation 1 → B gets the extra
+paisa. `allocate(10001, [A weight 2, B weight 1])` → A 6,667, B 3,334 (B's remainder 2 beats A's 1).
 
 ### 13.2 Equal, unequal, percentage, share and custom splits
 
@@ -1706,11 +1889,14 @@ function net_balances(expenses, settlements):
     return net
 ```
 
-Pending, rejected and voided settlements do not count (CS-03). Pending amounts are reported separately per participant as `pending_outgoing` and `pending_incoming` and never subtracted from the confirmed balance. In SQL the same figure is one grouped query over payers, shares and confirmed settlements (fixes B10), which the engine then checks.
+Pending, rejected and voided settlements do not count (CS-03). Pending amounts are reported separately per participant
+as `pending_outgoing` and `pending_incoming` and never subtracted from the confirmed balance. In SQL the same figure is
+one grouped query over payers, shares and confirmed settlements (fixes B10), which the engine then checks.
 
 ### 13.4 Creditors and debtors
 
-Creditors: `net > 0`, sorted by amount descending, then `position`. Debtors: `net < 0`, sorted the same way by absolute value.
+Creditors: `net > 0`, sorted by amount descending, then `position`. Debtors: `net < 0`, sorted the same way by absolute
+value.
 
 ### 13.5 Settlement recording
 
@@ -1728,19 +1914,30 @@ function record_settlement(viewer, direction, counterparty, amount, ack_overpay)
     if PENDING: notify receiver (ledger.settlement_to_confirm)
 ```
 
-A settlement to someone outside the suggestion is allowed (fixes B3): it changes both nets, and the next suggestion recomputes from the new nets.
+A settlement to someone outside the suggestion is allowed (fixes B3): it changes both nets, and the next suggestion
+recomputes from the new nets.
 
 ### 13.6 Explanation of a balance and of a transfer
 
-For participant `p`: list every non-deleted expense where `p` paid or shared, with `paid`, `share`, method and the extra-paisa note, then confirmed settlements. The four sums give the equation `paid − share + sent − received = net` shown on screen 7.
+For participant `p`: list every non-deleted expense where `p` paid or shared, with `paid`, `share`, method and the
+extra-paisa note, then confirmed settlements. The four sums give the equation `paid − share + sent − received = net`
+shown on screen 7.
 
-For a transfer `X → Y ৳k`: "X's net is −k₁ (owes), Y's net is +k₂ (is owed). The fewest payments that settle the group put ৳k from X to Y. This does not change anyone's total." When X never transacted with Y directly, add: "X owes the group; Y is owed by the group. Paying Y directly saves a payment." (Answers the confusion Splitwise's help page describes.)
+For a transfer `X → Y ৳k`: "X's net is −k₁ (owes), Y's net is +k₂ (is owed). The fewest payments that settle the group
+put ৳k from X to Y. This does not change anyone's total." When X never transacted with Y directly, add: "X owes the
+group; Y is owed by the group. Paying Y directly saves a payment." (Answers the confusion Splitwise's help page
+describes.)
 
 ### 13.7 Debt simplification
 
 #### 13.7.1 Problem
 
-Given integer nets summing to zero, find the fewest transfers that bring all to zero. With `k` non-zero nets, `k − 1` transfers always suffice. The minimum is `k − g`, where `g` is the largest number of disjoint **zero-sum subgroups** the nets can be partitioned into. Finding it is NP-hard in general ([Patcaş, "The debts' clearing problem: a new approach", Acta Univ. Sapientiae Informatica 3(2), 2011](https://arxiv.org/abs/1111.3663)), but tours have at most 30 members and usually far fewer non-zero balances, so an exact method is cheap for realistic sizes.
+Given integer nets summing to zero, find the fewest transfers that bring all to zero. With `k` non-zero nets, `k − 1`
+transfers always suffice. The minimum is `k − g`, where `g` is the largest number of disjoint **zero-sum subgroups** the
+nets can be partitioned into. Finding it is NP-hard in general
+([Patcaş, "The debts' clearing problem: a new approach", Acta Univ. Sapientiae Informatica 3(2), 2011](https://arxiv.org/abs/1111.3663)),
+but tours have at most 30 members and usually far fewer non-zero balances, so an exact method is cheap for realistic
+sizes.
 
 #### 13.7.2 Algorithm
 
@@ -1776,13 +1973,17 @@ function greedy(items):
     return out
 ```
 
-- 2^16 = 65,536 subsets × 16 steps ≈ 1 million operations: a few milliseconds in Python. Above 16 non-zero balances the greedy method is used and the screen says "fewest found" instead of "minimum".
+- 2^16 = 65,536 subsets × 16 steps ≈ 1 million operations: a few milliseconds in Python. Above 16 non-zero balances the
+  greedy method is used and the screen says "fewest found" instead of "minimum".
 - Deterministic: same nets give the same transfers on server and device.
-- Suggestions are **computed on read**, never stored; they change whenever an expense or settlement changes (as in Splitwise).
+- Suggestions are **computed on read**, never stored; they change whenever an expense or settlement changes (as in
+  Splitwise).
 
 #### 13.7.3 Why the current greedy method is not enough (B8)
 
-Nets: A +600, B +400, C −300, D −300, E −400 (BDT). Today's code gives 4 transfers: E→A 400, D→A 200, D→B 100, C→B 300. The exact method finds 3: E→B 400, D→A 300, C→A 300, because {B, E} and {A, C, D} are zero-sum groups. Verified by script against brute-force partitioning on 3,000 random cases (section 18.5).
+Nets: A +600, B +400, C −300, D −300, E −400 (BDT). Today's code gives 4 transfers: E→A 400, D→A 200, D→B 100, C→B 300.
+The exact method finds 3: E→B 400, D→A 300, C→A 300, because {B, E} and {A, C, D} are zero-sum groups. Verified by
+script against brute-force partitioning on 3,000 random cases (section 18.5).
 
 ### 13.8 Settlement states
 
@@ -1799,7 +2000,8 @@ stateDiagram-v2
     CONFIRMED --> [*]
 ```
 
-Only `CONFIRMED` counts in balances (CS-03). Nothing confirms automatically; a reminder goes to the receiver after 3 days. Every transition is a row in `ledger_settlement_events`, separate from expense revisions.
+Only `CONFIRMED` counts in balances (CS-03). Nothing confirms automatically; a reminder goes to the receiver after 3
+days. Every transition is a row in `ledger_settlement_events`, separate from expense revisions.
 
 ### 13.9 Budget comparison
 
@@ -1824,14 +2026,18 @@ function compare(ledger, expenses, shares):
     warnings  = party_differs, dates_differ, catalogue_changed, demo_data
 ```
 
-Decimal arithmetic only; planner strings are parsed to `Decimal`, actuals converted from paisa. Nothing is re-estimated or scaled behind the user's back: when the party size or dates differ from the plan, the screen says so and links to the planner.
+Decimal arithmetic only; planner strings are parsed to `Decimal`, actuals converted from paisa. Nothing is re-estimated
+or scaled behind the user's back: when the party size or dates differ from the plan, the screen says so and links to the
+planner.
 
 ### 13.10 Financial consistency rules
 
-1. Database: `amount_paisa > 0`; shares ≥ 0; payers > 0; deferred triggers: payers sum and shares sum equal the amount (shares trigger exists); settlement parties differ; `client_id` unique per ledger; `ledger_events` append-only.
+1. Database: `amount_paisa > 0`; shares ≥ 0; payers > 0; deferred triggers: payers sum and shares sum equal the amount
+   (shares trigger exists); settlement parties differ; `client_id` unique per ledger; `ledger_events` append-only.
 2. Service: every write in one transaction under the ledger lock; `expected_version` on edits; validation before insert.
 3. Engine: net sum zero checked on every read (exception, not `assert`, B9).
-4. Nightly job: for every open ledger, recompute nets from raw rows and compare with a fresh engine run; mismatches raise an operations alert (System Monitoring Dashboard health panel).
+4. Nightly job: for every open ledger, recompute nets from raw rows and compare with a fresh engine run; mismatches
+   raise an operations alert (System Monitoring Dashboard health panel).
 
 ### 13.11 Edge cases
 
@@ -1898,36 +2104,50 @@ Decimal arithmetic only; planner strings are parsed to `Decimal`, actuals conver
 | Close ledger                                                  | Yes                                | Yes                | No                                                            | No                                      | No               |
 | Reopen ledger                                                 | Yes                                | No                 | No                                                            | No                                      | No               |
 
-For tour-linked ledgers the tour's Creator is Owner and Co-organizers are Organisers; invitations, removals and role changes happen in the tour (VUI 11, 13.2), never in the ledger.
+For tour-linked ledgers the tour's Creator is Owner and Co-organizers are Organisers; invitations, removals and role
+changes happen in the tour (VUI 11, 13.2), never in the ledger.
 
-`ledgers.policy` actions: `ledger.edit`, `ledger.invite`, `ledger.roles`, `ledger.participants`, `expense.add`, `expense.edit_own`, `expense.flag`, `correction.request`, `correction.approve`, `settlement.record_self`, `settlement.record_others`, `settlement.answer`, `plan.set`, `ledger.close`, `ledger.reopen`.
+`ledgers.policy` actions: `ledger.edit`, `ledger.invite`, `ledger.roles`, `ledger.participants`, `expense.add`,
+`expense.edit_own`, `expense.flag`, `correction.request`, `correction.approve`, `settlement.record_self`,
+`settlement.record_others`, `settlement.answer`, `plan.set`, `ledger.close`, `ledger.reopen`.
 
 ### 14.3 Input validation
 
-Pydantic models with unknown fields refused; decimal parsing (11.3); NFC, trimmed, length-limited text; dates within the ledger dates ± 7 days; participants must belong to the ledger; enum values checked; body size limit (`PAYLOAD_TOO_LARGE`).
+Pydantic models with unknown fields refused; decimal parsing (11.3); NFC, trimmed, length-limited text; dates within the
+ledger dates ± 7 days; participants must belong to the ledger; enum values checked; body size limit
+(`PAYLOAD_TOO_LARGE`).
 
 ### 14.4 Financial data privacy
 
 - Ledger data is personal data of its participants and visible only to them (and to former participants as in CS-A6).
-- Not in analytics, logs or planner records. Anonymised category totals leave a ledger only with every participant's consent and only as a candidate for staff review (16.6).
-- Retention: tour-linked ledgers follow the tour; standalone ledgers are kept 2 years after closing [A, U-6]; account deletion anonymises the participant label at once.
+- Not in analytics, logs or planner records. Anonymised category totals leave a ledger only with every participant's
+  consent and only as a candidate for staff review (16.6).
+- Retention: tour-linked ledgers follow the tour; standalone ledgers are kept 2 years after closing [A, U-6]; account
+  deletion anonymises the participant label at once.
 - Participants can export their ledger as CSV (Phase 5).
 
 ### 14.5 Auditability (constraints 1 and 2)
 
-Expense revisions, correction records with approvals, settlement events and the ledger event feed (10.11) together trace every financial change to a person, a time and, for corrections, a written reason. Expense history and settlement history are separate tables and separate tabs in the UI.
+Expense revisions, correction records with approvals, settlement events and the ledger event feed (10.11) together trace
+every financial change to a person, a time and, for corrections, a written reason. Expense history and settlement
+history are separate tables and separate tabs in the UI.
 
 ### 14.6 API abuse prevention
 
-Existing limiter (`app/limits.py`): ledger writes 60 per minute and 1,000 per day per member; reads 120 per minute; `changes` 30 per minute; ledger creation 10 per day; invitation creation 20 per day per ledger; invitation accept 10 per hour per member. Caps of CS-A9. `429 RATE_LIMITED` with `Retry-After`.
+Existing limiter (`app/limits.py`): ledger writes 60 per minute and 1,000 per day per member; reads 120 per minute;
+`changes` 30 per minute; ledger creation 10 per day; invitation creation 20 per day per ledger; invitation accept 10 per
+hour per member. Caps of CS-A9. `429 RATE_LIMITED` with `Retry-After`.
 
 ### 14.7 Secure invitations
 
-Section 12.4: 256-bit random tokens, stored hashed, delivered in the URL fragment, posted in the body, single-use for personal invitations, 7-day expiry, revocable, never in logs. Tour-linked ledgers use the tour's verified invitation and approval flow instead.
+Section 12.4: 256-bit random tokens, stored hashed, delivered in the URL fragment, posted in the body, single-use for
+personal invitations, 7-day expiry, revocable, never in logs. Tour-linked ledgers use the tour's verified invitation and
+approval flow instead.
 
 ### 14.8 Backup and recovery
 
-Postgres backups and restore tests follow PF-27. After a restore, the nightly invariant job (13.10) runs before ledgers accept writes. Device outboxes survive a server restore; replays are safe because of `client_id`.
+Postgres backups and restore tests follow PF-27. After a restore, the nightly invariant job (13.10) runs before ledgers
+accept writes. Device outboxes survive a server restore; replays are safe because of `client_id`.
 
 ### 14.9 Offline conflict handling
 
@@ -1987,17 +2207,22 @@ ledger_outbox: {
 
 Rules (amendment AM-5):
 
-1. Only ledgers the signed-in member is authorised to see (CS-04). Both stores are cleared at sign-out and for a ledger when the server answers `404` (access ended).
-2. `navigator.storage.persist()` is requested when the first ledger is cached; the outcome is shown on screen 12 and never overstated (PF 18.2).
+1. Only ledgers the signed-in member is authorised to see (CS-04). Both stores are cleared at sign-out and for a ledger
+   when the server answers `404` (access ended).
+2. `navigator.storage.persist()` is requested when the first ledger is cached; the outcome is shown on screen 12 and
+   never overstated (PF 18.2).
 3. Ledger responses stay `no-store`; the app writes the cache itself, as it does for Trip Briefs and chat.
 4. A failed check never deletes local data; only a clear server answer does (Offline guideline 2.10).
 
 ### 15.3 Synchronisation
 
-- **When:** on `online`, on app focus, after any successful request, and on "Sync now"; no Background Sync API and no service-worker replay (the app must be open), like the chat outbox.
+- **When:** on `online`, on app focus, after any successful request, and on "Sync now"; no Background Sync API and no
+  service-worker replay (the app must be open), like the chat outbox.
 - **Order:** oldest first, one at a time per ledger; a queued edit of a queued create is merged into the create.
 - **Pull:** once the outbox is empty, `GET /ledgers/{id}/changes?after_seq=<cache.seq>`; reload on `full_resync`.
-- **Display:** queued operations are applied to the cached copy and recomputed with `engine.ts`; affected numbers are labelled "provisional". A queued settlement confirmation is shown as "Your confirmation will be sent", not as confirmed.
+- **Display:** queued operations are applied to the cached copy and recomputed with `engine.ts`; affected numbers are
+  labelled "provisional". A queued settlement confirmation is shown as "Your confirmation will be sent", not as
+  confirmed.
 
 ```mermaid
 sequenceDiagram
@@ -2035,7 +2260,8 @@ sequenceDiagram
 ### 15.4 Duplicate prevention (idempotency)
 
 1. The `idempotency_key` is created once with the operation and reused for every retry (fixes B2).
-2. Creates carry a `client_id`; the unique constraint returns the stored object after the 72-hour idempotency window instead of creating a duplicate.
+2. Creates carry a `client_id`; the unique constraint returns the stored object after the 72-hour idempotency window
+   instead of creating a duplicate.
 3. Save buttons are disabled while saving (M1-37 lesson).
 
 ### 15.5 Conflict detection and resolution (constraint 4)
@@ -2052,7 +2278,8 @@ sequenceDiagram
 ### 15.6 Recovery
 
 - The outbox survives reloads and app updates (versioned IndexedDB upgrade that never drops ledger stores).
-- "Export unsynced entries" downloads the outbox as JSON (with the ledger title); "Import" re-queues entries with their original `client_id`s, so importing twice is harmless.
+- "Export unsynced entries" downloads the outbox as JSON (with the ledger title); "Import" re-queues entries with their
+  original `client_id`s, so importing twice is harmless.
 - Clearing the device copy never clears the outbox without a separate confirmation.
 
 ---
@@ -2069,7 +2296,8 @@ sequenceDiagram
 | Actual shared expenses, splits, balances, settlements | Cost Splitter                                          | Owner.                                                                      |
 | A typed budget range                                  | Cost Splitter (manual plan, CS-05) or the tour's range | Comparison only; never presented as an estimate.                            |
 
-The planner's guarantees stay intact: no personal data in an estimate (Cost-Planner 15), reproducible estimates, frozen rules untouched.
+The planner's guarantees stay intact: no personal data in an estimate (Cost-Planner 15), reproducible estimates, frozen
+rules untouched.
 
 ### 16.2 Plan sources and budget basis (CS-05)
 
@@ -2087,7 +2315,8 @@ Normalisation (exact `Decimal`, then displayed):
 | Per person per trip `x` | `x × party`        | `x`                 | `x ÷ days`           |
 | Group per trip `x`      | `x`                | `x ÷ party`         | `x ÷ (party × days)` |
 
-`days` = ledger end date − start date + 1. Without dates, only the per-trip views are shown, and the per-day basis cannot be chosen (`DATES_REQUIRED`).
+`days` = ledger end date − start date + 1. Without dates, only the per-trip views are shown, and the per-day basis
+cannot be chosen (`DATES_REQUIRED`).
 
 ### 16.3 Linking a Trip Brief
 
@@ -2127,17 +2356,24 @@ Transport is one group because migrated tour rows cannot say which kind of trans
 
 ### 16.5 What is compared
 
-Totals (planned low/expected/high or min/max versus actual), per person (planned versus actual average and the viewer's own shares), per day when dates exist, remaining budget against both ends, and per category for Trip Brief plans. Planner values keep the planner's display rule (nearest ৳10, halves up); actuals are exact to the paisa. When the party size or dates differ from the plan, the screen says so and links to the planner; nothing is scaled silently.
+Totals (planned low/expected/high or min/max versus actual), per person (planned versus actual average and the viewer's
+own shares), per day when dates exist, remaining budget against both ends, and per category for Trip Brief plans.
+Planner values keep the planner's display rule (nearest ৳10, halves up); actuals are exact to the paisa. When the party
+size or dates differ from the plan, the screen says so and links to the planner; nothing is scaled silently.
 
 ### 16.6 Feedback to the planner (Phase 5, consent only)
 
-After a ledger closes, an organiser may offer "Help improve estimates". Every participant must agree; then an anonymised record (destination if known, dates, party size, category totals in whole BDT; no names, no descriptions) becomes a **candidate** for staff, who may use it as held-out validation data (Cost-Planner 14) or turn it into a moderated `community_report` price through the normal provenance flow. Never automatic.
+After a ledger closes, an organiser may offer "Help improve estimates". Every participant must agree; then an anonymised
+record (destination if known, dates, party size, category totals in whole BDT; no names, no descriptions) becomes a
+**candidate** for staff, who may use it as held-out validation data (Cost-Planner 14) or turn it into a moderated
+`community_report` price through the normal provenance flow. Never automatic.
 
 ---
 
 ## 17. Development Roadmap
 
-Each phase is releasable behind feature flags (`ledgers` for standalone, `tours_budget` for tour-linked). Phase 1 builds the independent module and moves the existing tour budget into it before anything else is added.
+Each phase is releasable behind feature flags (`ledgers` for standalone, `tours_budget` for tour-linked). Phase 1 builds
+the independent module and moves the existing tour budget into it before anything else is added.
 
 ### Phase 1: Independent ledger module, standalone and tour-linked ledgers, splits (MVP)
 
@@ -2264,21 +2500,27 @@ Test IDs start with `CST-` so they are not confused with requirement IDs (`CS-A1
 | Dinner  | Chandni | Anika, Babu, Chandni | 1,500.00 |
 | Boat    | Dipu    | All 4                | 1,000.00 |
 
-Expected balances: Anika +1,950.00; Babu +750.00; Chandni −1,350.00; Dipu −1,350.00 (sum 0). Expected transfers (minimum, 3): Dipu → Anika 1,350.00; Chandni → Anika 600.00; Chandni → Babu 750.00.
+Expected balances: Anika +1,950.00; Babu +750.00; Chandni −1,350.00; Dipu −1,350.00 (sum 0). Expected transfers
+(minimum, 3): Dipu → Anika 1,350.00; Chandni → Anika 600.00; Chandni → Babu 750.00.
 
-**CST-S02: greedy is not minimal.** Balances A +600, B +400, C −300, D −300, E −400. Expected: 3 transfers (E → B 400; D → A 300; C → A 300), `transfers_optimal: true`. The current tour code's 4 transfers fail this test.
+**CST-S02: greedy is not minimal.** Balances A +600, B +400, C −300, D −300, E −400. Expected: 3 transfers (E → B 400; D
+→ A 300; C → A 300), `transfers_optimal: true`. The current tour code's 4 transfers fail this test.
 
 **CST-S03: chain.** A −20, B 0, C +20. Expected: A → C 20.
 
 **CST-S04: settled.** All zero. Expected: no transfers.
 
-**CST-S05: large group fallback.** 20 non-zero balances. Expected: greedy, ≤ 19 transfers, `transfers_optimal: false`, all zero after applying.
+**CST-S05: large group fallback.** 20 non-zero balances. Expected: greedy, ≤ 19 transfers, `transfers_optimal: false`,
+all zero after applying.
 
-**CST-S06: pending does not count.** CST-S01 plus a pending Dipu → Anika 1,350.00. Expected: identical balances and transfers to CST-S01.
+**CST-S06: pending does not count.** CST-S01 plus a pending Dipu → Anika 1,350.00. Expected: identical balances and
+transfers to CST-S01.
 
-**CST-S07: invariants (property-based).** Transfers zero every balance; count ≤ k − 1; equals the brute-force minimum for k ≤ 10; deterministic; identical in Python and TypeScript.
+**CST-S07: invariants (property-based).** Transfers zero every balance; count ≤ k − 1; equals the brute-force minimum
+for k ≤ 10; deterministic; identical in Python and TypeScript.
 
-(CST-S01 and CST-S02 were checked with a script implementing section 13 and a brute-force partition search over 3,000 random ledgers on 13 December 2026.)
+(CST-S01 and CST-S02 were checked with a script implementing section 13 and a brute-force partition search over 3,000
+random ledgers on 13 December 2026.)
 
 ### 18.6 Budget basis tests (CS-05)
 
@@ -2354,7 +2596,11 @@ Expected balances: Anika +1,950.00; Babu +750.00; Chandni −1,350.00; Dipu −1
 
 ### 18.12 UI tests
 
-Bangla default with Bangla digits; English toggle without refetch (M1-08); 360 px without horizontal scroll; 44 px targets; keyboard-only add expense, settle, request and approve a correction; screen-reader labels for owe, owed and pending; **no screen shows a pending settlement with the word "paid", "settled" or the green check**; reduced motion; AA contrast; empty, loading, success and error states for every screen of section 8; the same screens pass in a standalone and a tour-linked ledger.
+Bangla default with Bangla digits; English toggle without refetch (M1-08); 360 px without horizontal scroll; 44 px
+targets; keyboard-only add expense, settle, request and approve a correction; screen-reader labels for owe, owed and
+pending; **no screen shows a pending settlement with the word "paid", "settled" or the green check**; reduced motion; AA
+contrast; empty, loading, success and error states for every screen of section 8; the same screens pass in a standalone
+and a tour-linked ledger.
 
 ---
 
@@ -2396,7 +2642,8 @@ Payments, bank or wallet links, receipt OCR, public or discoverable groups, chan
 
 ### 19.4 Remaining assumptions and questions
 
-The decisions CS-01 to CS-05 are settled (section 0). These smaller points are assumptions this design made to apply them; each is marked [A] where it is used.
+The decisions CS-01 to CS-05 are settled (section 0). These smaller points are assumptions this design made to apply
+them; each is marked [A] where it is used.
 
 | ID  | Assumption                                                                                                                                                                                  | Where      |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
@@ -2416,21 +2663,31 @@ The decisions CS-01 to CS-05 are settled (section 0). These smaller points are a
 ### 20.1 Competitor and market sources (read 4 to 13 December 2026)
 
 1. Splitwise, App Store listing: <https://apps.apple.com/us/app/splitwise/id458023433>
-2. Splitwise Help Center, "What is Simplify Debts?": <https://kb.splitwise.com/balances-and-expenses/what-is-simplify-debts>
-3. IT Voice, "Splitwise has introduced restrictions on the number of free expenses users can add" (30 Dec 2023): <https://www.itvoice.in/splitwise-has-introduced-restrictions-on-the-number-of-free-expenses-users-can-add>
+2. Splitwise Help Center, "What is Simplify Debts?":
+   <https://kb.splitwise.com/balances-and-expenses/what-is-simplify-debts>
+3. IT Voice, "Splitwise has introduced restrictions on the number of free expenses users can add" (30 Dec 2023):
+   <https://www.itvoice.in/splitwise-has-introduced-restrictions-on-the-number-of-free-expenses-users-can-add>
 4. Tricount features page: <https://www.tricount.com/en/features>
 5. Tricount, App Store listing: <https://apps.apple.com/us/app/tricount/id349866256>
 6. Tricount Help Center article (participants, currencies, removed participants): <https://help.tricount.com/d/61447>
-7. TechCrunch, "Bunq to acquire group expenses app Tricount" (3 May 2022): <https://techcrunch.com/2022/05/03/bunq-to-acquire-group-expenses-app-tricount/>
+7. TechCrunch, "Bunq to acquire group expenses app Tricount" (3 May 2022):
+   <https://techcrunch.com/2022/05/03/bunq-to-acquire-group-expenses-app-tricount/>
 8. Splid, App Store listing: <https://apps.apple.com/gb/app/splid-split-group-bills/id991473495>
 9. Settle Up, App Store listing: <https://apps.apple.com/app/id737534985>
 10. Settle Up tips (debt minimisation, weights, exchange rates, Group Premium): <https://settleup.io/tips>
 11. TravelSpend, App Store listing: <https://apps.apple.com/us/app/id1434284824>
 12. Wanderlog, travel budget and expense splitting page: <https://wanderlog.com/travel-budget-expense-splitting-app>
 13. Wanderlog, App Store listing: <https://apps.apple.com/app/id1476732439>
-14. The Business Standard, "Bangladesh handles over 8% of global daily mobile money transactions in 2024" (24 Jul 2025): <https://www.tbsnews.net/economy/bangladesh-handles-over-8-global-daily-mobile-money-transactions-2024-1196341>
-15. C. Patcaş, "The debts' clearing problem: a new approach", Acta Universitatis Sapientiae, Informatica 3(2), 2011: <https://arxiv.org/abs/1111.3663>
+14. The Business Standard, "Bangladesh handles over 8% of global daily mobile money transactions in 2024" (24 Jul 2025):
+    <https://www.tbsnews.net/economy/bangladesh-handles-over-8-global-daily-mobile-money-transactions-2024-1196341>
+15. C. Patcaş, "The debts' clearing problem: a new approach", Acta Universitatis Sapientiae, Informatica 3(2), 2011:
+    <https://arxiv.org/abs/1111.3663>
 
 ### 20.2 Internal sources
 
-`Features/Verified Users Interface.md` (13.1 to 13.3, 16.3, AC-19), `Features/Verified Users Interface Architechture.md` (4, 5.5, 6, 12, 16), `Features/Cost-Planner.md`, `Features/Platform-Foundation.md` (11.3, 18, 19), `Features/Execution.md`, `Docs/api/API.md` (1 to 3, 5.24), `Docs/Offline-Frontend-Guideline.md` (2), `Docs/Design.md`, `Docs/Decisions.md` (2026-11-22 palette), `Docs/UI-Architecture.md` (1.1, 2.1), `Docs/ISSUES_M1_FRONTEND.md` (treated as the audit report), `Docs/Testing-and-Implementation-Irfan.md` (T-11), and the code files listed at the top of this document.
+`Features/Verified Users Interface.md` (13.1 to 13.3, 16.3, AC-19), `Features/Verified Users Interface Architechture.md`
+(4, 5.5, 6, 12, 16), `Features/Cost-Planner.md`, `Features/Platform-Foundation.md` (11.3, 18, 19),
+`Features/Execution.md`, `Docs/api/API.md` (1 to 3, 5.24), `Docs/Offline-Frontend-Guideline.md` (2), `Docs/Design.md`,
+`Docs/Decisions.md` (2026-11-22 palette), `Docs/UI-Architecture.md` (1.1, 2.1), `Docs/ISSUES_M1_FRONTEND.md` (treated as
+the audit report), `Docs/Testing-and-Implementation-Irfan.md` (T-11), and the code files listed at the top of this
+document.

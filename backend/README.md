@@ -8,7 +8,8 @@ This directory starts with the first required vertical slice:
 Guest review submission -> moderation -> publication -> guest aggregate update
 ```
 
-It deliberately excludes Redis, CDN integration, and media processing until the PostgreSQL transaction and concurrency tests pass.
+It deliberately excludes Redis, CDN integration, and media processing until the PostgreSQL transaction and concurrency
+tests pass.
 
 ## Local setup
 
@@ -21,7 +22,8 @@ uv run python scripts/seed_destinations.py   # five sourced destinations; safe t
 uv run uvicorn app.main:app --reload
 ```
 
-The frontend dev server (`http://localhost:5173`) must be listed in `CORS_ALLOWED_ORIGINS` (a trailing slash is tolerated).
+The frontend dev server (`http://localhost:5173`) must be listed in `CORS_ALLOWED_ORIGINS` (a trailing slash is
+tolerated).
 
 The default development database URL is:
 
@@ -36,22 +38,22 @@ TEST_DATABASE_URL=postgresql+psycopg://abhijatri:abhijatri_dev@localhost:5432/ab
   uv run pytest -m integration
 ```
 
-Tests intentionally do not fall back to SQLite because row locks, PostgreSQL partial indexes, and concurrent rating transitions are part of the feature contract.
-
+Tests intentionally do not fall back to SQLite because row locks, PostgreSQL partial indexes, and concurrent rating
+transitions are part of the feature contract.
 
 ## Environment variables
 
-See `.env.example` and `Docs/Architecture.md` section 5. Copy `.env.example` to `.env`; never commit `.env`.
-Generate a pepper with `python -c "import secrets;print(secrets.token_urlsafe(48))"`.
-If a local PostgreSQL service already owns port 5432, run `POSTGRES_PORT=55432 docker compose up -d postgres` and use that port in the URLs.
+See `.env.example` and `Docs/Architecture.md` section 5. Copy `.env.example` to `.env`; never commit `.env`. Generate a
+pepper with `python -c "import secrets;print(secrets.token_urlsafe(48))"`. If a local PostgreSQL service already owns
+port 5432, run `POSTGRES_PORT=55432 docker compose up -d postgres` and use that port in the URLs.
 
 ### Database connections (shared Supabase pooler)
 
 The session-mode pooler (`...pooler.supabase.com:5432`) allows **15 clients for everyone**; each backend process can
 hold `DB_POOL_SIZE + DB_MAX_OVERFLOW` (default 7). For a shared deployment use the **transaction-mode** pooler (port
-`6543`): the backend then turns psycopg prepared statements off by itself (`DB_PREPARED_STATEMENTS` overrides this).
-For a local backend set `DB_POOL_SIZE=2` and `DB_MAX_OVERFLOW=0`, or develop against the local database
-(`127.0.0.1:54322`). Retention (`python -m app.jobs.retention`) also deletes expired `Idempotency-Key` rows (R16).
+`6543`): the backend then turns psycopg prepared statements off by itself (`DB_PREPARED_STATEMENTS` overrides this). For
+a local backend set `DB_POOL_SIZE=2` and `DB_MAX_OVERFLOW=0`, or develop against the local database (`127.0.0.1:54322`).
+Retention (`python -m app.jobs.retention`) also deletes expired `Idempotency-Key` rows (R16).
 
 ## Checks (same as CI)
 
@@ -64,7 +66,9 @@ TEST_DATABASE_URL=postgresql+psycopg://abhijatri:abhijatri_dev@localhost:5432/ab
 
 ## Deploy (Render + Supabase)
 
-1. Supabase: create the project, copy the **Session pooler** URI (port 5432) and append `?sslmode=require`. Do not use the direct host (IPv6-only) or transaction mode.
-2. Render: New > Blueprint > select this repo (`render.yaml`). Enter `DATABASE_URL` and `CORS_ALLOWED_ORIGINS`; `RECEIPT_PEPPER` is generated.
+1. Supabase: create the project, copy the **Session pooler** URI (port 5432) and append `?sslmode=require`. Do not use
+   the direct host (IPv6-only) or transaction mode.
+2. Render: New > Blueprint > select this repo (`render.yaml`). Enter `DATABASE_URL` and `CORS_ALLOWED_ORIGINS`;
+   `RECEIPT_PEPPER` is generated.
 3. The container runs `alembic upgrade head` then starts uvicorn. Verify `/api/v1/health` and `/api/v1/health/ready`.
 4. Roll back by redeploying the previous Render deploy; downgrade migrations manually only after reviewing data impact.

@@ -32,7 +32,8 @@ Owner decisions (Abdullah) for `Offline-Frontend-Guideline.md` tasks 10 and 11.
 
 ## 2026-11-07 (R13 offline packs, R15 part 1 drafts)
 
-Decided by the frontend owner while building `Offline-Frontend-Guideline.md` tasks 1 to 9. Details and evidence: `Frontend-Implemented.md` 5k and 5l.
+Decided by the frontend owner while building `Offline-Frontend-Guideline.md` tasks 1 to 9. Details and evidence:
+`Frontend-Implemented.md` 5k and 5l.
 
 | Decision                           | Rule                                                                                                                                                                                                             | Reason                                                                                      |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -99,7 +100,8 @@ Decided by the frontend owner while building `Offline-Frontend-Guideline.md` tas
 
 ## 2026-10-28 (Notification system v1.1)
 
-Implements `Docs/Notification-Documentation.md` in full (owner request, 28 Oct 2026). Details: API.md 5.21, Schema.md, the spec's own section 15.
+Implements `Docs/Notification-Documentation.md` in full (owner request, 28 Oct 2026). Details: API.md 5.21, Schema.md,
+the spec's own section 15.
 
 | Decision                   | Rule                                                                                                                                                                                                                                                        | Reason                                                                                               |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -118,7 +120,8 @@ Implements `Docs/Notification-Documentation.md` in full (owner request, 28 Oct 2
 
 ## 2026-10-27 (Member accounts on Supabase Auth, staff roles, moderation API)
 
-Implements Gantt R04 and R05 and the first phases of `Docs/Moderation-Dashboard-Specification.md`. Owner choices of 27 Oct 2026 are marked "owner".
+Implements Gantt R04 and R05 and the first phases of `Docs/Moderation-Dashboard-Specification.md`. Owner choices of 27
+Oct 2026 are marked "owner".
 
 | Decision                                 | Rule                                                                                                                                                                                                                                                                                                                                                                                                                                               | Reason                                                                                                                                                           |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -129,7 +132,7 @@ Implements Gantt R04 and R05 and the first phases of `Docs/Moderation-Dashboard-
 | Staff API prefix and denial convention   | `/api/v1/admin/*` replaces `/staff/*`. A non-staff caller gets `404`, a staff member of a lower role `403`, a stale version or lost lease `409`, an invalid transition `422` (new code `TRANSITION_NOT_ALLOWED`; the older review routes keep `409 INVALID_TRANSITION`).                                                                                                                                                                           | Specification 2.4, 8.1 and 9.                                                                                                                                    |
 | Claim leases                             | A task claim lasts 5 minutes and is renewed by heartbeat. An expired lease can be taken over; the previous holder's next write is `409 LEASE_LOST`. A report task may hide or restore the review it names.                                                                                                                                                                                                                                         | Specification 5.                                                                                                                                                 |
 | Audit                                    | `audit_events` is append-only (triggers refuse UPDATE, DELETE and TRUNCATE), not partitioned (so lookup by `id` is exact), and written in the same transaction as the change. Denied attempts are recorded as `denied.<action>`.                                                                                                                                                                                                                   | Specification 6.6 and 8.1.                                                                                                                                       |
-| Dev inbox                                | Verification and reset emails go to the local Mailpit inbox (http://127.0.0.1:54324).                                                                                                                                                                                                                                                                                                                                                              | Nothing leaves the machine while developing.                                                                                                                     |
+| Dev inbox                                | Verification and reset emails go to the local Mailpit inbox (<http://127.0.0.1:54324>).                                                                                                                                                                                                                                                                                                                                                              | Nothing leaves the machine while developing.                                                                                                                     |
 | Production cookies                       | A same-site domain (PF 5.5) is still required: cookies set by the Railway API are not sent from a Vercel page on another site. Local development works because every port of `localhost` is the same site.                                                                                                                                                                                                                                         | Browser rules; not fixable in code.                                                                                                                              |
 | Verification evidence                    | Files go to the private Storage bucket `verification-evidence` through a one-time signed upload URL; staff see them through a 60-second link issued only to the person holding the case (or a superadmin), each view audited. Files are deleted 24 hours after approval and 30 days after rejection, never while an appeal is open.                                                                                                                | Specification 3.3 and 10; Security 3.7.                                                                                                                          |
 | Appeals                                  | One appeal per decision (a withdrawn one may be filed again); deadline is the end of the 30th day after the decision in Asia/Dhaka; the original decider cannot decide it. An overturned rejection sends the review back to the queue rather than publishing it directly.                                                                                                                                                                          | Specification 6.5.                                                                                                                                               |
@@ -139,12 +142,13 @@ Implements Gantt R04 and R05 and the first phases of `Docs/Moderation-Dashboard-
 
 ## 2026-10-22 (Guest tag, Redis visit counters, ops dashboard token)
 
-Implements `Docs/Guest-Identity-and-Visits.md` and `Docs/System-Monitoring-Dashboard.md` (phase 1). Owner choices of 22 Oct 2026 are marked "owner".
+Implements `Docs/Guest-Identity-and-Visits.md` and `Docs/System-Monitoring-Dashboard.md` (phase 1). Owner choices of 22
+Oct 2026 are marked "owner".
 
 | Decision                                                                                                                                                                                                                                               | Rule                                                                                                                                                                                                                                                                                                                                         | Reason                                                                                                                                                                                                |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Guest tag replaces Guest #N                                                                                                                                                                                                                            | Each browser's tag is `CrockfordBase32(SHA-256("abhijatri:guest-tag:v1                                                                                                                                                                                                                                                                       |
-| " + scope secret))[50 bits]`, shown `XXXXX-XXXXX`. The browser computes it for the badge; the server computes it in `POST /reviews/guest`and stores it in`reviews.guest_tag`. A client-sent tag is a 422. "Guest #N" and its storage keys are retired. | Unique, unguessable, needs no server list of guests, and nobody can post under another tag (Guest doc D1 to D3).                                                                                                                                                                                                                             |
+| " + scope secret))[50 bits]`, shown`XXXXX-XXXXX`. The browser computes it for the badge; the server computes it in`POST /reviews/guest`and stores it in`reviews.guest_tag`. A client-sent tag is a 422. "Guest #N" and its storage keys are retired. | Unique, unguessable, needs no server list of guests, and nobody can post under another tag (Guest doc D1 to D3).                                                                                                                                                                                                                             |
 | Unique identifier (owner)                                                                                                                                                                                                                              | The **guest tag** is the unique guest identifier. Typed guest display names may repeat.                                                                                                                                                                                                                                                      | Making names unique would need a server list of guest names, which the count-only rule forbids.                                                                                                       |
 | Guest session (owner)                                                                                                                                                                                                                                  | The typed name is remembered for **30 days after the last visit**, then asked again. The tag, scope secret, receipts and visit dates stay, so the guest is not counted as new. Sign-out forgets the name only.                                                                                                                               | "Session cache for about one month" without inflating New Guest.                                                                                                                                      |
 | Visit counting                                                                                                                                                                                                                                         | A visit is one visitor per Asia/Dhaka day; "new" is the first ever day. Counters live in Upstash Redis (`abj:{env}:visits:{date}`, 8-day TTL); finished days roll up into `visit_daily_stats` (numbers only). `guest_visits` is dropped; its totals moved to `guest_total_legacy`. `GET /guest-visits/stats` is removed from the public API. | Amends the Redis deferral (PF 32, "Scope control") for counters only. Old visits = A − B holds by construction.                                                                                       |
@@ -162,7 +166,9 @@ Implements `Docs/Guest-Identity-and-Visits.md` and `Docs/System-Monitoring-Dashb
 
 ## 2026-10-20 (Guest sign-out ends that guest; numbers only increase)
 
-A guest who had entered a name could not sign out: the sidebar showed only "Sign in", and the name could be cleared only through "Change name" on `/guest`. Member auth (R04) is on hold while the main features, RBAC and scalability come first, so this fix is guest-only and client-side.
+A guest who had entered a name could not sign out: the sidebar showed only "Sign in", and the name could be cleared only
+through "Change name" on `/guest`. Member auth (R04) is on hold while the main features, RBAC and scalability come
+first, so this fix is guest-only and client-side.
 
 | Decision                                                                    | Rule                                                                                                                                                                                            | Reason                                                                                                                                                                                                                                                   |
 | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -173,7 +179,9 @@ A guest who had entered a name could not sign out: the sidebar showed only "Sign
 
 ## 2026-10-20 (Guest footprint is a count only)
 
-Scope owner (Shahriar Islam), 20 Oct 2026: "Guest er shudhu count rakhlei hobe … daily kotojon ashe. Ke ashe jana lagbe na." Only the number of guests per day is needed, not who they are. Community members, by contrast, must be identified (`Features/Community.md`).
+Scope owner (Shahriar Islam), 20 Oct 2026: "Guest er shudhu count rakhlei hobe … daily kotojon ashe. Ke ashe jana lagbe
+na." Only the number of guests per day is needed, not who they are. Community members, by contrast, must be identified
+(`Features/Community.md`).
 
 | Decision                                                                                                               | Rule                                                                                                                                                                                                                                                         | Reason                                                                                                                                           |
 | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -214,7 +222,8 @@ Scope owner (Shahriar Islam), 20 Oct 2026: "Guest er shudhu count rakhlei hobe �
 | Landing page       | `/` is a public landing page offering "Continue as guest" and "Sign in"; the app starts at `/overview`. It never gates app routes: deep links open directly. | A Guest browses without registration (Execution.md rule 1); shared destination links must keep working. |
 | Sign-in before R04 | The sign-in form is shown disabled with a notice; nothing is submitted and no session is faked.                                                              | No account service exists; a working-looking login would be a false claim.                              |
 
-**Scope requests raised on 20 Oct 2026, resolved the same day by the scope owner (Shahriar Islam).** Applied as dated amendments in `Features/Review.md` section 13.
+**Scope requests raised on 20 Oct 2026, resolved the same day by the scope owner (Shahriar Islam).** Applied as dated
+amendments in `Features/Review.md` section 13.
 
 | Request                                                                                                               | Decision                                                                                                                                                                                                                                        | Amendment                                                                                           |
 | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -335,7 +344,9 @@ Scope owner (Shahriar Islam), 20 Oct 2026: "Guest er shudhu count rakhlei hobe �
 | Free-tier risk          | Supabase free projects pause when idle; use a paid plan or keep-alive before test and demo windows.                                                                     | Avoids a dead demo.                                                                                                     |
 | Test fix                | `test_concurrent_publish_counts_once` rebuilt its engine from `str(url)`, which masks the password; it now uses `render_as_string(hide_password=False)`.                | The concurrency gate could not run against a password-protected database.                                               |
 
-**Evidence:** first real PostgreSQL execution on 15 October 2026 passed all 20 tests, including the aggregate property test, concurrent moderation test, and Guest vertical slice; `alembic upgrade head`, `alembic check`, and `alembic downgrade base` are clean. Gates 2-4 below are therefore met locally and are re-verified on every CI run.
+**Evidence:** first real PostgreSQL execution on 15 October 2026 passed all 20 tests, including the aggregate property
+test, concurrent moderation test, and Guest vertical slice; `alembic upgrade head`, `alembic check`, and
+`alembic downgrade base` are clean. Gates 2-4 below are therefore met locally and are re-verified on every CI run.
 
 ## 2026-10-15 (F02: schema and API contract)
 
@@ -356,7 +367,8 @@ Scope owner (Shahriar Islam), 20 Oct 2026: "Guest er shudhu count rakhlei hobe �
 
 ## Decisions scheduled during implementation
 
-These choices are intentionally made at the named implementation step and then recorded in this log. They are not permission to weaken the frozen security or correctness rules.
+These choices are intentionally made at the named implementation step and then recorded in this log. They are not
+permission to weaken the frozen security or correctness rules.
 
 | When             | Decision to record                                                                                                             | Required guardrail                                                                                                                                                                                      | Status                                                        |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
@@ -379,7 +391,9 @@ Work may proceed beyond the first review slice only after these gates have evide
 
 ## Scope control
 
-The Review specification is frozen after the schema amendments. Necessary implementation changes are added to this decisions log rather than rewriting the architecture. Redis, CDN integration, and the image pipeline remain out of scope until implementation steps 1 through 9 and their regression tests pass.
+The Review specification is frozen after the schema amendments. Necessary implementation changes are added to this
+decisions log rather than rewriting the architecture. Redis, CDN integration, and the image pipeline remain out of scope
+until implementation steps 1 through 9 and their regression tests pass.
 
 ## 2026-10-31 (R08 rating exclusion)
 
@@ -450,7 +464,8 @@ Amends the 2026-10-20 rows "Rating calculation" and "Category ratings in the for
 
 ## 2026-11-11 (Phase 1 update 4: finding your own reviews; note minimum)
 
-Owner request: a user should not have to search for a review by its review ID and receipt; "My reviews" shows their published, rejected, reported and hidden reviews with keyword search; the 20-character limit is removed.
+Owner request: a user should not have to search for a review by its review ID and receipt; "My reviews" shows their
+published, rejected, reported and hidden reviews with keyword search; the 20-character limit is removed.
 
 | Decision           | Choice                                                                                                                                                                                                                                                                                                          | Reason                                                                                                                                                          |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -489,7 +504,8 @@ Owner request: a user should not have to search for a review by its review ID an
 
 ## 2026-11-22 (UI refresh: two dominant colours and one accent; new front page)
 
-Amends the 2026-11-04 theme decision. Built on a separate branch, approved by the owner and moved into `abd` on 22 Nov 2026; the local tag `ui-baseline` marks the code before it.
+Amends the 2026-11-04 theme decision. Built on a separate branch, approved by the owner and moved into `abd` on 22 Nov
+2026; the local tag `ui-baseline` marks the code before it.
 
 | Decision            | Choice                                                                                                                                                                                                                                                                                                                                                                  | Reason                                                                                                   |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -501,11 +517,24 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Landscape tabs      | All, Hills (Bandarban, Sajek Valley), Sea (Cox's Bazar), Forest (Sundarbans), Tea gardens (Sylhet), set in the frontend by English name (`LANDSCAPE` in `LandingPage.tsx`). A new destination appears under All only until it is added there.                                                                                                                           | Owner choice (22 Nov 2026). The API has no landscape field; a backend field can replace the table later. |
 | Hero slider         | Advances every 7 seconds; stops on the pause button, while the pointer or focus is in the frame, when the tab is hidden, and never starts under reduced motion. Each photo keeps its licence credit; all five credits are listed under the cards.                                                                                                                       | WCAG 2.2.2 (moving content can be paused); CC BY-SA attribution (Decisions 2026-11-04).                  |
 
-**Revised the same day (owner, 22 Nov 2026):** the front page has no "Discover new" panel, search, greeting, menu, landscape tabs or destination cards (so the landscape rows above no longer apply), and no separate guest and member section below the frame. The right panel holds only the language and theme switches and the choice between guest and member. The hero has no buttons and no controls: its photos change by themselves every 7 seconds; they stay still while the tab is hidden and for visitors whose device asks for reduced motion. WCAG 2.2.2 asks for a way to pause moving content; without controls, the reduced-motion setting is the only way, which the owner accepted.
+**Revised the same day (owner, 22 Nov 2026):** the front page has no "Discover new" panel, search, greeting, menu,
+landscape tabs or destination cards (so the landscape rows above no longer apply), and no separate guest and member
+section below the frame. The right panel holds only the language and theme switches and the choice between guest and
+member. The hero has no buttons and no controls: its photos change by themselves every 7 seconds; they stay still while
+the tab is hidden and for visitors whose device asks for reduced motion. WCAG 2.2.2 asks for a way to pause moving
+content; without controls, the reduced-motion setting is the only way, which the owner accepted.
 
-**Revised again (owner, 22 Nov 2026):** no outer frame. The hero fills the left side of the screen edge to edge (full height, stays in place while the right side scrolls; full width with a rounded bottom on phones), and the right side sits directly on the page with the language and theme switches at its top right. The two subtitles ("No account and no personal details needed.", "Everything a guest can do, and more.") are removed.
+**Revised again (owner, 22 Nov 2026):** no outer frame. The hero fills the left side of the screen edge to edge (full
+height, stays in place while the right side scrolls; full width with a rounded bottom on phones), and the right side
+sits directly on the page with the language and theme switches at its top right. The two subtitles ("No account and no
+personal details needed.", "Everything a guest can do, and more.") are removed.
 
-**Revised again (owner, 22 Nov 2026):** the front page has no footer and is exactly one screen high: nothing scrolls. On a computer (from 1024 px wide) the hero and the right side share the screen, and the headline, text and spacing shrink with the screen height (headline 60 px at 1080 px high, 45 px at 700 px). On a phone one side is shown at a time; a switch at the bottom ("পরিচিতি / About" and "শুরু করুন / Get started") slides between them, and the side slid away cannot be reached with the keyboard or a screen reader. The emergency number 999 was in that footer; it remains on every destination page's emergency contacts.
+**Revised again (owner, 22 Nov 2026):** the front page has no footer and is exactly one screen high: nothing scrolls. On
+a computer (from 1024 px wide) the hero and the right side share the screen, and the headline, text and spacing shrink
+with the screen height (headline 60 px at 1080 px high, 45 px at 700 px). On a phone one side is shown at a time; a
+switch at the bottom ("পরিচিতি / About" and "শুরু করুন / Get started") slides between them, and the side slid away cannot
+be reached with the keyboard or a screen reader. The emergency number 999 was in that footer; it remains on every
+destination page's emergency contacts.
 
 ## 2026-11-22 (Account pages slide in from the front page)
 
@@ -517,11 +546,21 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Green background | Behind the form side only: the moving pale-mint (light) or deep-green (dark) gradient the app had before (`components/ui/velaris.tsx`, restored). One still frame on low-end devices, for reduced motion, and while the front page shows.                                                 | Owner request: "the greenish gradient color it had before". The 2026-11-22 palette entry removed it app-wide; this brings it back for the account screens only. |
 | Sign-up link     | The member option has "No account yet? Create one" (to `/register`).                                                                                                                                                                                                                      | Owner: the left side offers guest, sign in and sign up.                                                                                                         |
 
-**Revised (owner, 22 Nov 2026):** on an account page the form side has the hero's curve (4.5rem) on the edge facing the choice, and carries the brand (logo and অভিযাত্রী) and the language and theme switches at its top; Back sits at the top of the choice on the left. On a phone, where the choice is off screen, Back stays at the top of the form side next to the switches. To make the curve visible, the light gradient is a step stronger (mint #BBF7D0 to #F0FDF4) and the dark one sits on a green-tinted near-black (#12201A).
+**Revised (owner, 22 Nov 2026):** on an account page the form side has the hero's curve (4.5rem) on the edge facing the
+choice, and carries the brand (logo and অভিযাত্রী) and the language and theme switches at its top; Back sits at the top
+of the choice on the left. On a phone, where the choice is off screen, Back stays at the top of the form side next to
+the switches. To make the curve visible, the light gradient is a step stronger (mint #BBF7D0 to #F0FDF4) and the dark
+one sits on a green-tinted near-black (#12201A).
 
-**Revised (owner, 22 Nov 2026):** the account screens fit one screen again on a computer. The "No account yet? Create one" line is removed from the member option (the sign-in form links to account creation); the choice's spacing follows the screen height; the account pages' own top and bottom margins are smaller inside the form side. Measured with nothing overflowing for `/`, `/guest`, `/login`, `/register` and `/forgot-password`, in Bangla and English, at 1440 x 900, 1366 x 768, 1280 x 720 and 1024 x 700.
+**Revised (owner, 22 Nov 2026):** the account screens fit one screen again on a computer. The "No account yet? Create
+one" line is removed from the member option (the sign-in form links to account creation); the choice's spacing follows
+the screen height; the account pages' own top and bottom margins are smaller inside the form side. Measured with nothing
+overflowing for `/`, `/guest`, `/login`, `/register` and `/forgot-password`, in Bangla and English, at 1440 x 900, 1366
+x 768, 1280 x 720 and 1024 x 700.
 
-**Revised (owner, 22 Nov 2026):** moving between account pages (for example Sign in to the guest page) fades the form side out for about 0.2 s and the new page in; arriving from the front page only fades in while it slides. No fade under reduced motion. The sign-in page no longer has its own "Continue as guest" link; the choice on the left offers it.
+**Revised (owner, 22 Nov 2026):** moving between account pages (for example Sign in to the guest page) fades the form
+side out for about 0.2 s and the new page in; arriving from the front page only fades in while it slides. No fade under
+reduced motion. The sign-in page no longer has its own "Continue as guest" link; the choice on the left offers it.
 
 ## 2026-11-30 (Theme switch: circular reveal)
 
@@ -548,9 +587,12 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Content  | Name large; under it "Member" (with a verified badge for a Verified Member) or "Guest"; then the member's five account links, or the guest's Guest ID.    | Owner choice (30 Nov 2026), replacing "Welcome, name · Guest XXXXX" and the sidebar's link list. |
 | Motion   | Opens by growing out of the button, then the lines appear one by one; closing plays it backwards (lines first, then the card). None under reduced motion. | Owner choice (30 Nov 2026).                                                                      |
 
-**Revised (owner, 30 Nov 2026), guest entry:** entering a guest name opens the app (`/overview`) directly. The welcome panel and review guide on `/guest` are removed, and with them "Change name" and "Start as a new guest"; a guest who already has a name never sees `/guest` again (Exit in the sidebar forgets the name).
+**Revised (owner, 30 Nov 2026), guest entry:** entering a guest name opens the app (`/overview`) directly. The welcome
+panel and review guide on `/guest` are removed, and with them "Change name" and "Start as a new guest"; a guest who
+already has a name never sees `/guest` again (Exit in the sidebar forgets the name).
 
-**Revised (owner, 30 Nov 2026), privacy notice:** `/privacy` opens inside the app shell with the sidebar and header instead of a separate public page; the public page shell (`PublicLayout`) is removed.
+**Revised (owner, 30 Nov 2026), privacy notice:** `/privacy` opens inside the app shell with the sidebar and header
+instead of a separate public page; the public page shell (`PublicLayout`) is removed.
 
 ## 2026-11-30 (Overview: destination cards and advisories panel)
 
@@ -560,11 +602,17 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Card      | Photo with credit, Community Rating on the photo when there is one, name, region, Guest Feedback with its count, "Read about". Soft shadow and 12 px corners on these cards and the panel. | Owner's reference; ratings stay separate (Review.md 6.1); the shadow is the owner's exception to the 2026-11-30 checks. |
 | Not added | No destination type badge (no API field); no search or sort on the overview.                                                                                                               | Owner choice.                                                                                                           |
 
-**Revised (owner, 30 Nov 2026), advisories panel:** headed "Advisories"; names open a card (same motion as the user card) with that destination's advisories, loaded in the background after the names show, instead of going to the destination page.
+**Revised (owner, 30 Nov 2026), advisories panel:** headed "Advisories"; names open a card (same motion as the user
+card) with that destination's advisories, loaded in the background after the names show, instead of going to the
+destination page.
 
-**Revised (owner, 30 Nov 2026), advisories loading:** lazy, so the first view is never slowed: after the page and photos load and the browser is idle, one destination at a time; pointing at or focusing a name loads it first; nothing in the background with data saving or 2G.
+**Revised (owner, 30 Nov 2026), advisories loading:** lazy, so the first view is never slowed: after the page and photos
+load and the browser is idle, one destination at a time; pointing at or focusing a name loads it first; nothing in the
+background with data saving or 2G.
 
-**Revised (owner, 30 Nov 2026), destination cards:** the photo fades into the card with the name and region on it; pin, speech and arrow icons on the cards; photo credits moved from each card to one "Photo credits" list under the cards (the CC BY-SA attribution stays one click away).
+**Revised (owner, 30 Nov 2026), destination cards:** the photo fades into the card with the name and region on it; pin,
+speech and arrow icons on the cards; photo credits moved from each card to one "Photo credits" list under the cards (the
+CC BY-SA attribution stays one click away).
 
 ## 2026-11-30 (Server check page)
 
@@ -573,7 +621,8 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | `/health`   | Only in development builds; not in production, where the address falls through to the front page. | Owner (30 Nov 2026): it was given for testing and must not be open to everyone. Staff have the monitoring dashboard. |
 | Header pill | Shows the server state only; no link.                                                             | Owner (30 Nov 2026).                                                                                                 |
 
-**Revised (owner, 30 Nov 2026), `/health`:** in development it opens only for a signed-in moderator or superadmin; guests and other members are sent to `/overview`. Production builds still do not contain it.
+**Revised (owner, 30 Nov 2026), `/health`:** in development it opens only for a signed-in moderator or superadmin;
+guests and other members are sent to `/overview`. Production builds still do not contain it.
 
 ## 2026-11-30 (Destination list loaded once)
 
@@ -606,9 +655,13 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | Map      | A placeholder box in the Map card until the backend team provides the map; "Open in Google Maps" stays.                                                                        | Owner: the backend fills the map in.    |
 | Offline  | No "Save for offline" on the destination page; packs are saved from Offline packs.                                                                                             | Owner request.                          |
 
-**Revised (owner, 1 Dec 2026), destination page:** ratings by category are rings in one wide card (outer 5 px Community Rating in green, inner 5 px Guest Feedback in blue, values written under each ring, legend top right). The heading card is the same size on the list and the destination page so the hand-over does not resize it.
+**Revised (owner, 1 Dec 2026), destination page:** ratings by category are rings in one wide card (outer 5 px Community
+Rating in green, inner 5 px Guest Feedback in blue, values written under each ring, legend top right). The heading card
+is the same size on the list and the destination page so the hand-over does not resize it.
 
-**Revised (owner, 1 Dec 2026), Google Maps link:** a destination's link searches Google Maps by "English name, English region, Bangladesh" instead of the coordinates (coordinates only as a fallback); emergency contacts keep their coordinates.
+**Revised (owner, 1 Dec 2026), Google Maps link:** a destination's link searches Google Maps by "English name, English
+region, Bangladesh" instead of the coordinates (coordinates only as a fallback); emergency contacts keep their
+coordinates.
 
 ## 2026-12-01 (Places to see)
 
@@ -631,7 +684,8 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `<select>` | One CSS look for every drop-down in `global.css`; the open list styled with `appearance: base-select` where supported, the browser's own list (theme-aware) elsewhere. Real selects kept, no custom widget. | Owner request (1 Dec 2026). CSS only, works everywhere, keeps native keyboard and screen-reader behaviour. |
 
-**Revised (owner, 1 Dec 2026), page width:** lists and detail pages use the full content width; forms and short messages keep a reading width, aligned to the left edge instead of centred; no page adds its own padding on top of the app's.
+**Revised (owner, 1 Dec 2026), page width:** lists and detail pages use the full content width; forms and short messages
+keep a reading width, aligned to the left edge instead of centred; no page adds its own padding on top of the app's.
 
 ## 2026-12-01 (Map and offline photos)
 
@@ -675,39 +729,41 @@ Amends the 2026-11-04 theme decision. Built on a separate branch, approved by th
 
 ## 2026-12-07 (Cost planner: real prices, suggestions, live places)
 
-| Decision | Choice | Reason |
-|---|---|---|
-| Price sources (E02 to E05) | Facts from official pages, operators' price lists, national news and dated guides, each with link, publisher and date. Classes and method: `Docs/Planner-Price-Sources.md`. No source means no price. | The estimate stays traceable, and a gap is shown instead of guessed. |
-| Google data in the planner | Live only, in its own endpoint. It never enters a seed file, the catalogue, an estimate or a suggestion. Nothing is stored or cached. | Google Maps Platform terms forbid storing results and creating content from them. Cost-Planner 1.1 also freezes "no live prices", so the same inputs keep giving the same estimate. |
-| Order of live places | Google's rating weighted by the number of ratings (prior 4.0, weight 50); closed and unrated places are left out. | A 5.0 from two people should not beat a 4.6 from two thousand. |
-| Cost control | Off without a key; every call counted in the database before it is made; 30 calls a day for the whole app; no retries. | Text Search Enterprise has 1,000 free calls a month (price page read 6 Dec 2026), then USD 35 per 1,000. |
-| Order of suggestions | Availability, budget, completeness, Abhijatri community rating, cost, name. | Safety first, then what the traveller asked for; each step can be explained. |
-| Critical advisories | Only `CRITICAL` moves a destination down. Use it for a closure or "do not travel". | Cox's Bazar always has a bathing `WARNING`; that must not hide it. |
-| Loading research over demo data | Items that only had demo prices are switched off; a researched holiday replaces the demo one. | Otherwise old demo items would show as "no data" for ever. |
+| Decision                        | Choice                                                                                                                                                                                                | Reason                                                                                                                                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Price sources (E02 to E05)      | Facts from official pages, operators' price lists, national news and dated guides, each with link, publisher and date. Classes and method: `Docs/Planner-Price-Sources.md`. No source means no price. | The estimate stays traceable, and a gap is shown instead of guessed.                                                                                                                |
+| Google data in the planner      | Live only, in its own endpoint. It never enters a seed file, the catalogue, an estimate or a suggestion. Nothing is stored or cached.                                                                 | Google Maps Platform terms forbid storing results and creating content from them. Cost-Planner 1.1 also freezes "no live prices", so the same inputs keep giving the same estimate. |
+| Order of live places            | Google's rating weighted by the number of ratings (prior 4.0, weight 50); closed and unrated places are left out.                                                                                     | A 5.0 from two people should not beat a 4.6 from two thousand.                                                                                                                      |
+| Cost control                    | Off without a key; every call counted in the database before it is made; 30 calls a day for the whole app; no retries.                                                                                | Text Search Enterprise has 1,000 free calls a month (price page read 6 Dec 2026), then USD 35 per 1,000.                                                                            |
+| Order of suggestions            | Availability, budget, completeness, Abhijatri community rating, cost, name.                                                                                                                           | Safety first, then what the traveller asked for; each step can be explained.                                                                                                        |
+| Critical advisories             | Only `CRITICAL` moves a destination down. Use it for a closure or "do not travel".                                                                                                                    | Cox's Bazar always has a bathing `WARNING`; that must not hide it.                                                                                                                  |
+| Loading research over demo data | Items that only had demo prices are switched off; a researched holiday replaces the demo one.                                                                                                         | Otherwise old demo items would show as "no data" for ever.                                                                                                                          |
 
 **Open, needs a team decision before a Google key is used in production:**
 
-1. Google's terms restrict using its content for a listings or directory service. Decide whether a short "best rated nearby" list is acceptable, and ask Google if in doubt.
-2. The app's Terms and Privacy pages must first say that Google Maps features are used and link to Google's terms and privacy policy.
+1. Google's terms restrict using its content for a listings or directory service. Decide whether a short "best rated
+   nearby" list is acceptable, and ask Google if in doubt.
+2. The app's Terms and Privacy pages must first say that Google Maps features are used and link to Google's terms and
+   privacy policy.
 3. A second person must review the researched prices (`reviewer` is empty).
 
 ## 2026-12-15 (Private addresses out of the repository; staff gate)
 
-| Decision | Choice | Why |
-| --- | --- | --- |
+| Decision                        | Choice                                                                                                                                                                                                                                                                                                                   | Why                                                                                                                                           |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Staff dashboard address (owner) | Served by the API only at `/<STAFF_PATH>/` (Railway variable, at least 32 URL-safe characters, `make staff-secret`). `/staff` and the staff Vercel project are retired (`staff/vercel.json` removed). The dev team keeps the value in the untracked `private.local`, which `make staff-open` and `make staff-live` read. | Owner: URLs that only the dev team may open must not appear anywhere in the codebase. The bundle uses relative paths, so it names no address. |
-| Staff gate | The secret address sets an HMAC cookie; staff API routes without it answer `404`. Production without `STAFF_PATH` answers `404` to all staff routes. | Someone without the link cannot reach the staff login checks at all. Role and MFA checks stay the real control (Security 4.3). |
-| Ops dashboard address | Removed from Docs and tests (`<OPS_URL>` placeholder); the value lives in `private.local` and Railway `CORS_ALLOWED_ORIGINS`. | Same rule. The old address is still in git history, so the ops Vercel project should get a new address. |
+| Staff gate                      | The secret address sets an HMAC cookie; staff API routes without it answer `404`. Production without `STAFF_PATH` answers `404` to all staff routes.                                                                                                                                                                     | Someone without the link cannot reach the staff login checks at all. Role and MFA checks stay the real control (Security 4.3).                |
+| Ops dashboard address           | Removed from Docs and tests (`<OPS_URL>` placeholder); the value lives in `private.local` and Railway `CORS_ALLOWED_ORIGINS`.                                                                                                                                                                                            | Same rule. The old address is still in git history, so the ops Vercel project should get a new address.                                       |
 
 ## 2026-12-16 (Cost Splitter: ledgers)
 
 Build-time decisions for `Features/Cost-Splitter-System-Design.md` (decisions CS-01 to CS-05 approved 13 Dec 2026).
 
-| Decision | Choice | Why |
-| --- | --- | --- |
-| Money type (AM-4) | Ledgers store integer paisa in `BIGINT`; the API reads and writes decimal strings (`"1250.50"`) with a currency code. Floats and exponents are refused (`TOO_PRECISE`, `INVALID_AMOUNT`). | Same as migration `0024`; exact integer maths on server and client. A documented exception to PF 11.3 `NUMERIC(14,2)`. |
-| Module boundary (AM-7) | The tour's Budget tab shows the tour's linked ledger from the independent `app/ledgers` module. Only `ledgers/tour_link.py` imports `app.tours`; a test enforces it. Migration `0026_ledgers` moves the old budget rows and makes the old tables read-only. | One engine and one service for both ledger kinds (design constraint 5). |
-| Extra-paisa rule | Largest remainder; ties go to people in a rotating order (rank by participant order, starting at `expense count mod n`), not always to the first person. | Over a trip the extra paisa spread out instead of always landing on the same person; deterministic and the same in Python and TypeScript (shared vectors in `backend/tests/ledger_examples.json`). |
-| Transfer ties | Exact subset search up to 16 non-zero balances: on equal transfer counts the highest index wins. Greedy above 16: on equal amounts the later position goes first. | The design fixes the count, not which of several equally small sets is shown; one fixed rule keeps the server and the device in agreement. |
-| Foreign currency (U-4 open) | Manual rates only. The rate is frozen on the expense; `ledger_reference_rates` is not created. | No reference-rate source was approved; nothing is fetched from outside. |
-| Receipts | `receipt_object` column only; no upload route yet. | The media pipeline's receipt flow needs its own private-bucket review (Phase 5 open item). |
+| Decision                    | Choice                                                                                                                                                                                                                                                      | Why                                                                                                                                                                                                |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Money type (AM-4)           | Ledgers store integer paisa in `BIGINT`; the API reads and writes decimal strings (`"1250.50"`) with a currency code. Floats and exponents are refused (`TOO_PRECISE`, `INVALID_AMOUNT`).                                                                   | Same as migration `0024`; exact integer maths on server and client. A documented exception to PF 11.3 `NUMERIC(14,2)`.                                                                             |
+| Module boundary (AM-7)      | The tour's Budget tab shows the tour's linked ledger from the independent `app/ledgers` module. Only `ledgers/tour_link.py` imports `app.tours`; a test enforces it. Migration `0026_ledgers` moves the old budget rows and makes the old tables read-only. | One engine and one service for both ledger kinds (design constraint 5).                                                                                                                            |
+| Extra-paisa rule            | Largest remainder; ties go to people in a rotating order (rank by participant order, starting at `expense count mod n`), not always to the first person.                                                                                                    | Over a trip the extra paisa spread out instead of always landing on the same person; deterministic and the same in Python and TypeScript (shared vectors in `backend/tests/ledger_examples.json`). |
+| Transfer ties               | Exact subset search up to 16 non-zero balances: on equal transfer counts the highest index wins. Greedy above 16: on equal amounts the later position goes first.                                                                                           | The design fixes the count, not which of several equally small sets is shown; one fixed rule keeps the server and the device in agreement.                                                         |
+| Foreign currency (U-4 open) | Manual rates only. The rate is frozen on the expense; `ledger_reference_rates` is not created.                                                                                                                                                              | No reference-rate source was approved; nothing is fetched from outside.                                                                                                                            |
+| Receipts                    | `receipt_object` column only; no upload route yet.                                                                                                                                                                                                          | The media pipeline's receipt flow needs its own private-bucket review (Phase 5 open item).                                                                                                         |

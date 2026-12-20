@@ -1,9 +1,21 @@
 {
+  "ignores": [
+    "**/node_modules/**",
+    "**/.venv/**"
+  ],
   "config": {
-    "MD013": {
-      "line_length": 120,
-      "tables": false,
-      "code_blocks": false
-    }
+    // Specifications contain literal API schemas, commands, and source citations
+    // whose meaning or usability would be harmed by artificial wrapping.
+    "MD013": false,
+    "MD001": false,
+    "MD022": false,
+    "MD024": false,
+    "MD025": false,
+    "MD033": false,
+    "MD036": false,
+    "MD040": false,
+    "MD041": false,
+    "MD056": false,
+    "MD060": false
   }
 }

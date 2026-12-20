@@ -1,17 +1,22 @@
 # Abhijatri Review System
 
 **Status:** Frozen implementation specification after schema amendments; amended 20 October 2026 (section 13)  
-**Scope:** Platform foundation, destination reviews, moderation, ratings, weak-network operation, and Verified Member integration  
+**Scope:** Platform foundation, destination reviews, moderation, ratings, weak-network operation, and Verified Member
+integration  
 **Primary release:** Semester MVP  
-**Architecture:** React and TypeScript PWA, FastAPI modular monolith, PostgreSQL, IndexedDB, S3-compatible object storage, and optional Redis
+**Architecture:** React and TypeScript PWA, FastAPI modular monolith, PostgreSQL, IndexedDB, S3-compatible object
+storage, and optional Redis
 
 ## 1. Purpose and release boundary
 
-Abhijatri's review system collects useful travel experience without turning the semester project into a generic comment form or an unfinished social network. A review records the traveller's context, survives weak connectivity, passes human moderation, and contributes to a rating only under published and testable rules.
+Abhijatri's review system collects useful travel experience without turning the semester project into a generic comment
+form or an unfinished social network. A review records the traveller's context, survives weak connectivity, passes human
+moderation, and contributes to a rating only under published and testable rules.
 
 The first complete vertical slice is:
 
-> Destination page -> local review draft -> safe submission -> moderation -> publication -> rating update -> offline review snapshot
+> Destination page -> local review draft -> safe submission -> moderation -> publication -> rating update -> offline
+> review snapshot
 
 The mandatory release includes:
 
@@ -20,12 +25,15 @@ The mandatory release includes:
 - Registered accounts and Verified Member status.
 - Structured ratings and travel context.
 - Offline text drafts and retry-safe submission.
-- Human moderation, reporting, removal, and revision history for reviews that are still pending or returned with `CHANGES_REQUESTED`.
+- Human moderation, reporting, removal, and revision history for reviews that are still pending or returned with
+  `CHANGES_REQUESTED`.
 - Separate Community Rating and Guest Feedback values.
 - Database-managed staff roles and protected administration.
 - Text-first, low-bandwidth review presentation.
 
-Verified Member image upload is part of the mandatory release (amendment A1, section 13). Guests submit text only. Multiple communities, vendors, agencies, bookings, and payments are future specifications. Group tours and tour chat are specified in `Features/Verified Users Interface.md` (6 Nov 2026).
+Verified Member image upload is part of the mandatory release (amendment A1, section 13). Guests submit text only.
+Multiple communities, vendors, agencies, bookings, and payments are future specifications. Group tours and tour chat are
+specified in `Features/Verified Users Interface.md` (6 Nov 2026).
 
 ### 1.1 Resolved decisions
 
@@ -46,13 +54,20 @@ Verified Member image upload is part of the mandatory release (amendment A1, sec
 
 ### 1.2 Assumed platform contracts
 
-This feature depends on three minimal platform modules. Their internal implementation may evolve, but these contracts are stable for the review slice.
+This feature depends on three minimal platform modules. Their internal implementation may evolve, but these contracts
+are stable for the review slice.
 
-**Destinations.** A `destinations` record provides `id`, lifecycle `status`, Bangla name, English name, and timestamps. Review submission accepts only a published destination. Seed migrations provide at least one published destination for integration tests.
+**Destinations.** A `destinations` record provides `id`, lifecycle `status`, Bangla name, English name, and timestamps.
+Review submission accepts only a published destination. Seed migrations provide at least one published destination for
+integration tests.
 
-**Authentication.** The auth module provides registration, email verification, sign-in, sign-out, password reset, secure session resolution, and the current `user_id`. Password credentials are not stored in review tables. Staff actions additionally require an active platform role and recent authentication.
+**Authentication.** The auth module provides registration, email verification, sign-in, sign-out, password reset, secure
+session resolution, and the current `user_id`. Password credentials are not stored in review tables. Staff actions
+additionally require an active platform role and recent authentication.
 
-**Transactional email.** An email adapter accepts a template key, recipient, locale, and data payload. Development uses an in-memory or console adapter; production selects a provider through configuration. Review submission never fails merely because a notification email is unavailable. Failed delivery is recorded for retry through the outbox.
+**Transactional email.** An email adapter accepts a template key, recipient, locale, and data payload. Development uses
+an in-memory or console adapter; production selects a provider through configuration. Review submission never fails
+merely because a notification email is unavailable. Failed delivery is recorded for retry through the outbox.
 
 ## 2. Actors, identity, badges, and authority
 
@@ -67,7 +82,8 @@ This feature depends on three minimal platform modules. Their internal implement
 | Administrator       | Administrator                     | Destinations, verification decisions, policy configuration, and staff management within granted authority. |
 | Super Administrator | Not displayed on ordinary content | Initial staff bootstrap, privileged role assignment, and recovery controls.                                |
 
-Email verification proves control of an inbox; it does not grant the Verified Member badge. Verified Member is a verification record approved under a documented procedure.
+Email verification proves control of an inbox; it does not grant the Verified Member badge. Verified Member is a
+verification record approved under a documented procedure.
 
 ### 2.2 Identity model
 
@@ -81,7 +97,9 @@ The initial identity tables are deliberately small but do not block future user 
 
 Badges are derived from active verification records, not boolean columns embedded in `users`.
 
-Future Guide and Volunteer profiles belong in `profiles`. Agencies and vendors belong in `organizations` with `org_memberships` and resource-scoped authority. A person may therefore be a traveller, a guide, and agency staff without receiving inappropriate global permissions.
+Future Guide and Volunteer profiles belong in `profiles`. Agencies and vendors belong in `organizations` with
+`org_memberships` and resource-scoped authority. A person may therefore be a traveller, a guide, and agency staff
+without receiving inappropriate global permissions.
 
 All protected actions call one application policy boundary:
 
@@ -89,15 +107,21 @@ All protected actions call one application policy boundary:
 can(actor, action, resource) -> allow or deny
 ```
 
-The semester implementation may use ordinary FastAPI policy functions. Keeping one call boundary permits a later policy engine without rewriting every endpoint.
+The semester implementation may use ordinary FastAPI policy functions. Keeping one call boundary permits a later policy
+engine without rewriting every endpoint.
 
 ### 2.3 Verification evidence
 
-**Amended 6 Nov 2026 (A5).** Verified Member status is approved by a moderator from an identity document photo (NID, passport or driving licence), a live selfie with a server-issued code, and a verified phone number, collected by the form in `Features/Verified user sign-up form.md`. Evidence is uploaded to private quarantine, never shown publicly, and never placed in a public cache.
+**Amended 6 Nov 2026 (A5).** Verified Member status is approved by a moderator from an identity document photo (NID,
+passport or driving licence), a live selfie with a server-issued code, and a verified phone number, collected by the
+form in `Features/Verified user sign-up form.md`. Evidence is uploaded to private quarantine, never shown publicly, and
+never placed in a public cache.
 
 - Drafts and their images expire after 14 days; cases pending 7 days raise the queue-overdue alert.
-- Evidence and the full document number are erased 24 hours after approval, and 30 days after rejection or withdrawal (never while an appeal is open).
-- The permanent record contains the method, result, approver, decision time, expiry, revocation, the document's last 4 digits and a keyed hash, and the verified gender, birth year and student status, not the document image.
+- Evidence and the full document number are erased 24 hours after approval, and 30 days after rejection or withdrawal
+  (never while an appeal is open).
+- The permanent record contains the method, result, approver, decision time, expiry, revocation, the document's last 4
+  digits and a keyed hash, and the verified gender, birth year and student status, not the document image.
 - An Election Commission NID check through an authorised partner is a later addition.
 
 ## 3. Review content and submission workflows
@@ -109,21 +133,29 @@ Each review contains:
 - Destination.
 - Original language: Bangla, English, or Banglish/mixed.
 - Display name snapshot for a Guest, or `author_user_id` for a Member.
-- Overall rating from 1 to 5. Since amendment A6 the reviewer does not enter it: it is the mean of the seven category ratings, rounded to the nearest whole number.
-- Category ratings selected from cleanliness, accessibility, hospitality, food, transport, safety perception, and value. Each category is optional (not applicable) or an integer from 1 to 5; the overall rating stays the single required score (amendment A2). **Changed by amendment A6 (11 Nov 2026): all seven categories are required in the form, and the overall rating is calculated from them.**
+- Overall rating from 1 to 5. Since amendment A6 the reviewer does not enter it: it is the mean of the seven category
+  ratings, rounded to the nearest whole number.
+- Category ratings selected from cleanliness, accessibility, hospitality, food, transport, safety perception, and value.
+  Each category is optional (not applicable) or an integer from 1 to 5; the overall rating stays the single required
+  score (amendment A2). **Changed by amendment A6 (11 Nov 2026): all seven categories are required in the form, and the
+  overall rating is calculated from them.**
 - Traveller type: solo, student, couple, family, or group.
 - Comfort tier: economy, standard, or premium.
 - Visit month in `YYYY-MM` form.
-- Review title and body. The body is the reviewer's free-text note and is available to Guests and Members alike (amendment A2).
+- Review title and body. The body is the reviewer's free-text note and is available to Guests and Members alike
+  (amendment A2).
 - Optional structured advantages and cautions.
 - Consent version.
 - Client draft identity.
 - Moderation and rating-eligibility states.
 - Creation, revision, publication, and removal timestamps.
 
-The visit record in the MVP is the destination plus declared visit month. Exact travel dates are optional. One active Member review is allowed for a destination and visit month unless a moderator approves a legitimate repeat visit. This is a duplicate-control rule, not proof of travel.
+The visit record in the MVP is the destination plus declared visit month. Exact travel dates are optional. One active
+Member review is allowed for a destination and visit month unless a moderator approves a legitimate repeat visit. This
+is a duplicate-control rule, not proof of travel.
 
-A later agency trip code or partner QR receipt may create a separate **Verified Visit** verification. Verified Member and Verified Visit must never be presented as the same claim.
+A later agency trip code or partner QR receipt may create a separate **Verified Visit** verification. Verified Member
+and Verified Visit must never be presented as the same claim.
 
 ### 3.2 Guest submission
 
@@ -136,17 +168,23 @@ A later agency trip code or partner QR receipt may create a separate **Verified 
 7. The client keeps the receipt it generated in step 2; the server stores only its keyed digest.
 8. The review enters the human moderation queue.
 
-A Guest review never contributes to the Community Rating. If published, its overall rating contributes to the separately labelled Guest Feedback value.
+A Guest review never contributes to the Community Rating. If published, its overall rating contributes to the separately
+labelled Guest Feedback value.
 
 ### 3.3 Member and Verified Member submission
 
-A signed-in Member owns the review through `author_user_id`. A Verified Member review can become Community Rating eligible after moderation. Verification does not bypass moderation, duplicate control, conflict-of-interest rules, or reporting.
+A signed-in Member owns the review through `author_user_id`. A Verified Member review can become Community Rating
+eligible after moderation. Verification does not bypass moderation, duplicate control, conflict-of-interest rules, or
+reporting.
 
 ### 3.4 Display-name safety
 
-Display names are stored in Unicode NFC. They are length-limited by Unicode code point count, not byte count, so Bangla names are not unfairly restricted.
+Display names are stored in Unicode NFC. They are length-limited by Unicode code point count, not byte count, so Bangla
+names are not unfairly restricted.
 
-The system separately derives a confusable skeleton for comparison with reserved identities. It rejects names that imitate Admin, Administrator, Moderator, Official, Verified, Abhijatri Staff, verification marks, or visually confusing equivalents. Legitimate Bangla text, ZWJ, and ZWNJ sequences are not rewritten by NFKC.
+The system separately derives a confusable skeleton for comparison with reserved identities. It rejects names that
+imitate Admin, Administrator, Moderator, Official, Verified, Abhijatri Staff, verification marks, or visually confusing
+equivalents. Legitimate Bangla text, ZWJ, and ZWNJ sequences are not rewritten by NFKC.
 
 Badges are rendered by trusted UI components and can never be supplied through a display-name field.
 
@@ -154,27 +192,38 @@ Badges are rendered by trusted UI components and can never be supplied through a
 
 ### 4.1 Permanent draft uniqueness
 
-An expiring idempotency table cannot prevent a duplicate submitted weeks later. Duplicate prevention therefore lives on the review record:
+An expiring idempotency table cannot prevent a duplicate submitted weeks later. Duplicate prevention therefore lives on
+the review record:
 
 - Authenticated partial uniqueness: `(author_user_id, client_draft_id)`.
 - Guest partial uniqueness: `(guest_scope_hash, client_draft_id)`.
 
-`guest_scope_hash` is derived from the locally generated Guest scope secret. The raw secret is never stored. On a uniqueness conflict, the API returns the previously created review and receipt state instead of inserting another review.
+`guest_scope_hash` is derived from the locally generated Guest scope secret. The raw secret is never stored. On a
+uniqueness conflict, the API returns the previously created review and receipt state instead of inserting another
+review.
 
-An `idempotency_keys` table may retain recent request responses for 72 hours. It improves network retries but is not the source of permanent uniqueness.
+An `idempotency_keys` table may retain recent request responses for 72 hours. It improves network retries but is not the
+source of permanent uniqueness.
 
 ### 4.2 Guest receipt
 
-The client generates the receipt before first submission using 32 random bytes from the browser cryptographic API. Its format is `abr1_` followed by 43 unpadded base64url characters. The server validates the format and stores only `(key_id, HMAC-SHA-256 digest)` under a versioned keyring. Receipt and Guest-scope inputs use different fixed HMAC context labels.
+The client generates the receipt before first submission using 32 random bytes from the browser cryptographic API. Its
+format is `abr1_` followed by 43 unpadded base64url characters. The server validates the format and stores only
+`(key_id, HMAC-SHA-256 digest)` under a versioned keyring. Receipt and Guest-scope inputs use different fixed HMAC
+context labels.
 
 - Receipts are never reissued.
 - The receipt is sent in the JSON body of a rate-limited POST for each operation.
 - It is never placed in a URL, URL fragment, cookie, log, or analytics event.
 - It remains valid while the review content or appeal record exists.
 - It is revoked when the review is finally erased.
-- A rejected review remains visible through the receipt during the 30-day appeal period, including the public-safe decision reason and appeal deadline.
+- A rejected review remains visible through the receipt during the 30-day appeal period, including the public-safe
+  decision reason and appeal deadline.
 
-The receipt permits status checks, withdrawal, appeal, and a revision only while the review is `PENDING` or `CHANGES_REQUESTED`. Submitting a revision means editing the unpublished review through `PATCH /api/v1/reviews/{review_id}/pending`; it never means editing published content. The receipt cannot access another review or identify other users. A lost receipt is handled through the moderated removal-request process in 5.4.
+The receipt permits status checks, withdrawal, appeal, and a revision only while the review is `PENDING` or
+`CHANGES_REQUESTED`. Submitting a revision means editing the unpublished review through
+`PATCH /api/v1/reviews/{review_id}/pending`; it never means editing published content. The receipt cannot access another
+review or identify other users. A lost receipt is handled through the moderated removal-request process in 5.4.
 
 ## 5. Lifecycle, revisions, moderation, and reports
 
@@ -207,31 +256,45 @@ INELIGIBLE_REMOVED
 
 ### 5.2 Revisions
 
-- A pending review can be edited before a moderation decision, and each submitted version is retained as a `review_revision`.
-- The revision moderation result is stored on `review_revisions`; `reviews.current_revision_id` identifies the version currently being moderated or displayed.
-- Published-review editing is deferred to v1.1. In the MVP, an author withdraws the published review and submits a new review.
+- A pending review can be edited before a moderation decision, and each submitted version is retained as a
+  `review_revision`.
+- The revision moderation result is stored on `review_revisions`; `reviews.current_revision_id` identifies the version
+  currently being moderated or displayed.
+- Published-review editing is deferred to v1.1. In the MVP, an author withdraws the published review and submits a new
+  review.
 - Withdrawal removes the public review and rating eligibility immediately.
-- Revision rows are append-only during normal operation, but the authorised retention job may tombstone personal content. Internal moderation notes must not copy unnecessary personal content and are subject to the same erasure policy.
+- Revision rows are append-only during normal operation, but the authorised retention job may tombstone personal
+  content. Internal moderation notes must not copy unnecessary personal content and are subject to the same erasure
+  policy.
 
 ### 5.3 Human-first Bangla moderation
 
-Automated checks assist but do not make final decisions. They may flag duplicated text, phone numbers, external links, reserved names, impossible visit dates, repeated characters, suspicious submission velocity, or disallowed markup.
+Automated checks assist but do not make final decisions. They may flag duplicated text, phone numbers, external links,
+reserved names, impossible visit dates, repeated characters, suspicious submission velocity, or disallowed markup.
 
-Moderators review Bangla, English, and Banglish content using a common checklist. Personal phone numbers and unnecessary identifying information are redacted or returned for correction. Reviews naming an individual, alleging serious misconduct, exposing private information, or raising a copyright issue enter an escalated notice-and-review case.
+Moderators review Bangla, English, and Banglish content using a common checklist. Personal phone numbers and unnecessary
+identifying information are redacted or returned for correction. Reviews naming an individual, alleging serious
+misconduct, exposing private information, or raising a copyright issue enter an escalated notice-and-review case.
 
 ### 5.4 Reports
 
-Supported reasons are spam, harassment, false information, private information, impersonation, safety misinformation, copyright concern, conflict of interest, and other. Members submit account-owned reports. Non-members can submit a rate-limited anonymous report or lost-receipt removal request with contact information optional unless follow-up is required. Duplicate open reports are controlled by account or anonymous submission scope.
+Supported reasons are spam, harassment, false information, private information, impersonation, safety misinformation,
+copyright concern, conflict of interest, and other. Members submit account-owned reports. Non-members can submit a
+rate-limited anonymous report or lost-receipt removal request with contact information optional unless follow-up is
+required. Duplicate open reports are controlled by account or anonymous submission scope.
 
-A report does not automatically remove a review. A severe privacy or safety report may temporarily hide it pending a recorded decision.
+A report does not automatically remove a review. A severe privacy or safety report may temporarily hide it pending a
+recorded decision.
 
-Every moderation action records actor, reason code, internal note, previous state, new state, and timestamp. The application database role cannot update or delete historical audit rows.
+Every moderation action records actor, reason code, internal note, previous state, new state, and timestamp. The
+application database role cannot update or delete historical audit rows.
 
 ## 6. Ratings, rankings, and cold start
 
 ### 6.1 Community Rating
 
-Only published and eligible Verified Member reviews contribute to the primary destination rating. A review is eligible only when:
+Only published and eligible Verified Member reviews contribute to the primary destination rating. A review is eligible
+only when:
 
 - Its current moderation state is `PUBLISHED`.
 - Its rating state is `ELIGIBLE`.
@@ -242,9 +305,16 @@ Only published and eligible Verified Member reviews contribute to the primary de
 - The author does not control or represent the reviewed destination resource.
 - Required structured fields are complete.
 
-For the MVP, conflict of interest is a moderator-declared flag because vendor and resource-ownership tables do not yet exist. Changing this flag on a published review is a rating transition: the operation locks the review and destination aggregate rows, checks the expected review version, removes any previous `counted_rating`, recalculates eligibility, and applies the new delta in the same transaction. Project-team accounts are excluded from semester rating evidence. Automated ownership checks replace this flag when the organisation module is introduced.
+For the MVP, conflict of interest is a moderator-declared flag because vendor and resource-ownership tables do not yet
+exist. Changing this flag on a published review is a rating transition: the operation locks the review and destination
+aggregate rows, checks the expected review version, removes any previous `counted_rating`, recalculates eligibility, and
+applies the new delta in the same transaction. Project-team accounts are excluded from semester rating evidence.
+Automated ownership checks replace this flag when the organisation module is introduced.
 
-For each destination the database stores `rating_sum` and `rating_count`. The review stores nullable `counted_rating` and an integer `version`. Every transition locks the review and aggregate rows with `SELECT ... FOR UPDATE`, verifies the expected version, and applies `new_counted_rating - old_counted_rating` exactly once. No ordinary moderation request scans all destination reviews.
+For each destination the database stores `rating_sum` and `rating_count`. The review stores nullable `counted_rating`
+and an integer `version`. Every transition locks the review and aggregate rows with `SELECT ... FOR UPDATE`, verifies
+the expected version, and applies `new_counted_rating - old_counted_rating` exactly once. No ordinary moderation request
+scans all destination reviews.
 
 With fixed semester prior mean `C = 3.5` and confidence weight `m = 5`, the read-time Bayesian score is:
 
@@ -256,19 +326,28 @@ The interface always displays the eligible review count with the score.
 
 ### 6.2 Guest Feedback
 
-Published Guest reviews maintain a separate `guest_rating_sum` and `guest_rating_count`. The interface shows only their star average and count. It does not claim to infer sentiment from Bangla or Banglish text.
+Published Guest reviews maintain a separate `guest_rating_sum` and `guest_rating_count`. The interface shows only their
+star average and count. It does not claim to infer sentiment from Bangla or Banglish text.
 
 ### 6.3 Transactional consistency
 
-Publication, hiding, withdrawal, deletion, eligibility changes, aggregate deltas, audit events, and an outbox event occur in one PostgreSQL transaction. After commit, a worker invalidates Redis or CDN representations. Public queries also filter by current review state, so stale cached aggregates cannot make removed content visible.
+Publication, hiding, withdrawal, deletion, eligibility changes, aggregate deltas, audit events, and an outbox event
+occur in one PostgreSQL transaction. After commit, a worker invalidates Redis or CDN representations. Public queries
+also filter by current review state, so stale cached aggregates cannot make removed content visible.
 
-A nightly reconciliation job recomputes expected sums and counts from published source rows and alerts on drift. It repairs only through an explicit, audited maintenance operation.
+A nightly reconciliation job recomputes expected sums and counts from published source rows and alerts on drift. It
+repairs only through an explicit, audited maintenance operation.
 
-Verified Member eligibility is evaluated and frozen when a review is published. Ordinary verification expiry does not retroactively remove the rating. When verification is revoked for abuse, an authorised moderator operation locks the affected destination aggregates, removes that author's counted contributions, updates each review's `counted_rating`, and records the recomputation. This abuse-revocation operation is a documented exception to the no-full-scan rule.
+Verified Member eligibility is evaluated and frozen when a review is published. Ordinary verification expiry does not
+retroactively remove the rating. When verification is revoked for abuse, an authorised moderator operation locks the
+affected destination aggregates, removes that author's counted contributions, updates each review's `counted_rating`,
+and records the recomputation. This abuse-revocation operation is a documented exception to the no-full-scan rule.
 
 ### 6.4 Cold-start behavior
 
-Top Rated is unavailable until a destination has at least five eligible Verified Member reviews. Before that threshold, Abhijatri presents a first-class **Seeded Destination Selection** based on researched destination content and labels it explicitly as editorial, not community ranking.
+Top Rated is unavailable until a destination has at least five eligible Verified Member reviews. Before that threshold,
+Abhijatri presents a first-class **Seeded Destination Selection** based on researched destination content and labels it
+explicitly as editorial, not community ranking.
 
 Semester evidence must include:
 
@@ -277,7 +356,8 @@ Semester evidence must include:
 - Eligible review count per destination.
 - Which destinations use Seeded Selection rather than Top Rated.
 
-Near-you ranking is a later integration. It may use Community Rating only after eligibility and advisory-freshness gates pass.
+Near-you ranking is a later integration. It may use Community Rating only after eligibility and advisory-freshness gates
+pass.
 
 ## 7. Weak-network and offline behaviour
 
@@ -285,7 +365,9 @@ Offline support is a platform capability, but the review module owns the followi
 
 ### 7.1 Public review snapshots
 
-Downloaded destination packs may contain a bounded snapshot of recent published reviews, rating counts, and advisory status. The UI displays the snapshot timestamp. Authenticated account responses, staff data, receipt operations, and private community data are excluded from public service-worker caches.
+Downloaded destination packs may contain a bounded snapshot of recent published reviews, rating counts, and advisory
+status. The UI displays the snapshot timestamp. Authenticated account responses, staff data, receipt operations, and
+private community data are excluded from public service-worker caches.
 
 ### 7.2 Local text drafts
 
@@ -299,17 +381,24 @@ Guest, Member, and Verified Member text drafts are stored in IndexedDB with:
 - Created and updated timestamps.
 - Submission state and idempotency key.
 
-The application requests persistent browser storage when supported and clearly reports whether it was granted. IndexedDB is not encrypted by default, so the interface provides delete controls and does not put private community conversations in offline storage during the MVP.
+The application requests persistent browser storage when supported and clearly reports whether it was granted. IndexedDB
+is not encrypted by default, so the interface provides delete controls and does not put private community conversations
+in offline storage during the MVP.
 
 ### 7.3 Reconnection
 
-The product does not depend on background sync. When connectivity returns, it shows pending drafts and asks the user to submit or retry. It revalidates consent, destination status, and review fields, then submits using the permanent draft identity. A draft remains local until the server acknowledges the stored review.
+The product does not depend on background sync. When connectivity returns, it shows pending drafts and asks the user to
+submit or retry. It revalidates consent, destination status, and review fields, then submits using the permanent draft
+identity. A draft remains local until the server acknowledges the stored review.
 
-If an authenticated session expired, the draft remains local and submission waits for sign-in. Published reviews are not editable in the MVP. A local change to published content must be saved as a separate draft, and the author must withdraw the published review before submitting the replacement.
+If an authenticated session expired, the draft remains local and submission waits for sign-in. Published reviews are not
+editable in the MVP. A local change to published content must be saved as a separate draft, and the author must withdraw
+the published review before submitting the replacement.
 
 ### 7.4 Adaptive media presentation
 
-Normal connections receive responsive, lazy-loaded thumbnails. Low-data mode does not automatically fetch full media. If media is unavailable locally, its card shows title, type, processed size, and an explicit action:
+Normal connections receive responsive, lazy-loaded thumbnails. Low-data mode does not automatically fetch full media. If
+media is unavailable locally, its card shows title, type, processed size, and an explicit action:
 
 ```text
 Sunset from Sajek Valley
@@ -317,13 +406,16 @@ Image - 184 KB
 [Load image]
 ```
 
-Offline packs show cached thumbnails where available. Otherwise they show the title and `Open when online`. Video never autoplays.
+Offline packs show cached thumbnails where available. Otherwise they show the title and `Open when online`. Video never
+autoplays.
 
-The MVP guarantees offline text drafts only. If a Verified Member selects an image while offline, the draft retains its intended caption and filename where possible but asks the user to attach or confirm the file when online.
+The MVP guarantees offline text drafts only. If a Verified Member selects an image while offline, the draft retains its
+intended caption and filename where possible but asks the user to attach or confirm the file when online.
 
 ## 8. Verified Member image pipeline
 
-Image upload is part of the mandatory release (amendment A1). It is built after Verified Member approval (step 7) because only Verified Members may upload. Guests cannot attach images.
+Image upload is part of the mandatory release (amendment A1). It is built after Verified Member approval (step 7)
+because only Verified Members may upload. Guests cannot attach images.
 
 - Verified Members only.
 - Maximum five images per review.
@@ -333,12 +425,14 @@ Image upload is part of the mandatory release (amendment A1). It is built after 
 - Browser metadata and MIME type are treated as untrusted.
 - Upload uses a presigned POST policy with content-length conditions.
 - Objects enter a private quarantine prefix under random keys.
-- Workers validate the signature, decode with resource limits, remove EXIF/GPS metadata, re-encode, and create thumbnails.
+- Workers validate the signature, decode with resource limits, remove EXIF/GPS metadata, re-encode, and create
+  thumbnails.
 - Moderators approve processed media before publication.
 - Unattached quarantine objects expire after 24 hours.
 - Deletion revokes public metadata, removes objects according to policy, and purges CDN entries.
 
-Every media record includes title, alt text, caption, media type, dimensions, processed size, ownership declaration, object key, review revision, and moderation state.
+Every media record includes title, alt text, caption, media type, dimensions, processed size, ownership declaration,
+object key, review revision, and moderation state.
 
 ## 9. Data and API design
 
@@ -361,7 +455,9 @@ Every media record includes title, alt text, caption, media type, dimensions, pr
 | `outbox_events`                          | Transactional cache, search, and media follow-up events.                                                                                                                        |
 | `audit_events`                           | Append-only privileged activity record.                                                                                                                                         |
 
-Community tables are not required by this feature. A later Community specification may add `communities`, `community_memberships`, `community_posts`, and `community_comments` without changing review ownership or global authority.
+Community tables are not required by this feature. A later Community specification may add `communities`,
+`community_memberships`, `community_posts`, and `community_comments` without changing review ownership or global
+authority.
 
 ### 9.2 API surface
 
@@ -387,13 +483,20 @@ POST   /api/v1/staff/verifications/{verification_id}/decisions
 POST   /api/v1/staff/users/{user_id}/roles
 ```
 
-All write APIs use server-side validation. Receipt exchange, authentication, and staff APIs are separately rate-limited. State-changing cookie-authenticated requests require CSRF protection.
+All write APIs use server-side validation. Receipt exchange, authentication, and staff APIs are separately rate-limited.
+State-changing cookie-authenticated requests require CSRF protection.
 
-Staff pages may use `admin.abhijatri.example`, but the hostname is not treated as a security boundary. Staff authentication, MFA, a short session lifetime, recent reauthentication for role changes, `can()` checks on every request, and audit records are mandatory. The first Super Administrator is created by a one-time bootstrap command, never public registration.
+Staff pages may use `admin.abhijatri.example`, but the hostname is not treated as a security boundary. Staff
+authentication, MFA, a short session lifetime, recent reauthentication for role changes, `can()` checks on every
+request, and audit records are mandatory. The first Super Administrator is created by a one-time bootstrap command,
+never public registration.
 
 ### 9.3 Query and pagination rules
 
-Published review pagination uses the stable tuple `(published_at, id)`, with a default page of 20 and maximum of 50. A review approved after several days therefore appears at the correct position and in recent offline snapshots. `created_at` remains audit data. Every alternative order has its own complete cursor; cursors are not reused across sort modes.
+Published review pagination uses the stable tuple `(published_at, id)`, with a default page of 20 and maximum of 50. A
+review approved after several days therefore appears at the correct position and in recent offline snapshots.
+`created_at` remains audit data. Every alternative order has its own complete cursor; cursors are not reused across sort
+modes.
 
 Initial indexes include:
 
@@ -414,7 +517,8 @@ Partitioning is not enabled merely for appearance. It is introduced after measur
 - Exact user coordinates are outside this feature and never enter review URLs or logs.
 - Logs exclude receipt secrets, evidence files, review request bodies, and unnecessary personal data.
 - Published content supports withdrawal, reporting, and account-deletion workflows.
-- Security headers, TLS, secure HttpOnly cookies, SameSite policy, CSRF protection, and staff MFA are deployment requirements.
+- Security headers, TLS, secure HttpOnly cookies, SameSite policy, CSRF protection, and staff MFA are deployment
+  requirements.
 
 Retention defaults:
 
@@ -429,11 +533,14 @@ Retention defaults:
 | Idempotency response                      | 72 hours.                                                                                         |
 | Backup containing removed content         | Rotate out within 35 days.                                                                        |
 
-A non-content deletion ledger is reapplied after restoration so erased reviews are not accidentally republished. Actual production retention must be reviewed against current Bangladeshi law and institutional policy before launch.
+A non-content deletion ledger is reapplied after restoration so erased reviews are not accidentally republished. Actual
+production retention must be reviewed against current Bangladeshi law and institutional policy before launch.
 
 ## 11. Performance and operational model
 
-The semester release is a modular monolith. FastAPI instances are stateless apart from PostgreSQL and shared stores. Media processing and outbox consumption run as workers. Redis is an optimisation, not a source of truth; the application remains correct when Redis is unavailable.
+The semester release is a modular monolith. FastAPI instances are stateless apart from PostgreSQL and shared stores.
+Media processing and outbox consumption run as workers. Redis is an optimisation, not a source of truth; the application
+remains correct when Redis is unavailable.
 
 Performance principles:
 
@@ -442,9 +549,12 @@ Performance principles:
 - Cache public aggregates and first review pages only after measurement.
 - Invalidate caches from committed outbox events.
 - Serve processed media through object storage and a CDN.
-- Monitor submission rate, moderation backlog, verification turnaround, failed media processing, duplicate conflicts, cache hit rate, and rating-delta failures.
+- Monitor submission rate, moderation backlog, verification turnaround, failed media processing, duplicate conflicts,
+  cache hit rate, and rating-delta failures.
 
-The portfolio may state that the design supports horizontal growth. It must not claim millions of concurrent users without measured evidence. An optional data-volume benchmark may seed one million synthetic review rows; semester acceptance is based on correctness and documented load tests on the actual demonstration environment.
+The portfolio may state that the design supports horizontal growth. It must not claim millions of concurrent users
+without measured evidence. An optional data-volume benchmark may seed one million synthetic review rows; semester
+acceptance is based on correctness and documented load tests on the actual demonstration environment.
 
 ## 12. Implementation sequence and acceptance
 
@@ -475,7 +585,8 @@ The portfolio may state that the design supports horizontal growth. It must not 
 - A published review cannot be edited in the MVP; withdrawal followed by a new submission is required.
 - Hidden, rejected, withdrawn, and deleted reviews never appear in public queries or ratings.
 - An airplane-mode text draft survives reload and submits safely after reconnection.
-- Failure after the server commits but before the client receives the response is recovered through permanent draft uniqueness.
+- Failure after the server commits but before the client receives the response is recovered through permanent draft
+  uniqueness.
 - Public offline caches contain no account, receipt, private-community, or staff response.
 - Low-data mode shows an image title, size, and explicit load link instead of fetching full media.
 - Ordinary users cannot render a staff page or call a staff API even if they know its URL.
@@ -493,11 +604,16 @@ These cases are mandatory (amendment A1):
 
 ### 12.4 Explicit exclusions
 
-The Review MVP does not include video, automated Bangla sentiment analysis, Verified Visit proof, vendor responses, guide or agency onboarding, booking, payment, or machine-learning moderation. These are separate future features and must not delay the accepted vertical slice. Identity-document verification, group tours and tour chat are no longer exclusions; they are specified in `Features/Verified user sign-up form.md` and `Features/Verified Users Interface.md` (owner, 6 Nov 2026).
+The Review MVP does not include video, automated Bangla sentiment analysis, Verified Visit proof, vendor responses,
+guide or agency onboarding, booking, payment, or machine-learning moderation. These are separate future features and
+must not delay the accepted vertical slice. Identity-document verification, group tours and tour chat are no longer
+exclusions; they are specified in `Features/Verified user sign-up form.md` and `Features/Verified Users Interface.md`
+(owner, 6 Nov 2026).
 
 ## 13. Amendments
 
-Approved by Shahriar Islam (scope owner) on 20 October 2026, requested by the frontend owner, and recorded in `Docs/Decisions.md` (2026-10-20). Each amendment replaces the earlier text in the sections named.
+Approved by Shahriar Islam (scope owner) on 20 October 2026, requested by the frontend owner, and recorded in
+`Docs/Decisions.md` (2026-10-20). Each amendment replaces the earlier text in the sections named.
 
 | ID                                                                                | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Sections                      |
 | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
@@ -509,7 +625,8 @@ Approved by Shahriar Islam (scope owner) on 20 October 2026, requested by the fr
 
 ### 13.1 Proposed amendment (not approved; nothing is built from it)
 
-Requested by the project owner on 20 October 2026. It waits for the scope owner's decision. Until it is approved, section 12.4 ("The Review MVP does not include video") stands.
+Requested by the project owner on 20 October 2026. It waits for the scope owner's decision. Until it is approved,
+section 12.4 ("The Review MVP does not include video") stands.
 
 | ID                                                                                                             | Proposed change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Sections                    |
 | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
