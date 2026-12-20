@@ -157,18 +157,18 @@ export function buildRequest(form: PlannerForm): EstimateRequest {
     destination_id: form.destinationId,
     start_date: form.startDate,
     days: form.days,
-    nights: form.nights,
+    nights: form.nights ?? undefined, // null = server default (days - 1); omitted from the JSON
     party: form.party,
     tier: form.tier,
     meals_per_day: form.mealsPerDay,
-    vehicle_days: form.vehicleDays,
+    vehicle_days: form.vehicleDays ?? undefined,
     choices: {
       intercity_transport: form.choices.intercity_transport,
       accommodation: form.choices.accommodation,
       local_transport: form.choices.local_transport,
       activities: [...form.activities],
     },
-    traveller_types: hasTypes ? types : null,
+    traveller_types: hasTypes ? types : undefined,
   };
 }
 
