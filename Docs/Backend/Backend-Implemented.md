@@ -2478,7 +2478,10 @@ either order, two totals worked by hand). No migration and no new dependency.
 
 ## 16. Cost Splitter: GitHub issues #119 to #123 (20 December 2026)
 
-Five issues found while testing PR #112. All are fixed in the working tree; close each issue after the fix is merged.
+Five issues found while testing PR #112. The fixes are in `main` (PR #126) and live. All five issues were closed on 20 December 2026.
+
+Abdullah fixed #119 and #120 on `abd` at the same time (`2b20f57`, `b7e0b81`), with the same rules. The merge keeps one
+copy of the code and the tests of both branches.
 
 | Issue | Problem | Fix | Where |
 | --- | --- | --- | --- |
@@ -2514,4 +2517,29 @@ Run on 20 December 2026:
 | Frontend tests | 392 passed |
 | Frontend type check and production build | Pass on a copy merged with `main`. `backend-dev` alone still has 10 type errors in the planner files, which `main` has already fixed |
 
-**Not done:** no manual browser test of the new "withdraw" and "keep it" buttons, and nothing is deployed.
+### 16.3 Browser test (Chrome, 20 December 2026)
+
+The code of `main` was run locally (the production frontend build, the real API, a migrated throwaway PostgreSQL and a
+stand-in for Supabase Auth) with three signed-in users. Each scene of `Docs/Testing/evidence/cost-splitter/` was repeated:
+
+| Picture | Result now |
+| --- | --- |
+| `issue-119-amount-12-34.png` | "This number cannot be read", no split preview, Save disabled, nothing saved. `1,200` saves as ৳1,200.00 |
+| `issue-120-stuck-cancel.png` | Nila sees "Cancel it" on Babu's payment, and it is cancelled at once |
+| `issue-121-reject-closed.png` | On the closed ledger the claim becomes "Marked not received" |
+| `issue-122-self-excluded.png` | Nila's change is refused (`403`), and the default split covers all four people |
+| `issue-123-recorder-told-to-agree.png` | Mitu gets no request to agree. Nila can agree or keep the payment, and Owner can withdraw |
+
+### 16.4 Live site (20 December 2026)
+
+- **Deployed** `bb419f7` to Railway at 14:19, the first deploy since 15 December. Migrations `0026` and `0027` ran; the
+  live database had no tours or expenses, so no data moved.
+- **`FEATURE_FLAGS=ledgers`** is set in production. Production features are off until they are listed there, and the
+  Ledgers API answered `404` without it. Tours stay off.
+- **Tested on `abhijatri.vercel.app`:** creating a ledger, expenses, the invite link, #119 (form and API), #120 (the owner
+  recorded Babu to a member, who confirmed and cancelled it alone), and for #123 asking to cancel, withdrawing and asking
+  again.
+- **Not tested live, only locally (16.3):** #121, #122, and for #123 declining a request and not notifying the recorder.
+- **Open:** 2 of 45 test requests through the Vercel proxy got `502 ROUTER_EXTERNAL_TARGET_ERROR`; 45 of 45 sent directly
+  to Railway worked. The cause is not known yet.
+- The live planner still uses demo prices.

@@ -72,6 +72,35 @@ export const STATUS_LABEL: Record<ReviewStatus, Pair> = {
   DELETED: ['মুছে ফেলা হয়েছে', 'Deleted'],
 };
 
+/** What each state means for the author, in one line (H02: the moderation state is clear). */
+export const STATUS_HELP: Record<ReviewStatus, Pair> = {
+  PENDING: ['একজন মডারেটর পড়ার পর এটি প্রকাশিত হবে। ততক্ষণ এটি অন্য কেউ দেখতে পান না।', 'A moderator reads it before it is published. Until then nobody else can see it.'],
+  UNDER_REVIEW: ['একজন মডারেটর এখন এটি পড়ছেন। ততক্ষণ এটি অন্য কেউ দেখতে পান না।', 'A moderator is reading it now. Until then nobody else can see it.'],
+  CHANGES_REQUESTED: ['মডারেটর কিছু বদলাতে বলেছেন। সম্পাদনা করে আবার পাঠালে এটি আবার মডারেশনে যাবে।', 'A moderator asked for changes. Edit it and send it again for moderation.'],
+  PUBLISHED: ['সবাই এটি গন্তব্যের পাতায় দেখতে পান।', 'Everyone can see it on the destination page.'],
+  HIDDEN: ['একটি রিপোর্ট বা মডারেটরের সিদ্ধান্তের অপেক্ষায় এটি সাময়িকভাবে লুকানো, আর রেটিং থেকে বাদ।', 'It is hidden for now while a report or a moderator decision is pending, and left out of the ratings.'],
+  REJECTED: ['এটি প্রকাশ করা হয়নি। কারণ নিচে দেওয়া আছে; সময়ের মধ্যে আপিল করা যায়।', 'It was not published. The reason is below; you can appeal before the deadline.'],
+  WITHDRAWN: ['আপনি এটি প্রত্যাহার করেছেন। এটি আর দেখা যায় না, রেটিংয়েও গোনা হয় না।', 'You withdrew it. It is no longer shown or counted in any rating.'],
+  DELETED: ['এটি মুছে ফেলা হয়েছে এবং কোনো রেটিংয়ে গোনা হয় না।', 'It was deleted and is not counted in any rating.'],
+};
+
+/**
+ * Whether a review's stars count, and why not (backend `RatingEligibility`, app/eligibility.py; H02).
+ * Only ELIGIBLE counts in the Community Rating and only INELIGIBLE_GUEST in Guest Feedback.
+ */
+const ELIGIBILITY_TEXT: Record<string, Pair> = {
+  NOT_EVALUATED: ['প্রকাশের সময় ঠিক হবে এটি কোন রেটিংয়ে গোনা হবে।', 'Whether it counts in a rating is decided when it is published.'],
+  ELIGIBLE: ['এটি কমিউনিটি রেটিংয়ে গোনা হচ্ছে।', 'It counts in the Community Rating.'],
+  INELIGIBLE_GUEST: ['অতিথির রিভিউ: এটি শুধু অতিথি মতামতে গোনা হয়, কমিউনিটি রেটিংয়ে নয়।', 'A guest review: it counts in Guest Feedback only, not in the Community Rating.'],
+  INELIGIBLE_UNVERIFIED: ['প্রকাশের সময় আপনার যাচাইকৃত সদস্য (Verified Member) পরিচয় ছিল না, তাই এটি দেখা যায় কিন্তু কোনো রেটিংয়ে গোনা হয় না।', 'You were not a Verified Member when it was published, so it is shown but not counted in any rating.'],
+  INELIGIBLE_DUPLICATE: ['একই গন্তব্য ও মাসে আপনার আরেকটি রিভিউ আগে থেকেই গোনা হচ্ছে, তাই এটি গোনা হয় না।', 'Another review of yours for the same destination and month already counts, so this one does not.'],
+  INELIGIBLE_CONFLICT: ['একজন মডারেটর স্বার্থের সংঘাত চিহ্নিত করেছেন, তাই এটি কোনো রেটিংয়ে গোনা হয় না।', 'A moderator recorded a conflict of interest, so it is not counted in any rating.'],
+  INELIGIBLE_REPORTED: ['একটি গুরুতর রিপোর্ট খোলা আছে; মীমাংসা না হওয়া পর্যন্ত এটি রেটিংয়ে গোনা হয় না।', 'A serious report is open; it is not counted until the report is settled.'],
+  INELIGIBLE_REMOVED: ['এটি প্রকাশিত নেই, তাই কোনো রেটিংয়ে গোনা হয় না।', 'It is not published, so it is not counted in any rating.'],
+  INELIGIBLE_INVALID: ['ভ্রমণের মাস বা প্রয়োজনীয় তথ্য ঠিক নেই, তাই এটি রেটিংয়ে গোনা হয় না।', 'The visit month or a required detail is not valid, so it is not counted.'],
+};
+export const eligibilityText = (code: string): Pair => ELIGIBILITY_TEXT[code] ?? ['রেটিংয়ে গোনার অবস্থা জানা নেই।', 'Whether it counts in a rating is not known.'];
+
 /** Field-error codes from the API (errors.py _FIELD_CODES) as user-facing text. */
 export const FIELD_ERROR_LABEL: Record<string, Pair> = {
   REQUIRED: ['এই ঘরটি পূরণ করুন।', 'This field is required.'],
