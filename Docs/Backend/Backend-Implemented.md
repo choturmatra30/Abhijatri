@@ -2580,7 +2580,7 @@ Run on 20 December 2026 against PostgreSQL 16 (throwaway, local):
 
 | Check | Result |
 | --- | --- |
-| Backend, full suite | __FULL__ |
+| Backend, full suite | 1,429 passed, 0 failed (31 minutes; recorded as run R0031 in `Docs/Testing/Test-Runs.md`). Before this work: 1,270 passed |
 | `ruff check`, `mypy` (167 files) | Clean |
 | Migrations on an empty database: upgrade, `alembic check`, downgrade to base, upgrade, `alembic check` | Clean |
 | Downgrading `0029` after an account was deleted | Refused: "cannot be undone" |
