@@ -310,9 +310,13 @@ def test_a_block_hides_both_people_from_each_other(world: World) -> None:
         assert hidden["id"] not in [p["id"] for p in ok(person.get(f"/communities/{slug}/posts"))["items"]]
         refused(person.get(f"/community-posts/{hidden['id']}"), 404, "NOT_FOUND")
         assert len(ok(person.get(f"/community-posts/{shared['id']}/replies"))["items"]) == 1
+        in_feed = next(p for p in ok(person.get(f"/communities/{slug}/posts"))["items"] if p["id"] == shared["id"])
+        assert in_feed["reply_count"] == 1, "the count leaves out replies hidden by the block"
+        assert ok(person.get(f"/community-posts/{shared['id']}"))["reply_count"] == 1, "the post page agrees with the feed"
         refused(world.reply(hidden["id"], viewer), 403, "BLOCKED_BY_AUTHOR")
         refused(world.report("POST", hidden["id"], viewer), 404, "NOT_FOUND")
     assert len(ok(world.person("owner").get(f"/communities/{slug}/posts"))["items"]) == 3, "others see everything"
+    assert ok(world.person("owner").get(f"/community-posts/{shared['id']}"))["reply_count"] == 2, "others still count every reply"
 
 
 # ---------------------------------------------------------------- reports

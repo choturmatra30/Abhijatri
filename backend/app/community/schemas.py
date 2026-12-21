@@ -450,12 +450,17 @@ def posts(session: Session, actor: Actor, rows: Sequence[CommunityPost], access:
     waiting for approval are listed too; the author always sees theirs."""
     if not rows:
         return []
+    from app.community.blocks import not_blocked  # blocks imports this module
+
     ids = [p.id for p in rows]
     people = load_people(session, [p.author_user_id for p in rows], [access[p.community_id].community.destination_id for p in rows])
+    # Count only the replies this reader can open: the same filter as replies.listing.
     counts: dict[uuid.UUID, int] = {
         post_id: count
         for post_id, count in session.execute(
-            select(CommunityReply.post_id, func.count()).where(CommunityReply.post_id.in_(ids), CommunityReply.status == "PUBLISHED").group_by(CommunityReply.post_id)
+            select(CommunityReply.post_id, func.count())
+            .where(CommunityReply.post_id.in_(ids), CommunityReply.status == "PUBLISHED", not_blocked(actor.user_id, CommunityReply.author_user_id))
+            .group_by(CommunityReply.post_id)
         )
     }
     accepted_ids = [p.accepted_reply_id for p in rows if p.accepted_reply_id]
