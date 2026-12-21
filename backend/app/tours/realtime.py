@@ -226,8 +226,7 @@ def _one(user_id: uuid.UUID, tour_id: uuid.UUID, seq: int) -> dict[str, Any] | N
         message = session.get(ChatMessage, (tour_id, seq))
         if message is None:
             return None
-        names = chat._names(session, tour_id)  # noqa: SLF001
-        return chat.view(message, names, user_id, chat._blocked(session, user_id))  # noqa: SLF001
+        return chat._one(session, message, user_id, tour_id, chat._blocked(session, user_id))  # noqa: SLF001
 
 
 def _send(user_id: uuid.UUID, public_id: str, body: dict[str, Any]) -> dict[str, Any]:

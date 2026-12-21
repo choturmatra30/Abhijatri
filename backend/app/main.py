@@ -24,6 +24,7 @@ from app.ledgers.routes import router as ledgers_router
 from app.limits import limiter
 from app.member_routes import router as member_router
 from app.notify.admin_routes import router as notification_admin_router
+from app.notify.push_routes import router as push_router
 from app.notify.webhooks import router as webhook_router
 from app.notify.worker import NotificationWorker
 from app.offline.routes import router as offline_router
@@ -212,6 +213,7 @@ def create_app() -> FastAPI:
     application.include_router(ledgers_router)
     application.include_router(community_router)
     application.include_router(community_admin_router)
+    application.include_router(push_router)
     mount_staff_site(application)  # the staff dashboard at its secret address, when STAFF_PATH and the bundle exist
     return application
 

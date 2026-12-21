@@ -57,11 +57,23 @@ Every statement about current code was checked on `main` on 21 December 2026. An
 > - The link token is sent in the body of `POST /trips/join`, never in a path, so it stays out of access logs.
 > - The deprecation header carries no `Sunset` date until a removal date is decided.
 >
+> **Built later the same day (migrations `0031_web_push`, `0032_chat_media_polls`).**
+>
+> - **TM-F27 Web Push.** RFC 8291 encryption and RFC 8292 VAPID implemented on `cryptography` and `pyjwt` (no new
+>   dependency; checked against the RFC 8291 test vector). It sends SOS, check-in, confirmation and cancellation to
+>   subscribed browsers in the same worker pass that creates the notification (AC-TM-18). It needs the `web_push`
+>   flag and VAPID keys (`scripts/generate_vapid_keys.py`).
+> - **TM-F28 chat media and polls.** Photos and short videos through quarantine, checks and metadata stripping,
+>   with signed 10-minute links and a 320 px preview. Videos are checked and stripped but not transcoded (no
+>   ffmpeg in the image). Chat polls with changeable votes and counts only.
+>
 > **Not built.**
 >
 > - **C-03** still waits for Community decision D-03.
-> - **TM-F25** (saved places), **TM-F27** (Web Push needs VAPID keys and a new dependency), **TM-F28** (media),
->   **TM-F29** to **TM-F31**, and the R3 items wait for their TM decisions.
+> - **TM-F25** (places) waits for TM-D5 and verified place data (TM-D12).
+> - **TM-F29** (AI assistant) needs a provider, data boundaries and a cost ceiling (TM-D6).
+> - **TM-F30** (hosted tours) waits for Vendors.
+> - **TM-F31** (booking links) needs a verified provider list (TM-D9, TM-D12).
 > - **Correction to section 5.2.** `GET /me/blocks` returns `{items}`.
 
 ---

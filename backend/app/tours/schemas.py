@@ -321,6 +321,31 @@ class TokenIn(_Strict):
     token: str = Field(min_length=20, max_length=200)
 
 
+# ---------------------------------------------------------------- chat media and polls (TM-F28) -- new routes: strict
+
+
+class ChatUploadIn(_Strict):
+    content_type: str = Field(min_length=5, max_length=40)
+    size_bytes: int = Field(ge=1, le=50 * 1024 * 1024)
+
+
+class ChatMediaIn(_Strict):
+    client_msg_id: uuid.UUID
+    caption: str | None = Field(default=None, max_length=500)
+    reply_to: int | None = Field(default=None, ge=1)
+
+
+class ChatPollIn(_Strict):
+    client_msg_id: uuid.UUID
+    question: str = Field(min_length=1, max_length=200)
+    options: list[str] = Field(min_length=2, max_length=6)
+    closes_in_hours: int | None = Field(default=None, ge=1, le=168)
+
+
+class ChatVoteIn(_Strict):
+    option: int | None = Field(ge=0, le=5)  # null withdraws the vote
+
+
 # ---------------------------------------------------------------- planning tools (TM 9.9) -- new routes: strict
 
 

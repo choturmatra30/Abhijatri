@@ -349,6 +349,15 @@ TourMate completion (migration `0030_tourmate_completion`, Docs/Backend/Tourmate
 
 Every new table has RLS enabled and no Data API grants. The downgrade refuses while private trips exist.
 
+Web Push (migration `0031_web_push`, TM-F27) adds `push_subscriptions` (endpoint and browser keys sealed, a keyed
+HMAC of the endpoint as the unique lookup, the push service origin) and `push_deliveries` (one push of one
+notification to one subscription, queued, sent outside a transaction, retried with backoff).
+
+Chat media and polls (migration `0032_chat_media_polls`, TM-F28) add `chat_attachments` (quarantine and processed
+keys, state `awaiting_upload`, `ready`, `removed`, `purged`), `chat_polls` (2 to 6 options as JSONB) and
+`chat_poll_votes` (one per member per poll). `chat_messages` gains `attachment_id`, `poll_id` and the kinds `MEDIA`
+and `POLL`. All five tables have RLS enabled and no Data API grants.
+
 | Table                                                                           | Needed by                                                                       | Notes                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `auth_identities`                                                               | R04                                                                             | Password hash (Argon2id), email-verification and reset token digests with expiry.                                                                                                                                                                                                                                                                                                                                  |

@@ -126,7 +126,7 @@ def test_nothing_points_at_the_person_any_more(world: World) -> None:
         "abuse_signals": {}, "discovery_settings": {"audience": "ALL"}, "emergency_contacts_default": {}, "one_time_codes": {"channel": "sms"},
         "phone_numbers": {"last4": "5678"}, "travel_preferences": {}, "notification_preferences": {}, "notification_digests": {"status": "queued"},
         "trip_briefs": {"destination_id": place.id, "title": "Sajek"}, "notifications": {}, "user_platform_roles": {},
-        "invitation_optouts": {}, "user_blocks": {},
+        "invitation_optouts": {}, "user_blocks": {}, "push_subscriptions": {},
     }.items():
         column = next(c for t, c in _pointers().values() if t == name and f"{name}.{c}" in links.CLEARED)
         values: dict[str, Any] = {column: nila.uid, **extra}

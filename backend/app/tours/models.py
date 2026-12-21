@@ -345,7 +345,7 @@ class ChatMessage(Base):
     __tablename__ = "chat_messages"
     __table_args__ = (
         PrimaryKeyConstraint("tour_id", "seq", name="chat_messages_pkey"),
-        CheckConstraint("kind IN ('TEXT', 'SYSTEM', 'ANNOUNCEMENT')", name="ck_chat_messages_kind"),
+        CheckConstraint("kind IN ('TEXT', 'SYSTEM', 'ANNOUNCEMENT', 'MEDIA', 'POLL')", name="ck_chat_messages_kind"),
         CheckConstraint("body IS NULL OR char_length(body) <= 2000", name="ck_chat_messages_body"),
         UniqueConstraint("id", name="uq_chat_messages_id"),
         Index("uq_chat_messages_client", "tour_id", "sender_id", "client_msg_id", unique=True, postgresql_where=text("client_msg_id IS NOT NULL")),
@@ -365,6 +365,76 @@ class ChatMessage(Base):
     hidden_by_staff_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     held_for_report: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    attachment_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("chat_attachments.id", ondelete="SET NULL"))  # MEDIA (TM-F28)
+    poll_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("chat_polls.id", ondelete="SET NULL"))  # POLL (TM-F28)
+
+
+class ChatAttachment(Base):
+    """A photo or short video sent in tour chat (VUI 14.3, TM-F28).
+
+    ``awaiting_upload`` until the browser has put the file in quarantine; ``ready`` once the server has checked it,
+    stripped its metadata and stored the processed copies; ``removed`` when its message is deleted or the chat is
+    archived; ``purged`` after the retention job deleted the files. Members only ever see processed copies.
+    """
+
+    __tablename__ = "chat_attachments"
+    __table_args__ = (
+        CheckConstraint("kind IN ('image', 'video')", name="ck_chat_attachments_kind"),
+        CheckConstraint("state IN ('awaiting_upload', 'ready', 'removed', 'purged')", name="ck_chat_attachments_state"),
+        Index("ix_chat_attachments_tour", "tour_id", "state"),
+        Index("ix_chat_attachments_uploader", "uploader_id", "created_at"),
+        Index("ix_chat_attachments_purge", "state", "created_at", postgresql_where=text("state IN ('awaiting_upload', 'removed')")),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tour_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tours.id", ondelete="CASCADE"), nullable=False)
+    uploader_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    kind: Mapped[str] = mapped_column(String(5), nullable=False)
+    state: Mapped[str] = mapped_column(String(16), nullable=False, default="awaiting_upload", server_default="awaiting_upload")
+    content_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    size_bytes: Mapped[int | None] = mapped_column(Integer)
+    width: Mapped[int | None] = mapped_column(Integer)
+    height: Mapped[int | None] = mapped_column(Integer)
+    duration_ms: Mapped[int | None] = mapped_column(Integer)
+    quarantine_key: Mapped[str] = mapped_column(String(200), nullable=False)
+    processed_key: Mapped[str | None] = mapped_column(String(200))
+    preview_key: Mapped[str | None] = mapped_column(String(200))  # 320 px image for low-data mode
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    ready_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ChatPoll(Base):
+    """A quick decision in chat (VUI 14.1.4, TM-F28): 2 to 6 text options, one vote per member, changeable."""
+
+    __tablename__ = "chat_polls"
+    __table_args__ = (
+        CheckConstraint("jsonb_typeof(options) = 'array' AND jsonb_array_length(options) BETWEEN 2 AND 6", name="ck_chat_polls_options"),
+        CheckConstraint("char_length(question) BETWEEN 1 AND 200", name="ck_chat_polls_question"),
+        Index("ix_chat_polls_tour", "tour_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tour_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tours.id", ondelete="CASCADE"), nullable=False)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    question: Mapped[str] = mapped_column(String(200), nullable=False)
+    options: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
+    closes_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class ChatPollVote(Base):
+    __tablename__ = "chat_poll_votes"
+    __table_args__ = (
+        PrimaryKeyConstraint("poll_id", "user_id", name="chat_poll_votes_pkey"),
+        CheckConstraint("option BETWEEN 0 AND 5", name="ck_chat_poll_votes_option"),
+    )
+
+    poll_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("chat_polls.id", ondelete="CASCADE"), nullable=False)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    option: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    voted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
 
 
 class ChatRead(Base):
