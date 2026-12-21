@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 20 Dec 2026 17:18 (Dhaka), run R0031.
+**Last updated:** 20 Dec 2026 23:30 (Dhaka), run R0037.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 42 | 393 | R0030, 20 Dec 2026 14:49 | PASSED: 394 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 45 | 436 | R0037, 20 Dec 2026 23:30 | PASSED: 442 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1447,6 +1447,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-ACCOUNT](#fe-api-account) | `frontend/src/api/account.test.ts` |  | 3 | 3 pass |
 | [FE-API-AUTH](#fe-api-auth) | `frontend/src/api/auth.test.ts` |  | 10 | 10 pass |
 | [FE-API-CLIENT](#fe-api-client) | `frontend/src/api/client.test.ts` |  | 12 | 12 pass |
+| [FE-API-COMMUNITY](#fe-api-community) | `frontend/src/api/community.test.ts` |  | 6 | 6 pass |
 | [FE-API-GUESTS](#fe-api-guests) | `frontend/src/api/guests.test.ts` |  | 18 | 18 pass |
 | [FE-API-IDEMPOTENCY](#fe-api-idempotency) | `frontend/src/api/idempotency.test.ts` |  | 8 | 8 pass |
 | [FE-API-REPORTS](#fe-api-reports) | `frontend/src/api/reports.test.ts` |  | 11 | 11 pass |
@@ -1459,8 +1460,9 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-COMPONENTS-DESTINATION-RATING-SUMMARY](#fe-components-destination-rating-summary) | `frontend/src/components/destination/RatingSummary.test.ts` |  | 4 | 4 pass |
 | [FE-COMPONENTS-REVIEWS-REVIEW-LABELS](#fe-components-reviews-review-labels) | `frontend/src/components/reviews/reviewLabels.test.ts` |  | 3 | 3 pass |
 | [FE-DATA-PLACE-IMAGES](#fe-data-place-images) | `frontend/src/data/placeImages.test.ts` |  | 4 | 4 pass |
+| [FE-FEATURES-COMMUNITY-COMMUNITY](#fe-features-community-community) | `frontend/src/features/community/community.test.ts` |  | 25 | 25 pass |
 | [FE-FEATURES-LEDGERS-CHANGES](#fe-features-ledgers-changes) | `frontend/src/features/ledgers/changes.test.ts` |  | 5 | 5 pass |
-| [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 54 | 54 pass |
+| [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 58 | 58 pass |
 | [FE-FEATURES-LEDGERS-OFFLINE-STORE](#fe-features-ledgers-offline-store) | `frontend/src/features/ledgers/offlineStore.test.ts` |  | 9 | 9 pass |
 | [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 5 | 5 pass |
 | [FE-OFFLINE-ADVISORY-STATE](#fe-offline-advisory-state) | `frontend/src/offline/advisoryState.test.ts` |  | 12 | 12 pass |
@@ -1468,8 +1470,9 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-OFFLINE-DB](#fe-offline-db) | `frontend/src/offline/db.test.ts` |  | 7 | 7 pass |
 | [FE-OFFLINE-DESTINATION-SOURCE](#fe-offline-destination-source) | `frontend/src/offline/destinationSource.test.ts` |  | 6 | 6 pass |
 | [FE-OFFLINE-DRAFT-STORE](#fe-offline-draft-store) | `frontend/src/offline/draftStore.test.ts` |  | 11 | 11 pass |
-| [FE-OFFLINE-FRESHNESS](#fe-offline-freshness) | `frontend/src/offline/freshness.test.ts` |  | 10 | 10 pass |
+| [FE-OFFLINE-FRESHNESS](#fe-offline-freshness) | `frontend/src/offline/freshness.test.ts` |  | 14 | 14 pass |
 | [FE-OFFLINE-OFFLINE-IMAGES](#fe-offline-offline-images) | `frontend/src/offline/offlineImages.test.ts` |  | 4 | 4 pass |
+| [FE-OFFLINE-PACK-FORMAT](#fe-offline-pack-format) | `frontend/src/offline/packFormat.test.ts` |  | 4 | 4 pass |
 | [FE-OFFLINE-PACKS](#fe-offline-packs) | `frontend/src/offline/packs.test.ts` |  | 14 | 14 pass |
 | [FE-OFFLINE-SERVER-REACHABILITY](#fe-offline-server-reachability) | `frontend/src/offline/serverReachability.test.ts` |  | 4 | 4 pass |
 | [FE-OFFLINE-SUBMIT-DRAFT](#fe-offline-submit-draft) | `frontend/src/offline/submitDraft.test.ts` |  | 34 | 34 pass |
@@ -1532,6 +1535,19 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-API-CLIENT-010 | failureKind picks the right error state > ApiError: x -> forbidden | 2 Dec 2026 | pass |
 | FE-API-CLIENT-011 | failureKind picks the right error state > ApiError: x -> other | 2 Dec 2026 | pass |
 | FE-API-CLIENT-012 | failureKind picks the right error state > Error: boom -> other | 2 Dec 2026 | pass |
+
+#### FE-API-COMMUNITY
+
+`frontend/src/api/community.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-COMMUNITY-001 | reads > send the session cookie, no CSRF token, and only the filters given | 20 Dec 2026 | pass |
+| FE-API-COMMUNITY-002 | reads > escape ids in paths | 20 Dec 2026 | pass |
+| FE-API-COMMUNITY-003 | writes > carry CSRF, the idempotency key and a JSON body on the documented path and method | 20 Dec 2026 | pass |
+| FE-API-COMMUNITY-004 | writes > send the share token in the body only, never in a URL | 20 Dec 2026 | pass |
+| FE-API-COMMUNITY-005 | writes > surface server refusals as ApiError with the code | 20 Dec 2026 | pass |
+| FE-API-COMMUNITY-006 | deleting an account > confirms the password first and sends the typed confirmation | 20 Dec 2026 | pass |
 
 #### FE-API-GUESTS
 
@@ -1714,6 +1730,38 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-DATA-PLACE-IMAGES-003 | place photos > carry a complete open licence record, also listed in Docs/Image-Credits.md | 2 Dec 2026 | pass |
 | FE-DATA-PLACE-IMAGES-004 | place photos > returns nothing for an entry without a photo | 2 Dec 2026 | pass |
 
+#### FE-FEATURES-COMMUNITY-COMMUNITY
+
+`frontend/src/features/community/community.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-COMMUNITY-COMMUNITY-001 | composer > counts code points after NFC and trimming, like the server | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-002 | composer > applies the server limits | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-003 | composer > keeps field-report dates within today and the 30 days before, on the Dhaka date | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-004 | composer > sends a subject and a date only for field reports, and the photo flag | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-005 | composer > accepts only the photo types the server takes | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-006 | freshness > words the age from the server value and labels stale only when the server says so | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-007 | list updates > merges pages by id, replaces and removes in place | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-008 | list updates > removes everything a blocked person wrote, and nothing of deleted members by accident | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-009 | list updates > moves the accepted label to one reply only | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-010 | share links > puts the token in the fragment only | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-011 | share links > refuses malformed fragments | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-012 | in-memory cache > belongs to one person, expires, evicts the oldest past 50 and clears on sign-out | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-013 | words > has both languages for every community error code the backend defines | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-014 | words > maps both verification codes to the same notice and falls back to the server message | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-015 | words > puts server field errors and the date error on their fields | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-016 | words > words a decision on reported content as keeping or confirming | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-017 | words > lists the report reasons in the order of the backend, and the three that hide at once | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-018 | nothing stored on the device (CF-14) > the service worker never matches a community or account path | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-019 | nothing stored on the device (CF-14) > the community code writes nothing to localStorage, IndexedDB or the Cache API | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-020 | saved feed for Back (CF 7.6) > is kept five minutes and goes with every drop of its feed | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-021 | leaving the composer (CF 3.5) > holds a plain click on a link to another page of the app | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-022 | leaving the composer (CF 3.5) > lets the browser handle new tabs, downloads, other sites and other buttons | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-023 | new posts found on return (CF 6.4, 7.6) > offers only the posts above the first one on screen, and updates the rest in place | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-024 | new posts found on return (CF 6.4, 7.6) > finds nothing new when the first page starts with what is on screen | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-025 | new posts found on return (CF 6.4, 7.6) > marks a gap when more arrived than one page holds | 20 Dec 2026 | pass |
+
 #### FE-FEATURES-LEDGERS-CHANGES
 
 `frontend/src/features/ledgers/changes.test.ts`
@@ -1786,6 +1834,10 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-LEDGERS-ENGINE-052 | parse money (CST-U01..U03) > CST-U02 1,2345 | 20 Dec 2026 | pass |
 | FE-FEATURES-LEDGERS-ENGINE-053 | parse money (CST-U01..U03) > CST-U01 123,456 | 20 Dec 2026 | pass |
 | FE-FEATURES-LEDGERS-ENGINE-054 | parse money (CST-U01..U03) > CST-U01 1,23,456.25 | 20 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-055 | parse money (CST-U01..U03) > CST-U02 12,34.50 | 20 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-056 | parse money (CST-U01..U03) > CST-U01 1,00,000 | 20 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-057 | parse money (CST-U01..U03) > CST-U01 10,00,000 | 20 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-ENGINE-058 | parse money (CST-U01..U03) > CST-U01 ৫,০০০ | 20 Dec 2026 | pass |
 
 #### FE-FEATURES-LEDGERS-OFFLINE-STORE
 
@@ -1908,6 +1960,10 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-FRESHNESS-008 | checkFreshness (reconnect run) > removes a withdrawn pack with a notice, marks an unchanged one checked | 2 Dec 2026 | pass |
 | FE-OFFLINE-FRESHNESS-009 | checkFreshness (reconnect run) > keeps the pack and marks it "update available" when the update download fails | 2 Dec 2026 | pass |
 | FE-OFFLINE-FRESHNESS-010 | checkFreshness (reconnect run) > does nothing and asks nothing when no pack is stored | 2 Dec 2026 | pass |
+| FE-OFFLINE-FRESHNESS-011 | planFreshness for packs this app cannot read (H03) > downloads them again whatever the versions, and removes them only on a clear answer | 20 Dec 2026 | pass |
+| FE-OFFLINE-FRESHNESS-012 | checkFreshness (reconnect run) > replaces a pack in an older format on reconnect, and never shows it meanwhile (H03) | 20 Dec 2026 | pass |
+| FE-OFFLINE-FRESHNESS-013 | checkFreshness (reconnect run) > keeps a pack in an older format when the check or the download fails | 20 Dec 2026 | pass |
+| FE-OFFLINE-FRESHNESS-014 | checkFreshness (reconnect run) > removes a pack in an older format when the destination was withdrawn, naming it in the notice | 20 Dec 2026 | pass |
 
 #### FE-OFFLINE-OFFLINE-IMAGES
 
@@ -1919,6 +1975,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-OFFLINE-IMAGES-002 | offlineImageUrls > is empty for a destination without photos | 2 Dec 2026 | pass |
 | FE-OFFLINE-OFFLINE-IMAGES-003 | offlineImageUrls > only ever names self-hosted /images/ files | 2 Dec 2026 | pass |
 | FE-OFFLINE-OFFLINE-IMAGES-004 | MAP_TILE_PATH > matches map tile addresses only | 2 Dec 2026 | pass |
+
+#### FE-OFFLINE-PACK-FORMAT
+
+`frontend/src/offline/packFormat.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-OFFLINE-PACK-FORMAT-001 | isReadablePack > accepts a pack in this format | 20 Dec 2026 | pass |
+| FE-OFFLINE-PACK-FORMAT-002 | isReadablePack > refuses another format version, a missing part, a bad date or no pack at all | 20 Dec 2026 | pass |
+| FE-OFFLINE-PACK-FORMAT-003 | splitPacks > keeps readable packs for the readers and lists the rest with what can still be said about them | 20 Dec 2026 | pass |
+| FE-OFFLINE-PACK-FORMAT-004 | splitPacks > treats a pack stored under the wrong destination as needing an update | 20 Dec 2026 | pass |
 
 #### FE-OFFLINE-PACKS
 

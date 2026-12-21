@@ -1471,6 +1471,38 @@ Files: `frontend/src/components/destination/RatingExplainer.tsx` (new), `compone
 
 Evidence (20 Dec 2026): `npm test` 42 files, 394 tests pass (3 new); `tsc -b` clean. Headless Chrome on the dev server reading the live API (public reads only): Cox's Bazar shows the explainer with "Here: 1 counted review of the 5 needed" and "Here: 1 review averaging 3.0", the feed intro, and the card labels (four member reviews, one guest review "not in the Community Rating"); Bangla shows Bangla numerals; no horizontal overflow at 390 px; no console errors. The author view (status and eligibility lines) is covered by the unit test, not by a browser run.
 
+## 5z.30 Offline reliability: packs from an older app version (H03) (20 December 2026)
+
+Gantt H03 (owner Abdullah, with Muhtasim and Irfan): "Harden cache versioning, invalidation and storage recovery".
+Acceptance: "Old packs refresh safely; refusal/eviction handled"; note: "Test on real Android". Scope chosen by Abdullah:
+the old-format pack fix, plus a written phone checklist. Not built, by that choice: a time limit on a database open
+that another tab blocks, re-saving pack photos after a cache-version change, and the persistence warning at save time.
+
+- **Before:** a stored pack was read as it was. When the pack format (`schema_version`) changes, a pack saved by the
+  older app stays on phones, and the new readers would get a shape they do not expect.
+- **Now:** one check (`offline/packFormat.ts`, `isReadablePack`) decides whether this app can read a pack: its format
+  version and every field the readers use. Downloads pass it before storing (as before, now the same check), and
+  every read passes it: `readPack` and `listPacks` return only readable packs, so destination pages, the review feed
+  and offline lists fall back to the network or saved pages instead of showing the old copy.
+- **Needs an update:** the rest are listed by `listStoredPacks` (`splitPacks`) and shown on `/offline-packs` and in the
+  destination's save box as "Needs an update", with the old saved date and size, Update when online, and Delete (with
+  the same confirmation). The reconnect check asks the server about them too: still published → downloaded again
+  whatever the versions (`planFreshness`, `why: 'format'`); withdrawn or not found → removed with a notice naming it;
+  a failed check or download → kept. Nothing is deleted on a failed check (guideline 2, rule 10).
+- **Phone tests:** `Docs/Frontend/Offline-Frontend-Guideline.md` 9.8 (H1 to H6, with a console snippet that turns a stored
+  pack into an old-format one); not yet run.
+
+Files: `frontend/src/offline/packFormat.ts` (new), `offline/packs.ts`, `offline/packStore.ts`, `offline/freshness.ts`,
+`offline/packManager.ts`, `pages/OfflinePacksPage.tsx` (`OutdatedRow`, shared `DeletePackButton`),
+`components/offline/PackDownloadButton.tsx`; tests `offline/packFormat.test.ts` (new), `offline/freshness.test.ts`.
+
+Evidence (20 Dec 2026): `npm test` 45 files, 442 tests pass (8 new); `tsc -b` clean; build passes. Chrome on the dev
+server with the API mocked and an old-format pack written into IndexedDB: online, `/offline-packs` showed "হালনাগাদ
+দরকার" with the name, saved date and size in Bangla digits, Update and Delete; offline, the Update button went and the
+text said it updates when back online; Delete asked for confirmation; on reconnect the pack was downloaded again
+(stored format 1, new content) and the row showed "প্রস্তুত". The destination page with an old-format pack was not
+opened in the browser; `readPack` returning nothing for it is covered by a test.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -1617,5 +1649,32 @@ appeal against a community decision shows the decided post.
 - Fixed during that run: the share-link page lost its token in React's development double render (the reading is now pure);
   the staff queue showed nothing for community tasks; an appeal did not show the post it was about; a hidden post said
   "under review" after a moderator had decided.
+
+**Leaving the composer and coming back to the feed (20 December 2026)**
+
+- **Leaving unsent text (CF 3.5):** with unsent text in the composer, any in-app link (the sidebar, the navbar, the back
+  link) asks "Discard this post?" first; "Keep writing" keeps the text and "Discard" goes where the link pointed. The click
+  is held by `useLeaveGuard.ts` (a capture listener on the document; the decision is `leavingTo` in `logic.ts`, tested).
+  New-tab clicks, downloads and other sites are left to the browser; the browser's Back button is not caught.
+- **Back to the same place (CF 7.6):** the feed keeps its loaded pages and the post that was on screen in the in-memory
+  cache when it is left (`useCursorList` with `keepFor`, `readScrollSpot`, `scrollBackTo`). Back within 5 minutes shows
+  them without a request, at the same height; any other way in loads afresh. Posting, replying, accepting, withdrawing,
+  reporting and blocking clear the saved feed.
+- Evidence: `npm test` 44 files, 431 tests pass (3 new); `tsc -b` clean; build passes. Chrome on the dev server with the API mocked (a
+  member, 40 posts in two pages): after "Show more" and opening post 30, Back put post 30 at the same height at 1280 px
+  (191 px from the top before and after) and 390 px (239 and 239) with no new request; a link back into the feed fetched
+  again from the top. In the composer, a sidebar link with unsent text was held and the question took focus; "Keep writing"
+  kept the text, "Discard" opened the link's page, and a clean form left without asking.
+
+**New posts on return (20 December 2026)**
+
+- After more than 2 minutes away, the feed checks its first page quietly instead of reloading: loaded "Show more" pages
+  and the reading position stay, posts on screen update in place, and newer posts wait behind a "{n} new posts" button
+  (CF 6.4, 7.6; `newAtTop` in `logic.ts`, `CommunityFeed` in `CommunityPages.tsx`). More than a page of new posts shows
+  "20+ new posts" and reloads the list.
+- Evidence: `npm test` 44 files, 434 tests pass (3 new); `tsc -b` clean; build passes. Chrome on the dev server with the API
+  mocked (40 posts in two pages, then 3 newer ones): the post being read stayed at the same height when the button
+  appeared; the button sat under the navbar; tapping it gave 43 posts with the 3 new ones first, focus on the list and the
+  Bangla announcement; nothing new showed no button; 33 new posts showed "20+" and reloaded; a reply count changed in place.
 
 **Still open:** the items CF section 0 lists as not built; tests with a screen reader and on real phones.

@@ -30,7 +30,7 @@ import {
   StatusBanner,
   VerifiedNotice,
 } from './components';
-import { markAccepted, removeAuthor, removeById, replaceById } from './logic';
+import { cacheDrop, markAccepted, removeAuthor, removeById, replaceById } from './logic';
 import { communityError, fieldProblem } from './text';
 import { useCursorList } from './useCursorList';
 import { useItemMenu } from './useItemMenu';
@@ -86,6 +86,7 @@ const PostView: React.FC<{ postId: string }> = ({ postId }) => {
     setAcceptError(null);
     try {
       const updated = await setAcceptedReply(post.id, replyId, post.version, acceptKeys.keyFor([post.id, replyId, post.version]));
+      cacheDrop('feed:');
       setPost(updated);
     } catch (problem) {
       update(() => before);
@@ -188,6 +189,7 @@ const ReplyForm: React.FC<{ postId: string; onCreated: (reply: Reply) => void }>
     setProblem(null);
     try {
       const reply = await createReply(postId, body, keys.keyFor(body));
+      cacheDrop('feed:'); // the feed card shows the reply count
       onCreated(reply);
       setText('');
       setClientId(newIdempotencyKey());

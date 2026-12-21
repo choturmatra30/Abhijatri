@@ -87,6 +87,33 @@ export function cacheDrop(prefix: string): void {
   for (const key of [...entries.keys()]) if (key.startsWith(prefix)) entries.delete(key);
 }
 
+/** A list as it was when the person left its page, so Back returns to the same place (CF 7.6). Memory only. */
+export interface SavedList<X> {
+  items: X[];
+  nextCursor: string | null;
+  spot: ScrollSpot;
+}
+
+/**
+ * Where the page was: the first item still on screen and how far it sat from the top of the window, plus the raw
+ * scroll offset for when that item is gone. The item is what matters: the page can lay out a little differently
+ * on the way back, so the same offset would land on another post.
+ */
+export interface ScrollSpot {
+  y: number;
+  anchor: { id: string; top: number } | null;
+}
+
+export const SAVED_LIST_MS = 5 * 60_000;
+
+/**
+ * The saved copy sits under the list's own key with a suffix, so every cacheDrop that clears a list's prefix
+ * (`feed:`, `feed:<slug>`) clears its saved copy too, and a stale feed never comes back after a change.
+ */
+export function savedListKey(key: string): string {
+  return `${key}#saved`;
+}
+
 /** Called on sign-out and when the session ends (SessionContext). */
 export function clearCommunityCache(): void {
   entries.clear();
@@ -98,3 +125,60 @@ export const cacheSize = (): number => entries.size;
 /* ---------- pages ---------- */
 
 export const emptyPage = <X>(): Page<X> => ({ items: [], next_cursor: null });
+
+/* ---------- leaving a form with unsent text (CF 3.5) ---------- */
+
+export interface LinkClick {
+  button: number;
+  modified: boolean; // Ctrl, Cmd, Shift or Alt: the browser opens a new tab or window
+  defaultPrevented: boolean;
+  /** The clicked link, or null when the click was not on a link. */
+  link: { href: string; target: string; download: boolean } | null;
+}
+
+/**
+ * Where a click is about to take this tab inside the app, or null when it is not an in-app page change (another
+ * tab, a download, another site, the same page). The app uses BrowserRouter, which has no navigation blocker, so
+ * the composer checks link clicks itself; the browser's own Back button and closing the tab are not covered here.
+ */
+export function leavingTo(click: LinkClick, here: { origin: string; path: string }): string | null {
+  const { link } = click;
+  if (!link || click.defaultPrevented || click.button !== 0 || click.modified) return null;
+  if (link.download || (link.target && link.target !== '_self')) return null;
+  let url: URL;
+  try {
+    url = new URL(link.href, here.origin);
+  } catch {
+    return null;
+  }
+  if (url.origin !== here.origin) return null;
+  const to = `${url.pathname}${url.search}${url.hash}`;
+  return url.pathname + url.search === here.path ? null : to;
+}
+
+/* ---------- new posts found on return (CF 6.4, 7.6) ---------- */
+
+export interface NewAtTop<X> {
+  /** Posts newer than everything on screen, newest first, ready to go above the list. */
+  fresh: X[];
+  /** The fresh page does not reach the posts on screen: more arrived than one page holds, so merging would leave a gap. */
+  gap: boolean;
+  /** The posts already on screen with what the server says now (reply counts, accepted answers), in the same order. */
+  shown: X[];
+}
+
+/**
+ * Compares a freshly fetched first page (newest first) with the posts on screen. Only posts above the first one the
+ * reader already has count as new; nothing is inserted here, the page offers them behind a "{n} new posts" button.
+ */
+export function newAtTop<X extends Identified>(shown: readonly X[], firstPage: Page<X>): NewAtTop<X> {
+  const onScreen = new Set(shown.map((item) => item.id));
+  const overlap = firstPage.items.findIndex((item) => onScreen.has(item.id));
+  const fresh = overlap === -1 ? [...firstPage.items] : firstPage.items.slice(0, overlap);
+  const latest = new Map(firstPage.items.map((item) => [item.id, item]));
+  return {
+    fresh,
+    gap: overlap === -1 && firstPage.next_cursor !== null && shown.length > 0,
+    shown: shown.map((item) => latest.get(item.id) ?? item),
+  };
+}

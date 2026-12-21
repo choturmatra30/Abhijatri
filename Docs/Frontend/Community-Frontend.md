@@ -36,13 +36,27 @@ The backend exists. CB section 0 lists every difference from the design; these a
 **Built (20 December 2026)**, with these differences from the sections below:
 
 - **Leaving unsent text:** the app uses `BrowserRouter`, which has no navigation blocker, so `useBlocker` (3.5) is not used.
-  Closing or reloading the tab asks through the browser (`beforeunload`), and the composer's own back link asks first.
-  Leaving through the sidebar does not ask.
+  Closing or reloading the tab asks through the browser (`beforeunload`). Any in-app link (the composer's back link, the
+  sidebar, the navbar, a link in the page) asks first: `useLeaveGuard` holds a plain left click on a link to another page
+  of the app and the form asks "Discard this post?"; "Discard" then goes where the link pointed. A new-tab click, a
+  download or another site is left to the browser. The browser's own Back button is not caught (added 20 December 2026).
 - **Edit route:** editing a pending post is `/communities/posts/:postId/edit` (not listed in 3.1; `posts` is reserved).
 - **Post page:** links back through the new `post.community` field.
 - **Invite:** offered on every living member's post or reply; the dialog lists the private communities the viewer owns or
   moderates, or says there is none.
-- **Not built:** scroll restoration across back navigation (7.6), the "{n} new posts" pill (7.6), the 150 ms chunk prefetch
+- **Scroll restoration (7.6, added 20 December 2026):** `useCursorList` with `keepFor` saves the loaded pages and the
+  scroll spot in the in-memory cache when the feed is left, under `savedListKey(key)` (`feed:<slug>:<kind>#saved`), so
+  every `cacheDrop('feed:')` or `cacheDrop('feed:<slug>')` clears it too. Posting, replying, accepting an answer,
+  withdrawing, reporting and blocking now drop `feed:` as well, so a changed feed is never shown from memory. Coming back
+  with the browser's Back within 5 minutes shows the saved pages without a request and puts the first post that was on
+  screen back at the same height (the page can lay out a little differently on the way back, so a raw `scrollY` is only
+  the fallback). Any other way in loads afresh from the top. Nothing is written to the device.
+- **New posts on return (6.4, 7.6, added 20 December 2026):** after more than 2 minutes hidden, the first page is fetched
+  quietly. Posts already on screen take the new details in place (reply count, accepted answer) without moving; newer posts
+  wait behind a sticky "{n} new posts" button under the navbar (`newAtTop` in `logic.ts`). Tapping it puts them at the top,
+  scrolls there, moves focus to the list and announces it. If the fresh page does not reach the posts on screen (more than
+  a page arrived), the button says "20+ new posts" and loads the list again. A failed check is silent; Refresh still works.
+- **Not built:** the 150 ms chunk prefetch
   (7.2), an automatic "Show more" on good connections (7.2), and the Playwright journeys of 12.2 (the journeys were walked
   by hand in Chrome instead, see `Docs/Frontend/Frontend-Implemented.md`).
 
