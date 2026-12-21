@@ -143,6 +143,14 @@ const FIELD_NAMES: Record<string, [string, string]> = {
 };
 
 /** The server already explains verification errors in the reader's language; show that, plus field problems. */
+/** Institutions whose English or Bangla name holds every typed word, in any order ("Dhaka University" finds
+ *  "University of Dhaka"). The chosen one always stays in the list so the select never loses its value. */
+export function matchInstitutions<T extends { id: string; name_en: string; name_bn: string | null }>(items: T[], search: string, selectedId = ''): T[] {
+  const words = search.toLowerCase().split(/[\s,]+/).filter(Boolean);
+  if (!words.length) return items;
+  return items.filter((item) => item.id === selectedId || words.every((word) => `${item.name_en} ${item.name_bn ?? ''}`.toLowerCase().includes(word)));
+}
+
 function verificationErrorMessage(error: unknown, t: (bn: string, en: string) => string): string {
   if (!(error instanceof ApiError) || [NETWORK_ERROR, 'RATE_LIMITED', 'SERVICE_UNAVAILABLE'].includes(error.code)) return accountErrorMessage(error, t);
   const fields = error.fieldErrors
@@ -189,7 +197,8 @@ export const VerificationPage: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ tone: 'error' | 'success' | 'info'; text: string } | null>(null);
   const [districts, setDistricts] = useState<string[]>([]);
-  const [institutions, setInstitutions] = useState<{ id: string; name_en: string; name_bn: string | null }[]>([]);
+  const [institutions, setInstitutions] = useState<{ id: string; name_en: string; name_bn: string | null }[]>([]);
+  const [institutionSearch, setInstitutionSearch] = useState('');
   const [personal, setPersonal] = useState({ legal_name_en: '', legal_name_bn: '', date_of_birth: '', gender: 'FEMALE', home_district: '', current_area: '', occupation: 'EMPLOYED' });
   const [phone, setPhone] = useState('');
   const [phoneCode, setPhoneCode] = useState('');
@@ -482,9 +491,10 @@ export const VerificationPage: React.FC = () => {
         {active === 'student' && <>
           <h2 className="text-xl font-bold">{t('শিক্ষার্থী পরিচয়', 'Student status')}</h2>
           <LabeledField id="ver-institution" label={t('শিক্ষাপ্রতিষ্ঠান', 'Institution')}>
+            <input type="search" className={`${field} mb-2`} aria-label={t('শিক্ষাপ্রতিষ্ঠান খুঁজুন', 'Search institutions')} placeholder={t('নাম লিখে খুঁজুন, যেমন ঢাকা বিশ্ববিদ্যালয়', 'Type to search, e.g. University of Dhaka')} value={institutionSearch} onChange={(e) => setInstitutionSearch(e.target.value)} />
             <select id="ver-institution" className={field} value={student.institution_id} onChange={(e) => setStudent({ ...student, institution_id: e.target.value })}>
               <option value="">{t('শিক্ষাপ্রতিষ্ঠান নির্বাচন করুন', 'Choose institution')}</option>
-              {institutions.map((item) => <option key={item.id} value={item.id}>{pick(language, item.name_bn, item.name_en)}</option>)}
+              {matchInstitutions(institutions, institutionSearch, student.institution_id).map((item) => <option key={item.id} value={item.id}>{pick(language, item.name_bn, item.name_en)}</option>)}
             </select>
           </LabeledField>
           {!student.institution_id && (
