@@ -256,7 +256,7 @@ class Settings(BaseSettings):
             return frozenset(f.strip() for f in self.feature_flags.split(",") if f.strip())
         if self.is_production:
             return frozenset()
-        return frozenset({"tours_core", "tours_chat", "tours_people", "tours_safety", "tours_budget", "ledgers", "community"})
+        return frozenset({"tours_core", "tours_chat", "tours_people", "tours_safety", "tours_budget", "tours_private", "tours_planning", "ledgers", "community"})
 
     @property
     def email_from_address(self) -> str:

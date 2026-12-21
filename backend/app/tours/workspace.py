@@ -9,7 +9,7 @@ import uuid
 from datetime import time
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError
@@ -25,6 +25,7 @@ from app.tours.policy import Viewer, now
 
 CATEGORIES = ("TRANSPORT", "STAY", "FOOD", "ENTRY", "OTHER")
 ITEM_KINDS = ("STOP", "TRANSPORT", "STAY", "NOTE")
+MAX_PENDING_SUGGESTIONS = 10  # per member and tour, so one person cannot flood the organisers
 
 
 def _bad(field: str, code: str = "INVALID_VALUE") -> ApiError:
@@ -94,8 +95,8 @@ def itinerary(session: Session, viewer: Viewer, tour: Tour) -> dict[str, Any]:
 def replace_itinerary(session: Session, viewer: Viewer, tour: Tour, items: list[dict[str, Any]]) -> dict[str, Any]:
     tour = policy.locked_tour(session, tour.id)
     policy.require(policy.membership(session, tour.id, viewer.user_id), "itinerary.edit")
-    if tour.lifecycle not in policy.LIVE_LIFECYCLES or tour.suspended_at is not None:
-        raise ApiError("TRANSITION_NOT_ALLOWED")
+    policy.require_unrestricted(viewer)
+    _live(tour)
     if len(items) > 200:
         raise _bad("items", "TOO_MANY")
     clean = [_clean_item(session, tour, raw, position) for position, raw in enumerate(items)]
@@ -105,14 +106,35 @@ def replace_itinerary(session: Session, viewer: Viewer, tour: Tour, items: list[
     for values in clean:
         session.add(ItineraryItem(tour_id=tour.id, updated_by=viewer.user_id, updated_at=now(), **values))
     tour.version += 1
+    _itinerary_changed(session, tour)
     session.flush()
     return itinerary(session, viewer, tour)
+
+
+def _live(tour: Tour) -> None:
+    if tour.lifecycle not in policy.LIVE_LIFECYCLES or tour.suspended_at is not None:
+        raise ApiError("TRANSITION_NOT_ALLOWED")
+
+
+def _itinerary_changed(session: Session, tour: Tour) -> None:
+    from app.tours import planning
+
+    planning.mark_estimate_stale(session, tour)  # AC-TM-16
 
 
 def suggest(session: Session, viewer: Viewer, tour: Tour, proposal: dict[str, Any]) -> dict[str, Any]:
     member = _active(session, viewer, tour)
     if member.role != "TOURMATE":
         raise ApiError("FORBIDDEN")  # organisers edit directly
+    policy.require_unrestricted(viewer)
+    _live(tour)
+    pending = session.scalar(
+        select(func.count()).select_from(ItinerarySuggestion).where(
+            ItinerarySuggestion.tour_id == tour.id, ItinerarySuggestion.author_id == viewer.user_id, ItinerarySuggestion.state == "PENDING"
+        )
+    ) or 0
+    if pending >= MAX_PENDING_SUGGESTIONS:
+        raise ApiError("RATE_LIMITED", headers={"Retry-After": "3600"})
     item = _clean_item(session, tour, proposal, 0)
     session.add(ItinerarySuggestion(tour_id=tour.id, author_id=viewer.user_id, proposal={k: (str(v) if v is not None else None) for k, v in item.items() if k != "position"}))
     session.flush()
@@ -120,15 +142,22 @@ def suggest(session: Session, viewer: Viewer, tour: Tour, proposal: dict[str, An
 
 
 def decide_suggestion(session: Session, viewer: Viewer, tour: Tour, suggestion_id: uuid.UUID, accept: bool) -> dict[str, Any]:
+    tour = policy.locked_tour(session, tour.id)  # one decision at a time, in the itinerary's lock order
     policy.require(policy.membership(session, tour.id, viewer.user_id), "itinerary.edit")
-    suggestion = session.get(ItinerarySuggestion, suggestion_id)
-    if suggestion is None or suggestion.tour_id != tour.id or suggestion.state != "PENDING":
+    policy.require_unrestricted(viewer)
+    _live(tour)
+    suggestion = session.scalar(select(ItinerarySuggestion).where(ItinerarySuggestion.id == suggestion_id).with_for_update())
+    if suggestion is None or suggestion.tour_id != tour.id:
         raise ApiError("NOT_FOUND")
+    if suggestion.state != "PENDING":
+        raise ApiError("TRANSITION_NOT_ALLOWED")  # decided already: a double tap adds nothing twice
     suggestion.state, suggestion.decided_by = ("ACCEPTED" if accept else "REJECTED"), viewer.user_id
     if accept:
-        last = session.scalar(select(ItineraryItem.position).where(ItineraryItem.tour_id == tour.id).order_by(ItineraryItem.position.desc()).limit(1)) or 0
-        values = _clean_item(session, tour, dict(suggestion.proposal), last + 1)
+        last = session.scalar(select(ItineraryItem.position).where(ItineraryItem.tour_id == tour.id).order_by(ItineraryItem.position.desc()).limit(1))
+        values = _clean_item(session, tour, dict(suggestion.proposal), 0 if last is None else last + 1)
         session.add(ItineraryItem(tour_id=tour.id, updated_by=viewer.user_id, updated_at=now(), **values))
+        tour.version += 1
+        _itinerary_changed(session, tour)
     session.flush()
     return itinerary(session, viewer, tour)
 

@@ -818,6 +818,194 @@
         "title": "BlockingTour",
         "type": "object"
       },
+      "BookingIn": {
+        "additionalProperties": false,
+        "properties": {
+          "assignee_member_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Member Id"
+          },
+          "for_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "For Date"
+          },
+          "kind": {
+            "enum": [
+              "TRANSPORT",
+              "STAY",
+              "ACTIVITY",
+              "OTHER"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "status": {
+            "default": "TODO",
+            "enum": [
+              "TODO",
+              "BOOKED",
+              "CANCELLED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title"
+        ],
+        "title": "BookingIn",
+        "type": "object"
+      },
+      "BookingPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "assignee_member_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Member Id"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "for_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "For Date"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "TRANSPORT",
+                  "STAY",
+                  "ACTIVITY",
+                  "OTHER"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "TODO",
+                  "BOOKED",
+                  "CANCELLED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "expected_version"
+        ],
+        "title": "BookingPatch",
+        "type": "object"
+      },
+      "BreakglassIn": {
+        "properties": {
+          "reason": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Reason",
+            "type": "string"
+          },
+          "scope": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Scope",
+            "type": "array"
+          }
+        },
+        "title": "BreakglassIn",
+        "type": "object"
+      },
       "BriefContact": {
         "additionalProperties": false,
         "properties": {
@@ -945,6 +1133,24 @@
         "title": "BulkItem",
         "type": "object"
       },
+      "CancelIn": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "title": "CancelIn",
+        "type": "object"
+      },
       "Category": {
         "enum": [
           "intercity_transport",
@@ -1014,6 +1220,95 @@
           "max"
         ],
         "title": "CategoryParameter",
+        "type": "object"
+      },
+      "CheckinIn": {
+        "properties": {
+          "message": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "title": "CheckinIn",
+        "type": "object"
+      },
+      "ChecklistIn": {
+        "additionalProperties": false,
+        "properties": {
+          "shared": {
+            "default": false,
+            "title": "Shared",
+            "type": "boolean"
+          },
+          "title": {
+            "maxLength": 120,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "ChecklistIn",
+        "type": "object"
+      },
+      "ChecklistPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "done": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "maximum": 1000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "expected_version"
+        ],
+        "title": "ChecklistPatch",
         "type": "object"
       },
       "ChoiceOption": {
@@ -1268,6 +1563,36 @@
         "title": "CommunityRatingSummary",
         "type": "object"
       },
+      "CompanionIn": {
+        "properties": {
+          "age_band": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Band"
+          },
+          "first_name": {
+            "default": "",
+            "maxLength": 200,
+            "title": "First Name",
+            "type": "string"
+          },
+          "relationship": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Relationship",
+            "type": "string"
+          }
+        },
+        "title": "CompanionIn",
+        "type": "object"
+      },
       "Confidence": {
         "properties": {
           "label": {
@@ -1461,6 +1786,30 @@
         "title": "Contact",
         "type": "object"
       },
+      "ContactIn": {
+        "properties": {
+          "name": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Phone",
+            "type": "string"
+          },
+          "relationship": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Relationship",
+            "type": "string"
+          }
+        },
+        "title": "ContactIn",
+        "type": "object"
+      },
       "ContactKind": {
         "enum": [
           "POLICE",
@@ -1620,6 +1969,26 @@
         "title": "CorrectionCreate",
         "type": "object"
       },
+      "DateRangeIn": {
+        "properties": {
+          "from": {
+            "maxLength": 40,
+            "title": "From",
+            "type": "string"
+          },
+          "to": {
+            "maxLength": 40,
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "DateRangeIn",
+        "type": "object"
+      },
       "DecisionBody": {
         "additionalProperties": false,
         "properties": {
@@ -1748,6 +2117,23 @@
           "expected_version"
         ],
         "title": "DecisionIn",
+        "type": "object"
+      },
+      "DeclineIn": {
+        "properties": {
+          "reason_code": {
+            "default": "OTHER",
+            "enum": [
+              "NOT_A_FIT",
+              "GROUP_COMPOSITION",
+              "DATES",
+              "OTHER"
+            ],
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "title": "DeclineIn",
         "type": "object"
       },
       "Deleted": {
@@ -2316,6 +2702,29 @@
         "title": "DestinationSummary",
         "type": "object"
       },
+      "DiscoveryIn": {
+        "properties": {
+          "audience": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audience"
+          },
+          "discoverable": {
+            "default": false,
+            "title": "Discoverable",
+            "type": "boolean"
+          }
+        },
+        "title": "DiscoveryIn",
+        "type": "object"
+      },
       "DisplayRange": {
         "properties": {
           "expected": {
@@ -2592,6 +3001,34 @@
           "reason"
         ],
         "title": "EscalateBody",
+        "type": "object"
+      },
+      "EstimateIn": {
+        "additionalProperties": false,
+        "description": "The planner inputs for this trip (``POST /planner/estimates`` body without ``destination_id`` rules\nchanging): validated by the planner's own ``EstimateRequest``.",
+        "properties": {
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
+          "trip": {
+            "additionalProperties": true,
+            "title": "Trip",
+            "type": "object"
+          }
+        },
+        "required": [
+          "trip"
+        ],
+        "title": "EstimateIn",
         "type": "object"
       },
       "EstimateLine": {
@@ -3689,6 +4126,26 @@
         "title": "HealthResponse",
         "type": "object"
       },
+      "HideIn": {
+        "properties": {
+          "reason_code": {
+            "default": "harassment",
+            "maxLength": 60,
+            "title": "Reason Code",
+            "type": "string"
+          },
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_id"
+        ],
+        "title": "HideIn",
+        "type": "object"
+      },
       "HidePendingBody": {
         "additionalProperties": false,
         "properties": {
@@ -3784,6 +4241,17 @@
         "title": "InvitationCreate",
         "type": "object"
       },
+      "InvitationDeclineIn": {
+        "properties": {
+          "dont_invite_again": {
+            "default": false,
+            "title": "Dont Invite Again",
+            "type": "boolean"
+          }
+        },
+        "title": "InvitationDeclineIn",
+        "type": "object"
+      },
       "InvitationPatch": {
         "additionalProperties": false,
         "properties": {
@@ -3797,6 +4265,41 @@
           "revoke"
         ],
         "title": "InvitationPatch",
+        "type": "object"
+      },
+      "InviteIn": {
+        "properties": {
+          "invitee_id": {
+            "format": "uuid",
+            "title": "Invitee Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invitee_id"
+        ],
+        "title": "InviteIn",
+        "type": "object"
+      },
+      "InviteLinkIn": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_in_days": {
+            "default": 7,
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Expires In Days",
+            "type": "integer"
+          },
+          "max_uses": {
+            "default": 10,
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Max Uses",
+            "type": "integer"
+          }
+        },
+        "title": "InviteLinkIn",
         "type": "object"
       },
       "ItemCreate": {
@@ -4098,6 +4601,97 @@
         "title": "ItemUpdate",
         "type": "object"
       },
+      "ItineraryIn": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItineraryItemIn"
+            },
+            "maxItems": 200,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "title": "ItineraryIn",
+        "type": "object"
+      },
+      "ItineraryItemIn": {
+        "properties": {
+          "day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "destination_id": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Id"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "ItineraryItemIn",
+        "type": "object"
+      },
       "JoinDecisionIn": {
         "additionalProperties": false,
         "properties": {
@@ -4159,6 +4753,69 @@
         "title": "JoinRequestCreate",
         "type": "object"
       },
+      "JoinRequestIn": {
+        "description": "Client values such as a gender are ignored: eligibility reads verified attributes only (AC-04).",
+        "properties": {
+          "accept_rules": {
+            "default": false,
+            "title": "Accept Rules",
+            "type": "boolean"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "companions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CompanionIn"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companions"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "title": "JoinRequestIn",
+        "type": "object"
+      },
       "LeaseBody": {
         "additionalProperties": false,
         "properties": {
@@ -4172,6 +4829,17 @@
           "lease_token"
         ],
         "title": "LeaseBody",
+        "type": "object"
+      },
+      "LeaveIn": {
+        "properties": {
+          "safe_checkout": {
+            "default": false,
+            "title": "Safe Checkout",
+            "type": "boolean"
+          }
+        },
+        "title": "LeaveIn",
         "type": "object"
       },
       "LedgerCreate": {
@@ -4817,6 +5485,55 @@
         "title": "MediaStatus",
         "type": "object"
       },
+      "MeetingPointIn": {
+        "properties": {
+          "map_url": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Map Url"
+          },
+          "meet_at": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 8601; without an offset it is Asia/Dhaka time",
+            "title": "Meet At"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "MeetingPointIn",
+        "type": "object"
+      },
       "MemberReviewCreate": {
         "additionalProperties": false,
         "description": "A signed-in member's review: the author and public name come from the session (Review.md 3.3).",
@@ -4912,6 +5629,79 @@
         "title": "MemberReviewCreate",
         "type": "object"
       },
+      "MessageEditIn": {
+        "properties": {
+          "body": {
+            "default": "",
+            "maxLength": 8000,
+            "title": "Body",
+            "type": "string"
+          }
+        },
+        "title": "MessageEditIn",
+        "type": "object"
+      },
+      "MessageIn": {
+        "properties": {
+          "announcement": {
+            "default": false,
+            "title": "Announcement",
+            "type": "boolean"
+          },
+          "body": {
+            "default": "",
+            "maxLength": 8000,
+            "title": "Body",
+            "type": "string"
+          },
+          "client_msg_id": {
+            "format": "uuid",
+            "title": "Client Msg Id",
+            "type": "string"
+          },
+          "reply_to": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply To"
+          }
+        },
+        "required": [
+          "client_msg_id"
+        ],
+        "title": "MessageIn",
+        "type": "object"
+      },
+      "MessageReportIn": {
+        "properties": {
+          "details": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "reason_code": {
+            "default": "other",
+            "maxLength": 40,
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "title": "MessageReportIn",
+        "type": "object"
+      },
       "MfaVerifyRequest": {
         "additionalProperties": false,
         "properties": {
@@ -4932,6 +5722,21 @@
           "code"
         ],
         "title": "MfaVerifyRequest",
+        "type": "object"
+      },
+      "MinimumIn": {
+        "properties": {
+          "min_members": {
+            "maximum": 30.0,
+            "minimum": 2.0,
+            "title": "Min Members",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "min_members"
+        ],
+        "title": "MinimumIn",
         "type": "object"
       },
       "ModerationQueueItem": {
@@ -5157,6 +5962,17 @@
           "high"
         ],
         "title": "MoneyRange",
+        "type": "object"
+      },
+      "MuteIn": {
+        "properties": {
+          "muted": {
+            "default": false,
+            "title": "Muted",
+            "type": "boolean"
+          }
+        },
+        "title": "MuteIn",
         "type": "object"
       },
       "MyReviews": {
@@ -5581,6 +6397,20 @@
           "alt_text"
         ],
         "title": "OwnerMedia",
+        "type": "object"
+      },
+      "OwnershipIn": {
+        "properties": {
+          "member_id": {
+            "format": "uuid",
+            "title": "Member Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "member_id"
+        ],
+        "title": "OwnershipIn",
         "type": "object"
       },
       "PackAdvisory": {
@@ -6489,6 +7319,17 @@
         "title": "PhoneBody",
         "type": "object"
       },
+      "PinIn": {
+        "properties": {
+          "pinned": {
+            "default": true,
+            "title": "Pinned",
+            "type": "boolean"
+          }
+        },
+        "title": "PinIn",
+        "type": "object"
+      },
       "PlaceholderIn": {
         "additionalProperties": false,
         "properties": {
@@ -6675,6 +7516,95 @@
           "items"
         ],
         "title": "PlannerDestinationList",
+        "type": "object"
+      },
+      "PollCloseIn": {
+        "additionalProperties": false,
+        "properties": {
+          "apply": {
+            "default": false,
+            "title": "Apply",
+            "type": "boolean"
+          },
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The trip's version, when applying dates",
+            "title": "Expected Version"
+          },
+          "option_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Option Id"
+          }
+        },
+        "title": "PollCloseIn",
+        "type": "object"
+      },
+      "PollCreateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/PollOptionIn"
+            },
+            "maxItems": 5,
+            "minItems": 2,
+            "title": "Options",
+            "type": "array"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          }
+        },
+        "required": [
+          "options"
+        ],
+        "title": "PollCreateIn",
+        "type": "object"
+      },
+      "PollOptionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date"
+        ],
+        "title": "PollOptionIn",
         "type": "object"
       },
       "PostCreate": {
@@ -6867,6 +7797,159 @@
           "digest_local_time"
         ],
         "title": "PreferencesBody",
+        "type": "object"
+      },
+      "PreferencesIn": {
+        "properties": {
+          "activities": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activities"
+          },
+          "budget_max_bdt": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Max Bdt"
+          },
+          "budget_min_bdt": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Min Bdt"
+          },
+          "date_ranges": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DateRangeIn"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Ranges"
+          },
+          "destinations": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destinations"
+          },
+          "flexible_dates": {
+            "default": false,
+            "title": "Flexible Dates",
+            "type": "boolean"
+          },
+          "languages": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Languages"
+          },
+          "must_no_smoking": {
+            "default": false,
+            "title": "Must No Smoking",
+            "type": "boolean"
+          },
+          "pace": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pace"
+          },
+          "regions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regions"
+          },
+          "smoking": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Smoking"
+          },
+          "style": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Style"
+          }
+        },
+        "title": "PreferencesIn",
         "type": "object"
       },
       "PricingUnit": {
@@ -7175,6 +8258,17 @@
         "title": "PublicReview",
         "type": "object"
       },
+      "PublishIn": {
+        "properties": {
+          "accept_rules": {
+            "default": false,
+            "title": "Accept Rules",
+            "type": "boolean"
+          }
+        },
+        "title": "PublishIn",
+        "type": "object"
+      },
       "RatingParameter": {
         "properties": {
           "max": {
@@ -7241,6 +8335,18 @@
         "title": "RatingRules",
         "type": "object"
       },
+      "ReadIn": {
+        "properties": {
+          "seq": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Seq",
+            "type": "integer"
+          }
+        },
+        "title": "ReadIn",
+        "type": "object"
+      },
       "ReasonBody": {
         "additionalProperties": false,
         "properties": {
@@ -7282,6 +8388,25 @@
           "password"
         ],
         "title": "ReauthRequest",
+        "type": "object"
+      },
+      "RecalculateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          }
+        },
+        "title": "RecalculateIn",
         "type": "object"
       },
       "RecalculateResult": {
@@ -8053,6 +9178,22 @@
         "title": "RecordUpdate",
         "type": "object"
       },
+      "RecruitmentIn": {
+        "properties": {
+          "state": {
+            "default": "OPEN",
+            "enum": [
+              "OPEN",
+              "PAUSED",
+              "CLOSED"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "title": "RecruitmentIn",
+        "type": "object"
+      },
       "RegisterRequest": {
         "additionalProperties": false,
         "properties": {
@@ -8147,6 +9288,24 @@
           "contact"
         ],
         "title": "RemovalRequestBody",
+        "type": "object"
+      },
+      "RemoveIn": {
+        "properties": {
+          "reason_code": {
+            "default": "OTHER",
+            "enum": [
+              "NO_SHOW",
+              "RULE_BREAK",
+              "SAFETY",
+              "PLAN_CHANGED",
+              "OTHER"
+            ],
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "title": "RemoveIn",
         "type": "object"
       },
       "ReopenBody": {
@@ -8271,6 +9430,48 @@
         "title": "ReportCreate",
         "type": "object"
       },
+      "ReportIn": {
+        "properties": {
+          "details": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "reason_code": {
+            "default": "other",
+            "maxLength": 40,
+            "title": "Reason Code",
+            "type": "string"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
+          "subject_kind": {
+            "default": "TOUR",
+            "maxLength": 20,
+            "title": "Subject Kind",
+            "type": "string"
+          }
+        },
+        "title": "ReportIn",
+        "type": "object"
+      },
       "ReportTransitionBody": {
         "additionalProperties": false,
         "properties": {
@@ -8343,6 +9544,76 @@
           "new_password"
         ],
         "title": "ResetConfirmRequest",
+        "type": "object"
+      },
+      "ResolveIn": {
+        "properties": {
+          "action": {
+            "default": "dismiss",
+            "maxLength": 30,
+            "title": "Action",
+            "type": "string"
+          },
+          "days": {
+            "default": 7,
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "lease_token": {
+            "format": "uuid",
+            "title": "Lease Token",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason_code": {
+            "default": "other",
+            "maxLength": 60,
+            "title": "Reason Code",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "lease_token"
+        ],
+        "title": "ResolveIn",
+        "type": "object"
+      },
+      "RestrictIn": {
+        "properties": {
+          "days": {
+            "default": 7,
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "reason_code": {
+            "default": "abuse",
+            "maxLength": 60,
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "title": "RestrictIn",
         "type": "object"
       },
       "RetryBody": {
@@ -9048,6 +10319,21 @@
         "title": "RoleBody",
         "type": "object"
       },
+      "RoleIn": {
+        "properties": {
+          "role": {
+            "default": "TOURMATE",
+            "enum": [
+              "CO_ORGANIZER",
+              "TOURMATE"
+            ],
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "title": "RoleIn",
+        "type": "object"
+      },
       "RuleBody": {
         "additionalProperties": false,
         "properties": {
@@ -9205,6 +10491,34 @@
           "display_step"
         ],
         "title": "RulesResponse",
+        "type": "object"
+      },
+      "SafetyIn": {
+        "properties": {
+          "contact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "medical_notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medical Notes"
+          }
+        },
+        "title": "SafetyIn",
         "type": "object"
       },
       "SanctionBody": {
@@ -9571,6 +10885,24 @@
         "title": "SettlementCreate",
         "type": "object"
       },
+      "SosIn": {
+        "properties": {
+          "message": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "title": "SosIn",
+        "type": "object"
+      },
       "Source": {
         "properties": {
           "label": {
@@ -9783,6 +11115,36 @@
         "title": "StaffDecisionIn",
         "type": "object"
       },
+      "StaffReasonIn": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          }
+        },
+        "title": "StaffReasonIn",
+        "type": "object"
+      },
       "SubmitBody": {
         "additionalProperties": false,
         "properties": {
@@ -9876,6 +11238,17 @@
           "description"
         ],
         "title": "SuggestionChoice",
+        "type": "object"
+      },
+      "SuggestionDecisionIn": {
+        "properties": {
+          "accept": {
+            "default": false,
+            "title": "Accept",
+            "type": "boolean"
+          }
+        },
+        "title": "SuggestionDecisionIn",
         "type": "object"
       },
       "SuggestionList": {
@@ -10147,6 +11520,620 @@
           "token"
         ],
         "title": "TokenIn",
+        "type": "object"
+      },
+      "TourFields": {
+        "description": "Every wizard field. Dates and the deadline stay text so the service answers ``INVALID_FORMAT``.",
+        "properties": {
+          "activities": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activities"
+          },
+          "budget_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PER_PERSON_PER_DAY",
+                  "PER_PERSON_TRIP",
+                  "GROUP_TRIP"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Basis"
+          },
+          "budget_includes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Includes"
+          },
+          "budget_max_bdt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Max Bdt"
+          },
+          "budget_min_bdt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Min Bdt"
+          },
+          "custom_rules": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custom Rules"
+          },
+          "departure_city": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departure City"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "destinations": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destinations"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "YYYY-MM-DD",
+            "title": "End Date"
+          },
+          "itinerary_outline": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itinerary Outline"
+          },
+          "join_question": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Join Question"
+          },
+          "max_members": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Members"
+          },
+          "meeting_area": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Area"
+          },
+          "min_members": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Members"
+          },
+          "pace": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pace"
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy"
+          },
+          "recruit_deadline": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 8601; without an offset it is Asia/Dhaka time",
+            "title": "Recruit Deadline"
+          },
+          "rules": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rules"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "YYYY-MM-DD",
+            "title": "Start Date"
+          },
+          "style": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Style"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "transport": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport"
+          }
+        },
+        "title": "TourFields",
+        "type": "object"
+      },
+      "TourPatch": {
+        "description": "``PATCH /tours/{id}``: ``expected_version`` in the body, or ``If-Match`` for one release (TM-D14).",
+        "properties": {
+          "activities": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activities"
+          },
+          "budget_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "PER_PERSON_PER_DAY",
+                  "PER_PERSON_TRIP",
+                  "GROUP_TRIP"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Basis"
+          },
+          "budget_includes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Includes"
+          },
+          "budget_max_bdt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Max Bdt"
+          },
+          "budget_min_bdt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Min Bdt"
+          },
+          "custom_rules": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custom Rules"
+          },
+          "departure_city": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Departure City"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "destinations": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destinations"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "YYYY-MM-DD",
+            "title": "End Date"
+          },
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
+          "itinerary_outline": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itinerary Outline"
+          },
+          "join_question": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Join Question"
+          },
+          "max_members": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Members"
+          },
+          "meeting_area": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Area"
+          },
+          "min_members": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Members"
+          },
+          "pace": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pace"
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy"
+          },
+          "recruit_deadline": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 8601; without an offset it is Asia/Dhaka time",
+            "title": "Recruit Deadline"
+          },
+          "rules": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rules"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "YYYY-MM-DD",
+            "title": "Start Date"
+          },
+          "style": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Style"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "transport": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport"
+          }
+        },
+        "title": "TourPatch",
         "type": "object"
       },
       "TransferIn": {
@@ -10550,6 +12537,71 @@
           }
         },
         "title": "TripBriefUpdate",
+        "type": "object"
+      },
+      "TripCreateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_adult": {
+            "description": "The creator declares they are 18 or over (TM-D1: creators stay 18+).",
+            "title": "Confirm Adult",
+            "type": "boolean"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "destinations": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Destinations",
+            "type": "array"
+          },
+          "end_date": {
+            "description": "YYYY-MM-DD",
+            "maxLength": 40,
+            "title": "End Date",
+            "type": "string"
+          },
+          "max_members": {
+            "default": 10,
+            "maximum": 30.0,
+            "minimum": 2.0,
+            "title": "Max Members",
+            "type": "integer"
+          },
+          "start_date": {
+            "description": "YYYY-MM-DD",
+            "maxLength": 40,
+            "title": "Start Date",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "destinations",
+          "start_date",
+          "end_date",
+          "confirm_adult"
+        ],
+        "title": "TripCreateIn",
         "type": "object"
       },
       "TripEcho": {
@@ -10964,6 +13016,31 @@
           "expected_version"
         ],
         "title": "VersionIn",
+        "type": "object"
+      },
+      "VoteIn": {
+        "additionalProperties": false,
+        "properties": {
+          "option_id": {
+            "format": "uuid",
+            "title": "Option Id",
+            "type": "string"
+          },
+          "vote": {
+            "enum": [
+              "YES",
+              "MAYBE",
+              "NO"
+            ],
+            "title": "Vote",
+            "type": "string"
+          }
+        },
+        "required": [
+          "option_id",
+          "vote"
+        ],
+        "title": "VoteIn",
         "type": "object"
       },
       "WithdrawRequest": {
@@ -15493,9 +17570,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/ResolveIn"
               }
             }
           },
@@ -15550,9 +17625,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/RestrictIn"
               }
             }
           },
@@ -15650,9 +17723,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/BreakglassIn"
               }
             }
           },
@@ -15706,9 +17777,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/StaffReasonIn"
               }
             }
           },
@@ -15772,9 +17841,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/StaffReasonIn"
               }
             }
           },
@@ -15838,9 +17905,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/HideIn"
               }
             }
           },
@@ -15947,9 +18012,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/StaffReasonIn"
               }
             }
           },
@@ -16003,9 +18066,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/StaffReasonIn"
               }
             }
           },
@@ -22520,9 +24581,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/DiscoveryIn"
               }
             }
           },
@@ -22679,9 +24738,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/InvitationDeclineIn"
               }
             }
           },
@@ -22811,9 +24868,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/PreferencesIn"
               }
             }
           },
@@ -25087,9 +27142,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/TourFields"
               }
             }
           },
@@ -25192,6 +27245,7 @@
     },
     "/api/v1/tours/search": {
       "get": {
+        "description": "Every VUI 10.1 filter (B-01). ``budget_*`` compare per person per day, whatever basis a tour uses.",
         "operationId": "find_tours_api_v1_tours_search_get",
         "parameters": [
           {
@@ -25201,6 +27255,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "format": "uuid",
                   "type": "string"
                 },
                 {
@@ -25212,11 +27267,29 @@
           },
           {
             "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region"
+            }
+          },
+          {
+            "in": "query",
             "name": "date_from",
             "required": false,
             "schema": {
               "anyOf": [
                 {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
                   "type": "string"
                 },
                 {
@@ -25233,6 +27306,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
                   "type": "string"
                 },
                 {
@@ -25243,12 +27317,80 @@
             }
           },
           {
+            "description": "Taka per person per day",
+            "in": "query",
+            "name": "budget_min",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 1000000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Taka per person per day",
+              "title": "Budget Min"
+            }
+          },
+          {
+            "description": "Taka per person per day",
+            "in": "query",
+            "name": "budget_max",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 1000000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Taka per person per day",
+              "title": "Budget Max"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "SMALL",
+                    "MEDIUM",
+                    "LARGE"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Size"
+            }
+          },
+          {
             "in": "query",
             "name": "policy",
             "required": false,
             "schema": {
               "anyOf": [
                 {
+                  "enum": [
+                    "OPEN",
+                    "WOMEN",
+                    "MEN",
+                    "FAMILY",
+                    "STUDENTS"
+                  ],
                   "type": "string"
                 },
                 {
@@ -25265,6 +27407,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 20,
                   "type": "string"
                 },
                 {
@@ -25281,6 +27424,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 20,
                   "type": "string"
                 },
                 {
@@ -25291,19 +27435,44 @@
             }
           },
           {
+            "description": "Repeatable: any of them matches",
             "in": "query",
             "name": "activity",
             "required": false,
             "schema": {
               "anyOf": [
                 {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Repeatable: any of them matches",
+              "title": "Activity"
+            }
+          },
+          {
+            "description": "Comma list, same as repeating activity",
+            "in": "query",
+            "name": "activities",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
                   "type": "string"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "title": "Activity"
+              "description": "Comma list, same as repeating activity",
+              "title": "Activities"
             }
           },
           {
@@ -25313,6 +27482,10 @@
             "schema": {
               "anyOf": [
                 {
+                  "enum": [
+                    "RECRUITING",
+                    "CONFIRMED"
+                  ],
                   "type": "string"
                 },
                 {
@@ -25323,12 +27496,49 @@
             }
           },
           {
+            "description": "One of 7, 14, 30 or 60 days",
+            "in": "query",
+            "name": "starts_within",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One of 7, 14, 30 or 60 days",
+              "title": "Starts Within"
+            }
+          },
+          {
+            "description": "One of 1, 2 or 4 seats",
+            "in": "query",
+            "name": "seats_left",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "One of 1, 2 or 4 seats",
+              "title": "Seats Left"
+            }
+          },
+          {
             "in": "query",
             "name": "departure_city",
             "required": false,
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 60,
                   "type": "string"
                 },
                 {
@@ -25340,11 +27550,34 @@
           },
           {
             "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
             "name": "sort",
             "required": false,
             "schema": {
               "anyOf": [
                 {
+                  "enum": [
+                    "BEST",
+                    "SOONEST",
+                    "SEATS",
+                    "NEWEST"
+                  ],
                   "type": "string"
                 },
                 {
@@ -25372,6 +27605,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "maximum": 480,
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
@@ -25494,6 +27728,7 @@
         ]
       },
       "patch": {
+        "description": "Edit a draft or a live tour. Send ``expected_version`` (or ``If-Match``): a stale one is ``409\nSTALE_VERSION`` with ``details.current_version`` (C-02).",
         "operationId": "edit_tour_api_v1_tours__public_id__patch",
         "parameters": [
           {
@@ -25506,6 +27741,7 @@
             }
           },
           {
+            "description": "Deprecated: send expected_version in the body (TM-D14).",
             "in": "header",
             "name": "If-Match",
             "required": false,
@@ -25518,7 +27754,26 @@
                   "type": "null"
                 }
               ],
+              "description": "Deprecated: send expected_version in the body (TM-D14).",
               "title": "If-Match"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
             }
           }
         ],
@@ -25526,9 +27781,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/TourPatch"
               }
             }
           },
@@ -25539,9 +27792,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Edit Tour Api V1 Tours  Public Id  Patch",
-                  "type": "object"
+                  "title": "Response Edit Tour Api V1 Tours  Public Id  Patch"
                 }
               }
             },
@@ -25559,6 +27810,234 @@
           }
         },
         "summary": "Edit Tour",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
+    "/api/v1/tours/{public_id}/bookings": {
+      "get": {
+        "operationId": "list_bookings_api_v1_tours__public_id__bookings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Bookings Api V1 Tours  Public Id  Bookings Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Bookings",
+        "tags": [
+          "tours"
+        ]
+      },
+      "post": {
+        "operationId": "create_booking_api_v1_tours__public_id__bookings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Create Booking Api V1 Tours  Public Id  Bookings Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Booking",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
+    "/api/v1/tours/{public_id}/bookings/{booking_id}": {
+      "delete": {
+        "operationId": "delete_booking_api_v1_tours__public_id__bookings__booking_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Delete Booking Api V1 Tours  Public Id  Bookings  Booking Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Booking",
+        "tags": [
+          "tours"
+        ]
+      },
+      "patch": {
+        "operationId": "edit_booking_api_v1_tours__public_id__bookings__booking_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Edit Booking Api V1 Tours  Public Id  Bookings  Booking Id  Patch",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Booking",
         "tags": [
           "tours"
         ]
@@ -25608,6 +28087,45 @@
         ]
       }
     },
+    "/api/v1/tours/{public_id}/calendar.ics": {
+      "get": {
+        "description": "The trip, its timed itinerary items and meeting points as an RFC 5545 file in Asia/Dhaka time.",
+        "operationId": "calendar_api_v1_tours__public_id__calendar_ics_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/calendar": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Calendar",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
     "/api/v1/tours/{public_id}/cancel": {
       "post": {
         "operationId": "cancel_tour_api_v1_tours__public_id__cancel_post",
@@ -25620,15 +28138,31 @@
               "title": "Public Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/CancelIn"
               }
             }
           },
@@ -25639,9 +28173,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Cancel Tour Api V1 Tours  Public Id  Cancel Post",
-                  "type": "object"
+                  "title": "Response Cancel Tour Api V1 Tours  Public Id  Cancel Post"
                 }
               }
             },
@@ -25676,15 +28208,31 @@
               "title": "Public Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/CheckinIn"
               }
             }
           },
@@ -25695,9 +28243,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Request Checkin Api V1 Tours  Public Id  Checkins Post",
-                  "type": "object"
+                  "title": "Response Request Checkin Api V1 Tours  Public Id  Checkins Post"
                 }
               }
             },
@@ -25774,9 +28320,9 @@
         ]
       }
     },
-    "/api/v1/tours/{public_id}/code/regenerate": {
-      "post": {
-        "operationId": "regenerate_code_api_v1_tours__public_id__code_regenerate_post",
+    "/api/v1/tours/{public_id}/checklist": {
+      "get": {
+        "operationId": "list_checklist_api_v1_tours__public_id__checklist_get",
         "parameters": [
           {
             "in": "path",
@@ -25794,8 +28340,252 @@
               "application/json": {
                 "schema": {
                   "additionalProperties": true,
-                  "title": "Response Regenerate Code Api V1 Tours  Public Id  Code Regenerate Post",
+                  "title": "Response List Checklist Api V1 Tours  Public Id  Checklist Get",
                   "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Checklist",
+        "tags": [
+          "tours"
+        ]
+      },
+      "post": {
+        "operationId": "create_checklist_item_api_v1_tours__public_id__checklist_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChecklistIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Create Checklist Item Api V1 Tours  Public Id  Checklist Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Checklist Item",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
+    "/api/v1/tours/{public_id}/checklist/{item_id}": {
+      "delete": {
+        "operationId": "delete_checklist_item_api_v1_tours__public_id__checklist__item_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Delete Checklist Item Api V1 Tours  Public Id  Checklist  Item Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Checklist Item",
+        "tags": [
+          "tours"
+        ]
+      },
+      "patch": {
+        "operationId": "edit_checklist_item_api_v1_tours__public_id__checklist__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChecklistPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Edit Checklist Item Api V1 Tours  Public Id  Checklist  Item Id  Patch",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Edit Checklist Item",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
+    "/api/v1/tours/{public_id}/code/regenerate": {
+      "post": {
+        "operationId": "regenerate_code_api_v1_tours__public_id__code_regenerate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Regenerate Code Api V1 Tours  Public Id  Code Regenerate Post"
                 }
               }
             },
@@ -25830,6 +28620,24 @@
               "title": "Public Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "responses": {
@@ -25837,9 +28645,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Copy Tour Api V1 Tours  Public Id  Copy Post",
-                  "type": "object"
+                  "title": "Response Copy Tour Api V1 Tours  Public Id  Copy Post"
                 }
               }
             },
@@ -25857,6 +28663,188 @@
           }
         },
         "summary": "Copy Tour",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
+    "/api/v1/tours/{public_id}/estimate": {
+      "get": {
+        "operationId": "get_estimate_api_v1_tours__public_id__estimate_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Estimate Api V1 Tours  Public Id  Estimate Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Estimate",
+        "tags": [
+          "tours"
+        ]
+      },
+      "put": {
+        "operationId": "put_estimate_api_v1_tours__public_id__estimate_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Put Estimate Api V1 Tours  Public Id  Estimate Put"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Estimate",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
+    "/api/v1/tours/{public_id}/estimate/recalculate": {
+      "post": {
+        "operationId": "recalculate_estimate_api_v1_tours__public_id__estimate_recalculate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecalculateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Recalculate Estimate Api V1 Tours  Public Id  Estimate Recalculate Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Recalculate Estimate",
         "tags": [
           "tours"
         ]
@@ -26038,9 +29026,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/InviteIn"
               }
             }
           },
@@ -26128,15 +29114,31 @@
               "title": "Public Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/ItineraryIn"
               }
             }
           },
@@ -26147,9 +29149,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Put Itinerary Api V1 Tours  Public Id  Itinerary Put",
-                  "type": "object"
+                  "title": "Response Put Itinerary Api V1 Tours  Public Id  Itinerary Put"
                 }
               }
             },
@@ -26184,15 +29184,31 @@
               "title": "Public Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/ItineraryItemIn"
               }
             }
           },
@@ -26203,9 +29219,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Suggest Itinerary Api V1 Tours  Public Id  Itinerary Suggestions Post",
-                  "type": "object"
+                  "title": "Response Suggest Itinerary Api V1 Tours  Public Id  Itinerary Suggestions Post"
                 }
               }
             },
@@ -26250,15 +29264,31 @@
               "title": "Suggestion Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/SuggestionDecisionIn"
               }
             }
           },
@@ -26269,9 +29299,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Decide Itinerary Api V1 Tours  Public Id  Itinerary Suggestions  Suggestion Id  Post",
-                  "type": "object"
+                  "title": "Response Decide Itinerary Api V1 Tours  Public Id  Itinerary Suggestions  Suggestion Id  Post"
                 }
               }
             },
@@ -26306,15 +29334,31 @@
               "title": "Public Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/LeaveIn"
               }
             }
           },
@@ -26325,9 +29369,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Leave Tour Api V1 Tours  Public Id  Leave Post",
-                  "type": "object"
+                  "title": "Response Leave Tour Api V1 Tours  Public Id  Leave Post"
                 }
               }
             },
@@ -26372,15 +29414,31 @@
               "title": "Member Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/RemoveIn"
               }
             }
           },
@@ -26391,9 +29449,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Remove Member Api V1 Tours  Public Id  Members  Member Id  Remove Post",
-                  "type": "object"
+                  "title": "Response Remove Member Api V1 Tours  Public Id  Members  Member Id  Remove Post"
                 }
               }
             },
@@ -26438,15 +29494,31 @@
               "title": "Member Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/RoleIn"
               }
             }
           },
@@ -26457,9 +29529,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Member Role Api V1 Tours  Public Id  Members  Member Id  Role Post",
-                  "type": "object"
+                  "title": "Response Member Role Api V1 Tours  Public Id  Members  Member Id  Role Post"
                 }
               }
             },
@@ -26501,6 +29571,7 @@
             "required": false,
             "schema": {
               "default": 0,
+              "minimum": 0,
               "title": "After Seq",
               "type": "integer"
             }
@@ -26512,6 +29583,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "minimum": 1,
                   "type": "integer"
                 },
                 {
@@ -26564,6 +29636,7 @@
         ]
       },
       "post": {
+        "description": "Retries are safe without an ``Idempotency-Key``: ``client_msg_id`` makes a message once (14.1).",
         "operationId": "post_message_api_v1_tours__public_id__messages_post",
         "parameters": [
           {
@@ -26580,9 +29653,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/MessageIn"
               }
             }
           },
@@ -26636,9 +29707,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/ReadIn"
               }
             }
           },
@@ -26752,9 +29821,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/MessageEditIn"
               }
             }
           },
@@ -26817,9 +29884,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/PinIn"
               }
             }
           },
@@ -26876,15 +29941,31 @@
               "title": "Seq",
               "type": "integer"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/MessageReportIn"
               }
             }
           },
@@ -26895,9 +29976,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Report Message Api V1 Tours  Public Id  Messages  Seq  Report Post",
-                  "type": "object"
+                  "title": "Response Report Message Api V1 Tours  Public Id  Messages  Seq  Report Post"
                 }
               }
             },
@@ -26932,15 +30011,31 @@
               "title": "Public Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/MinimumIn"
               }
             }
           },
@@ -26951,9 +30046,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Lower Minimum Api V1 Tours  Public Id  Minimum Post",
-                  "type": "object"
+                  "title": "Response Lower Minimum Api V1 Tours  Public Id  Minimum Post"
                 }
               }
             },
@@ -26994,9 +30087,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/MuteIn"
               }
             }
           },
@@ -27044,15 +30135,31 @@
               "title": "Public Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/OwnershipIn"
               }
             }
           },
@@ -27063,9 +30170,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Transfer Ownership Api V1 Tours  Public Id  Ownership Post",
-                  "type": "object"
+                  "title": "Response Transfer Ownership Api V1 Tours  Public Id  Ownership Post"
                 }
               }
             },
@@ -27088,6 +30193,263 @@
         ]
       }
     },
+    "/api/v1/tours/{public_id}/polls": {
+      "get": {
+        "operationId": "list_polls_api_v1_tours__public_id__polls_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Polls Api V1 Tours  Public Id  Polls Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Polls",
+        "tags": [
+          "tours"
+        ]
+      },
+      "post": {
+        "operationId": "create_poll_api_v1_tours__public_id__polls_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PollCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Create Poll Api V1 Tours  Public Id  Polls Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Poll",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
+    "/api/v1/tours/{public_id}/polls/{poll_id}/close": {
+      "post": {
+        "operationId": "close_poll_api_v1_tours__public_id__polls__poll_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "poll_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Poll Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PollCloseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Close Poll Api V1 Tours  Public Id  Polls  Poll Id  Close Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Close Poll",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
+    "/api/v1/tours/{public_id}/polls/{poll_id}/votes": {
+      "post": {
+        "description": "Voting again replaces the vote, so a retry needs no key.",
+        "operationId": "vote_poll_api_v1_tours__public_id__polls__poll_id__votes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "poll_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Poll Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Vote Poll Api V1 Tours  Public Id  Polls  Poll Id  Votes Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Vote Poll",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
     "/api/v1/tours/{public_id}/publish": {
       "post": {
         "operationId": "publish_tour_api_v1_tours__public_id__publish_post",
@@ -27100,15 +30462,31 @@
               "title": "Public Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/PublishIn"
               }
             }
           },
@@ -27119,9 +30497,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Publish Tour Api V1 Tours  Public Id  Publish Post",
-                  "type": "object"
+                  "title": "Response Publish Tour Api V1 Tours  Public Id  Publish Post"
                 }
               }
             },
@@ -27156,15 +30532,31 @@
               "title": "Public Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/RecruitmentIn"
               }
             }
           },
@@ -27175,9 +30567,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Recruitment Api V1 Tours  Public Id  Recruitment Post",
-                  "type": "object"
+                  "title": "Response Recruitment Api V1 Tours  Public Id  Recruitment Post"
                 }
               }
             },
@@ -27212,15 +30602,31 @@
               "title": "Public Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/ReportIn"
               }
             }
           },
@@ -27231,9 +30637,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Report Tour Api V1 Tours  Public Id  Reports Post",
-                  "type": "object"
+                  "title": "Response Report Tour Api V1 Tours  Public Id  Reports Post"
                 }
               }
             },
@@ -27292,9 +30696,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/JoinRequestIn"
               }
             }
           },
@@ -27444,9 +30846,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/DeclineIn"
               }
             }
           },
@@ -27542,9 +30942,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/SafetyIn"
               }
             }
           },
@@ -27592,15 +30990,31 @@
               "title": "Public Id",
               "type": "string"
             }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
           }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/MeetingPointIn"
               }
             }
           },
@@ -27611,9 +31025,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Add Meeting Point Api V1 Tours  Public Id  Safety Meeting Points Post",
-                  "type": "object"
+                  "title": "Response Add Meeting Point Api V1 Tours  Public Id  Safety Meeting Points Post"
                 }
               }
             },
@@ -27783,9 +31195,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/SosIn"
               }
             }
           },
@@ -28250,6 +31660,426 @@
         "summary": "Recalculate Trip Brief",
         "tags": [
           "trip-briefs"
+        ]
+      }
+    },
+    "/api/v1/trips": {
+      "post": {
+        "operationId": "create_trip_api_v1_trips_post",
+        "parameters": [
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Create Trip Api V1 Trips Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Trip",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
+    "/api/v1/trips/join": {
+      "post": {
+        "description": "Join with a share link's token, sent in the body so it reaches no server log. A member who is already\nin the trip gets it back unchanged.",
+        "operationId": "join_trip_api_v1_trips_join_post",
+        "parameters": [
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Join Trip Api V1 Trips Join Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Join Trip",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
+    "/api/v1/trips/{public_id}/confirm": {
+      "post": {
+        "operationId": "confirm_trip_api_v1_trips__public_id__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Confirm Trip Api V1 Trips  Public Id  Confirm Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Confirm Trip",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
+    "/api/v1/trips/{public_id}/convert": {
+      "post": {
+        "description": "Make a private trip an open, recruiting tour: only before confirmation and only when every member is a\nVerified Member aged 18+ (AC-TM-12). The creator needs the open-tour gate as well.",
+        "operationId": "convert_trip_api_v1_trips__public_id__convert_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Convert Trip Api V1 Trips  Public Id  Convert Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Convert Trip",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
+    "/api/v1/trips/{public_id}/invite-links": {
+      "get": {
+        "operationId": "trip_links_api_v1_trips__public_id__invite_links_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Trip Links Api V1 Trips  Public Id  Invite Links Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trip Links",
+        "tags": [
+          "tours"
+        ]
+      },
+      "post": {
+        "operationId": "create_trip_link_api_v1_trips__public_id__invite_links_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Create Trip Link Api V1 Trips  Public Id  Invite Links Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Trip Link",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
+    "/api/v1/trips/{public_id}/invite-links/{link_id}": {
+      "delete": {
+        "operationId": "revoke_trip_link_api_v1_trips__public_id__invite_links__link_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Link Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Revoke Trip Link Api V1 Trips  Public Id  Invite Links  Link Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Trip Link",
+        "tags": [
+          "tours"
         ]
       }
     },

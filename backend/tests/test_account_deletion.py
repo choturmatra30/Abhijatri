@@ -322,6 +322,8 @@ def test_a_running_tour_blocks_and_an_upcoming_one_is_left(world: World) -> None
     for person in (first, second, third):
         tours.join_and_approve(owner.browser, person.browser, tour["public_id"])
     assert ok(first.put(f"/tours/{tour['public_id']}/safety/me", {"contact": {"name": "Mina", "relationship": "Sister", "phone": "+8801711000000"}}))
+    ok(first.post(f"/tours/{tour['public_id']}/checklist", {"title": "My inhaler"}), 201)  # their own list goes with them
+    ok(owner.post(f"/tours/{tour['public_id']}/checklist", {"title": "First aid kit", "shared": True}), 201)  # the group's stays
     error = refused(owner.post(PATH, DELETE), 409, "ACCOUNT_DELETION_BLOCKED")
     assert error["details"]["blockers"] == [{"code": "TOUR_CREATOR", "tours": [{"public_id": tour["public_id"], "title": tour["title"]}]}]
     assert ok(owner.get(PATH))["blockers"] == error["details"]["blockers"]
@@ -330,6 +332,7 @@ def test_a_running_tour_blocks_and_an_upcoming_one_is_left(world: World) -> None
     row = world.db.scalar(select(TourMember).where(TourMember.user_id == first.uid))
     assert row is not None and row.state == "LEFT"
     assert world.db.scalar(text("SELECT count(*) FROM safety_profiles")) == 0
+    assert world.db.scalars(text("SELECT title FROM trip_checklist_items")).all() == ["First aid kit"]
     said = world.db.scalars(select(ChatMessage.body).where(ChatMessage.sender_id.is_(None))).all()
     assert "Deleted member left the tour." in said and not any("First" in (body or "") for body in said)
     world.db.execute(text("UPDATE tours SET lifecycle = 'ONGOING'"))

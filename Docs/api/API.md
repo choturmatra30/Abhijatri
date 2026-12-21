@@ -1656,6 +1656,57 @@ Tour Operations paths:
 `/admin/tours/users/{user_id}/restrict`, `/admin/tours/{public_id}/breakglass`, and
 `/admin/tours/{public_id}/private/{scope}`.
 
+TourMate completion (migration 0030, Docs/Backend/Tourmate-Backend.md):
+
+- **Typed bodies (C-01).** Every tour and Tour Operations write has a request model in OpenAPI. A missing or
+  malformed field is `422 VALIDATION_FAILED` with `field_errors`, never a 500, and `"false"` is false. Bodies of
+  routes that existed before ignore unknown fields; bodies of the new routes below refuse them (`UNKNOWN_FIELD`).
+- **Versions (C-02, TM-D14).** `PATCH /tours/{public_id}` takes `expected_version` in the body; `If-Match` is still
+  read for one release and must agree with it. A stale version is `409 STALE_VERSION` with
+  `details.current_version`. The tour row is locked, so two edits from one version cannot both win.
+- **Retries (AC-TM-04).** Tour writes accept `Idempotency-Key`: a retry with the same key and body replays the
+  first response. A refused request is never stored, so a retry after a refusal runs again.
+- **Flags (C-04).** Every `tours_*` flag needs `tours_core` as well. Invitations need only `tours_core`; Find People
+  keeps `tours_people`. New flags: `tours_private` (private trips) and `tours_planning` (estimate, polls, bookings,
+  checklist).
+- **Find Tours (B-01).** `GET /tours/search` accepts `destination`, `region`, `date_from`, `date_to`, `budget_min`,
+  `budget_max` (taka per person per day, whatever basis a tour uses), `size` (`SMALL`, `MEDIUM`, `LARGE`),
+  `policy`, `style`, `pace`, repeatable `activity` (or a comma list in `activities`), `status`, `starts_within`
+  (7, 14, 30, 60), `seats_left` (1, 2, 4), `departure_city`, `q` (matched literally, at most 80 characters), `sort`
+  (`BEST`, `SOONEST`, `SEATS`, `NEWEST`), `limit` and `offset`.
+- **Budget basis (B-04).** Tour bodies and cards carry `budget_basis`: `PER_PERSON_PER_DAY` (default),
+  `PER_PERSON_TRIP` or `GROUP_TRIP`.
+- **Legacy expense routes (L-01).** `/tours/{public_id}/expenses` and `/tours/{public_id}/settlements` answer with
+  `Deprecation: true` and a `Link` to `/ledgers`; every call is counted and logged.
+
+Private trip paths (TM-F20, TM-D1): `/trips`, `/trips/join`, `/trips/{public_id}/invite-links`,
+`/trips/{public_id}/invite-links/{link_id}`, `/trips/{public_id}/confirm`, and `/trips/{public_id}/convert`.
+
+- A private trip is a tour with `mode: PRIVATE_TRIP`: invite-only, never in Find Tours or code lookup. It is open to
+  members with a verified email address. Its creator declares `confirm_adult: true`; a verified identity under 18 is
+  `403 ADULT_REQUIRED`. Discussion, budget and safety open at creation. There is no minimum, deadline or At Risk rule;
+  the creator confirms it, and on its start date an unconfirmed trip is confirmed and starts.
+- `POST /trips/{public_id}/invite-links` returns the token once, with a share `url` that carries it in the fragment.
+  `POST /trips/join` takes `{token}` in the body, so the token reaches no server log. Every unusable token is
+  `404 TRIP_LINK_INVALID`; failed attempts are rate-limited. Opening a link again as a member changes nothing.
+- `POST /trips/{public_id}/convert` (`accept_rules`) makes an unconfirmed trip an open, recruiting tour only when every
+  member is a Verified Member aged 18+; otherwise `409 TRIP_NOT_CONVERTIBLE` with `details.members_not_eligible`.
+
+Planning paths (TM-F21 to TM-F24, TM-F32): `/tours/{public_id}/estimate`, `/tours/{public_id}/estimate/recalculate`,
+`/tours/{public_id}/polls`, `/tours/{public_id}/polls/{poll_id}/votes`, `/tours/{public_id}/polls/{poll_id}/close`,
+`/tours/{public_id}/bookings`, `/tours/{public_id}/bookings/{booking_id}`, `/tours/{public_id}/checklist`,
+`/tours/{public_id}/checklist/{item_id}`, and `/tours/{public_id}/calendar.ics`.
+
+- The estimate is a planner snapshot (`PUT` with `{trip}`, the planner inputs; dates, days and party default to the
+  tour's). It never changes by itself; itinerary and key-detail changes set `stale: true` until `recalculate`.
+- One open date poll per tour (`409 POLL_ALREADY_OPEN`). Voting again replaces the vote. Closing with `apply` moves the
+  tour's dates through `PATCH /tours/{public_id}` rules: creator only, notice and the 72-hour leave window.
+- Bookings and checklist items hold no prices, payment data or files. Titles and references that look like a card,
+  bank or mobile-wallet number are `422` with `LOOKS_LIKE_ACCOUNT_NUMBER`. A member's own checklist items are
+  visible to that member only. Edits take `expected_version`.
+- `calendar.ics` is an RFC 5545 file: the trip as an all-day event (exclusive `DTEND`), timed itinerary items in
+  `Asia/Dhaka`, and meeting points.
+
 1. Change the code, run the export script and commit the new `Docs/api/openapi-v1.json`.
 2. Update this document in the same pull request. CI fails if an implemented path is missing here.
 3. Record breaking or rule-changing changes in `Docs/Decisions.md`.

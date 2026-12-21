@@ -80,6 +80,7 @@ from app.tours.models import (
     TourJoinRequest,
     TourMember,
     TravelPreferences,
+    TripChecklistItem,
     UserBlock,
 )
 from app.verification.service import OPEN_STATES
@@ -226,6 +227,7 @@ def _tours(session: Session, user_id: uuid.UUID, first_name: str, moment: dateti
     session.flush()
     members = session.scalars(select(TourMember).where(TourMember.user_id == user_id)).all()
     session.execute(delete(SafetyProfile).where(SafetyProfile.member_id.in_([m.id for m in members])))
+    session.execute(delete(TripChecklistItem).where(TripChecklistItem.member_id.in_([m.id for m in members])))  # their own list
     for member in members:
         member.companions_sealed = None
     for request in session.scalars(select(TourJoinRequest).where(TourJoinRequest.user_id == user_id).with_for_update()):
