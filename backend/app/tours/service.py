@@ -544,7 +544,7 @@ def create_request(
     policy.require_unrestricted(viewer)
     if not accept_rules:
         raise _invalid("accept_rules", "REQUIRED")
-    via_code = code is not None and tour.code is not None and policy.normalise_code(code) == tour.code
+    via_code = policy.code_matches(tour.code, code)
     blocker = request_blockers(session, viewer, tour, via_code=via_code)
     if blocker:
         raise ApiError(blocker)

@@ -207,7 +207,8 @@ def test_invite_only_join_request_needs_the_tour_code(
     hidden = friend.post(path, json={"accept_rules": True})
     assert hidden.status_code == 404 and hidden.json()["error"]["code"] == "NOT_FOUND"
     wrong = friend.post(path, json={"accept_rules": True, "code": "ABH-WRONG1"})
-    assert wrong.status_code == 404
+    # a wrong code must look exactly like no code: a 409 here would confirm that the hidden tour exists
+    assert wrong.status_code == 404 and wrong.json()["error"]["code"] == "NOT_FOUND", wrong.text
     joined = friend.post(path, json={"accept_rules": True, "code": tour["code"]})
     assert joined.status_code == 201 and joined.json()["state"] == "PENDING"
 

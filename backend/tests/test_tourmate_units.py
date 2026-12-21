@@ -173,3 +173,15 @@ def test_calendar_text_is_escaped_and_folded_by_octets() -> None:
     assert all(len(part.encode("utf-8")) <= 75 for part in parts)
     assert all(part.startswith(" ") for part in parts[1:])
     assert "".join([parts[0], *(p[1:] for p in parts[1:])]) == line  # unfolding gives the line back, no broken character
+
+
+def test_code_matches_is_the_single_tour_code_check() -> None:
+    """The visibility gate and the join blockers both call this; only the exact code (in any accepted form) passes."""
+    assert policy.code_matches("ABH-K7Q2XZ", "ABH-K7Q2XZ")
+    assert policy.code_matches("ABH-K7Q2XZ", " abh-k7q2xz ")
+    assert policy.code_matches("ABH-K7Q2XZ", "K7Q2XZ")
+    assert policy.code_matches("ABH-K7Q2XZ", "https://abhijatri.example/t/ABH-K7Q2XZ/")
+    assert not policy.code_matches("ABH-K7Q2XZ", "ABH-WRONG1")
+    assert not policy.code_matches("ABH-K7Q2XZ", "")
+    assert not policy.code_matches("ABH-K7Q2XZ", None)
+    assert not policy.code_matches(None, "ABH-K7Q2XZ")
