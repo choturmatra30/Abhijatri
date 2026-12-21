@@ -90,7 +90,8 @@ def test_ac01_unverified_member_sees_landing_state_but_no_tour_data(
 ) -> None:
     member = admin.staff_client(client, postgres_session, fake, "member@example.com", None, "203.0.113.180", aal="aal1")
     state = member.get("/api/v1/tours/access")
-    assert state.status_code == 200 and state.json() == {"access": False, "reason": "NOT_VERIFIED"}
+    # An email-verified member still sees that private trips are open to them (TM-D1).
+    assert state.status_code == 200 and state.json() == {"access": False, "reason": "NOT_VERIFIED", "private_trips": True}
     refused = member.get("/api/v1/me/tours")
     assert refused.status_code == 404 and refused.json()["error"]["code"] == "NOT_FOUND"
 

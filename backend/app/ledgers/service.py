@@ -172,7 +172,7 @@ def open_ledger(session: Session, user_id: uuid.UUID, ledger_id: uuid.UUID, *, l
     ).first()
     if me is None:
         raise ApiError("NOT_FOUND")
-    if ledger.kind == "TOUR" and not tour_link.viewer_allowed(session, user_id):
+    if ledger.kind == "TOUR" and not tour_link.viewer_allowed(session, user_id, ledger.tour_id):
         raise ApiError("NOT_FOUND")  # the tour's Verified Member and adult gates (7.1.3)
     role = policy.role_of(me.role, me.left_at)
     if role == policy.FORMER:
@@ -495,7 +495,7 @@ def list_ledgers(session: Session, user_id: uuid.UUID, *, state: str | None, aft
     tours = tour_link.public_ids(session, [g.tour_id for g, _ in page if g.tour_id])
     items = []
     for ledger, me in page:
-        if ledger.kind == "TOUR" and not tour_link.viewer_allowed(session, user_id):
+        if ledger.kind == "TOUR" and not tour_link.viewer_allowed(session, user_id, ledger.tour_id):
             continue
         state_now = load_state(session, ledger)
         position = state_now.position(me.id)

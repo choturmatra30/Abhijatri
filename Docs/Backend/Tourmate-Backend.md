@@ -11,6 +11,59 @@
 Every statement about current code was checked on `main` on 21 December 2026. Anything not in code is labelled
 **Proposed** and is not an existing endpoint or table.
 
+> **Implementation update, 21 December 2026 (migration `0030_tourmate_completion`).** The sections below describe
+> the code as it was before this update and are kept as the record of what was wrong. Where they disagree with this
+> note, this note is current.
+>
+> **Defects fixed.**
+>
+> - **C-01.** Typed request bodies with 422 field errors.
+> - **C-02.** `expected_version` in the body, with `If-Match` accepted for one release. The response includes
+>   `details.current_version`, and the tour row is locked.
+> - **C-04.** Invitations need only `tours_core`, and every module needs `tours_core`.
+> - **B-01.** Every Find Tours filter.
+> - **B-02.** SQL ordering, count and paging, with an id tie-breaker. Best Match scores at most 500 candidates.
+> - **B-03.** Due-only scheduler queries with partial indexes, one savepoint per tour, deduped warnings at 48 and
+>   24 hours, and suspended tours still start and finish.
+> - **B-04.** `budget_basis`, normalised to per person per day for matching.
+> - **B-05.** Coverage is extended: real-thread tests for AC-07 (20 concurrent approvals) and concurrent edits, an
+>   AC-17 purge test, and scheduler tests. AC-12, AC-14 and AC-15 at socket level are not yet covered.
+> - **L-01.** Legacy expense routes send `Deprecation` and `Link` headers, and every call is counted. L-02 to L-04
+>   are unchanged.
+> - **Further fixes.**
+>   - Idempotency no longer replays a refusal as a success. Refusals are written after rollback, never committed
+>     inside the request.
+>   - Moving a live tour keeps its deadline.
+>   - Meeting times without an offset are read as Dhaka time.
+>   - The chat read position is clamped.
+>   - Read-only chats refuse delete and pin.
+>   - Accepting an invitation closes a pending request, and approving a request closes a pending invitation.
+>   - `AC-TM-17` sends one post-trip prompt per member.
+>
+> **Built.**
+>
+> - **TM-F20.** Private trips: `/trips`, invite links, confirm and convert.
+> - **TM-F21.** Estimate snapshot.
+> - **TM-F22.** Date polls.
+> - **TM-F23.** Bookings.
+> - **TM-F24.** Checklist.
+> - **TM-F32.** `calendar.ics`.
+>
+> These sit behind flags `tours_private` and `tours_planning`. API.md section 10 lists the routes, and Schema.md
+> section 2.1 lists the tables. Tests are in `backend/tests/test_tourmate_backend.py` and `test_tourmate_units.py`.
+>
+> **Deviations from section 5.6.**
+>
+> - The link token is sent in the body of `POST /trips/join`, never in a path, so it stays out of access logs.
+> - The deprecation header carries no `Sunset` date until a removal date is decided.
+>
+> **Not built.**
+>
+> - **C-03** still waits for Community decision D-03.
+> - **TM-F25** (saved places), **TM-F27** (Web Push needs VAPID keys and a new dependency), **TM-F28** (media),
+>   **TM-F29** to **TM-F31**, and the R3 items wait for their TM decisions.
+> - **Correction to section 5.2.** `GET /me/blocks` returns `{items}`.
+
 ---
 
 ## 1. Scope

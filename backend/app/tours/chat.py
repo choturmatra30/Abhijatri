@@ -44,15 +44,19 @@ def _member(session: Session, viewer: Viewer, tour: Tour) -> TourMember:
     member = policy.membership(session, tour.id, viewer.user_id)
     if member is None or member.state != "ACTIVE":
         raise ApiError("NOT_FOUND")  # a non-member, pending requester or removed member reads nothing (AC-14)
-    if not policy.feature_on("tours_chat"):
+    if not policy.module_on("tours_chat"):
         raise ApiError("NOT_FOUND")
-    if tour.confirmed_at is None:
+    from app.tours.service import modules_open
+
+    if not modules_open(tour):
         raise ApiError("CHAT_LOCKED")
     return member
 
 
 def writable(tour: Tour) -> bool:
-    return tour.lifecycle in ("CONFIRMED", "ONGOING") and tour.suspended_at is None
+    """Confirmed and ongoing tours; a private trip from creation (TM-D7). Never while suspended."""
+    live = tour.lifecycle in ("CONFIRMED", "ONGOING") or (tour.mode == "PRIVATE_TRIP" and tour.lifecycle == "RECRUITING")
+    return live and tour.suspended_at is None
 
 
 def unread(session: Session, tour_id: uuid.UUID, user_id: uuid.UUID) -> int:
@@ -139,14 +143,15 @@ def post(session: Session, viewer: Viewer, tour: Tour, *, client_msg_id: uuid.UU
     existing = session.scalar(select(ChatMessage).where(ChatMessage.tour_id == tour.id, ChatMessage.sender_id == viewer.user_id, ChatMessage.client_msg_id == client_msg_id))
     if existing is not None:
         return {"seq": existing.seq, "duplicate": True, "message": view(existing, _names(session, tour.id), viewer.user_id, set())}
+    channel = session.scalar(select(ChatChannel).where(ChatChannel.tour_id == tour.id).with_for_update())
+    if channel is None:
+        raise ApiError("CHAT_LOCKED")
+    # Counted under the channel lock, so parallel sends cannot all pass the limit together (14.1.9).
     recent = session.scalar(
         select(func.count()).select_from(ChatMessage).where(ChatMessage.tour_id == tour.id, ChatMessage.sender_id == viewer.user_id, ChatMessage.created_at > now() - timedelta(minutes=1))
     ) or 0
     if recent >= get_settings().tour_chat_messages_per_minute:
-        raise ApiError("RATE_LIMITED", headers={"Retry-After": "30"})  # 14.1.9
-    channel = session.scalar(select(ChatChannel).where(ChatChannel.tour_id == tour.id).with_for_update())
-    if channel is None:
-        raise ApiError("CHAT_LOCKED")
+        raise ApiError("RATE_LIMITED", headers={"Retry-After": "30"})
     if reply_to is not None and not session.get(ChatMessage, (tour.id, reply_to)):
         reply_to = None
     channel.last_seq += 1
@@ -202,6 +207,8 @@ def edit(session: Session, viewer: Viewer, tour: Tour, seq: int, body: str) -> d
 
 def delete(session: Session, viewer: Viewer, tour: Tour, seq: int) -> dict[str, Any]:
     member = _member(session, viewer, tour)
+    if not writable(tour):
+        raise ApiError("CHAT_READ_ONLY")  # a finished, cancelled or suspended tour's record stays as it is
     message = _own_message(session, tour, seq)
     if message.sender_id != viewer.user_id and not policy.can(member.role, "chat.delete_any"):
         raise ApiError("FORBIDDEN")
@@ -216,7 +223,11 @@ def pin(session: Session, viewer: Viewer, tour: Tour, seq: int, pinned: bool) ->
     member = _member(session, viewer, tour)
     if not policy.can(member.role, "chat.pin"):
         raise ApiError("FORBIDDEN")
+    if not writable(tour):
+        raise ApiError("CHAT_READ_ONLY")
     message = _own_message(session, tour, seq)
+    if message.deleted_at is not None or message.hidden_by_staff_at is not None:
+        raise ApiError("NOT_FOUND")
     message.pinned_at = now() if pinned else None
     from app.tours import realtime
 
@@ -225,6 +236,9 @@ def pin(session: Session, viewer: Viewer, tour: Tour, seq: int, pinned: bool) ->
 
 
 def mark_read(session: Session, viewer: Viewer, tour: Tour, seq: int) -> None:
+    """Move the read position forward, never past the last message (so unread counts stay true)."""
+    channel = session.get(ChatChannel, tour.id)
+    seq = max(0, min(seq, channel.last_seq if channel else 0))
     session.execute(
         insert(ChatRead).values(tour_id=tour.id, user_id=viewer.user_id, last_read_seq=seq).on_conflict_do_update(
             index_elements=[ChatRead.tour_id, ChatRead.user_id], set_={"last_read_seq": func.greatest(ChatRead.last_read_seq, seq)}
