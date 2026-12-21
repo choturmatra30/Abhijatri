@@ -75,7 +75,9 @@ def _links(body: str) -> list[dict[str, Any]]:
     return out
 
 
-def view(message: ChatMessage, names: dict[uuid.UUID, str], viewer_id: uuid.UUID, blocked: set[uuid.UUID], seen: int = 0) -> dict[str, Any]:
+def view(message: ChatMessage, names: dict[uuid.UUID, str], viewer_id: uuid.UUID, blocked: set[uuid.UUID], seen: int = 0,
+         extras: dict[str, Any] | None = None) -> dict[str, Any]:
+    """One message as members see it. ``extras`` (from ``chat_extras.describe``) adds a file's metadata or a poll."""
     removed = message.hidden_by_staff_at is not None
     deleted = message.deleted_at is not None
     body = None if (removed or deleted) else message.body
@@ -95,7 +97,16 @@ def view(message: ChatMessage, names: dict[uuid.UUID, str], viewer_id: uuid.UUID
         "links": _links(body or ""),
         "seen_by": seen,  # a count, never names (14.1.8)
         "created_at": message.created_at.isoformat(),
+        "attachment": (extras or {}).get("attachment"),
+        "poll": (extras or {}).get("poll"),
     }
+
+
+def _one(session: Session, message: ChatMessage, viewer_id: uuid.UUID, tour_id: uuid.UUID, blocked: set[uuid.UUID] | None = None) -> dict[str, Any]:
+    from app.tours import chat_extras
+
+    extras = chat_extras.describe(session, viewer_id, [message]).get(message.seq)
+    return view(message, _names(session, tour_id), viewer_id, blocked or set(), extras=extras)
 
 
 def _names(session: Session, tour_id: uuid.UUID) -> dict[uuid.UUID, str]:
@@ -118,11 +129,14 @@ def history(session: Session, viewer: Viewer, tour: Tour, *, after_seq: int = 0,
         rows = list(session.scalars(statement))
     names = _names(session, tour.id)
     blocked = _blocked(session, viewer.user_id)
+    from app.tours import chat_extras
+
+    extras = chat_extras.describe(session, viewer.user_id, rows)
     reads = sorted(session.scalars(select(ChatRead.last_read_seq).where(ChatRead.tour_id == tour.id, ChatRead.user_id != viewer.user_id)))
     channel = session.get(ChatChannel, tour.id)
     read = session.get(ChatRead, (tour.id, viewer.user_id))
     return {
-        "items": [view(m, names, viewer.user_id, blocked, seen=sum(1 for r in reads if r >= m.seq)) for m in rows],
+        "items": [view(m, names, viewer.user_id, blocked, seen=sum(1 for r in reads if r >= m.seq), extras=extras.get(m.seq)) for m in rows],
         "last_seq": channel.last_seq if channel else 0,
         "writable": writable(tour),
         "muted": bool(read and read.muted),
@@ -130,19 +144,24 @@ def history(session: Session, viewer: Viewer, tour: Tour, *, after_seq: int = 0,
     }
 
 
-def post(session: Session, viewer: Viewer, tour: Tour, *, client_msg_id: uuid.UUID, body: str, reply_to: int | None, announcement: bool = False) -> dict[str, Any]:
+def post(
+    session: Session, viewer: Viewer, tour: Tour, *, client_msg_id: uuid.UUID, body: str, reply_to: int | None, announcement: bool = False,
+    kind: str = "TEXT", attachment_id: uuid.UUID | None = None, poll_id: uuid.UUID | None = None,
+) -> dict[str, Any]:
+    """``kind`` MEDIA and POLL come only from ``chat_extras``, after the file is checked or the poll stored."""
     member = _member(session, viewer, tour)
     if not writable(tour):
         raise ApiError("CHAT_READ_ONLY")
     policy.require_unrestricted(viewer)
     text = (body or "").strip()
-    if not 1 <= len(text) <= 2000:
-        raise ApiError("VALIDATION_FAILED", field_errors=[{"field": "body", "code": "LENGTH"}])
+    shortest, longest = {"MEDIA": (0, 500), "POLL": (1, 200)}.get(kind, (1, 2000))
+    if not shortest <= len(text) <= longest:
+        raise ApiError("VALIDATION_FAILED", field_errors=[{"field": "caption" if kind == "MEDIA" else "body", "code": "LENGTH"}])
     if announcement and not policy.can(member.role, "chat.pin"):
         raise ApiError("FORBIDDEN")
     existing = session.scalar(select(ChatMessage).where(ChatMessage.tour_id == tour.id, ChatMessage.sender_id == viewer.user_id, ChatMessage.client_msg_id == client_msg_id))
     if existing is not None:
-        return {"seq": existing.seq, "duplicate": True, "message": view(existing, _names(session, tour.id), viewer.user_id, set())}
+        return {"seq": existing.seq, "duplicate": True, "message": _one(session, existing, viewer.user_id, tour.id)}
     channel = session.scalar(select(ChatChannel).where(ChatChannel.tour_id == tour.id).with_for_update())
     if channel is None:
         raise ApiError("CHAT_LOCKED")
@@ -159,8 +178,8 @@ def post(session: Session, viewer: Viewer, tour: Tour, *, client_msg_id: uuid.UU
     inserted = session.execute(
         insert(ChatMessage)
         .values(
-            tour_id=tour.id, seq=seq, id=uuid.uuid4(), sender_id=viewer.user_id, client_msg_id=client_msg_id, kind="ANNOUNCEMENT" if announcement else "TEXT",
-            body=text, reply_to=reply_to, pinned_at=now() if announcement else None, created_at=now(),
+            tour_id=tour.id, seq=seq, id=uuid.uuid4(), sender_id=viewer.user_id, client_msg_id=client_msg_id, kind="ANNOUNCEMENT" if announcement else kind,
+            body=text or None, reply_to=reply_to, pinned_at=now() if announcement else None, created_at=now(), attachment_id=attachment_id, poll_id=poll_id,
         )
         .on_conflict_do_nothing()
         .returning(ChatMessage.seq)
@@ -169,14 +188,14 @@ def post(session: Session, viewer: Viewer, tour: Tour, *, client_msg_id: uuid.UU
         channel.last_seq -= 1
         twin = session.scalar(select(ChatMessage).where(ChatMessage.tour_id == tour.id, ChatMessage.sender_id == viewer.user_id, ChatMessage.client_msg_id == client_msg_id))
         assert twin is not None
-        return {"seq": twin.seq, "duplicate": True, "message": view(twin, _names(session, tour.id), viewer.user_id, set())}
+        return {"seq": twin.seq, "duplicate": True, "message": _one(session, twin, viewer.user_id, tour.id)}
     mark_read(session, viewer, tour, seq)
     from app.tours import realtime
 
     realtime.after_commit(session, tour.id, seq)
     message = session.get(ChatMessage, (tour.id, seq))
     assert message is not None
-    return {"seq": seq, "duplicate": False, "message": view(message, _names(session, tour.id), viewer.user_id, set())}
+    return {"seq": seq, "duplicate": False, "message": _one(session, message, viewer.user_id, tour.id)}
 
 
 def _own_message(session: Session, tour: Tour, seq: int) -> ChatMessage:
@@ -193,6 +212,8 @@ def edit(session: Session, viewer: Viewer, tour: Tour, seq: int, body: str) -> d
     message = _own_message(session, tour, seq)
     if message.sender_id != viewer.user_id or message.deleted_at is not None or message.hidden_by_staff_at is not None:
         raise ApiError("FORBIDDEN")
+    if message.kind == "POLL":
+        raise ApiError("TRANSITION_NOT_ALLOWED")  # votes were cast on this question
     if now() - message.created_at > EDIT_WINDOW:
         raise ApiError("EDIT_WINDOW_CLOSED")  # 14.1.5
     text = (body or "").strip()
@@ -202,7 +223,7 @@ def edit(session: Session, viewer: Viewer, tour: Tour, seq: int, body: str) -> d
     from app.tours import realtime
 
     realtime.after_commit(session, tour.id, seq, kind="update")
-    return view(message, _names(session, tour.id), viewer.user_id, set())
+    return _one(session, message, viewer.user_id, tour.id)
 
 
 def delete(session: Session, viewer: Viewer, tour: Tour, seq: int) -> dict[str, Any]:
@@ -213,10 +234,12 @@ def delete(session: Session, viewer: Viewer, tour: Tour, seq: int) -> dict[str, 
     if message.sender_id != viewer.user_id and not policy.can(member.role, "chat.delete_any"):
         raise ApiError("FORBIDDEN")
     message.deleted_at = now()
-    from app.tours import realtime
+    from app.tours import chat_extras, realtime
+
+    chat_extras.remove(session, message.attachment_id)
 
     realtime.after_commit(session, tour.id, seq, kind="update")
-    return view(message, _names(session, tour.id), viewer.user_id, set())
+    return _one(session, message, viewer.user_id, tour.id)
 
 
 def pin(session: Session, viewer: Viewer, tour: Tour, seq: int, pinned: bool) -> dict[str, Any]:
@@ -232,7 +255,7 @@ def pin(session: Session, viewer: Viewer, tour: Tour, seq: int, pinned: bool) ->
     from app.tours import realtime
 
     realtime.after_commit(session, tour.id, seq, kind="update")
-    return view(message, _names(session, tour.id), viewer.user_id, set())
+    return _one(session, message, viewer.user_id, tour.id)
 
 
 def mark_read(session: Session, viewer: Viewer, tour: Tour, seq: int) -> None:

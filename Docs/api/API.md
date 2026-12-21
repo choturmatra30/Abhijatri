@@ -1692,6 +1692,32 @@ Private trip paths (TM-F20, TM-D1): `/trips`, `/trips/join`, `/trips/{public_id}
 - `POST /trips/{public_id}/convert` (`accept_rules`) makes an unconfirmed trip an open, recruiting tour only when every
   member is a Verified Member aged 18+; otherwise `409 TRIP_NOT_CONVERTIBLE` with `details.members_not_eligible`.
 
+Web Push paths (TM-F27): `/me/push-subscriptions` (`GET` status and VAPID public key, `POST` the browser's
+`PushSubscription.toJSON()`, `DELETE` with `{endpoint}`).
+
+- Pushed kinds: `tour.sos`, `tour.checkin_requested` (urgency high, TTL 1 hour), `tour.confirmed` and
+  `tour.cancelled` (TTL 1 day). The payload carries titles, bodies in both languages, the in-app link and the
+  notification id as `tag`; never the SOS message text.
+- Only HTTPS endpoints of known browser push services are accepted (`NOT_A_PUSH_SERVICE`), so the server cannot be
+  aimed at another address. Endpoints and keys are sealed; at most 10 browsers per member.
+- Needs the `web_push` flag and `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`; otherwise `POST` and `DELETE`
+  answer 404 and `GET` says `enabled: false`.
+
+Chat media and poll paths (TM-F28): `/tours/{public_id}/messages/uploads`,
+`/tours/{public_id}/messages/uploads/{attachment_id}/complete`, `/tours/{public_id}/media/{attachment_id}`,
+`/tours/{public_id}/messages/polls`, `/tours/{public_id}/messages/polls/{poll_id}/vote`, and
+`/tours/{public_id}/messages/polls/{poll_id}/close`.
+
+- Photos: JPEG, PNG or WebP up to 10 MB, re-encoded as WebP at 1080 px plus a 320 px preview, with EXIF and GPS
+  removed. Videos: H.264/AAC MP4 up to 50 MB and 60 s, metadata boxes stripped (not transcoded). 30 uploads per
+  member per day, 500 files per tour.
+- The `MEDIA` message is posted only after the server has checked the file. Messages carry file metadata; `GET
+  /media/{attachment_id}` returns a 10-minute signed link (`preview=true` for the 320 px image).
+- Polls: 2 to 6 options, one changeable vote per member (`{"option": null}` withdraws it), counts only, optional
+  `closes_in_hours` (1 to 168). The author or an organiser closes it; poll questions cannot be edited.
+- Deleting a message removes its file; archiving removes the chat's files and polls. The daily retention job
+  deletes stored files.
+
 Planning paths (TM-F21 to TM-F24, TM-F32): `/tours/{public_id}/estimate`, `/tours/{public_id}/estimate/recalculate`,
 `/tours/{public_id}/polls`, `/tours/{public_id}/polls/{poll_id}/votes`, `/tours/{public_id}/polls/{poll_id}/close`,
 `/tours/{public_id}/bookings`, `/tours/{public_id}/bookings/{booking_id}`, `/tours/{public_id}/checklist`,

@@ -48,6 +48,7 @@ from app.models import (
     NotificationPreference,
     OneTimeCode,
     PhoneNumber,
+    PushSubscription,
     RequestIdempotency,
     Review,
     ReviewMedia,
@@ -386,7 +387,7 @@ def _private_rows(session: Session, user_id: uuid.UUID) -> None:
         OneTimeCode.user_id, PhoneNumber.user_id, EmergencyContactDefault.user_id, TravelPreferences.user_id, DiscoverySettings.user_id,
         AbuseSignal.user_id, InvitationOptOut.organiser_id, InvitationOptOut.invitee_id, UserBlock.blocker_id, TripBrief.owner_user_id,
         Notification.recipient_user_id, NotificationDigest.recipient_user_id, NotificationPreference.recipient_user_id,
-        UserPlatformRole.user_id, AuthSessionActivity.user_id, IdempotencyKey.actor_user_id,
+        UserPlatformRole.user_id, AuthSessionActivity.user_id, IdempotencyKey.actor_user_id, PushSubscription.user_id,
     ):
         session.execute(delete(column.class_).where(column == user_id))
     session.execute(delete(RequestIdempotency).where(RequestIdempotency.scope_digest == idempotency.member_scope(user_id)))

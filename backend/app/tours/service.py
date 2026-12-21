@@ -997,7 +997,10 @@ def apply_due(session: Session, tour: Tour, moment: datetime | None = None) -> b
     finished = tour.completed_at or tour.cancelled_at
     if tour.lifecycle in ("COMPLETED", "CANCELLED") and finished is not None and at - finished >= timedelta(days=90):
         tour.lifecycle, tour.archived_at = "ARCHIVED", at
-        # Chat is deleted at archive, except messages held for an open report (14.1.3).
+        # Chat is deleted at archive, except messages held for an open report (14.1.3); files and polls go with it.
+        from app.tours import chat_extras
+
+        chat_extras.archive(session, tour.id, at)
         session.execute(delete(ChatMessage).where(ChatMessage.tour_id == tour.id, ChatMessage.held_for_report.is_(False)))
         changed = True
     if changed:

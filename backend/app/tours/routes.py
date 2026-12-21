@@ -28,8 +28,11 @@ from app.abuse import CounterSessions
 from app.auth.sessions import MemberPrincipal, Principal, require_csrf
 from app.db import get_session
 from app.errors import ApiError
+from app.media import MediaRejected
+from app.storage import StorageClient, StorageUnavailable, get_storage
 from app.tours import (
     chat,
+    chat_extras,
     invitations,
     planning,
     policy,
@@ -45,6 +48,7 @@ from app.tours.models import Tour
 
 DbSession = Annotated[Session, Depends(get_session)]
 Writer = Annotated[Principal, Depends(require_csrf)]
+Storage = Annotated[StorageClient, Depends(get_storage)]
 IfMatch = Annotated[str | None, Header(alias="If-Match", description="Deprecated: send expected_version in the body (TM-D14).")]
 logger = logging.getLogger(__name__)
 LEGACY_CALLS: Counter[str] = Counter()  # L-01: legacy expense routes are removed after a release with none
@@ -604,6 +608,63 @@ def post_message(public_id: str, body: S.MessageIn, principal: Writer, session: 
     """Retries are safe without an ``Idempotency-Key``: ``client_msg_id`` makes a message once (14.1)."""
     viewer, tour = _open(session, principal, public_id, "tours_chat")
     return _commit(session, lambda: chat.post(session, viewer, tour, client_msg_id=body.client_msg_id, body=body.body, reply_to=body.reply_to, announcement=body.announcement))
+
+
+@router.post("/tours/{public_id}/messages/uploads", status_code=201)
+def chat_upload(public_id: str, body: S.ChatUploadIn, principal: Writer, session: DbSession, storage: Storage) -> dict[str, Any]:
+    """Step 1 of a photo or video (TM-F28): a signed URL to upload the file to quarantine."""
+    viewer, tour = _open(session, principal, public_id, "tours_chat")
+    try:
+        return _commit(session, lambda: chat_extras.create_upload(session, storage, viewer, tour, content_type=body.content_type, size_bytes=body.size_bytes))
+    except StorageUnavailable as error:
+        raise ApiError("SERVICE_UNAVAILABLE", headers={"Retry-After": "5"}) from error
+
+
+@router.post("/tours/{public_id}/messages/uploads/{attachment_id}/complete", status_code=201)
+def chat_upload_complete(public_id: str, attachment_id: uuid.UUID, body: S.ChatMediaIn, principal: Writer, session: DbSession, storage: Storage) -> dict[str, Any]:
+    """Step 2: the server checks and cleans the file, then posts it. Retries with the same ``client_msg_id`` are safe."""
+    viewer, tour = _open(session, principal, public_id, "tours_chat")
+    try:
+        result = chat_extras.complete_upload(session, storage, viewer, tour, attachment_id, client_msg_id=body.client_msg_id, caption=body.caption, reply_to=body.reply_to)
+        session.commit()
+        return result
+    except MediaRejected as rejected:
+        session.commit()  # the attachment is marked removed and its quarantine copy deleted
+        raise ApiError("VALIDATION_FAILED", field_errors=[{"field": "file", "code": rejected.code}]) from rejected
+    except StorageUnavailable as error:
+        session.rollback()
+        raise ApiError("SERVICE_UNAVAILABLE", headers={"Retry-After": "5"}) from error
+    except Exception:
+        session.rollback()
+        raise
+
+
+@router.get("/tours/{public_id}/media/{attachment_id}")
+def chat_media(public_id: str, attachment_id: uuid.UUID, principal: MemberPrincipal, session: DbSession, storage: Storage, preview: bool = False) -> dict[str, Any]:
+    """A 10-minute signed link to one file, for members only; ``preview`` gives the 320 px image (low-data mode)."""
+    viewer, tour = _open(session, principal, public_id, "tours_chat")
+    try:
+        return chat_extras.media_url(session, storage, viewer, tour, attachment_id, preview=preview)
+    except StorageUnavailable as error:
+        raise ApiError("SERVICE_UNAVAILABLE", headers={"Retry-After": "5"}) from error
+
+
+@router.post("/tours/{public_id}/messages/polls", status_code=201)
+def chat_poll(public_id: str, body: S.ChatPollIn, principal: Writer, session: DbSession) -> dict[str, Any]:
+    viewer, tour = _open(session, principal, public_id, "tours_chat")
+    return _commit(session, lambda: chat_extras.create_poll(session, viewer, tour, client_msg_id=body.client_msg_id, question=body.question, options=body.options, closes_in_hours=body.closes_in_hours))
+
+
+@router.post("/tours/{public_id}/messages/polls/{poll_id}/vote")
+def chat_poll_vote(public_id: str, poll_id: uuid.UUID, body: S.ChatVoteIn, principal: Writer, session: DbSession) -> dict[str, Any]:
+    viewer, tour = _open(session, principal, public_id, "tours_chat")
+    return _commit(session, lambda: chat_extras.vote(session, viewer, tour, poll_id, body.option))
+
+
+@router.post("/tours/{public_id}/messages/polls/{poll_id}/close")
+def chat_poll_close(public_id: str, poll_id: uuid.UUID, principal: Writer, session: DbSession) -> dict[str, Any]:
+    viewer, tour = _open(session, principal, public_id, "tours_chat")
+    return _commit(session, lambda: chat_extras.close_poll(session, viewer, tour, poll_id))
 
 
 @router.patch("/tours/{public_id}/messages/{seq}")
