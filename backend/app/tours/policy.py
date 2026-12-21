@@ -85,6 +85,15 @@ def normalise_code(raw: str) -> str:
     return value
 
 
+def code_matches(tour_code: str | None, raw: str | None) -> bool:
+    """True only when ``raw`` is this tour's code. The single test for "reached by code": the visibility gate
+    and the join-request blockers must both use it, so a wrong code can never pass one and fail the other
+    (a 409 there would reveal that a hidden invite-only tour exists)."""
+    if not raw or not tour_code:
+        return False
+    return secrets.compare_digest(normalise_code(raw).encode(), tour_code.encode())
+
+
 @dataclass(frozen=True)
 class Viewer:
     user_id: uuid.UUID
