@@ -104,7 +104,7 @@ CATALOGUE: dict[str, tuple[int, str, str]] = {
     "LEDGER_CLOSED": (409, "খাতাটি বন্ধ। শুধু পরিশোধ নিশ্চিত করা যাবে।", "This ledger is closed. Only payments can still be confirmed."),
     "LEDGER_LIMIT": (409, "আপনার সর্বোচ্চ ২০টি খোলা খাতা আছে। একটি বন্ধ করে আবার চেষ্টা করুন।", "You have 20 open ledgers, the most allowed. Close one and try again."),
     "LEDGER_FULL": (409, "এই খাতায় সর্বোচ্চ ৩০ জন থাকতে পারেন।", "This ledger already has 30 people, the most allowed."),
-    "DUPLICATE_CLIENT_ID": (409, "এই খরচটি আগে অন্য তথ্য দিয়ে পাঠানো হয়েছিল।", "This entry was already sent with different details."),
+    "DUPLICATE_CLIENT_ID": (409, "এই লেখাটি আগে অন্য তথ্য দিয়ে পাঠানো হয়েছিল।", "This entry was already sent with different details."),
     "NOT_AUTHOR": (403, "শুধু যিনি খরচটি লিখেছেন তিনি এটি বদলাতে পারেন। লেখককে বলুন অথবা সংশোধনের অনুরোধ করুন।", "Only the person who added this expense can change it. Ask them, or request a correction."),
     "CORRECTION_SUPERSEDED": (409, "এর মধ্যে খরচটি বদলে গেছে। নতুন তথ্য দেখে আবার অনুরোধ করুন।", "The expense changed in the meantime. Check it and ask again."),
     "OVERPAY_NOT_ACKNOWLEDGED": (409, "এই পরিমাণ পাওনার চেয়ে বেশি। বেশি দেওয়ার কথা নিশ্চিত করুন।", "This is more than is owed. Confirm that you mean to pay more."),
