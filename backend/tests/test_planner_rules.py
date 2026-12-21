@@ -14,7 +14,7 @@ from planner_oracle import estimate
 from app.planner import rules as R
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = ROOT / "Features" / "Cost-Planner.md"
+SPEC = ROOT / "Docs" / "Features" / "Cost-Planner.md"
 EXAMPLES = json.loads((Path(__file__).parent / "planner_examples.json").read_text(encoding="utf-8"))
 CASES = EXAMPLES["examples"]
 WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
