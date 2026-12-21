@@ -19,6 +19,10 @@ services:
         sync: false
       - key: RECEIPT_PEPPER
         generateValue: true
+      - key: FIELD_ENCRYPTION_KEYS       # JSON {"k1": "<base64 of 32 random bytes>"}; required for Verified Member applications.
+        sync: false                      # NEVER change or drop a key once used: values sealed with it become unreadable.
+      - key: FIELD_ENCRYPTION_KEY_CURRENT
+        value: k1
       - key: CLIENT_ADDRESS_HEADER   # set only after the staging forged-header test proves it (PF 14.2)
         sync: false
       - key: TURNSTILE_ENABLED

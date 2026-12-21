@@ -128,6 +128,7 @@ CATALOGUE: dict[str, tuple[int, str, str]] = {
     "INVITATION_NOT_PENDING": (409, "এই আমন্ত্রণটি আর খোলা নেই।", "This invitation is no longer open."),
     "FIELD_REPORT_DATE_INVALID": (422, "দেখার তারিখ আজ অথবা গত ৩০ দিনের মধ্যে হতে হবে।", "The date you saw this must be today or within the last 30 days."),
     "SECOND_APPROVAL_REQUIRED": (409, "এটি কার্যকর করতে আরেকজন সুপারঅ্যাডমিনের অনুমোদন লাগবে।", "A second superadmin must approve this."),
+    "FIELD_ENCRYPTION_NOT_CONFIGURED": (503, "ব্যক্তিগত তথ্য সুরক্ষিত রাখার ব্যবস্থা এখনো চালু হয়নি। পরে চেষ্টা করুন।", "Secure storage for personal details is not set up yet. Try again later."),
     "SMS_NOT_CONFIGURED": (503, "এসএমএস সেবা এখনো চালু হয়নি।", "Text messages are not available yet."),
     "PACK_VERSION_SUPERSEDED": (409, "এই প্যাকের নতুন সংস্করণ এসেছে। আবার ডাউনলোড করুন।", "A newer version of this pack exists. Download it again."),
     "PACK_WITHDRAWN": (410, "এই গন্তব্যটি আর প্রকাশিত নয়। সংরক্ষিত প্যাকটি মুছে ফেলুন।", "This destination is no longer published. Delete the saved pack."),
