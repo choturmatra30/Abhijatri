@@ -52,7 +52,8 @@ interface SessionContextValue {
    * dates stay (Decisions 20 Oct 2026). When member accounts land (R04) a member sign-out will
    * also post `/auth/logout`.
    */
-  signOut: () => Promise<void>;
+  /** Signs out this device; `{ everywhere: true }` signs the member out on every device (#170). */
+  signOut: (options?: { everywhere?: boolean }) => Promise<void>;
   /** True after a signed-in member's session ended on the server (expired or revoked). */
   sessionExpired: boolean;
   dismissSessionExpired: () => void;
@@ -195,14 +196,14 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setGuestTag(await resetGuest());
   }, []);
 
-  const signOut = useCallback(async () => {
+  const signOut = useCallback(async (options?: { everywhere?: boolean }) => {
     if (account) {
       // End the server session; the page returns to the guest view whether or not the call succeeds.
       // Resolves once the guest view is in place, so callers can wait before moving on.
       signingOut.current = true;
       generation.current += 1;
       try {
-        await logoutRequest().catch(() => undefined);
+        await logoutRequest(Boolean(options?.everywhere)).catch(() => undefined);
       } finally {
         // Saved trip briefs kept for offline use leave with the member (E09, owner decision 6 Dec 2026).
         await clearBriefs();

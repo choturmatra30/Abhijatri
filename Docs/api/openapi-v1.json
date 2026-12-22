@@ -18940,10 +18940,37 @@
     },
     "/api/v1/auth/logout": {
       "post": {
+        "description": "Signs out this device only. ``?scope=global`` is the separate \"sign out on all devices\" action (#170).",
         "operationId": "logout_api_v1_auth_logout_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "local",
+              "enum": [
+                "local",
+                "global"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Logout",
