@@ -18,6 +18,7 @@ import { Notice, accountErrorMessage, primaryButtonClass } from '../components/a
 import { LoadingState } from '../components/common/StatusViews';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
+import { blockerText } from '../features/tours/text';
 import { cacheChat, cachedChat, flushChatOutbox, pendingChat, queueChat } from '../offline/tourChat';
 import type { DestinationSummary } from '../types';
 import { formatNumber } from '../utils/format';
@@ -124,14 +125,26 @@ function TourDetail() {
 }
 
 function OverviewTab({ tour, code, reload, setError }: { tour: TourWorkspace; code: string | null; reload: () => Promise<void>; setError: (value: string) => void }) {
+  const { t } = useLanguage();
   const [message, setMessage] = useState(''); const organiser = ['CREATOR', 'CO_ORGANIZER'].includes(tour.your_role || '');
-  return <section className={panel}><p>{tour.description || 'No description yet.'}</p><p><MapPin size={16} className="inline" /> {tour.destinations.map((item) => item.name_en).join(' · ')}</p>{tour.match?.score != null && <p><BadgeCheck size={16} className="inline" /> Match {tour.match.score}% using {tour.match.factors_used} factors</p>}{tour.request_blocker && <Notice tone="info">Request unavailable: {tour.request_blocker}</Notice>}
+  // Leaving can't be undone (a member who left may not ask again, backend service.py 7.5): ask first (#148).
+  const [leaving, setLeaving] = useState(false);
+  return <section className={panel}><p>{tour.description || 'No description yet.'}</p><p><MapPin size={16} className="inline" /> {tour.destinations.map((item) => item.name_en).join(' · ')}</p>{tour.match?.score != null && <p><BadgeCheck size={16} className="inline" /> Match {tour.match.score}% using {tour.match.factors_used} factors</p>}{tour.request_blocker && <Notice tone="info">{blockerText(tour.request_blocker, t)}</Notice>}
     {!tour.is_member && tour.can_request && <><textarea className={field} placeholder="Message to the organisers" value={message} onChange={(e) => setMessage(e.target.value)} /><button className={`${primaryButtonClass} px-5 self-start`} onClick={() => void requestToJoin(tour.public_id, { message, answer: '', accept_rules: true, ...(code ? { code } : {}) }).then(reload).catch((reason) => setError(reason instanceof Error ? reason.message : 'Request failed'))}>Request to join</button></>}
     {tour.your_request && <Notice tone="info">Your request is {tour.your_request.state}.</Notice>}
     {organiser && tour.lifecycle === 'DRAFT' && <button className={`${primaryButtonClass} px-5 self-start`} onClick={() => void publishTour(tour.public_id).then(reload)}>Publish tour</button>}
     {organiser && tour.code && <div className="rounded-xl bg-surface-container p-3"><strong>Private code: {tour.code}</strong><p className="text-xs">{tour.private_link}</p><button className="text-sm font-bold text-forest-primary" onClick={() => void regenerateTourCode(tour.public_id).then(reload)}>Regenerate code</button></div>}
-    {tour.is_member && <div className="flex gap-4"><button className="text-error-alert" onClick={() => void leaveTour(tour.public_id, tour.lifecycle === 'ONGOING').then(() => location.assign('/tours'))}>Leave tour</button><button onClick={() => { const details = prompt('What should staff review?'); if (details) void reportTour(tour.public_id, details); }}>Report</button></div>}
+    {tour.is_member && <div className="flex gap-4"><button onClick={() => { const details = prompt('What should staff review?'); if (details) void reportTour(tour.public_id, details); }}>Report</button></div>}
     {tour.your_role === 'CREATOR' && <button className="text-error-alert self-start" onClick={() => { const reason = prompt('Cancellation reason'); if (reason) void cancelTour(tour.public_id, reason).then(reload); }}>Cancel tour</button>}
+    {tour.is_member && tour.your_role !== 'CREATOR' && <div className="mt-4 border-t border-surface-muted/40 pt-4">
+      {!leaving
+        ? <button className="text-error-alert font-semibold" onClick={() => setLeaving(true)}>{t('ট্যুর ছেড়ে দিন…', 'Leave tour…')}</button>
+        : <div role="alertdialog" aria-labelledby="leave-tour-h" className="rounded-xl border-2 border-error-alert p-3 flex flex-col gap-2">
+          <strong id="leave-tour-h">{t('এই ট্যুর ছেড়ে দেবেন?', 'Leave this tour?')}</strong>
+          <p className="text-sm">{t('ছেড়ে দিলে আর ফেরা যাবে না: এই ট্যুরে আবার যোগ দেওয়ার অনুরোধ পাঠাতে পারবেন না।', "This can't be undone: you won't be able to ask to join this tour again.")}</p>
+          <div className="flex gap-3"><button className="rounded-xl bg-error-alert text-white px-4 py-2 font-bold" onClick={() => void leaveTour(tour.public_id, tour.lifecycle === 'ONGOING').then(() => location.assign('/tours')).catch((reason) => { setLeaving(false); setError(accountErrorMessage(reason, t)); })}>{t('হ্যাঁ, ট্যুর ছেড়ে দিন', 'Yes, leave the tour')}</button><button autoFocus className="underline" onClick={() => setLeaving(false)}>{t('থাকুন', 'Stay')}</button></div>
+        </div>}
+    </div>}
   </section>;
 }
 
