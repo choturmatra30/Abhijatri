@@ -229,7 +229,7 @@ export const NotificationsPage: React.FC = () => {
             const category = CATEGORY_LABEL[categoryOf(item)];
             const priority = item.priority ? PRIORITY_TEXT[item.priority] : undefined;
             return (
-              <li key={item.id} className={`tonal-card p-4 flex flex-col gap-2 ${item.read ? 'opacity-80' : ''}`}>
+              <li key={item.id} className="tonal-card p-4 flex flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-2 text-[11px] text-on-surface-variant dark:text-on-dark-muted">
                   {!item.read && <span role="img" className="w-2 h-2 rounded-full bg-forest-primary dark:bg-neon-lime" aria-label={t('অপঠিত', 'unread')} />}
                   {category && <span className="px-2 py-0.5 rounded-full bg-surface-sage dark:bg-dark-surface-2 font-bold">{t(...category)}</span>}

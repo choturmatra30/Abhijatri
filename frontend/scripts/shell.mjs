@@ -12,6 +12,8 @@ export const ONLINE_ONLY_CHUNKS = [
   'assets/leaflet-*',
   'assets/VerificationPage-*',
   'assets/Community*',
+  // The community item menu is shared only by the community pages above (#181 left the shell at 1,034 KiB).
+  'assets/useItemMenu-*',
   'assets/ToursPage-*',
   'assets/ReviewEditPage-*',
   'assets/NotificationsPage-*',

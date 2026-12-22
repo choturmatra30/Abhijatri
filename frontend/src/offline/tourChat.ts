@@ -1,11 +1,28 @@
 /** Device-local chat cache and idempotent outbox for Tours. */
 import { ApiError } from '../api/client';
 import { postMessage, type ChatMessage } from '../api/tours';
-import { withDb, type ChatOutboxRecord } from './db';
+import { withDb, type ChatOutboxRecord, type OfflineDatabase } from './db';
 
-/** Keeps `userId`'s copy of a tour's messages for offline reading. */
-export async function cacheChat(tourId: string, userId: string, messages: ChatMessage[]): Promise<void> {
-  await withDb(async (db) => {
+/**
+ * Counts the sign-out clears. A chat read or send that began before a clear must not write its answer afterwards:
+ * a poll still on its way when the member signs out would otherwise put their messages back on the device (#147).
+ */
+let clears = 0;
+
+/** Take this before a request whose answer will be saved, and pass it to `cacheChat`. */
+export const chatEpoch = (): number => clears;
+
+/**
+ * Runs a write only if no sign-out clear happened since `since`. The check and the start of the write happen in the
+ * same step, so a clear either comes first (the write is skipped) or is queued behind the write (and removes it).
+ */
+function writeSince<T>(since: number, work: (db: OfflineDatabase) => Promise<T>) {
+  return withDb((db) => (since === clears ? work(db) : Promise.resolve(undefined)));
+}
+
+/** Keeps `userId`'s copy of a tour's messages for offline reading. Skipped when a sign-out came after `since`. */
+export async function cacheChat(tourId: string, userId: string, messages: ChatMessage[], since = clears): Promise<void> {
+  await writeSince(since, async (db) => {
     const transaction = db.transaction('chat_messages', 'readwrite');
     await Promise.all(messages.map((message) => transaction.store.put({
       tour_id: tourId,
@@ -50,13 +67,16 @@ export async function waitingChatCount(userId: string): Promise<number> {
  * response cannot create a duplicate.
  */
 export async function flushChatOutbox(tourId: string, userId: string): Promise<number> {
+  // A sign-out during the send ends it: nothing more is sent, and no row is written back after the clear (#147).
+  const since = clears;
   const rows = await pendingChat(tourId, userId);
   let sent = 0;
   for (const row of rows) {
-    await withDb((db) => db.put('chat_outbox', { ...row, state: 'SENDING' }));
+    if (since !== clears) break;
+    await writeSince(since, (db) => db.put('chat_outbox', { ...row, state: 'SENDING' }));
     try {
       const result = await postMessage(tourId, row.body, row.client_msg_id);
-      await cacheChat(tourId, userId, [result.message]);
+      await cacheChat(tourId, userId, [result.message], since);
       await withDb((db) => db.delete('chat_outbox', row.client_msg_id));
       sent += 1;
     } catch (error) {
@@ -66,7 +86,7 @@ export async function flushChatOutbox(tourId: string, userId: string): Promise<n
         await withDb((db) => db.delete('chat_outbox', row.client_msg_id));
         throw error;
       }
-      await withDb((db) => db.put('chat_outbox', { ...row, state: 'FAILED', error: error instanceof Error ? error.message : 'Send failed' }));
+      await writeSince(since, (db) => db.put('chat_outbox', { ...row, state: 'FAILED', error: error instanceof Error ? error.message : 'Send failed' }));
       break;
     }
   }
@@ -75,6 +95,8 @@ export async function flushChatOutbox(tourId: string, userId: string): Promise<n
 
 /** Sign-out: tour conversations are private, so no message and no waiting message stays on the device (#147). */
 export async function clearChatStores(): Promise<void> {
+  // Counted before the clear starts, so an answer still on its way is not saved after it.
+  clears += 1;
   await withDb(async (db) => {
     await db.clear('chat_messages');
     await db.clear('chat_outbox');

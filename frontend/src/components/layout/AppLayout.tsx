@@ -9,6 +9,7 @@ import { PackNotices } from '../offline/PackNotices';
 import { PendingDraftsBanner } from '../offline/PendingDraftsBanner';
 import { useDrafts } from '../../hooks/useDrafts';
 import { useLanguage } from '../../context/LanguageContext';
+import { pageKey } from '../../features/tours/tabs';
 
 /** How long the old page takes to fade out before the new one fades in (owner, 1 Dec 2026). */
 const FADE_OUT_MS = 150;
@@ -16,7 +17,8 @@ const FADE_OUT_MS = 150;
 export const AppLayout: React.FC = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const outlet = useOutlet();
-  const { pathname } = useLocation();
+  // The page, not the full path: a tour's tabs are one page and switch without a fade or a reload (#159).
+  const pathname = pageKey(useLocation().pathname);
   // Moving to another page fades the old one out, then the new one in, so the page never swaps in one
   // frame. Only a new path fades (not a filter in the query). Skipped with reduced motion, and while a
   // destination card glides between pages (utils/pageMorph runs its own transition, html.page-morph).

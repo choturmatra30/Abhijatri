@@ -26,4 +26,8 @@ describe('accessible names (#168)', () => {
     const card = readFileSync(join(SRC, 'components/destination/AdvisoryCard.tsx'), 'utf8');
     expect(card).not.toMatch(/opacity-\d+/);
   });
+  it('a read notification is not made paler with opacity', () => {
+    const page = readFileSync(join(SRC, 'pages/NotificationsPage.tsx'), 'utf8');
+    expect(page).not.toMatch(/item\.read \? '[^']*opacity-\d+/);
+  });
 });

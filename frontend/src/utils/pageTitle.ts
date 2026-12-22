@@ -38,7 +38,7 @@ const ROUTE_TITLES: [RegExp, string, string][] = [
   [/^\/communities\/[^/]+\/members$/, 'সদস্য', 'Members'],
   [/^\/communities\/[^/]+\/moderation$/, 'মডারেশন', 'Moderation'],
   [/^\/communities\/[^/]+\/manage$/, 'কমিউনিটি পরিচালনা', 'Manage community'],
-  [/^\/communities(\/[^/]+)?$/, 'কমিউনিটি', 'Communities'],
+  [/^\/communities$/, 'কমিউনিটি', 'Communities'],
   [/^\/reviews\/write$/, 'রিভিউ লিখুন', 'Write a review'],
   [/^\/reviews\/receipt$/, 'রিসিপ্ট দিয়ে দেখুন', 'Check with receipt'],
   [/^\/reviews$/, 'রিভিউ', 'Reviews'],
@@ -64,7 +64,7 @@ const ROUTE_TITLES: [RegExp, string, string][] = [
 ];
 
 /** Pages that name what they show (a guide, a tour); they set the title when the name is known. */
-const NAMED_PAGES = [/^\/destinations\/[^/]+$/, /^\/tours\/[^/]+(\/[^/]+)?$/];
+const NAMED_PAGES = [/^\/destinations\/[^/]+$/, /^\/tours\/[^/]+(\/[^/]+)?$/, /^\/communities\/[^/]+$/];
 
 /** The page's own title, or null for a page that sets its own name, or 'not found' for an unknown address. */
 export function routeTitle(pathname: string, t: Translate): string | null {

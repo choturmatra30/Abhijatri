@@ -82,6 +82,8 @@ jobs:
           uvx pip-audit -r requirements.txt --disable-pip --ignore-vuln CVE-2026-137940
       - name: No credentials in tracked files or binary documents (audit F-01)
         run: python3 .github/scripts/check_committed_secrets.py
+      - name: No broken relative links in README.md or Docs (#178)
+        run: python3 .github/scripts/check_doc_links.py
       - name: Secret scan
         # Runs even when a step above fails, so one finding can never hide another.
         if: success() || failure()

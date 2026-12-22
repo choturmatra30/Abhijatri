@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, DownloadCloud, HardDrive, Loader2, RefreshCw, Trash2, X } from 'lucide-react';
+import { AlertTriangle, Calculator, CheckCircle2, DownloadCloud, HardDrive, Loader2, RefreshCw, Trash2, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useOfflinePacks } from '../hooks/useOfflinePacks';
 import { useOnlineStatus } from '../hooks/useNetworkState';
@@ -13,6 +13,8 @@ import { readStorageStatus, type StorageStatus } from '../offline/storageStatus'
 import type { StoredPack } from '../offline/db';
 import type { OutdatedPack } from '../offline/packStore';
 import { ErrorState, LoadingState } from '../components/common/StatusViews';
+import { useEstimateOwner } from '../components/planner/KeptEstimates';
+import { readEstimates } from '../offline/estimateStore';
 import { FAILURE_TEXT, formatSize } from '../components/offline/packText';
 import { formatNumber, formatTimestamp, pick, pickLang } from '../utils/format';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -97,7 +99,7 @@ const DeletePackButton: React.FC<{ destinationId: string; name: string; busy: bo
   );
 };
 
-const PackRow: React.FC<{ stored: StoredPack }> = ({ stored }) => {
+const PackRow: React.FC<{ stored: StoredPack; estimated: boolean }> = ({ stored, estimated }) => {
   const { language, t } = useLanguage();
   const online = useOnlineStatus();
   const { jobs } = useOfflinePacks();
@@ -141,6 +143,12 @@ const PackRow: React.FC<{ stored: StoredPack }> = ({ stored }) => {
         <Link to={`/destinations/${stored.destination_id}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
           {t('খুলুন', 'Open')}
         </Link>
+        {estimated && (
+          <Link to={`/planner?saved=${encodeURIComponent(stored.destination_id)}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+            <Calculator aria-hidden="true" />
+            {t('রাখা খরচের হিসাব', 'Kept cost estimate')}<span className="sr-only"> {name}</span>
+          </Link>
+        )}
         {online && (
           <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => void download(stored.destination_id)}>
             <RefreshCw aria-hidden="true" />
@@ -328,6 +336,10 @@ export const OfflinePacksPage: React.FC = () => {
   const { t } = useLanguage();
   const online = useOnlineStatus();
   const { packs, outdated, storage } = useOfflinePacks();
+  // Destinations with a cost estimate kept on this phone link to it, so the pack and the estimate travel together (#181).
+  const owner = useEstimateOwner();
+  const [estimated, setEstimated] = useState<Set<string>>(new Set());
+  useEffect(() => { if (owner) void readEstimates(owner).then((rows) => setEstimated(new Set(rows.map((row) => row.destination_id)))); }, [owner]);
 
   return (
     <div className="flex flex-col gap-6 pb-12">
@@ -373,7 +385,7 @@ export const OfflinePacksPage: React.FC = () => {
           {[...packs]
             .sort((a, b) => a.pack.destination.name_en.localeCompare(b.pack.destination.name_en))
             .map((stored) => (
-              <PackRow key={stored.destination_id} stored={stored} />
+              <PackRow key={stored.destination_id} stored={stored} estimated={estimated.has(stored.destination_id)} />
             ))}
         </ul>
       )}

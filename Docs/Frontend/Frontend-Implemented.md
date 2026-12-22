@@ -1539,18 +1539,17 @@ the protected migration workflow (PF 22); staging and production must still migr
 
 ## 8. Not implemented
 
+Checked against the code on 22 December 2026 (#179): the Turnstile widget, offline drafts, the installable app with its
+service worker and destination packs, the member review path with sign-in, registration and verification, review
+filters, appeals, reports and the staff build are implemented and were taken off this list. Sending `category_ratings`, photo upload through media intents and the public Vercel deployment were taken off
+later the same day: the review form sends both and the app is live on Vercel.
+
 | Item                                                                                                                                                                                 | Task                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| Cloudflare Turnstile widget. Production requires `turnstile_token`; local development has it disabled.                                                                               | R09 follow-up. Needs the site key and the CSP entry in PF 16.3. |
 | Guest scope secret with IndexedDB as the reader. `localStorage` stays the reader for M1; IndexedDB holds a write-through copy (section 5m, Decisions 2026-11-08).                    | Post-M1                                                         |
-| Offline drafts, installable PWA, service worker, destination packs                                                                                                                   | R12, R13, R15                                                   |
-| Member review path; working sign-in, registration and verification screens                                                                                                           | R05, R07, R09 (after R04)                                       |
-| Review filters, edit-pending, appeals, reports                                                                                                                                       | R09, R07, R11                                                   |
-| Staff (admin) build                                                                                                                                                                  | Gate A item "public and staff skeletons building in CI"         |
+| Review edit-pending in the member app (filters, appeals and reports are built)                                                                                                       | R09, R07, R11                                                   |
 | Self-hosted fonts (CSP `style-src 'self'`, 40 KiB Bangla font budget)                                                                                                                | F03 or R12                                                      |
 | Frontend lint in CI (unit tests now run through `npm test`)                                                                                                                          | PF 27 item 2                                                    |
-| Sending `category_ratings`; uploading photos through media intents                                                                                                                   | R07 and the media pipeline (Review.md A1, A2)                   |
-| Public deployment. `frontend/vercel.json` is ready; deploying and adding the Vercel origin to the API's `CORS_ALLOWED_ORIGINS` is with Shahriar Islam (`Architecture.md` section 5). | Interim Vercel deploy                                           |
 
 ## R07/R09 review author controls, list and filters (30 October 2026)
 
@@ -1595,7 +1594,7 @@ clean; the public build has no staff or ops code. A real-Chrome run on the local
 
 ## Three-role Chrome run: fixes (8 November 2026)
 
-Full record: [Testing-and-Implementation-Irfan.md](Testing-and-Implementation-Irfan.md).
+Full record: [Testing-and-Implementation-Irfan.md](../Testing/Testing-and-Implementation-Irfan.md).
 
 - Verification page: review-status screen while a case is pending (auto-refresh), data summary with Edit links on the
   review step.

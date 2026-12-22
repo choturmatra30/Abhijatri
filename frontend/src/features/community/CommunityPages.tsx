@@ -61,6 +61,7 @@ import { ConfirmDialog } from './dialogs';
 import { cacheDrop, cacheGet, cachePut, mergeById, newAtTop, parseShareFragment, removeAuthor, removeById, replaceById, type NewAtTop } from './logic';
 import { communityError, fieldProblem, POST_KIND_LABEL, STATUS_LABEL } from './text';
 import { scrollBackTo, useCursorList } from './useCursorList';
+import { usePageTitle } from '../../utils/pageTitle';
 import { useItemMenu } from './useItemMenu';
 
 const isNotFound = (error: unknown) => error instanceof ApiError && (error.status === 404 || error.code === 'NOT_FOUND');
@@ -104,7 +105,7 @@ const CommunityList: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">{t('কমিউনিটি', 'Community')}</h1>
         <div className="flex flex-wrap gap-2">
-          <Link to="/communities/invitations" className={smallButton}><Inbox aria-hidden="true" className="size-4" />{t('আমন্ত্রণ', 'Invitations')}{invites > 0 && <span className="rounded-full bg-primary px-2 text-xs text-white">{formatNumber(invites, language)}</span>}</Link>
+          <Link to="/communities/invitations" className={smallButton}><Inbox aria-hidden="true" className="size-4" />{t('আমন্ত্রণ', 'Invitations')}{invites > 0 && <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">{formatNumber(invites, language)}</span>}</Link>
           <Link to="/communities/blocked" className={smallButton}>{t('ব্লক করা', 'Blocked')}</Link>
           {verified && <Link to="/communities/new" className={`${primaryButtonClass} px-4 inline-flex items-center gap-2`}><Plus aria-hidden="true" className="size-5" />{t('প্রাইভেট কমিউনিটি খুলুন', 'Create private community')}</Link>}
         </div>
@@ -478,18 +479,25 @@ export function useCommunity(slug: string) {
 
 export const CommunityPage: React.FC = () => {
   const { slug = '' } = useParams();
-  return <CommunityGate><CommunityFeed slug={slug} /></CommunityGate>;
+  const { t } = useLanguage();
+  // The tab names the community once it is known (#167); until then, and on the sign-in screen, it says Community.
+  const [name, setName] = useState<string | null>(null);
+  useEffect(() => setName(null), [slug]);
+  usePageTitle(name || t('কমিউনিটি', 'Community'), t);
+  return <CommunityGate><CommunityFeed slug={slug} onName={setName} /></CommunityGate>;
 };
 
 const FILTERS: (PostKind | '')[] = ['', 'QUESTION', 'TIP', 'FIELD_REPORT'];
 
-const CommunityFeed: React.FC<{ slug: string }> = ({ slug }) => {
+const CommunityFeed: React.FC<{ slug: string; onName: (name: string) => void }> = ({ slug, onName }) => {
   const { t, language } = useLanguage();
   const { session } = useSession();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const kind = (params.get('kind') ?? '') as PostKind | '';
   const { community, error, reload, replace } = useCommunity(slug);
+  const shownName = community ? communityName(language, community) : '';
+  useEffect(() => { if (shownName) onName(shownName); }, [shownName, onName]);
   const feed = useCursorList(`feed:${slug}:${kind}`, (after, signal) => listPosts(slug, { kind: kind || null, after, limit: 20 }, signal), {
     keepFor: session.kind === 'member' ? session.userId : '',
   });
@@ -601,7 +609,7 @@ const CommunityFeed: React.FC<{ slug: string }> = ({ slug }) => {
           <div className="flex flex-wrap gap-2">
             {can('community.post') && <Link to={`/communities/${slug}/new`} className={`${primaryButtonClass} px-4 inline-flex items-center gap-2`}><Plus aria-hidden="true" className="size-5" />{t('নতুন পোস্ট', 'New post')}</Link>}
             {can('community.join') && <button type="button" disabled={busy} className={`${primaryButtonClass} px-4`} onClick={() => void join()}>{verified ? t('লিখতে যোগ দিন', 'Join to post') : t('যোগ দিন', 'Join')}</button>}
-            {can('community.moderate') && <Link to={`/communities/${slug}/moderation`} className={smallButton}><Shield aria-hidden="true" className="size-4" />{t('মডারেশন', 'Moderation')}{pending > 0 && <span className="rounded-full bg-primary px-2 text-xs text-white">{formatNumber(pending, language)}</span>}</Link>}
+            {can('community.moderate') && <Link to={`/communities/${slug}/moderation`} className={smallButton}><Shield aria-hidden="true" className="size-4" />{t('মডারেশন', 'Moderation')}{pending > 0 && <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">{formatNumber(pending, language)}</span>}</Link>}
             {can('community.manage') && <Link to={`/communities/${slug}/manage`} className={smallButton}><Settings aria-hidden="true" className="size-4" />{t('পরিচালনা', 'Manage')}</Link>}
             {community.my_membership && ['ACTIVE', 'MUTED'].includes(community.my_membership.status) && <Link to={`/communities/${slug}/my-posts`} className={smallButton}>{t('আমার পোস্ট', 'My posts here')}</Link>}
             {(community.kind === 'PRIVATE' || can('community.moderate')) && community.my_membership?.status === 'ACTIVE' && <Link to={`/communities/${slug}/members`} className={smallButton}>{t('সদস্য', 'Members')}</Link>}

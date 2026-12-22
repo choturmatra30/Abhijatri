@@ -6,6 +6,7 @@ import { useApiResource } from '../../hooks/useApiResource';
 import { useOnlineStatus } from '../../hooks/useNetworkState';
 import { listPlannerDestinations } from '../../api/planner';
 import { readEstimate, type KeptEstimate } from '../../offline/estimateStore';
+import { useEstimateOwner } from './KeptEstimates';
 import { formatCalendarDate, formatDateTime, formatNumber, pick, pickLang } from '../../utils/format';
 import { TIER_NAMES, formatTaka, optionTier } from '../../utils/planner';
 import type { PackCosts, PlannerTier } from '../../types/planner';
@@ -29,16 +30,18 @@ export const PlanCostCard: React.FC<{ destinationId: string; className?: string;
   const online = useOnlineStatus();
   const { data } = useApiResource((signal) => (online ? listPlannerDestinations(signal) : Promise.resolve(null)), [online]);
   const [kept, setKept] = useState<KeptEstimate | null>(null);
+  const owner = useEstimateOwner();
 
   useEffect(() => {
     let live = true;
-    void readEstimate(destinationId).then((row) => {
+    // Only this guest's or member's own copy (#181); none while the guest tag is still being read.
+    void (owner ? readEstimate(owner, destinationId) : Promise.resolve(null)).then((row) => {
       if (live) setKept(row);
     });
     return () => {
       live = false;
     };
-  }, [destinationId]);
+  }, [owner, destinationId]);
 
   const heading = (
     <h2 id="plan-cost-heading" className="flex items-center gap-2 text-sm font-bold font-title text-foreground">
@@ -90,8 +93,8 @@ const KeptSummary: React.FC<{ kept: KeptEstimate }> = ({ kept }) => {
       </p>
       <p className="text-xs text-muted-foreground">
         {t(
-          `${formatNumber(trip.party, language)} জন, ${formatNumber(trip.days, language)} দিন · জনপ্রতি প্রায় ${taka(each.expected)} · ${formatDateTime(kept.kept_at, language)}-এ হিসাব করা`,
-          `${trip.party} traveller${trip.party === 1 ? '' : 's'}, ${trip.days} day${trip.days === 1 ? '' : 's'} · about ${taka(each.expected)} each · calculated ${formatDateTime(kept.kept_at, language)}`,
+          `${formatNumber(trip.party, language)} জন, ${formatNumber(trip.days, language)} দিন · জনপ্রতি প্রায় ${taka(each.expected)} · ${formatDateTime(kept.saved_at, language)}-এ হিসাব করা`,
+          `${trip.party} traveller${trip.party === 1 ? '' : 's'}, ${trip.days} day${trip.days === 1 ? '' : 's'} · about ${taka(each.expected)} each · calculated ${formatDateTime(kept.saved_at, language)}`,
         )}
       </p>
       <Link

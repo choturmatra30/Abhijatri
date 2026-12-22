@@ -4,11 +4,13 @@
  */
 
 import React, { useEffect, useMemo, useState, useRef } from 'react';
+import { formatNumber } from '../../utils/format';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ImagePlus, X } from 'lucide-react';
 import { ApiError, newIdempotencyKey } from '../../api/client';
 import {
   completePhoto,
+  removePhoto,
   createPhotoIntent,
   createPost,
   editPendingPost,
@@ -166,12 +168,14 @@ const PostForm: React.FC<{ slug: string; title: string; editing?: Post }> = ({ s
     navigate(`/communities/posts/${post.id}`, { state: { posted: post.status } });
   };
   /** Sends the photos not yet attached to the saved post; stops at the first failure and names it. */
-  const sendPhotos = async (post: Post) => {
+  const sendPhotos = async (post: Post, retry = false) => {
     const result = await uploadPhotos(photos, sent, {
-      intent: (photo) => createPhotoIntent(post.id, { content_type: photo.file.type, size_bytes: photo.file.size, alt_text: photo.alt.trim(), ownership_declared: true }, photo.key),
+      // A retry asks for a new upload address: the first key would replay the first one, which may have expired.
+      intent: (photo, again) => createPhotoIntent(post.id, { content_type: photo.file.type, size_bytes: photo.file.size, alt_text: photo.alt.trim(), ownership_declared: true }, again ? newIdempotencyKey() : photo.key),
       put: (url, photo) => fetch(url, { method: 'PUT', body: (photo as Photo).file, headers: { 'Content-Type': photo.file.type } }),
       complete: (mediaId) => completePhoto(post.id, mediaId, newIdempotencyKey()),
-    }, (i) => setProgress(t(`ছবি ${i + 1}/${photos.length} পাঠানো হচ্ছে…`, `Sending photo ${i + 1} of ${photos.length}…`)));
+      remove: (mediaId) => removePhoto(post.id, mediaId, newIdempotencyKey()),
+    }, (i) => setProgress(t(`ছবি ${formatNumber(i + 1, language)}/${formatNumber(photos.length, language)} পাঠানো হচ্ছে…`, `Sending photo ${i + 1} of ${photos.length}…`)), retry);
     setSent(result.sent);
     setFailedPhoto(result.failed);
     return result.failed === null;
@@ -181,7 +185,7 @@ const PostForm: React.FC<{ slug: string; title: string; editing?: Post }> = ({ s
     setBusy(true);
     setError(null);
     try {
-      if (await sendPhotos(saved)) openPost(saved);
+      if (await sendPhotos(saved, true)) openPost(saved);
     } finally {
       setBusy(false);
       setProgress(null);
@@ -278,7 +282,7 @@ const PostForm: React.FC<{ slug: string; title: string; editing?: Post }> = ({ s
         </label>
         {!editing && (
           <fieldset className="flex flex-col gap-2">
-            <legend className="font-semibold">{t(`ছবি (ঐচ্ছিক, সর্বোচ্চ ${MAX_PHOTOS})`, `Photos (optional, up to ${MAX_PHOTOS})`)}</legend>
+            <legend className="font-semibold">{t(`ছবি (ঐচ্ছিক, সর্বোচ্চ ${formatNumber(MAX_PHOTOS, language)})`, `Photos (optional, up to ${MAX_PHOTOS})`)}</legend>
             {photos.length > 0 && <Notice tone="info">{t('ছবিসহ পোস্ট একজন মডারেটর দেখার পর প্রকাশ হয়। মুখ, গাড়ির নম্বর বা বাড়ির ঠিকানা থাকলে সরিয়ে দিন।', 'Posts with photos are checked by a moderator before they show. Leave out faces, number plates and house numbers.')}</Notice>}
             {photos.map((p, i) => (
               <div key={p.key} className="flex flex-col gap-2 rounded-xl border p-3">
@@ -300,7 +304,7 @@ const PostForm: React.FC<{ slug: string; title: string; editing?: Post }> = ({ s
         {error && <Notice tone="error">{error}</Notice>}
         {saved && failedPhoto !== null && (
           <div role="alert" className="flex flex-col gap-2">
-            <Notice tone="error">{t(`আপনার পোস্ট সংরক্ষিত হয়েছে, কিন্তু ছবি ${failedPhoto} পাঠানো যায়নি।`, `Your post is saved, but photo ${failedPhoto} could not be sent.`)}</Notice>
+            <Notice tone="error">{t(`আপনার পোস্ট সংরক্ষিত হয়েছে, কিন্তু ছবি ${formatNumber(failedPhoto, language)} পাঠানো যায়নি।`, `Your post is saved, but photo ${failedPhoto} could not be sent.`)}</Notice>
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={busy || !online} className={`${primaryButtonClass} px-5`} onClick={() => void retryPhotos()}>{t('আবার পাঠান', 'Retry upload')}</button>
               <button type="button" disabled={busy} className={smallButton} onClick={() => openPost(saved)}>{t('ছবি ছাড়াই এগিয়ে যান', 'Continue without it')}</button>

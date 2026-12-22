@@ -6,11 +6,434 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0037](#r0037) | 20 Dec 2026 23:30 | `abd` @ `2e2ec73` (with uncommitted changes) | full suite | **PASSED**: 442 passed · 0 failed · 0 skipped · 0 errors |
-| Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
+| Backend API (pytest) | [R0086](#r0086) | 22 Dec 2026 21:02 | `abd` @ `85fca0f` (with uncommitted changes) | pytest -q -p no:cacheprovider tests/test_ledger_engine.py tests/test_ledger_issues.py tests/test_ledgers_api.py tests/test_issue_181_pack_costs.py tests/test_issue_184_duplicate_names.py tests/test_issue_185_receipts.py tests/test_issue_175_demo_prices.py tests/test_issue_176_advisory_seed.py tests/test_e2e_smoke_payload.py | **PASSED**: 202 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0085](#r0085) | 22 Dec 2026 20:58 | `abd` @ `85fca0f` (with uncommitted changes) | full suite | **PASSED**: 706 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0086
+
+**Backend API (pytest)** · 22 Dec 2026 21:02 (Dhaka) · **PASSED**
+
+- **Result:** 202 passed · 0 failed · 0 skipped · 0 errors · 3 min 59 s
+- **Code:** `abd` @ `85fca0f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest -q -p no:cacheprovider tests/test_ledger_engine.py tests/test_ledger_issues.py tests/test_ledgers_api.py tests/test_issue_181_pack_costs.py tests/test_issue_184_duplicate_names.py tests/test_issue_185_receipts.py tests/test_issue_175_demo_prices.py tests/test_issue_176_advisory_seed.py tests/test_e2e_smoke_payload.py`)
+
+### R0085
+
+**Member app (Vitest)** · 22 Dec 2026 20:58 (Dhaka) · **PASSED**
+
+- **Result:** 706 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `85fca0f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0084
+
+**Backend API (pytest)** · 22 Dec 2026 20:58 (Dhaka) · **PASSED**
+
+- **Result:** 756 passed · 0 failed · 859 skipped · 0 errors · 20 s
+- **Code:** `abd` @ `85fca0f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`pytest -q -p no:cacheprovider`)
+- **New test cases (37):** BE-ISSUE-175-DEMO-PRICES-001, BE-ISSUE-175-DEMO-PRICES-002, BE-ISSUE-175-DEMO-PRICES-003, BE-ISSUE-175-DEMO-PRICES-004, BE-ISSUE-175-DEMO-PRICES-005, BE-ISSUE-175-DEMO-PRICES-006, BE-ISSUE-175-DEMO-PRICES-007, BE-ISSUE-175-DEMO-PRICES-008, BE-ISSUE-176-ADVISORY-SEED-001, BE-ISSUE-176-ADVISORY-SEED-002, BE-ISSUE-176-ADVISORY-SEED-003, BE-ISSUE-176-ADVISORY-SEED-004, BE-ISSUE-176-ADVISORY-SEED-005, BE-ISSUE-176-ADVISORY-SEED-006, BE-ISSUE-176-ADVISORY-SEED-007, BE-ISSUE-176-ADVISORY-SEED-008, BE-ISSUE-181-PACK-COSTS-001, BE-ISSUE-181-PACK-COSTS-002, BE-ISSUE-181-PACK-COSTS-003, BE-ISSUE-181-PACK-COSTS-004, BE-ISSUE-181-PACK-COSTS-005, BE-ISSUE-181-PACK-COSTS-006, BE-ISSUE-184-DUPLICATE-NAMES-001, BE-ISSUE-184-DUPLICATE-NAMES-002, BE-ISSUE-184-DUPLICATE-NAMES-003, and 12 more
+- **Removed test cases (17):** BE-LEDGER-ISSUES-013, BE-LEDGER-ISSUES-014, BE-LEDGER-ISSUES-015, BE-LEDGER-ISSUES-016, BE-LEDGER-ISSUES-017, BE-LEDGER-ISSUES-018, BE-LEDGER-RECEIPTS-001, BE-LEDGER-RECEIPTS-002, BE-LEDGER-NAMES-001, BE-LEDGER-NAMES-002, BE-LEDGER-NAMES-003, BE-LEDGER-NAMES-004, BE-LEDGER-NAMES-005, BE-CHECK-PRODUCTION-ADVISORIES-001, BE-CHECK-PRODUCTION-ADVISORIES-002, BE-CHECK-PRODUCTION-ADVISORIES-003, BE-CHECK-PRODUCTION-ADVISORIES-004
+
+### R0083
+
+**Member app (Vitest)** · 22 Dec 2026 19:23 (Dhaka) · **PASSED**
+
+- **Result:** 706 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `4ee09a9` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (22):** FE-FEATURES-TOURS-CREATE-FORM-001, FE-FEATURES-TOURS-CREATE-FORM-002, FE-FEATURES-TOURS-CREATE-FORM-003, FE-FEATURES-TOURS-CREATE-FORM-004, FE-FEATURES-TOURS-CREATE-FORM-005, FE-FEATURES-TOURS-CREATE-FORM-006, FE-FEATURES-TOURS-CREATE-FORM-007, FE-FEATURES-TOURS-CREATE-FORM-008, FE-FEATURES-TOURS-CREATE-FORM-009, FE-FEATURES-TOURS-CREATE-FORM-010, FE-FEATURES-TOURS-CREATE-FORM-011, FE-FEATURES-TOURS-CREATE-FORM-012, FE-FEATURES-TOURS-CREATE-FORM-013, FE-FEATURES-TOURS-CREATE-FORM-014, FE-FEATURES-TOURS-CREATE-FORM-015, FE-FEATURES-TOURS-CREATE-FORM-016, FE-FEATURES-TOURS-CREATE-FORM-017, FE-FEATURES-TOURS-CREATE-FORM-018, FE-FEATURES-TOURS-CREATE-FORM-019, FE-FEATURES-TOURS-CREATE-FORM-020, FE-FEATURES-TOURS-CREATE-FORM-021, FE-FEATURES-TOURS-CREATE-FORM-022
+
+### R0082
+
+**Backend API (pytest)** · 22 Dec 2026 19:07 (Dhaka) · **PASSED**
+
+- **Result:** 754 passed · 0 failed · 839 skipped · 0 errors · 21 s
+- **Code:** `abd` @ `d25a90f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`pytest -q -p no:cacheprovider`)
+
+### R0081
+
+**Backend API (pytest)** · 22 Dec 2026 19:06 (Dhaka) · **PASSED**
+
+- **Result:** 4 passed · 0 failed · 0 skipped · 0 errors · 0 s
+- **Code:** `abd` @ `d25a90f` · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_check_production_advisories.py -q -p no:cacheprovider`)
+- **New test cases (4):** BE-CHECK-PRODUCTION-ADVISORIES-001, BE-CHECK-PRODUCTION-ADVISORIES-002, BE-CHECK-PRODUCTION-ADVISORIES-003, BE-CHECK-PRODUCTION-ADVISORIES-004
+
+### R0080
+
+**Backend API (pytest)** · 22 Dec 2026 18:58 (Dhaka) · **PASSED**
+
+- **Result:** 750 passed · 0 failed · 839 skipped · 0 errors · 21 s
+- **Code:** `abd` @ `37a6fae` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`pytest -q -p no:cacheprovider`)
+
+### R0079
+
+**Backend API (pytest)** · 22 Dec 2026 18:57 (Dhaka) · **PASSED**
+
+- **Result:** 18 passed · 0 failed · 0 skipped · 0 errors · 1 min 59 s
+- **Code:** `abd` @ `37a6fae` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_account_deletion.py -q -p no:cacheprovider`)
+
+### R0078
+
+**Backend API (pytest)** · 22 Dec 2026 18:55 (Dhaka) · **PASSED**
+
+- **Result:** 85 passed · 0 failed · 0 skipped · 0 errors · 3 min 26 s
+- **Code:** `abd` @ `37a6fae` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_ledger_issues.py tests/test_ledgers_api.py -q -p no:cacheprovider`)
+
+### R0077
+
+**Backend API (pytest)** · 22 Dec 2026 18:51 (Dhaka) · **PASSED**
+
+- **Result:** 43 passed · 0 failed · 29 skipped · 0 errors · 1 s
+- **Code:** `abd` @ `37a6fae` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_ledger_names.py tests/test_ledger_issues.py tests/test_errors.py -q`)
+- **New test cases (9):** BE-LEDGER-NAMES-001, BE-LEDGER-NAMES-002, BE-LEDGER-NAMES-003, BE-LEDGER-NAMES-004, BE-LEDGER-NAMES-005, BE-LEDGER-ISSUES-015, BE-LEDGER-ISSUES-016, BE-LEDGER-ISSUES-017, BE-LEDGER-ISSUES-018
+
+### R0076
+
+**Backend API (pytest)** · 22 Dec 2026 18:47 (Dhaka) · **PASSED**
+
+- **Result:** 739 passed · 0 failed · 835 skipped · 0 errors · 22 s
+- **Code:** `abd` @ `227293d` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`pytest -q`)
+
+### R0075
+
+**Backend API (pytest)** · 22 Dec 2026 18:47 (Dhaka) · **PASSED**
+
+- **Result:** 14 passed · 0 failed · 25 skipped · 0 errors · 1 s
+- **Code:** `abd` @ `227293d` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_ledger_receipts.py tests/test_ledger_issues.py -q`)
+- **New test cases (4):** BE-LEDGER-RECEIPTS-001, BE-LEDGER-RECEIPTS-002, BE-LEDGER-ISSUES-013, BE-LEDGER-ISSUES-014
+
+### R0074
+
+**Backend API (pytest)** · 22 Dec 2026 18:45 (Dhaka) · **PASSED**
+
+- **Result:** 736 passed · 0 failed · 829 skipped · 0 errors · 24 s
+- **Code:** `abd` @ `5be4439` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest -q -x`)
+- **New test cases (96):** BE-ACCOUNT-DELETION-017, BE-ACCOUNT-DELETION-018, BE-CHAT-MEDIA-POLLS-001, BE-CHAT-MEDIA-POLLS-002, BE-CHAT-MEDIA-POLLS-003, BE-CHAT-MEDIA-POLLS-004, BE-CHAT-MEDIA-POLLS-005, BE-CHAT-MEDIA-POLLS-006, BE-CHAT-MEDIA-POLLS-007, BE-CHAT-MEDIA-POLLS-008, BE-CHAT-MEDIA-POLLS-009, BE-ERRORS-013, BE-INSTITUTIONS-LIST-001, BE-INSTITUTIONS-LIST-002, BE-INSTITUTIONS-LIST-003, BE-INSTITUTIONS-LIST-004, BE-INSTITUTIONS-LIST-005, BE-INSTITUTIONS-LIST-006, BE-INSTITUTIONS-LIST-007, BE-ISSUE-151-REVIEW-VALIDATION-001, BE-ISSUE-151-REVIEW-VALIDATION-002, BE-ISSUE-151-REVIEW-VALIDATION-003, BE-ISSUE-151-REVIEW-VALIDATION-004, BE-ISSUE-151-REVIEW-VALIDATION-005, BE-ISSUE-151-REVIEW-VALIDATION-006, and 71 more
+
+### R0073
+
+**Backend API (pytest)** · 22 Dec 2026 18:44 (Dhaka) · **PASSED**
+
+- **Result:** 1 passed · 0 failed · 0 skipped · 0 errors · 0 s
+- **Code:** `abd` @ `5be4439` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_e2e_smoke_payload.py -q`)
+- **New test cases (1):** BE-E2E-SMOKE-PAYLOAD-001
+
+### R0072
+
+**Member app (Vitest)** · 22 Dec 2026 18:39 (Dhaka) · **PASSED**
+
+- **Result:** 684 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `36d4473` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0071
+
+**Member app (Vitest)** · 22 Dec 2026 18:35 (Dhaka) · **PASSED**
+
+- **Result:** 684 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `175d70d` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0070
+
+**Member app (Vitest)** · 22 Dec 2026 18:33 (Dhaka) · **PASSED**
+
+- **Result:** 684 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `175d70d` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (7):** FE-OFFLINE-ESTIMATE-STORE-001, FE-OFFLINE-ESTIMATE-STORE-002, FE-OFFLINE-ESTIMATE-STORE-003, FE-OFFLINE-ESTIMATE-STORE-004, FE-OFFLINE-ESTIMATE-STORE-005, FE-OFFLINE-ESTIMATE-STORE-006, FE-OFFLINE-ESTIMATE-STORE-007
+
+### R0069
+
+**Member app (Vitest)** · 22 Dec 2026 18:21 (Dhaka) · **PASSED**
+
+- **Result:** 677 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `52a9f57` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (4):** FE-FEATURES-LEDGERS-NAMES-001, FE-FEATURES-LEDGERS-NAMES-002, FE-FEATURES-LEDGERS-NAMES-003, FE-FEATURES-LEDGERS-NAMES-004
+
+### R0068
+
+**Member app (Vitest)** · 22 Dec 2026 18:19 (Dhaka) · **PASSED**
+
+- **Result:** 673 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `8cead73` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-LIB-LINK-CONTRAST-001, FE-LIB-LINK-CONTRAST-002, FE-LIB-LINK-CONTRAST-003
+
+### R0067
+
+**Member app (Vitest)** · 22 Dec 2026 18:16 (Dhaka) · **PASSED**
+
+- **Result:** 670 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `c4b5c53` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0066
+
+**Member app (Vitest)** · 22 Dec 2026 18:12 (Dhaka) · **PASSED**
+
+- **Result:** 670 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `4398f33` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (2):** FE-FEATURES-LEDGERS-TEXT-001, FE-FEATURES-LEDGERS-TEXT-002
+
+### R0065
+
+**Member app (Vitest)** · 22 Dec 2026 18:04 (Dhaka) · **PASSED**
+
+- **Result:** 668 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `b563b34` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-FEATURES-LEDGERS-BUDGET-001, FE-FEATURES-LEDGERS-BUDGET-002, FE-FEATURES-LEDGERS-BUDGET-003, FE-FEATURES-LEDGERS-BUDGET-004, FE-FEATURES-LEDGERS-BUDGET-005
+
+### R0064
+
+**Member app (Vitest)** · 22 Dec 2026 16:14 (Dhaka) · **PASSED**
+
+- **Result:** 663 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `58ddc74` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0063
+
+**Member app (Vitest)** · 22 Dec 2026 16:12 (Dhaka) · **PASSED**
+
+- **Result:** 663 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `cec5a79` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (4):** FE-FEATURES-TOURS-POLLING-001, FE-FEATURES-TOURS-POLLING-002, FE-FEATURES-TOURS-POLLING-003, FE-FEATURES-TOURS-POLLING-004
+
+### R0062
+
+**Member app (Vitest)** · 22 Dec 2026 16:09 (Dhaka) · **PASSED**
+
+- **Result:** 659 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `c8be942` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (12):** FE-PAGES-TOURS-PAGE-001, FE-PAGES-TOURS-PAGE-002, FE-PAGES-TOURS-PAGE-003, FE-PAGES-TOURS-PAGE-004, FE-PAGES-TOURS-PAGE-005, FE-PAGES-TOURS-PAGE-006, FE-PAGES-TOURS-PAGE-007, FE-PAGES-TOURS-PAGE-008, FE-PAGES-TOURS-PAGE-009, FE-PAGES-TOURS-PAGE-010, FE-PAGES-TOURS-PAGE-011, FE-PAGES-TOURS-PAGE-012
+
+### R0061
+
+**Member app (Vitest)** · 22 Dec 2026 16:08 (Dhaka) · **PASSED**
+
+- **Result:** 647 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `d95c24d` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (9):** FE-API-REQUEST-BODIES-001, FE-API-REQUEST-BODIES-002, FE-API-REQUEST-BODIES-003, FE-API-REQUEST-BODIES-004, FE-API-REQUEST-BODIES-005, FE-API-REQUEST-BODIES-006, FE-API-REQUEST-BODIES-007, FE-API-REQUEST-BODIES-008, FE-API-REQUEST-BODIES-009
+
+### R0060
+
+**Member app (Vitest)** · 22 Dec 2026 16:06 (Dhaka) · **PASSED**
+
+- **Result:** 638 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `06b5352` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-FEATURES-TOURS-ITINERARY-001, FE-FEATURES-TOURS-ITINERARY-002, FE-FEATURES-TOURS-ITINERARY-003, FE-FEATURES-TOURS-ITINERARY-004, FE-FEATURES-TOURS-ITINERARY-005
+
+### R0059
+
+**Member app (Vitest)** · 22 Dec 2026 16:00 (Dhaka) · **PASSED**
+
+- **Result:** 633 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `5729a47` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (4):** FE-FEATURES-TOURS-CHANGES-001, FE-FEATURES-TOURS-CHANGES-002, FE-FEATURES-TOURS-CHANGES-003, FE-FEATURES-TOURS-CHANGES-004
+
+### R0058
+
+**Member app (Vitest)** · 22 Dec 2026 15:57 (Dhaka) · **PASSED**
+
+- **Result:** 629 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `1939df5` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0057
+
+**Member app (Vitest)** · 22 Dec 2026 15:56 (Dhaka) · **PASSED**
+
+- **Result:** 629 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `7c5f453` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0056
+
+**Member app (Vitest)** · 22 Dec 2026 15:54 (Dhaka) · **PASSED**
+
+- **Result:** 629 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `55286be` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (1):** FE-FEATURES-TOURS-LABELS-032
+
+### R0055
+
+**Member app (Vitest)** · 22 Dec 2026 15:52 (Dhaka) · **PASSED**
+
+- **Result:** 628 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `c2c2dcf` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0054
+
+**Member app (Vitest)** · 22 Dec 2026 15:50 (Dhaka) · **PASSED**
+
+- **Result:** 628 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `89c164c` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0053
+
+**Member app (Vitest)** · 22 Dec 2026 15:48 (Dhaka) · **PASSED**
+
+- **Result:** 628 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `4e2f265` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (1):** FE-FEATURES-TOURS-LABELS-031
+
+### R0052
+
+**Member app (Vitest)** · 22 Dec 2026 15:44 (Dhaka) · **PASSED**
+
+- **Result:** 627 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `a513f1b` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (6):** FE-FEATURES-TOURS-ACTIONS-001, FE-FEATURES-TOURS-ACTIONS-002, FE-FEATURES-TOURS-ACTIONS-003, FE-FEATURES-TOURS-ACTIONS-004, FE-FEATURES-TOURS-LABELS-029, FE-FEATURES-TOURS-LABELS-030
+
+### R0051
+
+**Member app (Vitest)** · 22 Dec 2026 15:36 (Dhaka) · **PASSED**
+
+- **Result:** 621 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `2e4daca` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-API-TOURS-001, FE-API-TOURS-002, FE-API-TOURS-003, FE-API-TOURS-004, FE-API-TOURS-005
+
+### R0050
+
+**Member app (Vitest)** · 22 Dec 2026 15:11 (Dhaka) · **PASSED**
+
+- **Result:** 616 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `771f98f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (1):** FE-COMPONENTS-A11Y-LABELS-003
+
+### R0049
+
+**Member app (Vitest)** · 22 Dec 2026 15:07 (Dhaka) · **PASSED**
+
+- **Result:** 615 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `e465159` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0048
+
+**Member app (Vitest)** · 22 Dec 2026 15:05 (Dhaka) · **PASSED**
+
+- **Result:** 615 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `9191982` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0047
+
+**Member app (Vitest)** · 22 Dec 2026 14:52 (Dhaka) · **PASSED**
+
+- **Result:** 615 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `768ed50` · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE-001, FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE-002, FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE-003
+
+### R0046
+
+**Member app (Vitest)** · 22 Dec 2026 14:49 (Dhaka) · **PASSED**
+
+- **Result:** 612 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `5e5647c` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-005, FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-006, FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-007
+
+### R0045
+
+**Member app (Vitest)** · 22 Dec 2026 14:44 (Dhaka) · **PASSED**
+
+- **Result:** 609 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `cbb3032` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (1):** FE-LIB-PERFORMANCE-BUDGET-009
+
+### R0044
+
+**Member app (Vitest)** · 22 Dec 2026 14:39 (Dhaka) · **PASSED**
+
+- **Result:** 608 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `be9bcbb` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (2):** FE-FEATURES-TOURS-TABS-004, FE-FEATURES-TOURS-TABS-005
+
+### R0043
+
+**Member app (Vitest)** · 22 Dec 2026 14:32 (Dhaka) · **PASSED**
+
+- **Result:** 606 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `0241576` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (1):** FE-FEATURES-TOURS-RULES-005
+
+### R0042
+
+**Member app (Vitest)** · 22 Dec 2026 14:27 (Dhaka) · **PASSED**
+
+- **Result:** 605 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `f35d66b` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (2):** FE-LIB-THEME-CONTRAST-001, FE-LIB-THEME-CONTRAST-002
+
+### R0041
+
+**Member app (Vitest)** · 22 Dec 2026 14:23 (Dhaka) · **PASSED**
+
+- **Result:** 603 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `a69dd6d` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0040
+
+**Member app (Vitest)** · 22 Dec 2026 14:15 (Dhaka) · **PASSED**
+
+- **Result:** 603 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `2c919e1` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (10):** FE-FEATURES-TOURS-LABELS-019, FE-FEATURES-TOURS-LABELS-020, FE-FEATURES-TOURS-LABELS-021, FE-FEATURES-TOURS-LABELS-022, FE-FEATURES-TOURS-LABELS-023, FE-FEATURES-TOURS-LABELS-024, FE-FEATURES-TOURS-LABELS-025, FE-FEATURES-TOURS-LABELS-026, FE-FEATURES-TOURS-LABELS-027, FE-FEATURES-TOURS-LABELS-028
+
+### R0039
+
+**Member app (Vitest)** · 22 Dec 2026 14:08 (Dhaka) · **PASSED**
+
+- **Result:** 593 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `f2257ac` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0038
+
+**Member app (Vitest)** · 22 Dec 2026 14:03 (Dhaka) · **PASSED**
+
+- **Result:** 593 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `f1bb0c4` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (151):** FE-API-AUTH-011, FE-API-REAUTH-CSRF-001, FE-API-STATUS-TEXT-001, FE-API-STATUS-TEXT-002, FE-API-STATUS-TEXT-003, FE-COMPONENTS-A11Y-LABELS-001, FE-COMPONENTS-A11Y-LABELS-002, FE-HOOKS-USE-DESTINATION-CATALOG-006, FE-HOOKS-USE-DESTINATION-CATALOG-007, FE-HOOKS-USE-DESTINATION-CATALOG-008, FE-LIB-PERFORMANCE-BUDGET-001, FE-LIB-PERFORMANCE-BUDGET-002, FE-LIB-PERFORMANCE-BUDGET-003, FE-LIB-PERFORMANCE-BUDGET-004, FE-LIB-PERFORMANCE-BUDGET-005, FE-LIB-PERFORMANCE-BUDGET-006, FE-LIB-PERFORMANCE-BUDGET-007, FE-LIB-PERFORMANCE-BUDGET-008, FE-OFFLINE-TOUR-CHAT-001, FE-OFFLINE-TOUR-CHAT-002, FE-OFFLINE-TOUR-CHAT-003, FE-OFFLINE-TOUR-CHAT-PRIVACY-001, FE-OFFLINE-TOUR-CHAT-PRIVACY-002, FE-OFFLINE-TOUR-CHAT-PRIVACY-003, FE-OFFLINE-TOUR-CHAT-PRIVACY-004, and 126 more
 
 ### R0037
 

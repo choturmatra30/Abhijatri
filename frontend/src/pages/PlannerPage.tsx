@@ -4,14 +4,14 @@ import { Calculator, CalendarClock, FlaskConical, Loader2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useApiResource } from '../hooks/useApiResource';
 import { useOnlineStatus } from '../hooks/useNetworkState';
-import { keepEstimate } from '../offline/estimateStore';
 import { ApiError } from '../api/client';
 import { createEstimate, getPlannerOptions, listPlannerDestinations } from '../api/planner';
 import { EmptyState, ErrorState, LoadingState, SlowNetworkHint, describeError } from '../components/common/StatusViews';
 import { EstimateResult } from '../components/planner/EstimateResult';
-import { KeptEstimatePanel } from '../components/planner/KeptEstimatePanel';
 import { SaveBriefPanel } from '../components/planner/SaveBriefPanel';
 import { TripLinks } from '../components/planner/TripLinks';
+import { KeptEstimates, useEstimateOwner } from '../components/planner/KeptEstimates';
+import { keepEstimate } from '../offline/estimateStore';
 import { currentDisplayDate, formatCalendarDate, formatNumber, localDigits, pick, pickLang } from '../utils/format';
 import {
   CHOICE_GROUPS,
@@ -158,6 +158,9 @@ export const PlannerPage: React.FC = () => {
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const calculation = useRef<AbortController | null>(null);
+  const owner = useEstimateOwner();
+  const [kept, setKept] = useState<'saved' | 'failed' | null>(null);
+  const [keptRefresh, setKeptRefresh] = useState(0);
 
   const destinations = useApiResource(listPlannerDestinations, []);
   const options = useApiResource<PlannerOptions | null>(
@@ -234,8 +237,9 @@ export const PlannerPage: React.FC = () => {
       setEstimate(result);
       setEstimateFor(key);
       setEstimateRequest(request);
-      // Kept on the device so it can be reopened offline, by guests too (#181). Storage problems are not shown here.
-      void keepEstimate(result, request);
+      // A copy stays on this phone so it opens without internet, for guests too (#181).
+      setKept(null);
+      if (owner) void keepEstimate(owner, result, request).then((ok) => { setKept(ok ? 'saved' : 'failed'); setKeptRefresh((n) => n + 1); });
       requestAnimationFrame(() => resultHeading.current?.focus());
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -294,14 +298,11 @@ export const PlannerPage: React.FC = () => {
       {destinations.loading ? (
         <LoadingState label={t('দামের তালিকা আনা হচ্ছে…', 'Loading the price list…')} />
       ) : destinations.error ? (
-        <>
-          <ErrorState
-            error={destinations.error}
-            onRetry={destinations.reload}
-            offlineHint={t('খরচের হিসাব সার্ভারে হয়, তাই এর জন্য ইন্টারনেট লাগে।', 'Estimates are calculated by the server, so they need a connection.')}
-          />
-          <KeptEstimatePanel preferredDestinationId={form.destinationId || undefined} />
-        </>
+        <ErrorState
+          error={destinations.error}
+          onRetry={destinations.reload}
+          offlineHint={t('খরচের হিসাব সার্ভারে হয়, তাই এর জন্য ইন্টারনেট লাগে।', 'Estimates are calculated by the server, so they need a connection.')}
+        />
       ) : !destinations.data || destinations.data.length === 0 ? (
         <EmptyState
           title={t('এখনো কোনো গন্তব্যের দামের তালিকা নেই', 'No destination has a price list yet')}
@@ -642,10 +643,13 @@ export const PlannerPage: React.FC = () => {
             </p>
           )}
           <EstimateResult ref={resultHeading} estimate={estimate} outdated={outdated} />
+          {kept === 'saved' && !outdated && <p className={`text-sm ${muted}`}>{t('এই হিসাবের একটি কপি এই ফোনে রাখা হয়েছে; ইন্টারনেট ছাড়াও খরচ পরিকল্পনা পাতায় খোলা যাবে।', 'A copy of this estimate is kept on this phone; it opens on the cost planner page without internet.')}</p>}
+          {kept === 'failed' && <p className={`text-sm ${muted}`}>{t('এই ফোনে জায়গা না থাকায় হিসাবটি অফলাইনের জন্য রাখা যায়নি।', 'This phone has no room to keep the estimate for offline use.')}</p>}
           {estimateRequest && <SaveBriefPanel estimate={estimate} request={estimateRequest} outdated={outdated} />}
           <TripLinks destination={estimate.destination} />
         </>
       )}
+      {!estimate && <KeptEstimates refresh={keptRefresh} />}
     </div>
   );
 };

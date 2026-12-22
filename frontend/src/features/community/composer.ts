@@ -91,9 +91,13 @@ export function photoProblem(file: { type: string; size: number }, maxBytes: num
 export interface UploadPhoto { key: string; file: { type: string; size: number }; alt: string }
 /** The three calls a photo needs; passed in so the order and the stop-on-failure rule can be tested (#132). */
 export interface PhotoCalls {
-  intent: (photo: UploadPhoto) => Promise<{ media_id: string; upload_url: string }>;
+  /** `retry` is true from the second try of a photo on: the caller then needs a new idempotency key, or the
+   *  server replays the first intent with its (possibly expired) upload address. */
+  intent: (photo: UploadPhoto, retry: boolean) => Promise<{ media_id: string; upload_url: string }>;
   put: (url: string, photo: UploadPhoto) => Promise<{ ok: boolean; status: number }>;
   complete: (mediaId: string) => Promise<unknown>;
+  /** Takes off a photo whose upload did not finish, so it does not count towards the post's photo limit. */
+  remove?: (mediaId: string) => Promise<unknown>;
 }
 
 /**
@@ -106,17 +110,22 @@ export async function uploadPhotos(
   alreadySent: readonly string[],
   calls: PhotoCalls,
   onStart?: (index: number) => void,
+  retry = false,
 ): Promise<{ sent: string[]; failed: number | null }> {
   const sent = [...alreadySent];
   for (const [i, photo] of photos.entries()) {
     if (sent.includes(photo.key)) continue;
     onStart?.(i);
+    let mediaId: string | null = null;
     try {
-      const intent = await calls.intent(photo);
+      const intent = await calls.intent(photo, retry);
+      mediaId = intent.media_id;
       const put = await calls.put(intent.upload_url, photo);
       if (!put.ok) throw new Error(`upload failed (${put.status})`);
       await calls.complete(intent.media_id);
     } catch {
+      // The half-made photo goes, so a retry starts clean and the limit of photos per post is not used up.
+      if (mediaId && calls.remove) await calls.remove(mediaId).catch(() => undefined);
       return { sent, failed: i + 1 };
     }
     sent.push(photo.key);
