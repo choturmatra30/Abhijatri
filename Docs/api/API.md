@@ -406,7 +406,8 @@ Response `200`:
 `appeal_state` is `null`, `received`, `in_review`, `upheld` or `overturned`.
 
 `decision_reason` is the public-safe reason code and `appeal_deadline` is 30 days after rejection. Both are `null`
-unless the review was rejected (RV 4.2). A wrong receipt returns `404 RECEIPT_NOT_FOUND`.
+unless the review was rejected (RV 4.2). `decision_reason_label` is the same reason as the sentence staff chose,
+`{ "code", "bn", "en" }`, for the author to read; `null` when there is no reason (#160). A wrong receipt returns `404 RECEIPT_NOT_FOUND`.
 
 ### 5.4 `POST /reviews/{review_id}/withdraw`
 
@@ -461,7 +462,7 @@ Both need a member session and answer `Cache-Control: no-store`.
 `GET /reviews/{review_id}` is for the review's author or a moderator; anyone else gets `404 NOT_FOUND`. It returns the
 current revision (`language`, `traveller_type`, `comfort_tier`, `title`, `body`, `overall_rating`, `category_ratings`,
 `consent_version`), `status`, `version`, `rating_eligibility`, `visit_month`, `created_at`, `published_at`,
-`withdrawn_at`, `decision_reason`, `appeal_deadline`, `appeal_state`, the `revisions` history (`sequence`, `status`,
+`withdrawn_at`, `decision_reason`, `decision_reason_label` (`{ code, bn, en }`, #160), `appeal_deadline`, `appeal_state`, the `revisions` history (`sequence`, `status`,
 `created_at`) and the review's `media` (`id`, `kind`, `state`, `alt_text`, `caption`). Moderators also get
 `guest_display_name`, `author_user_id` and `conflict_declared`; authors get them as `null`.
 

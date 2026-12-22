@@ -8550,6 +8550,30 @@
         "title": "ReasonBody",
         "type": "object"
       },
+      "ReasonLabel": {
+        "description": "A reason code with the sentence staff chose, in Bangla and English (#160).",
+        "properties": {
+          "bn": {
+            "title": "Bn",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "en": {
+            "title": "En",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "bn",
+          "en"
+        ],
+        "title": "ReasonLabel",
+        "type": "object"
+      },
       "ReauthRequest": {
         "additionalProperties": false,
         "properties": {
@@ -8657,6 +8681,16 @@
               }
             ],
             "title": "Decision Reason"
+          },
+          "decision_reason_label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReasonLabel"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "published_at": {
             "anyOf": [
@@ -9926,6 +9960,16 @@
               }
             ],
             "title": "Decision Reason"
+          },
+          "decision_reason_label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReasonLabel"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "destination_id": {
             "format": "uuid",

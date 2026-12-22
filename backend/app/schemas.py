@@ -141,6 +141,14 @@ class ConflictFlagRequest(StrictRequestModel):
     note: str | None = Field(default=None, max_length=500)
 
 
+class ReasonLabel(BaseModel):
+    """A reason code with the sentence staff chose, in Bangla and English (#160)."""
+
+    code: str
+    bn: str
+    en: str
+
+
 class ReceiptStatusRequest(StrictRequestModel):
     review_id: uuid.UUID
     receipt_secret: str = Field(min_length=1, max_length=100, repr=False)
@@ -152,6 +160,8 @@ class ReceiptStatus(BaseModel):
     version: int
     published_at: datetime | None
     decision_reason: str | None
+    # The same reason as a sentence in both languages, for the author to read (#160).
+    decision_reason_label: ReasonLabel | None = None
     appeal_deadline: datetime | None
     # State of the appeal against the rejection (received, in_review, upheld, overturned), else null.
     appeal_state: str | None = None
@@ -304,6 +314,8 @@ class ReviewDetail(BaseModel):
     published_at: datetime | None
     withdrawn_at: datetime | None
     decision_reason: str | None
+    # The same reason as a sentence in both languages, for the author to read (#160).
+    decision_reason_label: ReasonLabel | None = None
     appeal_deadline: datetime | None
     appeal_state: str | None
     revisions: list[RevisionInfo]

@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
 from sqlalchemy import or_, select, text
 from sqlalchemy.orm import Session
 
-from app import abuse, media, visits
+from app import abuse, media, reasons, visits
 from app import idempotency as idem
 from app import review_parameters as rp
 from app.abuse import CounterSessions
@@ -480,6 +480,7 @@ def _receipt_status(session: Session, review: Review) -> ReceiptStatus:
         version=review.version,
         published_at=review.published_at,
         decision_reason=details.decision_reason,
+        decision_reason_label=reasons.review_decision_label(details.decision_reason),
         appeal_deadline=details.appeal_deadline,
         appeal_state=review_appeal_state(session, review.id),
     )
