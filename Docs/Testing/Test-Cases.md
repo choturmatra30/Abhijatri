@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 18:16 (Dhaka), run R0067.
+**Last updated:** 22 Dec 2026 18:19 (Dhaka), run R0068.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 74 | 664 | R0067, 22 Dec 2026 18:16 | PASSED: 670 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 75 | 667 | R0068, 22 Dec 2026 18:19 | PASSED: 673 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1486,6 +1486,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-TOURS-TABS](#fe-features-tours-tabs) | `frontend/src/features/tours/tabs.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-TEXT](#fe-features-tours-text) | `frontend/src/features/tours/text.test.ts` |  | 10 | 10 pass |
 | [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 8 | 8 pass |
+| [FE-LIB-LINK-CONTRAST](#fe-lib-link-contrast) | `frontend/src/lib/linkContrast.test.ts` |  | 3 | 3 pass |
 | [FE-LIB-PERFORMANCE-BUDGET](#fe-lib-performance-budget) | `frontend/src/lib/performanceBudget.test.ts` |  | 9 | 9 pass |
 | [FE-LIB-THEME-CONTRAST](#fe-lib-theme-contrast) | `frontend/src/lib/themeContrast.test.ts` |  | 2 | 2 pass |
 | [FE-OFFLINE-ADVISORY-STATE](#fe-offline-advisory-state) | `frontend/src/offline/advisoryState.test.ts` |  | 12 | 12 pass |
@@ -2166,6 +2167,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-HOOKS-USE-DESTINATION-CATALOG-006 | server unreachable while online (#157) > shows the error view with Try again when nothing is saved and the device is online | 22 Dec 2026 | pass |
 | FE-HOOKS-USE-DESTINATION-CATALOG-007 | server unreachable while online (#157) > shows saved guides when there are some, online or not | 22 Dec 2026 | pass |
 | FE-HOOKS-USE-DESTINATION-CATALOG-008 | server unreachable while online (#157) > tells an offline device how to save guides | 22 Dec 2026 | pass |
+
+#### FE-LIB-LINK-CONTRAST
+
+`frontend/src/lib/linkContrast.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-LIB-LINK-CONTRAST-001 | green text contrast in the light theme (#177) > the primary green fails on the grey surfaces, which is why it is not used for text there | 22 Dec 2026 | pass |
+| FE-LIB-LINK-CONTRAST-002 | green text contrast in the light theme (#177) > the darker green passes on white, --muted and --surface-strong | 22 Dec 2026 | pass |
+| FE-LIB-LINK-CONTRAST-003 | green text contrast in the light theme (#177) > links and the guest tag use the darker green in the light theme | 22 Dec 2026 | pass |
 
 #### FE-LIB-PERFORMANCE-BUDGET
 

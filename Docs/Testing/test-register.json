@@ -7732,6 +7732,44 @@
        "last": "passed"
       }
      }
+    },
+    "src/lib/linkContrast.test.ts": {
+     "code": "LIB-LINK-CONTRAST",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "green text contrast in the light theme (#177) > the primary green fails on the grey surfaces, which is why it is not used for text there": {
+       "id": "FE-LIB-LINK-CONTRAST-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0068",
+       "title": "green text contrast in the light theme (#177) > the primary green fails on the grey surfaces, which is why it is not used for text there",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "green text contrast in the light theme (#177) > the darker green passes on white, --muted and --surface-strong": {
+       "id": "FE-LIB-LINK-CONTRAST-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0068",
+       "title": "green text contrast in the light theme (#177) > the darker green passes on white, --muted and --surface-strong",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "green text contrast in the light theme (#177) > links and the guest tag use the darker green in the light theme": {
+       "id": "FE-LIB-LINK-CONTRAST-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0068",
+       "title": "green text contrast in the light theme (#177) > links and the guest tag use the darker green in the light theme",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -20568,6 +20606,35 @@
    "duration": 3.48,
    "first_run": false,
    "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0068",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-22 18:19",
+   "branch": "abd",
+   "commit": "8cead73",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 673,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.117,
+   "first_run": false,
+   "new": [
+    "FE-LIB-LINK-CONTRAST-001",
+    "FE-LIB-LINK-CONTRAST-002",
+    "FE-LIB-LINK-CONTRAST-003"
+   ],
    "removed": [],
    "failures": [],
    "errors": []
