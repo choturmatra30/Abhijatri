@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
@@ -34,8 +35,20 @@ def day(ago: int) -> str:
     return (dhaka_today() - timedelta(days=ago)).isoformat()
 
 
+@dataclass(frozen=True)
+class Ago:
+    """A date `days` before Dhaka's today, worked out when the test runs (`dated`). Parameters are built when pytest
+    collects the tests, so a run that passes midnight in Dhaka would otherwise test yesterday's "tomorrow"."""
+
+    days: int
+
+
+def dated(fields: dict[str, Any]) -> dict[str, Any]:
+    return {key: day(value.days) if isinstance(value, Ago) else value for key, value in fields.items()}
+
+
 def field_report(subject: str = "ROAD", ago: int = 1) -> dict[str, Any]:
-    return {"kind": "FIELD_REPORT", "report_subject": subject, "observed_on": day(ago)}
+    return {"kind": "FIELD_REPORT", "report_subject": subject, "observed_on": Ago(ago)}
 
 
 @pytest.mark.parametrize(
@@ -77,7 +90,7 @@ def test_first_posts_wait_and_then_a_member_is_trusted(world: World) -> None:
 def test_some_posts_always_wait(world: World, extra: dict[str, Any]) -> None:
     slug = world.private("owner", "nila")
     world.trust(slug, "nila", 50)
-    made = ok(world.post(slug, "nila", **extra), 201)
+    made = ok(world.post(slug, "nila", **dated(extra)), 201)
     assert made["status"] == "PENDING"
     task = world.task(made["id"])
     assert task is not None and task.priority == (2 if extra.get("report_subject") else 1)
@@ -90,13 +103,13 @@ def test_some_posts_always_wait(world: World, extra: dict[str, Any]) -> None:
         ({"title": "Hi"}, "VALIDATION_FAILED", "title"), ({"title": "x" * 121}, "VALIDATION_FAILED", "title"), ({"body": "Too short"}, "VALIDATION_FAILED", "body"),
         ({"body": "x" * 4001}, "VALIDATION_FAILED", "body"), ({"language": "FR"}, "VALIDATION_FAILED", "language"), ({"kind": "POLL"}, "VALIDATION_FAILED", "kind"),
         ({"kind": "FIELD_REPORT"}, "VALIDATION_FAILED", "report_subject"), ({"kind": "FIELD_REPORT", "report_subject": "ROAD"}, "VALIDATION_FAILED", "observed_on"),
-        ({"report_subject": "ROAD"}, "VALIDATION_FAILED", "report_subject"), ({"observed_on": day(1)}, "VALIDATION_FAILED", "observed_on"),
+        ({"report_subject": "ROAD"}, "VALIDATION_FAILED", "report_subject"), ({"observed_on": Ago(1)}, "VALIDATION_FAILED", "observed_on"),
         (field_report(ago=31), "FIELD_REPORT_DATE_INVALID", "observed_on"), (field_report(ago=-1), "FIELD_REPORT_DATE_INVALID", "observed_on"),
         ({"status": "PUBLISHED"}, "VALIDATION_FAILED", "status"), ({"client_id": "abc"}, "VALIDATION_FAILED", "client_id"),
     ],
 )
 def test_bad_posts_are_refused_with_the_field(world: World, extra: dict[str, Any], code: str, field: str) -> None:
-    refused(world.post(world.private(), "owner", **extra), 422, code, field)
+    refused(world.post(world.private(), "owner", **dated(extra)), 422, code, field)
 
 
 @pytest.mark.integration
@@ -162,7 +175,7 @@ def test_daily_limits_count_only_accepted_posts(world: World, monkeypatch: pytes
 def test_editing_works_only_while_waiting(world: World) -> None:
     slug = world.private("owner", "nila")
     nila = world.person("nila")
-    made = ok(world.post(slug, "nila", **field_report("ROAD", 2)), 201)
+    made = ok(world.post(slug, "nila", **dated(field_report("ROAD", 2))), 201)
     path = f"/community-posts/{made['id']}/pending"
     edited = ok(nila.patch(path, {"expected_version": 1, "title": "Road is open again", "report_subject": "SAFETY"}))
     assert edited["title"] == "Road is open again" and edited["version"] == 2 and edited["body"] == made["body"]
@@ -227,8 +240,8 @@ def test_the_feed_is_newest_first_and_hides_everything_unpublished(world: World)
 def test_field_reports_show_their_age(world: World) -> None:
     """AC 7."""
     slug = world.private()
-    fresh = world.published(slug, "owner", **field_report("WEATHER", 3))
-    stale = world.published(slug, "owner", **field_report("WEATHER", 4))
+    fresh = world.published(slug, "owner", **dated(field_report("WEATHER", 3)))
+    stale = world.published(slug, "owner", **dated(field_report("WEATHER", 4)))
     assert fresh["freshness"] == {"age_days": 3, "stale": False, "stale_after_days": 3}
     assert stale["freshness"] == {"age_days": 4, "stale": True, "stale_after_days": 3}
     assert world.published(slug, "owner")["freshness"] is None

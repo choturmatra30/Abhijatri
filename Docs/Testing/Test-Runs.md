@@ -6,11 +6,19 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
+| Backend API (pytest) | [R0088](#r0088) | 23 Dec 2026 00:31 | `abd` @ `06b5a47` (with uncommitted changes) | pytest -q -p no:cacheprovider tests/test_community_content.py tests/test_destination_postgres.py tests/test_pack_postgres.py | **PASSED**: 79 passed · 0 failed · 0 skipped · 0 errors |
 | Member app (Vitest) | [R0087](#r0087) | 22 Dec 2026 23:59 | `abd` @ `3a20141` (with uncommitted changes) | full suite | **PASSED**: 714 passed · 0 failed · 0 skipped · 0 errors |
-| Backend API (pytest) | [R0086](#r0086) | 22 Dec 2026 21:02 | `abd` @ `85fca0f` (with uncommitted changes) | pytest -q -p no:cacheprovider tests/test_ledger_engine.py tests/test_ledger_issues.py tests/test_ledgers_api.py tests/test_issue_181_pack_costs.py tests/test_issue_184_duplicate_names.py tests/test_issue_185_receipts.py tests/test_issue_175_demo_prices.py tests/test_issue_176_advisory_seed.py tests/test_e2e_smoke_payload.py | **PASSED**: 202 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0088
+
+**Backend API (pytest)** · 23 Dec 2026 00:31 (Dhaka) · **PASSED**
+
+- **Result:** 79 passed · 0 failed · 0 skipped · 0 errors · 2 min 40 s
+- **Code:** `abd` @ `06b5a47` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest -q -p no:cacheprovider tests/test_community_content.py tests/test_destination_postgres.py tests/test_pack_postgres.py`)
 
 ### R0087
 

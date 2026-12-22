@@ -10334,8 +10334,8 @@
        "title": "List returns only published destinations in stable pages",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_list_item_is_bilingual_and_summarises_ratings_and_active_advisories": {
        "id": "BE-DESTINATION-POSTGRES-002",
@@ -10344,8 +10344,8 @@
        "title": "List item is bilingual and summarises ratings and active advisories",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_non_published_destination_is_404_everywhere": {
        "id": "BE-DESTINATION-POSTGRES-003",
@@ -10354,8 +10354,8 @@
        "title": "Non published destination is 404 everywhere",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_profile_contains_guide_items_advisories_contacts_and_provenance": {
        "id": "BE-DESTINATION-POSTGRES-004",
@@ -10364,8 +10364,8 @@
        "title": "Profile contains guide items advisories contacts and provenance",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_expired_advisories_are_hidden_unless_requested_and_never_current": {
        "id": "BE-DESTINATION-POSTGRES-005",
@@ -10374,8 +10374,8 @@
        "title": "Expired advisories are hidden unless requested and never current",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_advisories_are_ordered_most_severe_first": {
        "id": "BE-DESTINATION-POSTGRES-006",
@@ -10384,8 +10384,8 @@
        "title": "Advisories are ordered most severe first",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_profile_contacts_are_destination_scoped_published_and_ordered": {
        "id": "BE-DESTINATION-POSTGRES-007",
@@ -10394,8 +10394,8 @@
        "title": "Profile contacts are destination scoped published and ordered",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_public_routes_are_cacheable_and_support_conditional_requests": {
        "id": "BE-DESTINATION-POSTGRES-008",
@@ -10404,8 +10404,8 @@
        "title": "Public routes are cacheable and support conditional requests",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_changed_content_changes_the_etag": {
        "id": "BE-DESTINATION-POSTGRES-009",
@@ -10414,8 +10414,8 @@
        "title": "Changed content changes the etag",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_review_feed_has_a_short_public_ttl": {
        "id": "BE-DESTINATION-POSTGRES-010",
@@ -10424,8 +10424,8 @@
        "title": "Review feed has a short public ttl",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_database_rejects_bad_coordinates_phone_and_validity_window": {
        "id": "BE-DESTINATION-POSTGRES-011",
@@ -10434,8 +10434,8 @@
        "title": "Database rejects bad coordinates phone and validity window",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       }
      }
     },
@@ -12542,8 +12542,8 @@
        "title": "Manifest describes exactly the served bytes",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_pack_without_version_returns_the_current_pack": {
        "id": "BE-PACK-POSTGRES-002",
@@ -12552,8 +12552,8 @@
        "title": "Pack without version returns the current pack",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_repeated_reads_reuse_one_build": {
        "id": "BE-PACK-POSTGRES-003",
@@ -12562,8 +12562,8 @@
        "title": "Repeated reads reuse one build",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_content_change_makes_a_new_version_and_supersedes_the_old": {
        "id": "BE-PACK-POSTGRES-004",
@@ -12572,8 +12572,8 @@
        "title": "Content change makes a new version and supersedes the old",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_a_removed_review_leaves_the_next_pack": {
        "id": "BE-PACK-POSTGRES-005",
@@ -12582,8 +12582,8 @@
        "title": "A removed review leaves the next pack",
        "kind": "integration",
        "params": 2,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_an_old_build_is_refreshed_with_the_same_content_version": {
        "id": "BE-PACK-POSTGRES-006",
@@ -12592,8 +12592,8 @@
        "title": "An old build is refreshed with the same content version",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_snapshot_limit_keeps_the_newest_reviews": {
        "id": "BE-PACK-POSTGRES-007",
@@ -12602,8 +12602,8 @@
        "title": "Snapshot limit keeps the newest reviews",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_matching_etags_return_304_on_every_route": {
        "id": "BE-PACK-POSTGRES-008",
@@ -12612,8 +12612,8 @@
        "title": "Matching etags return 304 on every route",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_concurrent_first_requests_build_exactly_once": {
        "id": "BE-PACK-POSTGRES-009",
@@ -12622,8 +12622,8 @@
        "title": "Concurrent first requests build exactly once",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_a_draft_is_indistinguishable_from_an_unknown_id": {
        "id": "BE-PACK-POSTGRES-010",
@@ -12632,8 +12632,8 @@
        "title": "A draft is indistinguishable from an unknown id",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_an_archived_destination_is_withdrawn": {
        "id": "BE-PACK-POSTGRES-011",
@@ -12642,8 +12642,8 @@
        "title": "An archived destination is withdrawn",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_freshness_reports_each_pack_in_request_order": {
        "id": "BE-PACK-POSTGRES-012",
@@ -12652,8 +12652,8 @@
        "title": "Freshness reports each pack in request order",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_advisory_window_and_states": {
        "id": "BE-PACK-POSTGRES-013",
@@ -12662,8 +12662,8 @@
        "title": "Advisory window and states",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_a_destination_without_advisories_has_no_verification_date": {
        "id": "BE-PACK-POSTGRES-014",
@@ -12672,8 +12672,8 @@
        "title": "A destination without advisories has no verification date",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_the_pack_holds_only_public_content": {
        "id": "BE-PACK-POSTGRES-015",
@@ -12682,8 +12682,8 @@
        "title": "The pack holds only public content",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_responses_do_not_reflect_request_headers": {
        "id": "BE-PACK-POSTGRES-016",
@@ -12692,8 +12692,8 @@
        "title": "Responses do not reflect request headers",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_cors_allows_the_public_app_without_credentials": {
        "id": "BE-PACK-POSTGRES-017",
@@ -12702,8 +12702,8 @@
        "title": "Cors allows the public app without credentials",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_pack_downloads_are_rate_limited": {
        "id": "BE-PACK-POSTGRES-018",
@@ -12712,8 +12712,8 @@
        "title": "Pack downloads are rate limited",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       },
       "test_every_path_ends_its_transaction": {
        "id": "BE-PACK-POSTGRES-019",
@@ -12722,8 +12722,8 @@
        "title": "A finished pack read must not keep its pooled connection idle in a transaction: under load",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0088"
       }
      }
     },
@@ -16796,200 +16796,200 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "First posts wait and then a member is trusted",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_some_posts_always_wait": {
        "id": "BE-COMMUNITY-CONTENT-003",
        "added": "2026-12-20",
        "removed": null,
        "params": 5,
-       "since": "R0074",
+       "since": "R0088",
        "title": "Some posts always wait",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_bad_posts_are_refused_with_the_field": {
        "id": "BE-COMMUNITY-CONTENT-004",
        "added": "2026-12-20",
        "removed": null,
        "params": 14,
-       "since": "R0074",
+       "since": "R0088",
        "title": "Bad posts are refused with the field",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_every_bad_field_is_reported_at_once": {
        "id": "BE-COMMUNITY-CONTENT-005",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "Community-Backend 9.3.",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_text_is_measured_in_characters_not_bytes": {
        "id": "BE-COMMUNITY-CONTENT-006",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "Text is measured in characters not bytes",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_only_active_members_may_post": {
        "id": "BE-COMMUNITY-CONTENT-007",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "Only active members may post",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_a_post_is_never_stored_twice": {
        "id": "BE-COMMUNITY-CONTENT-008",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "Correction 23: the same client_id answers with the first post, and a different text under it is refused.",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_daily_limits_count_only_accepted_posts": {
        "id": "BE-COMMUNITY-CONTENT-009",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "Corrections 16 and 20.",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_editing_works_only_while_waiting": {
        "id": "BE-COMMUNITY-CONTENT-010",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "Editing works only while waiting",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_an_old_decision_cannot_approve_a_newer_text": {
        "id": "BE-COMMUNITY-CONTENT-011",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "An old decision cannot approve a newer text",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_withdrawing_is_always_possible_for_the_author": {
        "id": "BE-COMMUNITY-CONTENT-012",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "Correction 19.",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_the_feed_is_newest_first_and_hides_everything_unpublished": {
        "id": "BE-COMMUNITY-CONTENT-013",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "The feed is newest first and hides everything unpublished",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_field_reports_show_their_age": {
        "id": "BE-COMMUNITY-CONTENT-014",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "AC 7.",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_the_author_markers": {
        "id": "BE-COMMUNITY-CONTENT-015",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "The author markers",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_replies_and_the_accepted_answer": {
        "id": "BE-COMMUNITY-CONTENT-016",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "AC 5: one answer, chosen by the person who asked.",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_reply_rules": {
        "id": "BE-COMMUNITY-CONTENT-017",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "Reply rules",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_a_block_hides_both_people_from_each_other": {
        "id": "BE-COMMUNITY-CONTENT-018",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "A block hides both people from each other",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_an_ordinary_report_waits_in_both_queues": {
        "id": "BE-COMMUNITY-CONTENT-019",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "An ordinary report waits in both queues",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_a_serious_report_hides_at_once": {
        "id": "BE-COMMUNITY-CONTENT-020",
        "added": "2026-12-20",
        "removed": null,
        "params": 3,
-       "since": "R0074",
+       "since": "R0088",
        "title": "AC 6, and correction 14: trying again after it disappeared says 'already reported', not 'not found'.",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_report_rules": {
        "id": "BE-COMMUNITY-CONTENT-021",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0088",
        "title": "Report rules",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       }
      }
     },
@@ -23442,6 +23442,31 @@
     "FE-FEATURES-TOURS-SUMMARY-003",
     "FE-FEATURES-TOURS-SUMMARY-004"
    ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0088",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-23 00:31",
+   "branch": "abd",
+   "commit": "06b5a47",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest -q -p no:cacheprovider tests/test_community_content.py tests/test_destination_postgres.py tests/test_pack_postgres.py",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 79,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 159.625,
+   "first_run": false,
+   "new": [],
    "removed": [],
    "failures": [],
    "errors": []

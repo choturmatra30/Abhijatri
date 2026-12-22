@@ -51,6 +51,14 @@ from app.services import moderate_review, withdraw_review
 pytestmark = pytest.mark.integration
 
 TODAY = today_in_display_tz()
+
+
+@pytest.fixture(autouse=True)
+def _today_when_the_test_runs() -> None:
+    """Dates are relative to Dhaka's today when each test runs, not when the file was imported: a CI run that
+    passes midnight in Dhaka (18:00 UTC) otherwise compares yesterday's dates with today's states."""
+    global TODAY
+    TODAY = today_in_display_tz()
 EMAIL = "private.member@example.test"
 
 
