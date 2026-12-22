@@ -237,6 +237,17 @@ export const EntryLayout: React.FC = () => {
 
   return (
     <div className="h-dvh flex flex-col overflow-clip bg-background text-foreground">
+      {/* The first Tab stop, as in the app (#166): past the language and theme buttons to what the screen shows. */}
+      <a
+        href="#entry-content"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById(home ? (visible('hero') ? 'landing-title' : 'entry-choice') : 'entry-content')?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[300] focus:rounded-full focus:bg-primary focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-primary-foreground focus:shadow-lg"
+      >
+        {t('মূল বিষয়বস্তুতে যান', 'Skip to content')}
+      </a>
       <NetworkBanner />
       <SessionExpiredBanner />
       <PackNotices />
@@ -294,7 +305,7 @@ export const EntryLayout: React.FC = () => {
               </div>
 
               <div className="mt-auto flex flex-col gap-4 lg:gap-[clamp(0.75rem,2.2vh,1.25rem)] max-w-xl">
-                <h1 id="landing-title" className="text-4xl sm:text-5xl lg:text-[clamp(2.25rem,6.4vh,3.75rem)] font-bold font-title leading-[1.08] text-balance">
+                <h1 id="landing-title" tabIndex={-1} className="outline-none text-4xl sm:text-5xl lg:text-[clamp(2.25rem,6.4vh,3.75rem)] font-bold font-title leading-[1.08] text-balance">
                   {t('যাওয়ার আগে জানুন, ফিরে এসে জানান', 'Know before you go. Share when you are back.')}
                 </h1>
                 <p className="text-base sm:text-lg lg:text-[clamp(0.95rem,2.1vh,1.125rem)] leading-relaxed text-white/85 max-w-lg">
@@ -328,6 +339,7 @@ export const EntryLayout: React.FC = () => {
           {/* ---------- Guest or member ---------- */}
           <section
             id="entry-choice"
+            tabIndex={-1}
             aria-label={t('কীভাবে শুরু করবেন', 'How to start')}
             {...away('choice')}
             className={`w-1/3 lg:w-[26.582%] h-full shrink-0 min-w-0 overflow-y-auto flex flex-col gap-6 px-5 pt-6 pb-24 sm:px-9 sm:pt-8 lg:px-[clamp(1.5rem,3vw,3rem)] lg:py-[clamp(1rem,3vh,2.5rem)] lg:gap-[clamp(0.75rem,2.6vh,2rem)] ${hide('choice')}`}
@@ -422,7 +434,9 @@ export const EntryLayout: React.FC = () => {
                   </div>
                   <div
                     key={contentKey.current}
-                    className={`flex-1 flex flex-col justify-center motion-safe:transition-opacity motion-safe:duration-200 ${
+                    id="entry-content"
+                    tabIndex={-1}
+                    className={`outline-none flex-1 flex flex-col justify-center motion-safe:transition-opacity motion-safe:duration-200 ${
                       fadingOut ? 'opacity-0' : 'opacity-100 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300'
                     }`}
                   >
