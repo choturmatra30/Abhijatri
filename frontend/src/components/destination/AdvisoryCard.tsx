@@ -56,7 +56,8 @@ export const AdvisoryCard: React.FC<{ advisory: Advisory }> = ({ advisory }) => 
   const flagged = outOfDate || advisory.state !== 'CURRENT';
 
   return (
-    <article className={`p-4 rounded-xl border flex flex-col gap-2 ${style.box} ${muted ? 'opacity-80' : ''}`}>
+    // An old warning is marked by its dashed border and the clock label, not by paler text (#168: 4.5:1 kept).
+    <article className={`p-4 rounded-xl border flex flex-col gap-2 ${style.box} ${muted ? 'border-dashed border-2' : ''}`}>
       <header className={`flex flex-wrap items-center gap-2 text-xs font-semibold ${style.ink}`}>
         <Icon size={16} aria-hidden="true" />
         <span>{t(...SEVERITY_LABEL[advisory.severity])}</span>

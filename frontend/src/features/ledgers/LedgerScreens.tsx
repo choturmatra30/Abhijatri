@@ -504,7 +504,7 @@ export const BalanceScreen: React.FC = () => {
       <section className={panel}>
         <h2 className="text-lg font-bold">{data.participant.label}</h2>
         <p className="text-xl font-bold"><BalanceWords paisa={eq.net_paisa} you={data.participant.is_you} name={data.participant.label} /></p>
-        <p className="flex flex-col min-[400px]:flex-row flex-wrap gap-x-2 tabular-nums" aria-label={t('হিসাবের সমীকরণ', 'Balance equation')}>
+        <p role="group" className="flex flex-col min-[400px]:flex-row flex-wrap gap-x-2 tabular-nums" aria-label={t('হিসাবের সমীকরণ', 'Balance equation')}>
           <span>{t('দিয়েছেন', 'Paid')} {tk(eq.paid_paisa)}</span><span>− {t('ভাগ', 'Share')} {tk(eq.share_paisa)}</span>
           <span>+ {t('নিশ্চিত পাঠানো', 'Confirmed sent')} {tk(eq.sent_paisa)}</span><span>− {t('নিশ্চিত পাওয়া', 'Confirmed received')} {tk(eq.received_paisa)}</span>
           <strong>= {formatTaka(eq.net_paisa, language, { signed: true, alwaysPaisa: true })}</strong>

@@ -1,6 +1,8 @@
 import React, { lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { LanguageProvider } from './context/LanguageContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
+import { routeTitle, usePageTitle } from './utils/pageTitle';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { ThemeProvider } from './context/ThemeContext';
 import { SessionProvider } from './context/SessionContext';
 import { UpdatePrompt } from './components/common/UpdatePrompt';
@@ -88,6 +90,14 @@ const ReviewsRedirect: React.FC = () => {
   return <Navigate to={`/reviews/write${search}`} replace />;
 };
 
+/** The browser title of the current address, in the reader's language (#167). */
+const RouteTitle: React.FC = () => {
+  const { pathname } = useLocation();
+  const { t } = useLanguage();
+  usePageTitle(routeTitle(pathname, t), t);
+  return null;
+};
+
 export const App: React.FC = () => {
   return (
     <ThemeProvider>
@@ -96,6 +106,8 @@ export const App: React.FC = () => {
           <UpdatePrompt />
           <PackReconnect />
           <BrowserRouter>
+            {/* Before the routes, so a page that names itself (a guide, a tour) sets the title after it (#167). */}
+            <RouteTitle />
             <Routes>
               {/* Public entry: choose guest or sign in. It is an entry point, never a gate:
                   every app route below opens directly for guests (Execution.md rule 1). */}
@@ -165,9 +177,9 @@ export const App: React.FC = () => {
                 <Route path="account/reports" element={<MyReportsPage />} />
                 <Route path="account/notifications" element={<NotificationsPage />} />
                 <Route path="account/delete" element={<AccountDeletionPage />} />
+                {/* An unknown address keeps the address and says so, with the menu around it (#171). */}
+                <Route path="*" element={<NotFoundPage />} />
               </Route>
-
-              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             {/* "Loading… hang tight" between signing in (or a guest's Continue) and the dashboard. */}
             <HandoffCurtain />

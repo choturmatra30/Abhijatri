@@ -110,6 +110,7 @@ jobs:
           npm audit --audit-level=moderate
           npm run lint --if-present
           npm run build
+          npm run check:performance
           npm test --if-present
       - if: steps.detect.outputs.present == 'true'
         name: Public build carries no ops dashboard code (System-Monitoring-Dashboard 11)

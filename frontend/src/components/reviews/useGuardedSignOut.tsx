@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { useSession } from '../../context/SessionContext';
 import { deleteMemberDrafts, isMembersUnsent, listDrafts } from '../../offline/draftStore';
 import { waitingCount } from '../../features/ledgers/offlineStore';
+import { waitingChatCount } from '../../offline/tourChat';
 import { playHandoff } from '../common/HandoffCurtain';
 
 const SignOutDraftsDialog = lazy(() => import('./SignOutDraftsDialog'));
@@ -13,7 +14,7 @@ const SignOutDraftsDialog = lazy(() => import('./SignOutDraftsDialog'));
  */
 export function useGuardedSignOut() {
   const { session, signOut } = useSession();
-  const [asking, setAsking] = useState<{ count: number; ledgerCount: number; userId: string; after?: () => void; everywhere?: boolean } | null>(null);
+  const [asking, setAsking] = useState<{ count: number; ledgerCount: number; chatCount: number; userId: string; after?: () => void; everywhere?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
 
   // Signing out (or a guest's Exit) fades out, shows "Signing out… hang tight" while it happens and
@@ -48,8 +49,10 @@ export function useGuardedSignOut() {
       const count = listed.ok ? listed.value.filter((d) => isMembersUnsent(d, userId)).length : 0;
       // Unsent ledger entries are removed at sign-out (Cost Splitter 15.2, CST-X07): warn first.
       const ledgerCount = await waitingCount(userId).catch(() => 0);
-      if (count > 0 || ledgerCount > 0) {
-        setAsking({ count, ledgerCount, userId, after, everywhere });
+      // Tour chat messages written offline and not yet sent (#146).
+      const chatCount = await waitingChatCount(userId).catch(() => 0);
+      if (count > 0 || ledgerCount > 0 || chatCount > 0) {
+        setAsking({ count, ledgerCount, chatCount, userId, after, everywhere });
         return;
       }
     }
@@ -68,7 +71,7 @@ export function useGuardedSignOut() {
 
   const dialog = asking ? (
     <Suspense fallback={null}>
-      <SignOutDraftsDialog count={asking.count} ledgerCount={asking.ledgerCount} busy={busy} onCancel={() => setAsking(null)} onChoose={(remove) => void choose(remove)} />
+      <SignOutDraftsDialog count={asking.count} ledgerCount={asking.ledgerCount} chatCount={asking.chatCount} busy={busy} onCancel={() => setAsking(null)} onChoose={(remove) => void choose(remove)} />
     </Suspense>
   ) : null;
 

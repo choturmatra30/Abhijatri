@@ -54,7 +54,7 @@ export const getTourSummary = (id: string) => call<TourWorkspace>(`/api/v1/tours
 export const getTourWorkspace = (id: string) => call<TourWorkspace>(`/api/v1/tours/${encodeURIComponent(id)}`, { method: 'GET' });
 export const createTour = (body: Record<string, unknown>) => write<TourWorkspace>('/api/v1/tours', body);
 export const editTour = (id: string, version: number, body: Record<string, unknown>) => call<TourWorkspace>(`/api/v1/tours/${id}`, { method: 'PATCH', body, session: true, headers: { 'If-Match': String(version) } });
-export const publishTour = (id: string) => write<TourWorkspace>(`/api/v1/tours/${id}/publish`, { accept_rules: true });
+export const publishTour = (id: string, acceptRules: boolean) => write<TourWorkspace>(`/api/v1/tours/${id}/publish`, { accept_rules: acceptRules });
 export const requestToJoin = (id: string, body: Record<string, unknown>) => write<{ id: string; state: string }>(`/api/v1/tours/${id}/requests`, body);
 export const withdrawJoinRequest = (id: string) => call(`/api/v1/me/requests/${id}`, { method: 'DELETE', session: true });
 export const approveJoinRequest = (tour: string, request: string) => write(`/api/v1/tours/${tour}/requests/${request}/approve`);

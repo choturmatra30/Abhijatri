@@ -13,6 +13,7 @@ import {
   createPost,
   editPendingPost,
   getPost,
+  listMyPosts,
   type ContentLanguage,
   type Post,
   type PostKind,
@@ -23,10 +24,10 @@ import { ErrorState, LoadingState } from '../../components/common/StatusViews';
 import { useLanguage } from '../../context/LanguageContext';
 import { useIdempotencyKeys } from '../../hooks/useIdempotencyKeys';
 import { useOnlineStatus } from '../../hooks/useNetworkState';
-import { buildPost, draftProblems, LIMITS, MAX_PHOTOS, observedWindow, photoProblem, textLength, type Draft } from './composer';
+import { buildPost, draftProblems, LIMITS, MAX_PHOTOS, observedWindow, photoProblem, textLength, uploadPhotos, type Draft } from './composer';
 import { chip, CommunityGate, communityName, field, NotFoundPanel, panel, smallButton, VerifiedNotice } from './components';
 import { useCommunity } from './CommunityPages';
-import { cacheDrop } from './logic';
+import { cacheDrop, isUuid } from './logic';
 import { useLeaveGuard } from './useLeaveGuard';
 import { communityError, fieldErrors, fieldProblem, POST_KIND_LABEL, SUBJECT_LABEL } from './text';
 
@@ -43,6 +44,8 @@ export const ComposerPage: React.FC = () => {
 
 export const EditPostPage: React.FC = () => {
   const { postId = '' } = useParams();
+  // A truncated or mistyped link can never be a post: say so without asking the server (#134).
+  if (!isUuid(postId)) return <NotFoundPanel />;
   return <CommunityGate><EditPost postId={postId} /></CommunityGate>;
 };
 
@@ -104,6 +107,14 @@ const PostForm: React.FC<{ slug: string; title: string; editing?: Post }> = ({ s
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  /** The post once the server has saved it: from then on the form only sends photos, never the post again (#132). */
+  const [saved, setSaved] = useState<Post | null>(null);
+  /** Keys of the photos already attached to `saved`. */
+  const [sent, setSent] = useState<string[]>([]);
+  /** The photo that could not be sent (1-based), shown with Retry and Continue. */
+  const [failedPhoto, setFailedPhoto] = useState<number | null>(null);
+  /** The earlier post found after a DUPLICATE_CLIENT_ID answer, or the My posts link when none matched. */
+  const [duplicate, setDuplicate] = useState<Post | 'unknown' | null>(null);
   const dirty = !done && (JSON.stringify(draft) !== JSON.stringify(initial) || photos.length > 0);
   /** Where the person was going when the form stopped them to ask; null when not asking. */
   const [leaving, setLeaving] = useState<string | null>(null);
@@ -149,8 +160,36 @@ const PostForm: React.FC<{ slug: string; title: string; editing?: Post }> = ({ s
     }
     setPhotos(next);
   };
+  const openPost = (post: Post) => {
+    setDone(true);
+    cacheDrop(`feed:${slug}`);
+    navigate(`/communities/posts/${post.id}`, { state: { posted: post.status } });
+  };
+  /** Sends the photos not yet attached to the saved post; stops at the first failure and names it. */
+  const sendPhotos = async (post: Post) => {
+    const result = await uploadPhotos(photos, sent, {
+      intent: (photo) => createPhotoIntent(post.id, { content_type: photo.file.type, size_bytes: photo.file.size, alt_text: photo.alt.trim(), ownership_declared: true }, photo.key),
+      put: (url, photo) => fetch(url, { method: 'PUT', body: (photo as Photo).file, headers: { 'Content-Type': photo.file.type } }),
+      complete: (mediaId) => completePhoto(post.id, mediaId, newIdempotencyKey()),
+    }, (i) => setProgress(t(`ছবি ${i + 1}/${photos.length} পাঠানো হচ্ছে…`, `Sending photo ${i + 1} of ${photos.length}…`)));
+    setSent(result.sent);
+    setFailedPhoto(result.failed);
+    return result.failed === null;
+  };
+  const retryPhotos = async () => {
+    if (!saved) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (await sendPhotos(saved)) openPost(saved);
+    } finally {
+      setBusy(false);
+      setProgress(null);
+    }
+  };
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (saved) { await retryPhotos(); return; }
     const found = validate();
     setShown(found);
     setError(null);
@@ -170,17 +209,16 @@ const PostForm: React.FC<{ slug: string; title: string; editing?: Post }> = ({ s
       }
       const body = buildPost(draft, clientId, photos.length > 0);
       const post = await createPost(slug, body, keys.keyFor(body));
-      for (const [i, photo] of photos.entries()) {
-        setProgress(t(`ছবি ${i + 1}/${photos.length} পাঠানো হচ্ছে…`, `Sending photo ${i + 1} of ${photos.length}…`));
-        const intent = await createPhotoIntent(post.id, { content_type: photo.file.type, size_bytes: photo.file.size, alt_text: photo.alt.trim(), ownership_declared: true }, photo.key);
-        const put = await fetch(intent.upload_url, { method: 'PUT', body: photo.file, headers: { 'Content-Type': photo.file.type } });
-        if (!put.ok) throw new Error(`upload failed (${put.status})`);
-        await completePhoto(post.id, intent.media_id, newIdempotencyKey());
-      }
-      setDone(true);
-      cacheDrop(`feed:${slug}`);
-      navigate(`/communities/posts/${post.id}`, { state: { posted: post.status } });
+      setSaved(post);
+      if (await sendPhotos(post)) openPost(post);
     } catch (problem) {
+      if (problem instanceof ApiError && problem.code === 'DUPLICATE_CLIENT_ID') {
+        // This form's post already exists: find it instead of leaving a form that can't be sent (#132).
+        const title = draft.title.normalize('NFC').trim();
+        const mine = await listMyPosts(slug, null).catch(() => null);
+        setDuplicate(mine?.items.find((item) => item.title === title) ?? 'unknown');
+        return;
+      }
       setError(communityError(t, problem));
       setShown(fieldErrors(t, problem));
     } finally {
@@ -245,13 +283,13 @@ const PostForm: React.FC<{ slug: string; title: string; editing?: Post }> = ({ s
             {photos.map((p, i) => (
               <div key={p.key} className="flex flex-col gap-2 rounded-xl border p-3">
                 <span className="flex items-center justify-between gap-2 text-sm"><span className="truncate">{p.file.name}</span>
-                  <button type="button" className={smallButton} aria-label={t('ছবি সরান', 'Remove photo')} onClick={() => setPhotos(photos.filter((x) => x.key !== p.key))}><X aria-hidden="true" className="size-4" /></button></span>
+                  <button type="button" className={smallButton} disabled={Boolean(saved)} aria-label={t('ছবি সরান', 'Remove photo')} onClick={() => setPhotos(photos.filter((x) => x.key !== p.key))}><X aria-hidden="true" className="size-4" /></button></span>
                 <input className={field} value={p.alt} maxLength={LIMITS.altText[1]} placeholder={t('ছবিতে কী আছে (দৃষ্টিপ্রতিবন্ধীদের জন্য)', 'What the photo shows (for screen readers)')} aria-label={t('ছবির বর্ণনা', 'Photo description')} onChange={(e) => setPhotos(photos.map((x) => (x.key === p.key ? { ...x, alt: e.target.value } : x)))} />
                 <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={p.owned} onChange={(e) => setPhotos(photos.map((x) => (x.key === p.key ? { ...x, owned: e.target.checked } : x)))} />{t('ছবিটি আমার তোলা, বা দেওয়ার অনুমতি আছে', 'I took this photo or may share it')}</label>
                 {shown[`photo-${i}`] && <span className="text-sm text-error-alert">{shown[`photo-${i}`]}</span>}
               </div>
             ))}
-            {photos.length < MAX_PHOTOS && (
+            {photos.length < MAX_PHOTOS && !saved && (
               <label className={`${smallButton} self-start cursor-pointer`}>
                 <ImagePlus aria-hidden="true" className="size-4" />{t('ছবি যোগ করুন', 'Add photos')}
                 <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} />
@@ -260,10 +298,29 @@ const PostForm: React.FC<{ slug: string; title: string; editing?: Post }> = ({ s
           </fieldset>
         )}
         {error && <Notice tone="error">{error}</Notice>}
+        {saved && failedPhoto !== null && (
+          <div role="alert" className="flex flex-col gap-2">
+            <Notice tone="error">{t(`আপনার পোস্ট সংরক্ষিত হয়েছে, কিন্তু ছবি ${failedPhoto} পাঠানো যায়নি।`, `Your post is saved, but photo ${failedPhoto} could not be sent.`)}</Notice>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={busy || !online} className={`${primaryButtonClass} px-5`} onClick={() => void retryPhotos()}>{t('আবার পাঠান', 'Retry upload')}</button>
+              <button type="button" disabled={busy} className={smallButton} onClick={() => openPost(saved)}>{t('ছবি ছাড়াই এগিয়ে যান', 'Continue without it')}</button>
+            </div>
+          </div>
+        )}
+        {duplicate && (
+          <div role="alert" className="flex flex-col gap-2">
+            <Notice tone="info">{t('এই পোস্টটি আগেই সংরক্ষিত হয়েছে।', 'This post was already saved.')}</Notice>
+            {duplicate === 'unknown'
+              ? <Link to={`/communities/${slug}/my-posts`} className={`${smallButton} self-start`} onClick={() => setDone(true)}>{t('আমার পোস্ট দেখুন', 'See my posts')}</Link>
+              : <button type="button" className={`${smallButton} self-start`} onClick={() => openPost(duplicate)}>{t('পোস্টটি খুলুন', 'Open the post')}</button>}
+          </div>
+        )}
         {progress && <p aria-live="polite" className="text-sm">{progress}</p>}
-        <button type="submit" disabled={busy || !online} className={`${primaryButtonClass} px-5 self-start`}>
-          {busy ? t('পাঠানো হচ্ছে…', 'Sending…') : editing ? t('সংরক্ষণ', 'Save') : t('পোস্ট করুন', 'Post')}
-        </button>
+        {!(saved && failedPhoto !== null) && !duplicate && (
+          <button type="submit" disabled={busy || !online} className={`${primaryButtonClass} px-5 self-start`}>
+            {busy ? t('পাঠানো হচ্ছে…', 'Sending…') : editing ? t('সংরক্ষণ', 'Save') : t('পোস্ট করুন', 'Post')}
+          </button>
+        )}
         {!online && <p className="text-sm">{t('পাঠাতে সংযোগ লাগবে।', 'Sending needs a connection.')}</p>}
       </div>
       {leaving !== null && (

@@ -6,7 +6,7 @@
  * sent in a JSON body, never in a URL.
  */
 
-import { call } from './auth';
+import { call, rememberCsrfToken } from './auth';
 
 const API = '/api/v1';
 const id = encodeURIComponent;
@@ -175,5 +175,10 @@ export const rotateShareLink = (slug: string) => write<{ share_token: string; ro
 
 export interface DeletionBlocker { code: 'STAFF_ROLE' | 'TOUR_CREATOR' | 'ONGOING_TOUR'; tours: { public_id: string; title: string }[] }
 export const getDeletionStatus = (signal?: AbortSignal) => get<{ can_delete: boolean; blockers: DeletionBlocker[] }>('/me/deletion', signal);
-export const confirmPassword = (password: string) => call<{ status?: string }>('/api/v1/auth/reauth', { body: { password }, session: true });
+/** Re-enters the password. The server rotates the CSRF token here, so the answer's token replaces the cached one (#136). */
+export async function confirmPassword(password: string): Promise<{ status?: string }> {
+  const answer = await call<{ status?: string; csrf_token?: string }>('/api/v1/auth/reauth', { body: { password }, session: true });
+  rememberCsrfToken(answer?.csrf_token);
+  return answer;
+}
 export const deleteMyAccount = () => write<{ status: 'deleted' }>('/me/deletion', { confirmation: 'DELETE' }, undefined);

@@ -231,7 +231,7 @@ export const NotificationsPage: React.FC = () => {
             return (
               <li key={item.id} className={`tonal-card p-4 flex flex-col gap-2 ${item.read ? 'opacity-80' : ''}`}>
                 <div className="flex flex-wrap items-center gap-2 text-[11px] text-on-surface-variant dark:text-on-dark-muted">
-                  {!item.read && <span className="w-2 h-2 rounded-full bg-forest-primary dark:bg-neon-lime" aria-label={t('অপঠিত', 'unread')} />}
+                  {!item.read && <span role="img" className="w-2 h-2 rounded-full bg-forest-primary dark:bg-neon-lime" aria-label={t('অপঠিত', 'unread')} />}
                   {category && <span className="px-2 py-0.5 rounded-full bg-surface-sage dark:bg-dark-surface-2 font-bold">{t(...category)}</span>}
                   {priority && <span className="px-2 py-0.5 rounded-full bg-error-container text-red-900 dark:bg-red-950/40 dark:text-red-200 font-bold">{t(...priority)}</span>}
                   <span className="ml-auto">{formatTimestamp(item.created_at, language)}</span>

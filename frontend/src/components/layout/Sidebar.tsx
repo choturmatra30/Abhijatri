@@ -170,6 +170,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
                       <span className="font-title text-[15px]">{t(item.labelBn, item.labelEn)}</span>
                       {!reviewsOpen && unsentDrafts > 0 && (
                         <span
+                          role="img"
                           className="ml-auto min-w-6 px-1.5 py-0.5 rounded bg-foreground text-background text-[11px] font-bold text-center"
                           aria-label={t(`${formatNumber(unsentDrafts, 'bn')}টি না পাঠানো খসড়া`, `${unsentDrafts} unsent draft${unsentDrafts === 1 ? '' : 's'}`)}
                         >
@@ -206,6 +207,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
                                 <span className="font-title">{t(child.labelBn, child.labelEn)}</span>
                                 {Boolean(child.count) && (
                                   <span
+                                    role="img"
                                     className="ml-auto min-w-6 px-1.5 py-0.5 rounded bg-foreground text-background text-[11px] font-bold text-center"
                                     aria-label={t(`${formatNumber(child.count!, 'bn')}টি না পাঠানো খসড়া`, `${child.count} unsent draft${child.count === 1 ? '' : 's'}`)}
                                   >
