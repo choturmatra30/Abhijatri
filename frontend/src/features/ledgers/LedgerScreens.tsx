@@ -74,7 +74,7 @@ export const ExpensesScreen: React.FC = () => {
       </div>
       <div role="radiogroup" aria-label={t('সাজানো', 'Group by')} className="flex flex-wrap gap-1">
         {(['day', 'category', 'person'] as const).map((g) => (
-          <button key={g} role="radio" aria-checked={group === g} className={`${pill} ${group === g ? 'bg-primary text-white' : ''}`} onClick={() => setGroup(g)}>
+          <button key={g} role="radio" aria-checked={group === g} className={`${pill} ${group === g ? 'bg-primary text-primary-foreground' : ''}`} onClick={() => setGroup(g)}>
             {g === 'day' ? t('দিন অনুযায়ী', 'By day') : g === 'category' ? t('ধরন অনুযায়ী', 'By category') : t('যিনি দিয়েছেন', 'By person')}
           </button>
         ))}
@@ -610,7 +610,7 @@ export const SettleScreen: React.FC = () => {
       <form className="flex flex-col gap-3" onSubmit={(e) => void submit(e)}>
         <div role="radiogroup" className="flex gap-2">
           {(closed ? ['RECEIVED'] as const : ['PAID', 'RECEIVED'] as const).map((d) => (
-            <button key={d} type="button" role="radio" aria-checked={direction === d} className={`${pill} ${direction === d ? 'bg-primary text-white' : ''}`} onClick={() => { setDirection(d); if (!typed) setAmount(suggest(d, other)); setOwed(null); setAck(false); }}>
+            <button key={d} type="button" role="radio" aria-checked={direction === d} className={`${pill} ${direction === d ? 'bg-primary text-primary-foreground' : ''}`} onClick={() => { setDirection(d); if (!typed) setAmount(suggest(d, other)); setOwed(null); setAck(false); }}>
               {d === 'PAID' ? t('আমি দিয়েছি', 'I paid') : t('আমি পেয়েছি', 'I received')}
             </button>
           ))}

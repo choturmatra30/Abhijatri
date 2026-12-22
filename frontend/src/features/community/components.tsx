@@ -19,9 +19,9 @@ import { KIND_LABEL, POST_KIND_LABEL, ROLE_LABEL, STATUS_LABEL, SUBJECT_LABEL } 
 
 export const panel = 'tonal-card p-5 flex flex-col gap-3';
 export const field = 'w-full rounded-xl border border-surface-muted/40 bg-white/70 dark:bg-dark-surface-2 px-3 py-2.5 text-sm min-h-11';
-export const chip = (active: boolean) => `rounded-full px-4 min-h-11 text-sm ${active ? 'bg-primary text-white font-semibold' : 'border border-surface-muted/40'}`;
+export const chip = (active: boolean) => `rounded-full px-4 min-h-11 text-sm ${active ? 'bg-primary text-primary-foreground font-semibold' : 'border border-surface-muted/40'}`;
 export const smallButton = 'inline-flex items-center gap-1 rounded-lg border border-surface-muted/40 px-3 min-h-11 text-sm hover:border-primary disabled:opacity-50';
-export const dangerButton = 'inline-flex items-center gap-1 rounded-lg bg-destructive text-white px-4 min-h-11 text-sm font-semibold disabled:opacity-50';
+export const dangerButton = 'inline-flex items-center gap-1 rounded-lg bg-destructive dark:bg-[oklch(0.577_0.245_27.325)] text-white px-4 min-h-11 text-sm font-semibold disabled:opacity-50';
 
 /* ---------- gates ---------- */
 

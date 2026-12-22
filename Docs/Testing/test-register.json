@@ -6974,6 +6974,34 @@
        "last": "passed"
       }
      }
+    },
+    "src/lib/themeContrast.test.ts": {
+     "code": "LIB-THEME-CONTRAST",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "white text on green or red has a dark-theme fix > finds the faults this test was written for": {
+       "id": "FE-LIB-THEME-CONTRAST-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0042",
+       "title": "white text on green or red has a dark-theme fix > finds the faults this test was written for",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "white text on green or red has a dark-theme fix > no source file has white text on green or red without a dark-theme fix": {
+       "id": "FE-LIB-THEME-CONTRAST-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0042",
+       "title": "white text on green or red has a dark-theme fix > no source file has white text on green or red without a dark-theme fix",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -19075,6 +19103,34 @@
    "duration": 2.389,
    "first_run": false,
    "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0042",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-22 14:27",
+   "branch": "abd",
+   "commit": "f35d66b",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 605,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 2.452,
+   "first_run": false,
+   "new": [
+    "FE-LIB-THEME-CONTRAST-001",
+    "FE-LIB-THEME-CONTRAST-002"
+   ],
    "removed": [],
    "failures": [],
    "errors": []

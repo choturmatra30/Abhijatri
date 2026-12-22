@@ -104,7 +104,7 @@ const CommunityList: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">{t('কমিউনিটি', 'Community')}</h1>
         <div className="flex flex-wrap gap-2">
-          <Link to="/communities/invitations" className={smallButton}><Inbox aria-hidden="true" className="size-4" />{t('আমন্ত্রণ', 'Invitations')}{invites > 0 && <span className="rounded-full bg-primary px-2 text-xs text-white">{formatNumber(invites, language)}</span>}</Link>
+          <Link to="/communities/invitations" className={smallButton}><Inbox aria-hidden="true" className="size-4" />{t('আমন্ত্রণ', 'Invitations')}{invites > 0 && <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">{formatNumber(invites, language)}</span>}</Link>
           <Link to="/communities/blocked" className={smallButton}>{t('ব্লক করা', 'Blocked')}</Link>
           {verified && <Link to="/communities/new" className={`${primaryButtonClass} px-4 inline-flex items-center gap-2`}><Plus aria-hidden="true" className="size-5" />{t('প্রাইভেট কমিউনিটি খুলুন', 'Create private community')}</Link>}
         </div>
@@ -601,7 +601,7 @@ const CommunityFeed: React.FC<{ slug: string }> = ({ slug }) => {
           <div className="flex flex-wrap gap-2">
             {can('community.post') && <Link to={`/communities/${slug}/new`} className={`${primaryButtonClass} px-4 inline-flex items-center gap-2`}><Plus aria-hidden="true" className="size-5" />{t('নতুন পোস্ট', 'New post')}</Link>}
             {can('community.join') && <button type="button" disabled={busy} className={`${primaryButtonClass} px-4`} onClick={() => void join()}>{verified ? t('লিখতে যোগ দিন', 'Join to post') : t('যোগ দিন', 'Join')}</button>}
-            {can('community.moderate') && <Link to={`/communities/${slug}/moderation`} className={smallButton}><Shield aria-hidden="true" className="size-4" />{t('মডারেশন', 'Moderation')}{pending > 0 && <span className="rounded-full bg-primary px-2 text-xs text-white">{formatNumber(pending, language)}</span>}</Link>}
+            {can('community.moderate') && <Link to={`/communities/${slug}/moderation`} className={smallButton}><Shield aria-hidden="true" className="size-4" />{t('মডারেশন', 'Moderation')}{pending > 0 && <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">{formatNumber(pending, language)}</span>}</Link>}
             {can('community.manage') && <Link to={`/communities/${slug}/manage`} className={smallButton}><Settings aria-hidden="true" className="size-4" />{t('পরিচালনা', 'Manage')}</Link>}
             {community.my_membership && ['ACTIVE', 'MUTED'].includes(community.my_membership.status) && <Link to={`/communities/${slug}/my-posts`} className={smallButton}>{t('আমার পোস্ট', 'My posts here')}</Link>}
             {(community.kind === 'PRIVATE' || can('community.moderate')) && community.my_membership?.status === 'ACTIVE' && <Link to={`/communities/${slug}/members`} className={smallButton}>{t('সদস্য', 'Members')}</Link>}

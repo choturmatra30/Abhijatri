@@ -64,7 +64,7 @@ const LedgerList: React.FC = () => {
       <p>{t('ভ্রমণের যৌথ খরচ লিখুন, কে কত দেবেন দেখুন, আর পরিশোধ নিশ্চিত করুন।', "Record a trip's shared spending, see who owes whom, and confirm payments.")}</p>
       <div role="radiogroup" className="flex gap-2">
         {([['OPEN', t('খোলা', 'Open')], ['CLOSED', t('বন্ধ', 'Closed')], ['', t('সব', 'All')]] as const).map(([value, label]) => (
-          <button key={value} role="radio" aria-checked={state === value} onClick={() => setState(value)} className={`rounded-full px-4 min-h-11 text-sm ${state === value ? 'bg-primary text-white font-semibold' : 'border border-surface-muted/40'}`}>{label}</button>
+          <button key={value} role="radio" aria-checked={state === value} onClick={() => setState(value)} className={`rounded-full px-4 min-h-11 text-sm ${state === value ? 'bg-primary text-primary-foreground font-semibold' : 'border border-surface-muted/40'}`}>{label}</button>
         ))}
       </div>
       {Boolean(error) && data && <Notice tone="info">{t('সংযোগ নেই: এই ফোনে রাখা খাতাগুলো দেখানো হচ্ছে।', 'No connection: showing the ledgers kept on this phone.')}</Notice>}
