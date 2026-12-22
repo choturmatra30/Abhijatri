@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import sys
 import threading
 import time
 import uuid
@@ -52,6 +53,19 @@ pytestmark = pytest.mark.integration
 
 TODAY = today_in_display_tz()
 EMAIL = "private.member@example.test"
+
+
+@pytest.fixture(autouse=True)
+def consistent_today(monkeypatch: pytest.MonkeyPatch) -> None:
+    instant = datetime.now(UTC)
+    monkeypatch.setattr(sys.modules[__name__], "TODAY", today_in_display_tz(instant))
+
+    class FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz: Any = None) -> datetime:
+            return instant.astimezone(tz) if tz is not None else instant.astimezone().replace(tzinfo=None)
+
+    monkeypatch.setattr(packs, "datetime", FrozenDateTime)
 
 
 # ---- builders ----
