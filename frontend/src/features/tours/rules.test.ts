@@ -27,4 +27,10 @@ describe('tour rules (#155)', () => {
   it('shows standard and own rules as sentences', () => {
     expect(tourRules({ rules: ['NO_SMOKING'], custom_rules: ['Be on time'] }, bn)).toEqual(['ধূমপান নিষেধ', 'Be on time']);
   });
+
+  it('a draft opened for editing and saved unchanged keeps its rules', () => {
+    // The draft editor fills the boxes from `rules` and the text area with `custom_rules`, one per line.
+    const draft = { rules: ['QUIET_HOURS', 'NO_SMOKING'], custom_rules: ['Be at the bus counter by 6 am', 'No loud music'] };
+    expect(rulesBody(draft.rules, draft.custom_rules.join('\n'))).toEqual({ rules: ['NO_SMOKING', 'QUIET_HOURS'], custom_rules: draft.custom_rules });
+  });
 });
