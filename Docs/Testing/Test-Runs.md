@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0039](#r0039) | 22 Dec 2026 14:08 | `abd` @ `f2257ac` (with uncommitted changes) | full suite | **PASSED**: 593 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0040](#r0040) | 22 Dec 2026 14:15 | `abd` @ `2c919e1` (with uncommitted changes) | full suite | **PASSED**: 603 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0040
+
+**Member app (Vitest)** · 22 Dec 2026 14:15 (Dhaka) · **PASSED**
+
+- **Result:** 603 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `2c919e1` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (10):** FE-FEATURES-TOURS-LABELS-019, FE-FEATURES-TOURS-LABELS-020, FE-FEATURES-TOURS-LABELS-021, FE-FEATURES-TOURS-LABELS-022, FE-FEATURES-TOURS-LABELS-023, FE-FEATURES-TOURS-LABELS-024, FE-FEATURES-TOURS-LABELS-025, FE-FEATURES-TOURS-LABELS-026, FE-FEATURES-TOURS-LABELS-027, FE-FEATURES-TOURS-LABELS-028
 
 ### R0039
 

@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 14:08 (Dhaka), run R0039.
+**Last updated:** 22 Dec 2026 14:15 (Dhaka), run R0040.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 63 | 587 | R0039, 22 Dec 2026 14:08 | PASSED: 593 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 63 | 597 | R0040, 22 Dec 2026 14:15 | PASSED: 603 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1472,7 +1472,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 58 | 58 pass |
 | [FE-FEATURES-LEDGERS-OFFLINE-STORE](#fe-features-ledgers-offline-store) | `frontend/src/features/ledgers/offlineStore.test.ts` |  | 9 | 9 pass |
 | [FE-FEATURES-TOURS-FIELD-LABELS](#fe-features-tours-field-labels) | `frontend/src/features/tours/fieldLabels.test.ts` |  | 2 | 2 pass |
-| [FE-FEATURES-TOURS-LABELS](#fe-features-tours-labels) | `frontend/src/features/tours/labels.test.ts` |  | 18 | 18 pass |
+| [FE-FEATURES-TOURS-LABELS](#fe-features-tours-labels) | `frontend/src/features/tours/labels.test.ts` |  | 28 | 28 pass |
 | [FE-FEATURES-TOURS-RULES](#fe-features-tours-rules) | `frontend/src/features/tours/rules.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-TABS](#fe-features-tours-tabs) | `frontend/src/features/tours/tabs.test.ts` |  | 3 | 3 pass |
 | [FE-FEATURES-TOURS-TEXT](#fe-features-tours-text) | `frontend/src/features/tours/text.test.ts` |  | 10 | 10 pass |
@@ -1977,6 +1977,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-LABELS-016 | tour labels (#153) > policy INVITE_ONLY is known to the server and translated | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-LABELS-017 | tour labels (#153) > itinerary kinds match the server | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-LABELS-018 | tour labels (#153) > an unknown future code reads as words, not SHOUTED_CODE | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-019 | tour labels (#153) > travel styles are the server's STYLES | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-020 | tour labels (#153) > paces are the server's PACES | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-021 | tour labels (#153) > 0: style or pace reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-022 | tour labels (#153) > 1: style or pace reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-023 | tour labels (#153) > 2: style or pace reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-024 | tour labels (#153) > 3: style or pace reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-025 | tour labels (#153) > 4: style or pace reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-026 | tour labels (#153) > 5: style or pace reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-027 | tour labels (#153) > every division the server sends has a Bangla name | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-028 | tour labels (#153) > a server message is signed in words, never SYSTEM | 22 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-RULES
 

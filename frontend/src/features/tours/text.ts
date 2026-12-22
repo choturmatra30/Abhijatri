@@ -80,16 +80,34 @@ export const ITEM_KIND: Record<string, Pair> = {
   NOTE: ['নোট', 'Note'],
 };
 
+/** The server's STYLES and PACES (backend app/tours/models.py); the preferences form offers exactly these. */
 export const STYLE: Record<string, Pair> = {
   BUDGET: ['কম খরচে', 'Budget'],
-  BALANCED: ['মাঝামাঝি', 'Balanced'],
+  STANDARD: ['মাঝামাঝি', 'Standard'],
   COMFORT: ['আরামদায়ক', 'Comfort'],
 };
 
 export const PACE: Record<string, Pair> = {
   RELAXED: ['ধীরে-সুস্থে', 'Relaxed'],
   BALANCED: ['মাঝামাঝি', 'Balanced'],
-  FAST: ['দ্রুত', 'Fast'],
+  PACKED: ['ঠাসা সূচি', 'Packed'],
+};
+
+/** The eight divisions as the server names them (backend app/verification/geo.py `DIVISIONS`). */
+export const DIVISION: Record<string, Pair> = {
+  Barishal: ['বরিশাল', 'Barishal'],
+  Chattogram: ['চট্টগ্রাম', 'Chattogram'],
+  Dhaka: ['ঢাকা', 'Dhaka'],
+  Khulna: ['খুলনা', 'Khulna'],
+  Mymensingh: ['ময়মনসিংহ', 'Mymensingh'],
+  Rajshahi: ['রাজশাহী', 'Rajshahi'],
+  Rangpur: ['রংপুর', 'Rangpur'],
+  Sylhet: ['সিলেট', 'Sylhet'],
+};
+
+/** Who wrote a chat message that has no member as its sender (the server's SYSTEM lines). */
+export const MESSAGE_SENDER: Record<string, Pair> = {
+  SYSTEM: ['অভিযাত্রী', 'Abhijatri'],
 };
 
 export const SORT: Record<string, Pair> = {
