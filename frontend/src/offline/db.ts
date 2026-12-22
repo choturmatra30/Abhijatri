@@ -38,6 +38,8 @@ export interface DraftRecord {
 
 export interface StoredChatMessage {
   tour_id: string;
+  /** The member whose copy this is; another member's copies are removed at sign-in (#147). */
+  user_id?: string;
   seq: number;
   message: Record<string, unknown>;
   cached_at: string;

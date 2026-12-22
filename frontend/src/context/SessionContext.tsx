@@ -6,6 +6,7 @@ import { ApiError, NETWORK_ERROR, TIMEOUT_ERROR } from '../api/client';
 import { claimBriefs, clearBriefs } from '../offline/briefStore';
 import { claimLedgers, clearLedgerStores } from '../features/ledgers/offlineStore';
 import { clearCommunityCache } from '../features/community/logic';
+import { claimChat, clearChatStores } from '../offline/tourChat';
 import {
   loadGuestName,
   loadGuestTag,
@@ -209,6 +210,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         await clearBriefs();
         // So do ledger copies and the ledger queue (Cost Splitter 15.2 rule 1; the user was warned).
         await clearLedgerStores();
+        // Tour conversations are private: messages and waiting messages leave with the member (#147).
+        await clearChatStores();
         // Community content is kept in memory only, and leaves with the member too (CM 7).
         clearCommunityCache();
         generation.current += 1;
@@ -228,6 +231,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (memberId) {
       void claimBriefs(memberId);
       void claimLedgers(memberId);
+      void claimChat(memberId);
     }
   }, [memberId]);
 

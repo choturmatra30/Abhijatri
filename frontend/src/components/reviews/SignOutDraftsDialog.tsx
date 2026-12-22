@@ -31,8 +31,8 @@ const SignOutDraftsDialog: React.FC<{ count: number; ledgerCount?: number; chatC
   const chatWarning = chatCount > 0 && (
     <p role="alert" className="text-sm font-semibold text-error-alert">
       {t(
-        `ট্যুর আলোচনার ${formatNumber(chatCount, language)}টি বার্তা এখনো পাঠানো হয়নি। এগুলো শুধু আপনার নামেই যাবে, আবার এই অ্যাকাউন্টে সাইন ইন করলে।`,
-        `${formatNumber(chatCount, language)} tour chat ${chatCount === 1 ? 'message has' : 'messages have'} not been sent yet. They will only ever be sent as you, when you sign in to this account again.`,
+        `ট্যুর আলোচনার ${formatNumber(chatCount, language)}টি বার্তা এখনো পাঠানো হয়নি। সাইন আউট করলে এগুলো এই ডিভাইস থেকে মুছে যাবে, অন্য কারও নামে কখনো যাবে না।`,
+        `${formatNumber(chatCount, language)} tour chat ${chatCount === 1 ? 'message has' : 'messages have'} not been sent yet. Signing out removes ${chatCount === 1 ? 'it' : 'them'} from this device; ${chatCount === 1 ? 'it is' : 'they are'} never sent under anyone else's name.`,
       )}
     </p>
   );

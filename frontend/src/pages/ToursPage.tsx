@@ -156,11 +156,11 @@ function ChatTab({ tour }: { tour: TourWorkspace }) {
     }
     try {
       const result = await getMessages(tour.public_id);
-      setData(result); await cacheChat(tour.public_id, result.items);
+      setData(result); await cacheChat(tour.public_id, userId, result.items);
       if (result.last_seq) void markMessagesRead(tour.public_id, result.last_seq);
       setError(refused ? `Not sent: ${refused}` : '');
     } catch (reason) {
-      const saved = await cachedChat(tour.public_id);
+      const saved = await cachedChat(tour.public_id, userId);
       setData((current) => ({ items: saved, last_seq: saved[saved.length - 1]?.seq || 0, writable: true, muted: current?.muted || false, last_read_seq: current?.last_read_seq || 0 }));
       setError('Offline: showing saved messages. New messages will send when the connection returns.');
     }
