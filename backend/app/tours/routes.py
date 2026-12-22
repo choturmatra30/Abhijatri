@@ -127,12 +127,13 @@ def _expected(raw: str | None, body_version: int | None = None) -> int | None:
     return body_version if body_version is not None else header
 
 
-def _open(session: Session, principal: Principal, public_id: str, feature: str = "tours_core", *, via_code: bool = False) -> tuple[policy.Viewer, Tour]:
-    """The tour, settled, behind the gate for its mode. Call before ``idem.begin`` or any write."""
+def _open(session: Session, principal: Principal, public_id: str, feature: str = "tours_core", *, code: str | None = None) -> tuple[policy.Viewer, Tour]:
+    """The tour, settled, behind the gate for its mode. Call before ``idem.begin`` or any write. ``code`` is the
+    tour code the client was opened with; only the right code opens an invite-only tour, a wrong one is a 404."""
     tour = service.find_by_public_id(session, public_id)
     viewer = policy.user_access(session, principal.user, feature, tour.mode)
     tour = service.settle(session, tour.id, tour) or tour
-    service.visible_or_404(session, viewer, tour, via_code=via_code)
+    service.visible_or_404(session, viewer, tour, via_code=policy.code_matches(tour.code, code))
     return viewer, tour
 
 
@@ -347,7 +348,7 @@ def copy_tour(public_id: str, principal: Writer, session: DbSession, idempotency
 
 @router.post("/tours/{public_id}/requests", status_code=201)
 def request_join(public_id: str, body: S.JoinRequestIn, principal: Writer, session: DbSession, idempotency_key: idem.KeyHeader = None) -> Any:
-    viewer, tour = _open(session, principal, public_id, via_code=bool(body.code))  # settles before the claim
+    viewer, tour = _open(session, principal, public_id, code=body.code)  # settles before the claim
 
     def work() -> dict[str, Any]:
         locked = policy.locked_tour(session, tour.id)  # one request at a time per tour: limits and blockers hold
