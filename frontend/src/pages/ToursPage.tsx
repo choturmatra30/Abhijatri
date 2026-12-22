@@ -175,11 +175,11 @@ function OverviewTab({ tour, code, reload, setError }: { tour: TourWorkspace; co
     {tour.your_role === 'CREATOR' && <button className="text-error-alert self-start" onClick={() => { const reason = prompt(t('বাতিলের কারণ', 'Cancellation reason')); if (reason) void cancelTour(tour.public_id, reason).then(reload); }}>{t('ট্যুর বাতিল করুন', 'Cancel tour')}</button>}
     {tour.is_member && tour.your_role !== 'CREATOR' && <div className="mt-4 border-t border-surface-muted/40 pt-4">
       {!leaving
-        ? <button className="text-error-alert font-semibold" onClick={() => setLeaving(true)}>{t('ট্যুর ছেড়ে দিন…', 'Leave tour…')}</button>
+        ? <button className="text-error-alert font-semibold min-h-11" onClick={() => setLeaving(true)}>{t('ট্যুর ছেড়ে দিন…', 'Leave tour…')}</button>
         : <div role="alertdialog" aria-labelledby="leave-tour-h" className="rounded-xl border-2 border-error-alert p-3 flex flex-col gap-2">
           <strong id="leave-tour-h">{t('এই ট্যুর ছেড়ে দেবেন?', 'Leave this tour?')}</strong>
           <p className="text-sm">{t('ছেড়ে দিলে আর ফেরা যাবে না: এই ট্যুরে আবার যোগ দেওয়ার অনুরোধ পাঠাতে পারবেন না।', "This can't be undone: you won't be able to ask to join this tour again.")}</p>
-          <div className="flex gap-3"><button className="rounded-xl bg-error-alert text-white px-4 py-2 font-bold" onClick={() => void leaveTour(tour.public_id, tour.lifecycle === 'ONGOING').then(() => location.assign('/tours')).catch((reason) => { setLeaving(false); setError(accountErrorMessage(reason, t)); })}>{t('হ্যাঁ, ট্যুর ছেড়ে দিন', 'Yes, leave the tour')}</button><button autoFocus className="underline" onClick={() => setLeaving(false)}>{t('থাকুন', 'Stay')}</button></div>
+          <div className="flex gap-3">{/* The dark theme's lighter red gives white text 2.9:1; keep the light theme's red (4.8:1), as #135 does. */}<button className="rounded-xl bg-error-alert dark:bg-[oklch(0.577_0.245_27.325)] text-white px-4 min-h-11 font-bold" onClick={() => void leaveTour(tour.public_id, tour.lifecycle === 'ONGOING').then(() => location.assign('/tours')).catch((reason) => { setLeaving(false); setError(accountErrorMessage(reason, t)); })}>{t('হ্যাঁ, ট্যুর ছেড়ে দিন', 'Yes, leave the tour')}</button><button autoFocus className="underline min-h-11 px-2" onClick={() => setLeaving(false)}>{t('থাকুন', 'Stay')}</button></div>
         </div>}
     </div>}
   </section>;
