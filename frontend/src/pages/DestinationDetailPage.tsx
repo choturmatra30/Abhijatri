@@ -259,7 +259,7 @@ export const DestinationDetailPage: React.FC = () => {
           </div>
 
           <aside className="flex flex-col gap-6 lg:col-start-2 lg:row-start-4">
-            <PlanCostCard destinationId={destination.id} className={`${CARD} p-5 flex flex-col gap-3`} />
+            <PlanCostCard destinationId={destination.id} packCosts={loaded?.stored?.pack.costs ?? null} className={`${CARD} p-5 flex flex-col gap-3`} />
             <section id="map" aria-labelledby="map-heading" className={`${CARD} p-5 flex flex-col gap-3 scroll-mt-20`}>
               <h2 id="map-heading" className="flex items-center gap-2 text-sm font-bold font-title text-foreground">
                 <MapIcon size={16} className="text-primary" aria-hidden="true" />
