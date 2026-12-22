@@ -15,7 +15,7 @@ import { ApiError } from '../api/client';
 import { getTourLedger } from '../api/ledgers';
 import { LedgerView } from '../features/ledgers/LedgerView';
 import { Notice, accountErrorMessage, primaryButtonClass } from '../components/auth/AccountUi';
-import { LoadingState } from '../components/common/StatusViews';
+import { ErrorState, LoadingState } from '../components/common/StatusViews';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import { ALERT, blockerText, label, LIFECYCLE, PACE, POLICY, REQUEST_STATE, ROLE, SORT, STYLE } from '../features/tours/text';
@@ -39,16 +39,24 @@ const panel = 'tonal-card p-5 flex flex-col gap-3';
 
 function useAccess() {
   const [access, setAccess] = useState<TourAccess | null>(null);
-  const [error, setError] = useState('');
-  useEffect(() => { void getTourAccess().then(setAccess).catch((reason) => setError(reason instanceof Error ? reason.message : '')); }, []);
-  return { access, error };
+  // The failure itself, not its text: the shared error view words it, offers sign-in or Try again (#158).
+  const [error, setError] = useState<unknown>(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setError(null);
+    void getTourAccess().then((value) => { if (active) setAccess(value); }).catch((reason: unknown) => { if (active) setError(reason); });
+    return () => { active = false; };
+  }, [attempt]);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  return { access, error, retry };
 }
 
 function AccessBoundary({ children }: { children: React.ReactNode }) {
   const { t } = useLanguage();
-  const { access, error } = useAccess();
-  if (!access && !error) return <LoadingState />;
-  if (error) return <div className="max-w-xl py-6"><Notice tone="error">{error}</Notice></div>;
+  const { access, error, retry } = useAccess();
+  if (!access && error === null) return <LoadingState />;
+  if (error !== null) return <div className="max-w-xl py-6"><ErrorState error={error} onRetry={retry} offlineHint={t('Tours খুলতে ইন্টারনেট সংযোগ লাগে। সংযোগ ফিরলে আবার চেষ্টা করুন।', 'Tours needs a connection. Try again when you are back online.')} /></div>;
   if (access?.reason === 'FEATURE_OFF') return <div className="max-w-xl py-6 flex flex-col gap-4"><Shield size={34} /><h1 className="text-2xl font-bold">{t('Tours এখনো চালু হয়নি', 'Tours is not open yet')}</h1><p>{t('Tours ও ট্যুরমেট এখনো সবার জন্য চালু করা হয়নি। চালু হলে এখানেই দেখতে পাবেন।', 'Tours and Tourmate have not been switched on yet. They will appear here once they are.')}</p></div>;
   if (!access?.access) return <div className="max-w-xl py-6 flex flex-col gap-4"><Shield size={34} /><h1 className="text-2xl font-bold">{t('Tours শুধু যাচাইকৃত প্রাপ্তবয়স্ক সদস্যদের জন্য', 'Tours is for verified adult members')}</h1><p>{access?.reason === 'NOT_VERIFIED' ? t('পরিচয় যাচাই সম্পন্ন করলে ট্যুর তৈরি ও সঙ্গী খুঁজতে পারবেন।', 'Complete identity verification to create tours and find travel companions.') : access?.reason === 'UNDER_18' ? t('Tours শুধু ১৮ বছর বা তার বেশি বয়সীদের জন্য।', 'Tours is only for members aged 18 or over.') : t('এই অ্যাকাউন্টে Tours এখন উপলভ্য নয়।', 'Tours is not available for this account.')}</p>{access?.reason === 'NOT_VERIFIED' && <Link to="/verify" className={`${primaryButtonClass} px-5 self-start`}>{t('যাচাই শুরু করুন', 'Start verification')}</Link>}</div>;
   return <>{children}</>;
