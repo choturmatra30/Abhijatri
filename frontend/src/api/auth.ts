@@ -93,9 +93,10 @@ export async function login(email: string, password: string): Promise<AuthSessio
   return session;
 }
 
-export async function logout(): Promise<void> {
+/** Signs out this device; `everywhere` ends the member's sessions on every device (#170). */
+export async function logout(everywhere = false): Promise<void> {
   try {
-    await call<void>('/logout', { session: true });
+    await call<void>(everywhere ? '/logout?scope=global' : '/logout', { session: true });
   } finally {
     forgetCsrfToken();
   }

@@ -8550,6 +8550,30 @@
         "title": "ReasonBody",
         "type": "object"
       },
+      "ReasonLabel": {
+        "description": "A reason code with the sentence staff chose, in Bangla and English (#160).",
+        "properties": {
+          "bn": {
+            "title": "Bn",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "en": {
+            "title": "En",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "bn",
+          "en"
+        ],
+        "title": "ReasonLabel",
+        "type": "object"
+      },
       "ReauthRequest": {
         "additionalProperties": false,
         "properties": {
@@ -8657,6 +8681,16 @@
               }
             ],
             "title": "Decision Reason"
+          },
+          "decision_reason_label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReasonLabel"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "published_at": {
             "anyOf": [
@@ -9926,6 +9960,16 @@
               }
             ],
             "title": "Decision Reason"
+          },
+          "decision_reason_label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReasonLabel"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "destination_id": {
             "format": "uuid",
@@ -16730,6 +16774,7 @@
     },
     "/api/v1/admin/queue": {
       "get": {
+        "description": "Open tasks in queue order, one page at a time (#152). ``next_cursor`` reaches the tasks after this page\nand ``total_open`` counts every open task under the same filter, so nothing waits unseen past the first page.",
         "operationId": "queue_api_v1_admin_queue_get",
         "parameters": [
           {
@@ -16759,6 +16804,23 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
             }
           }
         ],
@@ -18878,10 +18940,37 @@
     },
     "/api/v1/auth/logout": {
       "post": {
+        "description": "Signs out this device only. ``?scope=global`` is the separate \"sign out on all devices\" action (#170).",
         "operationId": "logout_api_v1_auth_logout_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "local",
+              "enum": [
+                "local",
+                "global"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Logout",

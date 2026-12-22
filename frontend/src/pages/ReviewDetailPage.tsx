@@ -140,13 +140,13 @@ export const ReviewDetailPage: React.FC = () => {
       {detail.status === 'CHANGES_REQUESTED' && (
         <Notice tone="info">
           {t('মডারেটর আপনার রিভিউ ফেরত পাঠিয়েছেন। সম্পাদনা করে আবার জমা দিন।', 'A moderator sent your review back. Edit it to send it again.')}
-          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-semibold">{detail.decision_reason}</span></>}
+          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-semibold">{detail.decision_reason_label ? t(detail.decision_reason_label.bn, detail.decision_reason_label.en) : detail.decision_reason}</span></>}
         </Notice>
       )}
       {detail.status === 'REJECTED' && (
         <Notice tone="error">
           {t('রিভিউটি প্রকাশ করা হয়নি।', 'This review was not published.')}
-          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-semibold">{detail.decision_reason}</span>.</>}
+          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-semibold">{detail.decision_reason_label ? t(detail.decision_reason_label.bn, detail.decision_reason_label.en) : detail.decision_reason}</span>.</>}
           {detail.appeal_deadline && <> {t('আপিলের শেষ সময়', 'Appeal deadline')}: {formatTimestamp(detail.appeal_deadline, language)}. <Link to="/account/appeals" className={linkClass}>{t('আপিল করুন', 'Appeal')}</Link></>}
         </Notice>
       )}

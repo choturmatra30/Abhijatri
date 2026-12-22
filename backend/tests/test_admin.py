@@ -105,7 +105,7 @@ def _pending_review(session: Session, title: str = "Lovely beach", destination: 
             "body": "A long enough review body for the validation rules.",
             "overall_rating": 5,
             "category_ratings": {c: 5 for c in ("CLEANLINESS","ACCESSIBILITY","HOSPITALITY","FOOD","TRANSPORT","SAFETY_PERCEPTION","VALUE")},
-            "consent_version": "v1",
+            "consent_version": "2026-10-01",
         }
     )
     review = submit_guest_review(session, payload).review

@@ -295,6 +295,8 @@ export interface ReceiptStatus {
   version: number;
   published_at: string | null;
   decision_reason: string | null;
+  /** The reason as the sentence staff chose, in both languages (#160). Older servers leave it out. */
+  decision_reason_label?: { code: string; bn: string; en: string } | null;
   appeal_deadline: string | null;
   /** null until an appeal is filed. */
   appeal_state?: ReviewAppealState | null;
@@ -357,6 +359,8 @@ export interface ReviewDetail {
   published_at: string | null;
   withdrawn_at: string | null;
   decision_reason: string | null;
+  /** The reason as the sentence staff chose, in both languages (#160). Older servers leave it out. */
+  decision_reason_label?: { code: string; bn: string; en: string } | null;
   appeal_deadline: string | null;
   appeal_state: ReviewAppealState | null;
   revisions: RevisionInfo[];
