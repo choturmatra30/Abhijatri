@@ -108,7 +108,9 @@ export const saveItinerary = (id: string, items: Record<string, unknown>[]) => c
 // The Budget tab moved to the Cost Splitter: see api/ledgers.ts (getTourLedger).
 export const getSafety = (id: string) => call<SafetyView>(`/api/v1/tours/${id}/safety`, { method: 'GET' });
 export const saveSafety = (id: string, body: Record<string, unknown>) => call<SafetyView>(`/api/v1/tours/${id}/safety/me`, { method: 'PUT', body, session: true });
-export const addMeetingPoint = (id: string, body: Record<string, unknown>) => write<SafetyView>(`/api/v1/tours/${id}/safety/meeting-points`, body);
+export interface MeetingPointInput { title: string; meet_at: string | null; map_url: string | null; notes: string | null }
+export const addMeetingPoint = (id: string, body: MeetingPointInput) => write<SafetyView>(`/api/v1/tours/${id}/safety/meeting-points`, body);
+export const deleteMeetingPoint = (id: string, pointId: string) => call<SafetyView>(`/api/v1/tours/${id}/safety/meeting-points/${encodeURIComponent(pointId)}`, { method: 'DELETE', session: true });
 export const requestCheckin = (id: string, message: string) => write<SafetyView>(`/api/v1/tours/${id}/checkins`, { message });
 export const answerCheckin = (tour: string, id: string) => write<SafetyView>(`/api/v1/tours/${tour}/checkins/${id}/answer`);
 export const raiseSos = (id: string, message: string) => write<SafetyView>(`/api/v1/tours/${id}/sos`, { message });

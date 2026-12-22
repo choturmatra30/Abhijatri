@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, BadgeCheck, CalendarDays, MapPin, MessageCircle, Plus, Search, Shield, Users } from 'lucide-react';
 import { sharedDestinationList } from '../hooks/useDestinationCatalog';
 import {
-  acceptInvitation, answerCheckin, approveJoinRequest, blockPerson, cancelTour, createTour, declineInvitation,
+  acceptInvitation, addMeetingPoint, answerCheckin, approveJoinRequest, blockPerson, cancelTour, deleteMeetingPoint, createTour, declineInvitation,
   declineJoinRequest, editTour, findPeople, findTours, getItinerary, getMessages, getSafety, getTourAccess,
   getBlocks, getTourByCode, getTourDashboard, getTourSummary, getTourWorkspace, getTravelPreferences, invitePerson,
   leaveTour, markMessagesRead, publishTour, raiseSos, regenerateTourCode, removeTourMember,
@@ -388,6 +388,43 @@ function BudgetTab({ tour }: { tour: TourWorkspace }) {
   return <section className={panel}><LedgerView ledgerId={state.ledgerId} tour={{ publicId: tour.public_id, title: tour.title }} /><Link className="underline" to={`/ledgers/${state.ledgerId}`}>{t('পুরো খাতা খুলুন', 'Open the full ledger')}</Link></section>;
 }
 
+/** Meeting points: everyone sees them with their map link; organisers add and delete them (FE-12). */
+function MeetingPoints({ tourId, view, show }: { tourId: string; view: SafetyView; show: (view: SafetyView) => void }) {
+  const { t, language } = useLanguage();
+  const action = useTourAction();
+  const empty = { title: '', meet_at: '', map_url: '', notes: '' };
+  const [form, setForm] = useState(empty); const [adding, setAdding] = useState(false);
+  const urlOk = !form.map_url.trim() || form.map_url.trim().startsWith('https://');
+  const add = (event: React.FormEvent) => {
+    event.preventDefault();
+    void action.run('add-point', async () => show(await addMeetingPoint(tourId, { title: form.title.trim(), meet_at: form.meet_at || null, map_url: form.map_url.trim() || null, notes: form.notes.trim() || null })), () => { setForm(empty); setAdding(false); }, t('মিলনস্থল যোগ হয়েছে।', 'Meeting point added.'));
+  };
+  if (!view.meeting_points.length && !view.can_manage) return null;
+  return <section aria-labelledby="points-h" className="flex flex-col gap-2 text-sm">
+    <h3 id="points-h" className="font-bold">{t('মিলনস্থল', 'Meeting points')}</h3>
+    {!view.meeting_points.length && <p>{t('এখনো কোনো মিলনস্থল নেই।', 'No meeting points yet.')}</p>}
+    <ul className="flex flex-col gap-2">{view.meeting_points.map((point) => <li key={point.id} className="rounded-xl border border-border p-3 flex flex-col gap-1">
+      <strong>{point.title}</strong>
+      {point.meet_at && <span>{formatDateTime(point.meet_at, language)}</span>}
+      {point.notes && <span>{point.notes}</span>}
+      {point.map_url?.startsWith('https://') && <a href={point.map_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 font-semibold min-h-11 inline-flex items-center self-start">{t('মানচিত্রে দেখুন', 'Open in maps')}<span className="sr-only"> {t('(নতুন ট্যাবে খোলে)', '(opens in a new tab)')}</span></a>}
+      {view.can_manage && <button type="button" className="text-red-700 dark:text-error-alert underline min-h-11 self-start" disabled={action.busy(`point-${point.id}`)} onClick={() => void action.run(`point-${point.id}`, async () => show(await deleteMeetingPoint(tourId, point.id)))}>{t(`"${point.title}" মুছুন`, `Delete "${point.title}"`)}</button>}
+      {action.message(`point-${point.id}`)}
+    </li>)}</ul>
+    {action.message('add-point')}
+    {view.can_manage && (adding
+      ? <form onSubmit={add} className="rounded-xl border border-border p-3 flex flex-col gap-2">
+        <label className="flex flex-col gap-1 font-semibold">{t('মিলনস্থলের নাম', 'Meeting point name')}<input className={field} required minLength={2} maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder={t('যেমন: কলাবাগান বাস কাউন্টার', 'For example: Kalabagan bus counter')} /></label>
+        <label className="flex flex-col gap-1 font-semibold">{t('সময় (বাংলাদেশ সময়, ঐচ্ছিক)', 'Time (Bangladesh time, optional)')}<input type="datetime-local" className={field} value={form.meet_at} onChange={(e) => setForm({ ...form, meet_at: e.target.value })} /></label>
+        <label className="flex flex-col gap-1 font-semibold">{t('মানচিত্রের লিংক (https://, ঐচ্ছিক)', 'Map link (https://, optional)')}<input type="url" className={field} maxLength={300} value={form.map_url} onChange={(e) => setForm({ ...form, map_url: e.target.value })} aria-invalid={!urlOk} /></label>
+        {!urlOk && <p className="text-red-700 dark:text-error-alert">{t('লিংকটি https:// দিয়ে শুরু হতে হবে।', 'The link must start with https://.')}</p>}
+        <label className="flex flex-col gap-1 font-semibold">{t('নোট (ঐচ্ছিক)', 'Notes (optional)')}<textarea className={field} maxLength={300} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
+        <div className="flex flex-wrap gap-3"><button type="submit" className={`${primaryButtonClass} px-4`} disabled={form.title.trim().length < 2 || !urlOk || action.busy('add-point')}>{t('মিলনস্থল যোগ করুন', 'Add meeting point')}</button><button type="button" className="underline min-h-11 px-2" onClick={() => setAdding(false)}>{t('বাতিল', 'Cancel')}</button></div>
+      </form>
+      : <button type="button" className="underline min-h-11 self-start font-semibold" onClick={() => setAdding(true)}>{t('মিলনস্থল যোগ করুন…', 'Add a meeting point…')}</button>)}
+  </section>;
+}
+
 function SafetyTab({ tour }: { tour: TourWorkspace }) {
   const { t, language } = useLanguage();
   const [data, setData] = useState<SafetyView | null>(null);
@@ -425,7 +462,7 @@ function SafetyTab({ tour }: { tour: TourWorkspace }) {
     <label className="flex flex-col gap-1 text-sm font-semibold">{t('স্বাস্থ্য-সংক্রান্ত তথ্য (ঐচ্ছিক)', 'Medical notes (optional)')}<textarea className={field} placeholder={t('স্বাস্থ্য-সংক্রান্ত তথ্য (ঐচ্ছিক)', 'Medical notes (optional)')} value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
     <button disabled={busy} className={`${primaryButtonClass} px-4 self-start`} onClick={save}>{t('আমার নিরাপত্তা তথ্য সংরক্ষণ করুন', 'Save my private safety details')}</button>
     {data?.can_manage && data.members.length > 0 && <div className="text-sm"><strong>{t('সদস্যদের জরুরি তথ্য', 'Members\' emergency details')}</strong><ul className="list-disc pl-5">{data.members.map((member) => <li key={member.member_id}>{member.name}: {member.has_contact ? t('দেওয়া আছে', 'given') : t('দেওয়া হয়নি', 'missing')}</li>)}</ul></div>}
-    {(data?.meeting_points.length ?? 0) > 0 && <div className="text-sm"><strong>{t('মিলনস্থল', 'Meeting points')}</strong><ul className="list-disc pl-5">{data?.meeting_points.map((point) => <li key={point.id}>{point.title}{point.meet_at ? ` · ${formatDateTime(point.meet_at, language)}` : ''}</li>)}</ul></div>}
+    {data && <MeetingPoints tourId={tour.public_id} view={data} show={show} />}
     {data?.checkins.map((item) => <div key={item.id} className="rounded-xl bg-surface-container p-3"><strong>{item.message}</strong><p>{t(`${formatNumber(item.total, language)} জনের মধ্যে ${formatNumber(item.answered, language)} জন জানিয়েছেন`, `${item.answered}/${item.total} checked in`)}</p>{item.not_answered.length > 0 && <p className="text-sm text-red-700 dark:text-error-alert">{t('উত্তর দেননি: ', 'Not answered: ')}{item.not_answered.join(', ')}</p>}{!item.you_answered && <button disabled={busy} className={`${primaryButtonClass} px-4 mt-2`} onClick={() => void act(() => answerCheckin(tour.public_id, item.id), t('আপনি নিরাপদ বলে জানানো হয়েছে।', 'Marked as safe.'))}>{t('আমি নিরাপদ', 'I am safe')}</button>}</div>)}
     {data?.can_manage && <button disabled={busy} className="self-start underline" onClick={() => void act(() => requestCheckin(tour.public_id, t('সবাই ঠিক আছেন?', 'Everyone OK?')), t('চেক-ইন অনুরোধ পাঠানো হয়েছে।', 'Check-in request sent.'))}>{t('সবার খোঁজ নিন (চেক-ইন)', 'Request check-in')}</button>}
     {!sosArmed
