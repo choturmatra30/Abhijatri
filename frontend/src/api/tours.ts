@@ -1,6 +1,7 @@
 /** Typed client for Verified Members' Tours and TourMates workspace. */
 import { call } from './auth';
 import type { TourChange } from '../features/tours/changes';
+import type { ItineraryItem, ItineraryItemInput } from '../features/tours/itinerary';
 import { newIdempotencyKey } from './client';
 import { stableStringify } from './idempotency';
 
@@ -36,7 +37,7 @@ export interface SentRequest { id: string; state: string; public_id: string; tit
 export interface TourInvitation { id: string; expires_at: string; from: string; tour: TourCard }
 export interface ChatMessage { seq: number; id: string; client_msg_id: string | null; kind: string; sender: string | null; is_you: boolean; body: string | null; status: string; edited: boolean; pinned: boolean; collapsed: boolean; seen_by: number; created_at: string }
 export interface ChatView { items: ChatMessage[]; last_seq: number; writable: boolean; muted: boolean; last_read_seq: number }
-export interface ItineraryView { days: number; start_date: string; can_edit: boolean; items: { id: string; day: number; position: number; kind: string; title: string; starts_at: string | null; notes: string | null }[] }
+export interface ItineraryView { days: number; start_date: string; can_edit: boolean; items: ItineraryItem[]; suggestions: { id: string; by: string; proposal: Record<string, string | null>; created_at: string }[] }
 export interface SafetyView {
   lifecycle: string; mine: { contact: { name: string; relationship: string; phone: string } | null; medical_notes: string | null; required_by: string };
   members: { member_id: string; name: string; role: string; has_contact: boolean }[]; reveal_open: boolean;
@@ -67,10 +68,10 @@ const keyFor = (action: string): string => {
   }
   return key;
 };
-const write = async <T>(path: string, body: unknown = {}) => {
-  const action = stableStringify({ path, body });
+const write = async <T>(path: string, body: unknown = {}, method: 'POST' | 'PUT' = 'POST') => {
+  const action = stableStringify({ method, path, body });
   const idempotencyKey = keyFor(action);
-  const answer = await call<T>(path, { body, session: true, idempotencyKey });
+  const answer = await call<T>(path, { method, body, session: true, idempotencyKey });
   if (pendingKeys.get(action) === idempotencyKey) pendingKeys.delete(action);
   return answer;
 };
@@ -113,7 +114,9 @@ export const blockPerson = (userId: string) => write<{ blocked: boolean }>(`/api
 export const unblockPerson = (userId: string) => call<{ blocked: boolean }>(`/api/v1/me/blocks/${encodeURIComponent(userId)}`, { method: 'DELETE', session: true });
 
 export const getItinerary = (id: string) => call<ItineraryView>(`/api/v1/tours/${id}/itinerary`, { method: 'GET' });
-export const saveItinerary = (id: string, items: Record<string, unknown>[]) => call<ItineraryView>(`/api/v1/tours/${id}/itinerary`, { method: 'PUT', body: { items }, session: true });
+export const saveItinerary = (id: string, items: ItineraryItemInput[]) => write<ItineraryView>(`/api/v1/tours/${id}/itinerary`, { items }, 'PUT');
+export const suggestItineraryItem = (id: string, item: ItineraryItemInput) => write<ItineraryView>(`/api/v1/tours/${id}/itinerary/suggestions`, item);
+export const decideSuggestion = (id: string, suggestionId: string, accept: boolean) => write<ItineraryView>(`/api/v1/tours/${id}/itinerary/suggestions/${suggestionId}`, { accept });
 // The Budget tab moved to the Cost Splitter: see api/ledgers.ts (getTourLedger).
 export const getSafety = (id: string) => call<SafetyView>(`/api/v1/tours/${id}/safety`, { method: 'GET' });
 export const saveSafety = (id: string, body: Record<string, unknown>) => call<SafetyView>(`/api/v1/tours/${id}/safety/me`, { method: 'PUT', body, session: true });

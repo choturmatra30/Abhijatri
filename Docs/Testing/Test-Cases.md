@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 16:00 (Dhaka), run R0059.
+**Last updated:** 22 Dec 2026 16:06 (Dhaka), run R0060.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 68 | 627 | R0059, 22 Dec 2026 16:00 | PASSED: 633 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 69 | 632 | R0060, 22 Dec 2026 16:06 | PASSED: 638 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1476,6 +1476,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-TOURS-ACTIONS](#fe-features-tours-actions) | `frontend/src/features/tours/actions.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-CHANGES](#fe-features-tours-changes) | `frontend/src/features/tours/changes.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-FIELD-LABELS](#fe-features-tours-field-labels) | `frontend/src/features/tours/fieldLabels.test.ts` |  | 2 | 2 pass |
+| [FE-FEATURES-TOURS-ITINERARY](#fe-features-tours-itinerary) | `frontend/src/features/tours/itinerary.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-LABELS](#fe-features-tours-labels) | `frontend/src/features/tours/labels.test.ts` |  | 32 | 32 pass |
 | [FE-FEATURES-TOURS-RULES](#fe-features-tours-rules) | `frontend/src/features/tours/rules.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-TABS](#fe-features-tours-tabs) | `frontend/src/features/tours/tabs.test.ts` |  | 5 | 5 pass |
@@ -2005,6 +2006,18 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 |---|---|---|---|
 | FE-FEATURES-TOURS-FIELD-LABELS-001 | Tours form fields (#154) > finds the fields | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-FIELD-LABELS-002 | Tours form fields (#154) > has no field without a name | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-TOURS-ITINERARY
+
+`frontend/src/features/tours/itinerary.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-ITINERARY-001 | itinerary editor (FE-07) > uses the server item kinds and limits | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-ITINERARY-002 | itinerary editor (FE-07) > moves an item within its day only | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-ITINERARY-003 | itinerary editor (FE-07) > sends the list in day order with times as HH:MM and no ids | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-ITINERARY-004 | itinerary editor (FE-07) > checks a draft the way the server does | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-ITINERARY-005 | itinerary editor (FE-07) > reads a stored proposal and dates each day | 22 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-LABELS
 

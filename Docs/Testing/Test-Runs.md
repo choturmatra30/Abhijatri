@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0059](#r0059) | 22 Dec 2026 16:00 | `abd` @ `5729a47` (with uncommitted changes) | full suite | **PASSED**: 633 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0060](#r0060) | 22 Dec 2026 16:06 | `abd` @ `06b5352` (with uncommitted changes) | full suite | **PASSED**: 638 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0060
+
+**Member app (Vitest)** · 22 Dec 2026 16:06 (Dhaka) · **PASSED**
+
+- **Result:** 638 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `06b5352` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-FEATURES-TOURS-ITINERARY-001, FE-FEATURES-TOURS-ITINERARY-002, FE-FEATURES-TOURS-ITINERARY-003, FE-FEATURES-TOURS-ITINERARY-004, FE-FEATURES-TOURS-ITINERARY-005
 
 ### R0059
 

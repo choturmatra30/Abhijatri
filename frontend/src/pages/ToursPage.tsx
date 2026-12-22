@@ -4,7 +4,7 @@ import { AlertTriangle, BadgeCheck, CalendarDays, MapPin, MessageCircle, Plus, S
 import { sharedDestinationList } from '../hooks/useDestinationCatalog';
 import {
   acceptInvitation, addMeetingPoint, answerCheckin, approveJoinRequest, blockPerson, cancelTour, deleteMeetingPoint, createTour, declineInvitation,
-  declineJoinRequest, editTour, findPeople, findTours, getItinerary, getMessages, getSafety, getTourAccess,
+  declineJoinRequest, editTour, findPeople, findTours, getItinerary, decideSuggestion, saveItinerary, suggestItineraryItem, getMessages, getSafety, getTourAccess,
   getBlocks, getMyInvitations, getTourByCode, getTourDashboard, getTourSummary, getTourWorkspace, getTravelPreferences, invitePerson,
   leaveTour, lowerMinimum, markMessagesRead, publishTour, raiseSos, regenerateTourCode, removeTourMember,
   reportTour, requestCheckin, requestToJoin, saveDiscovery, saveSafety, saveTravelPreferences, setMemberRole, setRecruitment, transferOwnership, unblockPerson, withdrawJoinRequest,
@@ -19,11 +19,12 @@ import { Notice, accountErrorMessage, primaryButtonClass } from '../components/a
 import { ErrorState, LoadingState } from '../components/common/StatusViews';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
-import { ALERT, blockerText, COMPANION_AGE, DECLINE_REASON, DIVISION, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, RECRUITMENT, REMOVE_REASON, REPORT_REASON, REQUEST_STATE, ROLE, SORT, STYLE } from '../features/tours/text';
+import { ALERT, blockerText, COMPANION_AGE, DECLINE_REASON, DIVISION, ITEM_KIND, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, RECRUITMENT, REMOVE_REASON, REPORT_REASON, REQUEST_STATE, ROLE, SORT, STYLE } from '../features/tours/text';
 import { RULE, rulesBody, STANDARD_RULES, tourRules } from '../features/tours/rules';
 import { openTab, tourTabPath } from '../features/tours/tabs';
 import { useTourAction } from '../features/tours/actions';
 import { keyChangeLines, tourLabel } from '../features/tours/changes';
+import { dayDate, draftFrom, ITEM_KINDS, listBody, moveWithinDay, NOTES_MAX, ordered, proposalItem, readDraft, TITLE_MAX, TITLE_MIN, type ItineraryDraft, type ItineraryItem, type ItineraryItemInput } from '../features/tours/itinerary';
 import { usePageTitle } from '../utils/pageTitle';
 import { cacheChat, cachedChat, chatEpoch, flushChatOutbox, pendingChat, queueChat } from '../offline/tourChat';
 import type { DestinationSummary } from '../types';
@@ -465,10 +466,110 @@ function TourmatesTab({ tour, reload }: { tour: TourWorkspace; reload: () => Pro
         {member.role === 'CO_ORGANIZER' && tour.permissions.includes('tour.transfer') && <TransferOwnership tour={tour} memberId={member.member_id} name={member.name} reload={reload} />}<RemoveMember tourId={tour.public_id} memberId={member.member_id} name={member.name} after={reload} /></div>}{action.message(`member-${member.member_id}`)}</article>)}</div>{tour.pending_requests?.map((request) => <article className={panel} key={request.id}><strong>{request.first_name}</strong><p>{request.message || request.answer}</p><div className="flex gap-3"><button disabled={!request.can_be_approved || action.busy(`req-${request.id}`)} className={`${primaryButtonClass} px-4`} onClick={() => void action.run(`req-${request.id}`, () => approveJoinRequest(tour.public_id, request.id), reload)}>{t('গ্রহণ করুন', 'Approve')}</button><DeclineRequest tourId={tour.public_id} requestId={request.id} after={reload} /></div>{action.message(`req-${request.id}`)}</article>)}</section>;
 }
 
+/**
+ * The itinerary by day (FE-07, TM-F11). Organisers add, edit, reorder within a day and delete items; each change
+ * saves the whole list. Tourmates suggest items, and organisers accept or reject them.
+ */
 function ItineraryTab({ tour }: { tour: TourWorkspace }) {
   const { t, language } = useLanguage();
-  const [data, setData] = useState<ItineraryView | null>(null); useEffect(() => { void getItinerary(tour.public_id).then(setData); }, [tour.public_id]);
-  return <section className={panel}><h2 className="text-xl font-bold">{t('ভ্রমণসূচি', 'Itinerary')}</h2>{data?.items.map((item) => <div key={item.id}><strong>{t(`দিন ${formatNumber(item.day, language)}`, `Day ${item.day}`)}: {item.title}</strong><p>{item.starts_at ? localDigits(item.starts_at.slice(0, 5), language) : ''} {item.notes}</p></div>)}{!data && <p>{t('লোড হচ্ছে…', 'Loading…')}</p>}{data && !data.items.length && <p>{t('ভ্রমণসূচিতে এখনো কিছু নেই।', 'No itinerary items yet.')}</p>}</section>;
+  const action = useTourAction();
+  const [data, setData] = useState<ItineraryView | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const load = useCallback(() => { setFailed(false); void getItinerary(tour.public_id).then(setData).catch(() => setFailed(true)); }, [tour.public_id]);
+  useEffect(load, [load]);
+  if (!data) return <section className={panel}><h2 className="text-xl font-bold">{t('ভ্রমণসূচি', 'Itinerary')}</h2>{failed ? <><Notice tone="error">{t('ভ্রমণসূচি আনা যায়নি।', 'The itinerary could not be loaded.')}</Notice><button type="button" className="underline min-h-11 self-start" onClick={load}>{t('আবার চেষ্টা করুন', 'Try again')}</button></> : <p>{t('লোড হচ্ছে…', 'Loading…')}</p>}</section>;
+  const items = ordered(data.items);
+  const live = ['RECRUITING', 'CONFIRMED', 'ONGOING'].includes(tour.lifecycle) && !tour.suspended;
+  const canSuggest = !data.can_edit && tour.your_role === 'TOURMATE' && live;
+  // Every save replaces the whole list and the server answers with new item ids, so saves share one key (one at a
+  // time) and their message sits above the list rather than on an item that no longer exists.
+  const save = (next: (ItineraryItem | ItineraryItemInput)[], success: string) =>
+    void action.run('list', async () => setData(await saveItinerary(tour.public_id, listBody(next))), () => { setOpen(null); setDeleting(null); }, success);
+  const place = (id: string | null) => { const found = tour.destinations.find((item) => item.id === id); return found ? t(found.name_bn, found.name_en) : null; };
+  const dayName = (day: number) => `${t(`দিন ${formatNumber(day, language)}`, `Day ${day}`)} · ${formatCalendarDate(dayDate(data.start_date, day), language)}`;
+  const form = (key: string, initial: ItineraryDraft, submit: string, done: (item: ItineraryItemInput) => void) =>
+    <ItineraryItemForm key={key} days={data.days} dayName={dayName} destinations={tour.destinations} initial={initial} submit={submit} busy={action.busy(key === 'suggest' ? 'suggest' : 'list')} onSubmit={done} onCancel={() => setOpen(null)} />;
+  return <section className={panel} aria-labelledby="itinerary-h">
+    <h2 id="itinerary-h" className="text-xl font-bold">{t('ভ্রমণসূচি', 'Itinerary')}</h2>
+    {action.message('list')}
+    {!items.length && <p>{t('ভ্রমণসূচিতে এখনো কিছু নেই।', 'No itinerary items yet.')}</p>}
+    {Array.from({ length: data.days }, (_, index) => index + 1).filter((day) => items.some((item) => item.day === day)).map((day) => {
+      const dayItems = items.filter((item) => item.day === day);
+      return <section key={day} aria-labelledby={`day-${day}`} className="flex flex-col gap-2">
+        <h3 id={`day-${day}`} className="font-bold">{dayName(day)}</h3>
+        <ol className="flex flex-col gap-2">{dayItems.map((item, index) => <li key={item.id} className="rounded-xl border border-border p-3 flex flex-col gap-1 text-sm">
+          {open === item.id ? form(`edit-${item.id}`, draftFrom(item), t('পরিবর্তন সংরক্ষণ করুন', 'Save changes'), (next) => save(items.map((other) => other.id === item.id ? { ...other, ...next, position: next.day === item.day ? item.position : 10_000 } : other), t('পরিবর্তন সংরক্ষিত।', 'Changes saved.'))) : <>
+            <p className="font-semibold">{item.starts_at && <span>{localDigits(item.starts_at.slice(0, 5), language)} · </span>}<span className="text-muted-foreground">{label(ITEM_KIND, item.kind, t)}</span> · {item.title}</p>
+            {place(item.destination_id) && <p className="flex gap-1 items-center"><MapPin size={14} aria-hidden="true" />{place(item.destination_id)}</p>}
+            {item.notes && <p>{item.notes}</p>}
+            {data.can_edit && <div className="flex flex-wrap gap-x-3">
+              <button type="button" className="underline min-h-11" onClick={() => setOpen(item.id)}>{t('সম্পাদনা', 'Edit')}<span className="sr-only"> {item.title}</span></button>
+              {index > 0 && <button type="button" className="underline min-h-11" disabled={action.busy('list')} onClick={() => save(moveWithinDay(items, item.id, -1), t('ক্রম বদলানো হয়েছে।', 'Order changed.'))}>{t('উপরে নিন', 'Move up')}<span className="sr-only"> {item.title}</span></button>}
+              {index < dayItems.length - 1 && <button type="button" className="underline min-h-11" disabled={action.busy('list')} onClick={() => save(moveWithinDay(items, item.id, 1), t('ক্রম বদলানো হয়েছে।', 'Order changed.'))}>{t('নিচে নিন', 'Move down')}<span className="sr-only"> {item.title}</span></button>}
+              {deleting === item.id
+                ? <><button type="button" className="underline min-h-11 text-red-700 dark:text-error-alert font-semibold" disabled={action.busy('list')} onClick={() => save(items.filter((other) => other.id !== item.id), t('মুছে ফেলা হয়েছে।', 'Deleted.'))}>{t(`হ্যাঁ, "${item.title}" মুছুন`, `Yes, delete "${item.title}"`)}</button><button type="button" className="underline min-h-11" onClick={() => setDeleting(null)}>{t('রাখুন', 'Keep it')}</button></>
+                : <button type="button" className="underline min-h-11 text-red-700 dark:text-error-alert" onClick={() => setDeleting(item.id)}>{t('মুছুন', 'Delete')}<span className="sr-only"> {item.title}</span></button>}
+            </div>}
+          </>}
+                  </li>)}</ol>
+      </section>;
+    })}
+    {!!data.suggestions.length && <section aria-labelledby="suggestions-h" className="flex flex-col gap-2">
+      <h3 id="suggestions-h" className="font-bold">{data.can_edit ? t('সদস্যদের প্রস্তাব', 'Suggestions from members') : t('অপেক্ষমাণ প্রস্তাব', 'Suggestions waiting for the organisers')}</h3>
+      <ul className="flex flex-col gap-2">{data.suggestions.map((suggestion) => { const proposed = proposalItem(suggestion.proposal); return <li key={suggestion.id} className="rounded-xl border border-border p-3 flex flex-col gap-1 text-sm">
+        <p className="font-semibold">{dayName(proposed.day)}{proposed.starts_at && ` · ${localDigits(proposed.starts_at, language)}`} · {label(ITEM_KIND, proposed.kind, t)} · {proposed.title}</p>
+        {proposed.notes && <p>{proposed.notes}</p>}
+        <p className="text-muted-foreground">{t(`প্রস্তাব করেছেন ${suggestion.by}`, `Suggested by ${suggestion.by}`)}</p>
+        {data.can_edit && <div className="flex flex-wrap gap-3">
+          <button type="button" className={`${primaryButtonClass} px-4`} disabled={action.busy('list')} onClick={() => void action.run('list', async () => setData(await decideSuggestion(tour.public_id, suggestion.id, true)), undefined, t('ভ্রমণসূচিতে যোগ হয়েছে।', 'Added to the itinerary.'))}>{t('যোগ করুন', 'Add it')}<span className="sr-only"> {proposed.title}</span></button>
+          <button type="button" className="underline min-h-11" disabled={action.busy('list')} onClick={() => void action.run('list', async () => setData(await decideSuggestion(tour.public_id, suggestion.id, false)), undefined, t('প্রস্তাবটি বাদ দেওয়া হয়েছে।', 'Suggestion turned down.'))}>{t('বাদ দিন', 'Turn down')}<span className="sr-only"> {proposed.title}</span></button>
+        </div>}
+
+      </li>; })}</ul>
+    </section>}
+    {action.message('suggest')}
+    {data.can_edit && (open === 'new'
+      ? form('add-item', draftFrom(), t('যোগ করুন', 'Add'), (next) => save([...items, next], t('ভ্রমণসূচিতে যোগ হয়েছে।', 'Added to the itinerary.')))
+      : <button type="button" className="underline min-h-11 self-start font-semibold" onClick={() => setOpen('new')}>{t('ভ্রমণসূচিতে যোগ করুন…', 'Add to the itinerary…')}</button>)}
+    {canSuggest && (open === 'suggest'
+      ? form('suggest', draftFrom(), t('প্রস্তাব পাঠান', 'Send suggestion'), (next) => void action.run('suggest', async () => setData(await suggestItineraryItem(tour.public_id, next)), () => setOpen(null), t('প্রস্তাব আয়োজকদের কাছে পাঠানো হয়েছে।', 'Suggestion sent to the organisers.')))
+      : <button type="button" className="underline min-h-11 self-start font-semibold" onClick={() => setOpen('suggest')}>{t('ভ্রমণসূচিতে কিছু প্রস্তাব করুন…', 'Suggest something for the itinerary…')}</button>)}
+  </section>;
+}
+
+function ItineraryItemForm({ days, dayName, destinations, initial, submit, busy, onSubmit, onCancel }: {
+  days: number; dayName: (day: number) => string; destinations: TourWorkspace['destinations']; initial: ItineraryDraft; submit: string; busy: boolean; onSubmit: (item: ItineraryItemInput) => void; onCancel: () => void;
+}) {
+  const { t } = useLanguage();
+  const [draft, setDraft] = useState(initial);
+  const [wrong, setWrong] = useState<string | null>(null);
+  const set = (key: keyof ItineraryDraft) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => { setWrong(null); setDraft({ ...draft, [key]: event.target.value }); };
+  const send = (event: React.FormEvent) => {
+    event.preventDefault();
+    const read = readDraft(draft, days);
+    if ('field' in read) { setWrong(read.field); return; }
+    onSubmit(read.item);
+  };
+  const problem: Record<string, string> = {
+    title: t(`শিরোনাম ${TITLE_MIN}–${TITLE_MAX} অক্ষরের হতে হবে।`, `The title must be ${TITLE_MIN}–${TITLE_MAX} characters.`),
+    day: t('ট্যুরের দিনগুলোর একটি বেছে নিন।', 'Choose one of the tour days.'),
+    starts_at: t('সময়টি ঠিক নেই।', 'The time is not valid.'),
+    notes: t(`নোট ${NOTES_MAX} অক্ষরের মধ্যে রাখুন।`, `Keep notes within ${NOTES_MAX} characters.`),
+  };
+  return <form onSubmit={send} noValidate className="rounded-xl border border-border p-3 flex flex-col gap-2 text-sm">
+    <label className="flex flex-col gap-1 font-semibold">{t('শিরোনাম', 'Title')}<input className={field} maxLength={TITLE_MAX} value={draft.title} onChange={set('title')} aria-invalid={wrong === 'title'} placeholder={t('যেমন: কংলাক পাহাড়ে সূর্যোদয়', 'For example: sunrise at Konglak hill')} /></label>
+    <div className="grid grid-cols-2 gap-2">
+      <label className="flex flex-col gap-1 font-semibold">{t('দিন', 'Day')}<select className={field} value={draft.day} onChange={set('day')} aria-invalid={wrong === 'day'}>{Array.from({ length: days }, (_, index) => <option key={index + 1} value={index + 1}>{dayName(index + 1)}</option>)}</select></label>
+      <label className="flex flex-col gap-1 font-semibold">{t('ধরন', 'Kind')}<select className={field} value={draft.kind} onChange={set('kind')}>{ITEM_KINDS.map((kind) => <option key={kind} value={kind}>{label(ITEM_KIND, kind, t)}</option>)}</select></label>
+    </div>
+    <label className="flex flex-col gap-1 font-semibold">{t('সময় (ঐচ্ছিক)', 'Time (optional)')}<input type="time" className={field} value={draft.starts_at} onChange={set('starts_at')} aria-invalid={wrong === 'starts_at'} /></label>
+    {!!destinations.length && <label className="flex flex-col gap-1 font-semibold">{t('গন্তব্য (ঐচ্ছিক)', 'Destination (optional)')}<select className={field} value={draft.destination_id} onChange={set('destination_id')}><option value="">{t('কোনোটি নয়', 'None')}</option>{destinations.map((place) => <option key={place.id} value={place.id}>{t(place.name_bn, place.name_en)}</option>)}</select></label>}
+    <label className="flex flex-col gap-1 font-semibold">{t('নোট (ঐচ্ছিক)', 'Notes (optional)')}<textarea className={field} maxLength={NOTES_MAX} value={draft.notes} onChange={set('notes')} aria-invalid={wrong === 'notes'} /></label>
+    {wrong && <p role="alert" className="text-red-700 dark:text-error-alert">{problem[wrong]}</p>}
+    <div className="flex flex-wrap gap-3"><button type="submit" className={`${primaryButtonClass} px-4`} disabled={busy}>{submit}</button><button type="button" className="underline min-h-11 px-2" onClick={onCancel}>{t('বাতিল', 'Cancel')}</button></div>
+  </form>;
 }
 
 function ChatTab({ tour }: { tour: TourWorkspace }) {
