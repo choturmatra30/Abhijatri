@@ -46,6 +46,10 @@ ALLOWED_DOCUMENTS = {
     # for connection strings, JWTs, keys, passwords, secrets and email addresses on 22 December 2026 (no hit);
     # added with the project leader's approval.
     "Docs/Project-Audit/REQUIREMENTS_TRACEABILITY_MATRIX.xlsx",
+    # Cost Splitter test matrix (openpyxl, 10 sheets, no images, macros, embedded objects or external links).
+    # Every XML part was scanned for connection strings, JWTs, keys, passwords, secrets and email addresses on
+    # 22 December 2026 (no hit; it names only GitHub logins); added with the project leader's approval.
+    "Docs/Cost-Splitter/COST_SPLITTER_TEST_MATRIX.xlsx",
 }
 DOCUMENT_SUFFIXES = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods")
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "postgres", "redis", "h"}
