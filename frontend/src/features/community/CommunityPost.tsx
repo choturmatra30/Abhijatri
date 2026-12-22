@@ -30,13 +30,15 @@ import {
   StatusBanner,
   VerifiedNotice,
 } from './components';
-import { cacheDrop, markAccepted, removeAuthor, removeById, replaceById } from './logic';
+import { cacheDrop, isUuid, markAccepted, removeAuthor, removeById, replaceById } from './logic';
 import { communityError, fieldProblem } from './text';
 import { useCursorList } from './useCursorList';
 import { useItemMenu } from './useItemMenu';
 
 export const CommunityPostPage: React.FC = () => {
   const { postId = '' } = useParams();
+  // A truncated or mistyped link can never be a post: say so without asking the server (#134).
+  if (!isUuid(postId)) return <NotFoundPanel />;
   return <CommunityGate><PostView postId={postId} /></CommunityGate>;
 };
 

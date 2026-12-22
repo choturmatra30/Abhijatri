@@ -182,3 +182,6 @@ export function newAtTop<X extends Identified>(shown: readonly X[], firstPage: P
     shown: shown.map((item) => latest.get(item.id) ?? item),
   };
 }
+
+/** A post or community id from the address: the server only knows UUIDs, so anything else is Not found (#134). */
+export const isUuid = (value: string): boolean => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);

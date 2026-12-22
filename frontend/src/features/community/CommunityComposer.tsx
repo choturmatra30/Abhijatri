@@ -27,7 +27,7 @@ import { useOnlineStatus } from '../../hooks/useNetworkState';
 import { buildPost, draftProblems, LIMITS, MAX_PHOTOS, observedWindow, photoProblem, textLength, uploadPhotos, type Draft } from './composer';
 import { chip, CommunityGate, communityName, field, NotFoundPanel, panel, smallButton, VerifiedNotice } from './components';
 import { useCommunity } from './CommunityPages';
-import { cacheDrop } from './logic';
+import { cacheDrop, isUuid } from './logic';
 import { useLeaveGuard } from './useLeaveGuard';
 import { communityError, fieldErrors, fieldProblem, POST_KIND_LABEL, SUBJECT_LABEL } from './text';
 
@@ -44,6 +44,8 @@ export const ComposerPage: React.FC = () => {
 
 export const EditPostPage: React.FC = () => {
   const { postId = '' } = useParams();
+  // A truncated or mistyped link can never be a post: say so without asking the server (#134).
+  if (!isUuid(postId)) return <NotFoundPanel />;
   return <CommunityGate><EditPost postId={postId} /></CommunityGate>;
 };
 
