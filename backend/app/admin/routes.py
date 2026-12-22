@@ -27,6 +27,7 @@ from app.errors import ApiError
 from app.models import (
     Appeal,
     AuditEvent,
+    Destination,
     EnforcementCase,
     ModerationDecision,
     ModerationTask,
@@ -257,6 +258,14 @@ def _decode_queue_cursor(cursor: str) -> tuple[int, datetime, uuid.UUID]:
         raise ApiError("INVALID_CURSOR") from error
 
 
+def _destination_summary(session: Session, destination_id: uuid.UUID | None) -> dict[str, str] | None:
+    """The place a review is about, so staff can tell similar tasks apart in the queue (#165)."""
+    destination = session.get(Destination, destination_id) if destination_id else None
+    if destination is None:
+        return None
+    return {"id": str(destination.id), "name_bn": destination.name_bn, "name_en": destination.name_en}
+
+
 def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] | None:
     if task.task_type == "review_moderation":
         row = session.execute(
@@ -276,6 +285,7 @@ def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] |
             "title": revision.title,
             "body": revision.body,
             "author": "guest" if review.is_guest else "member",
+            "destination": _destination_summary(session, review.destination_id),
             "guest_display_name": review.guest_display_name,
             "guest_tag": review.guest_tag,
             # The seven ratings the overall rating is calculated from (Review.md A6); older reviews may have fewer.
@@ -313,6 +323,8 @@ def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] |
             "review_status": reported.status.value if reported else None,
             "review_version": reported.version if reported else None,
             "review_title": reported_revision.title if reported_revision else None,
+            "review_author": ("guest" if reported.is_guest else "member") if reported else None,
+            "destination": _destination_summary(session, reported.destination_id) if reported else None,
             "review_body": reported_revision.body if reported_revision else None,
             "created_at": report.created_at.isoformat(),
         }

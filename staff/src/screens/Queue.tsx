@@ -18,6 +18,7 @@ import {
   DECISION_LABEL,
   type Decision,
   type ReportMove,
+  waitingFor,
 } from '../logic';
 import { StaffError } from '../api';
 import type { Lang, QueueItem, ReportSubject, ReviewMedia, ReviewSubject, Role } from '../types';
@@ -207,6 +208,12 @@ export function Queue({ lang, role, userId }: Props) {
                         <span className="tag">{reportReasonText(item.subject, lang)}</span>
                       </>
                     )}
+                    {rowDetails(item, lang).map((detail) => (
+                      <span key={detail} className="tag">{detail}</span>
+                    ))}
+                    <span className="tag" title={new Date(item.created_at).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB')}>
+                      {t('অপেক্ষায়', 'Waiting')} {waitingFor(item.created_at, now, lang)}
+                    </span>
                     {item.escalated && <span className="tag warn">{t('উপরে পাঠানো', 'Escalated')}</span>}
                     {lease ? (
                       <span className="tag ok">{t('আপনার দখলে', 'Yours')} {formatCountdown(secondsLeft(lease.expiresAt, now))}</span>
@@ -253,6 +260,16 @@ export function Queue({ lang, role, userId }: Props) {
 export function reportReasonText(subject: ReportSubject, lang: Lang): string {
   const label = subject.reason_label ?? REPORT_REASONS[subject.reason_code];
   return label ? (lang === 'bn' ? label.bn : label.en) : subject.reason_code;
+}
+
+/** The place and the author type of a review or report, so similar titles can be told apart (#165). */
+function rowDetails(item: QueueItem, lang: Lang): string[] {
+  const subject = item.subject;
+  if (!subject || (subject.kind !== 'review' && subject.kind !== 'report')) return [];
+  const place = subject.destination ? (lang === 'bn' ? subject.destination.name_bn || subject.destination.name_en : subject.destination.name_en) : null;
+  const author = subject.kind === 'review' ? subject.author : subject.review_author;
+  const who = author === 'guest' ? (lang === 'bn' ? 'অতিথি' : 'Guest') : author === 'member' ? (lang === 'bn' ? 'সদস্য' : 'Member') : null;
+  return [place, who].filter((value): value is string => Boolean(value));
 }
 
 function itemTitle(item: QueueItem, t: (bn: string, en: string) => string): string {
