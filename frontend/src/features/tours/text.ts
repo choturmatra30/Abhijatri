@@ -21,3 +21,80 @@ export const blockerText = (code: string, t: (bn: string, en: string) => string)
   const pair = REQUEST_BLOCKER[code];
   return pair ? t(pair[0], pair[1]) : t('এখন যোগ দেওয়ার অনুরোধ পাঠানো যাবে না।', "A join request can't be sent right now.");
 };
+
+type T = (bn: string, en: string) => string;
+
+/** A code from the server as words; an unknown future code reads as words too, never as SHOUTED_CODE (#153). */
+export function label(map: Record<string, Pair>, code: string | null | undefined, t: T): string {
+  if (!code) return '';
+  const pair = map[code];
+  if (pair) return t(pair[0], pair[1]);
+  const words = code.toLowerCase().replace(/_/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+export const LIFECYCLE: Record<string, Pair> = {
+  DRAFT: ['খসড়া', 'Draft'],
+  RECRUITING: ['সদস্য নেওয়া হচ্ছে', 'Recruiting'],
+  CONFIRMED: ['নিশ্চিত', 'Confirmed'],
+  ONGOING: ['চলছে', 'Ongoing'],
+  COMPLETED: ['শেষ হয়েছে', 'Completed'],
+  CANCELLED: ['বাতিল', 'Cancelled'],
+  ARCHIVED: ['আর্কাইভ করা', 'Archived'],
+};
+
+export const POLICY: Record<string, Pair> = {
+  OPEN: ['সবার জন্য খোলা', 'Open to all'],
+  WOMEN: ['শুধু নারী', 'Women only'],
+  MEN: ['শুধু পুরুষ', 'Men only'],
+  STUDENTS: ['শিক্ষার্থী', 'Students'],
+  FAMILY: ['পরিবার', 'Family'],
+  INVITE_ONLY: ['শুধু আমন্ত্রণে', 'Invite only'],
+};
+
+export const ROLE: Record<string, Pair> = {
+  CREATOR: ['আয়োজক', 'Organiser'],
+  CO_ORGANIZER: ['সহ-আয়োজক', 'Co-organiser'],
+  TOURMATE: ['ট্যুরমেট', 'Tourmate'],
+};
+
+export const REQUEST_STATE: Record<string, Pair> = {
+  PENDING: ['অপেক্ষমাণ', 'pending'],
+  APPROVED: ['গৃহীত', 'approved'],
+  DECLINED: ['ফিরিয়ে দেওয়া হয়েছে', 'declined'],
+  WITHDRAWN: ['প্রত্যাহার করা হয়েছে', 'withdrawn'],
+  EXPIRED: ['মেয়াদ শেষ', 'expired'],
+  CANCELLED: ['বাতিল', 'cancelled'],
+};
+
+export const ALERT: Record<string, Pair> = {
+  AT_RISK: ['ন্যূনতম সদস্য পূর্ণ হয়নি, বাতিলের ঝুঁকি', 'below its minimum, may be cancelled'],
+  REQUESTS_WAITING: ['যোগ দেওয়ার অনুরোধ অপেক্ষায়', 'join requests waiting'],
+  STARTS_SOON: ['শিগগিরই শুরু', 'starts soon'],
+};
+
+export const ITEM_KIND: Record<string, Pair> = {
+  STOP: ['গন্তব্য', 'Stop'],
+  TRANSPORT: ['যাতায়াত', 'Transport'],
+  STAY: ['থাকা', 'Stay'],
+  NOTE: ['নোট', 'Note'],
+};
+
+export const STYLE: Record<string, Pair> = {
+  BUDGET: ['কম খরচে', 'Budget'],
+  BALANCED: ['মাঝামাঝি', 'Balanced'],
+  COMFORT: ['আরামদায়ক', 'Comfort'],
+};
+
+export const PACE: Record<string, Pair> = {
+  RELAXED: ['ধীরে-সুস্থে', 'Relaxed'],
+  BALANCED: ['মাঝামাঝি', 'Balanced'],
+  FAST: ['দ্রুত', 'Fast'],
+};
+
+export const SORT: Record<string, Pair> = {
+  BEST: ['সবচেয়ে মানানসই', 'Best match'],
+  SOONEST: ['সবার আগে শুরু', 'Soonest'],
+  SEATS: ['সবচেয়ে বেশি আসন', 'Most seats'],
+  NEWEST: ['নতুন', 'Newest'],
+};
