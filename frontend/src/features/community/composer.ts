@@ -86,3 +86,40 @@ export function photoProblem(file: { type: string; size: number }, maxBytes: num
   if (file.size > maxBytes) return 'TOO_LARGE';
   return null;
 }
+
+/** One photo of the composer, as `uploadPhotos` needs it. */
+export interface UploadPhoto { key: string; file: { type: string; size: number }; alt: string }
+/** The three calls a photo needs; passed in so the order and the stop-on-failure rule can be tested (#132). */
+export interface PhotoCalls {
+  intent: (photo: UploadPhoto) => Promise<{ media_id: string; upload_url: string }>;
+  put: (url: string, photo: UploadPhoto) => Promise<{ ok: boolean; status: number }>;
+  complete: (mediaId: string) => Promise<unknown>;
+}
+
+/**
+ * Attaches the photos not yet in `alreadySent` to a post that is already saved, in order, and stops at the first
+ * failure. Returns every key now attached and the 1-based number of the photo that failed, or null. The post itself
+ * is never sent again (#132).
+ */
+export async function uploadPhotos(
+  photos: readonly UploadPhoto[],
+  alreadySent: readonly string[],
+  calls: PhotoCalls,
+  onStart?: (index: number) => void,
+): Promise<{ sent: string[]; failed: number | null }> {
+  const sent = [...alreadySent];
+  for (const [i, photo] of photos.entries()) {
+    if (sent.includes(photo.key)) continue;
+    onStart?.(i);
+    try {
+      const intent = await calls.intent(photo);
+      const put = await calls.put(intent.upload_url, photo);
+      if (!put.ok) throw new Error(`upload failed (${put.status})`);
+      await calls.complete(intent.media_id);
+    } catch {
+      return { sent, failed: i + 1 };
+    }
+    sent.push(photo.key);
+  }
+  return { sent, failed: null };
+}
