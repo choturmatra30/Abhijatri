@@ -87,6 +87,9 @@ export const declineJoinRequest = (tour: string, request: string, reason_code = 
 export const leaveTour = (id: string, safe_checkout = false) => write(`/api/v1/tours/${id}/leave`, { safe_checkout });
 export const setMemberRole = (tour: string, member: string, role: string) => write(`/api/v1/tours/${tour}/members/${member}/role`, { role });
 export const removeTourMember = (tour: string, member: string, reason_code: string) => write(`/api/v1/tours/${tour}/members/${member}/remove`, { reason_code });
+export const setRecruitment = (id: string, state: 'OPEN' | 'PAUSED' | 'CLOSED') => write<TourCard>(`/api/v1/tours/${id}/recruitment`, { state });
+export const lowerMinimum = (id: string, min_members: number) => write<TourCard>(`/api/v1/tours/${id}/minimum`, { min_members });
+export const transferOwnership = (id: string, member_id: string) => write<TourCard>(`/api/v1/tours/${id}/ownership`, { member_id });
 export const regenerateTourCode = (id: string) => write<{ code: string; version: number }>(`/api/v1/tours/${id}/code/regenerate`);
 export const cancelTour = (id: string, reason: string) => write(`/api/v1/tours/${id}/cancel`, { reason: reason.trim() || null });
 

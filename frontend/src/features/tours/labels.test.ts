@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { COMPANION_AGE, DECLINE_REASON, DIVISION, ITEM_KIND, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, REMOVE_REASON, REPORT_REASON, ROLE, STYLE } from './text';
+import { COMPANION_AGE, DECLINE_REASON, RECRUITMENT, DIVISION, ITEM_KIND, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, REMOVE_REASON, REPORT_REASON, ROLE, STYLE } from './text';
 
 const backend = (file: string) => readFileSync(fileURLToPath(new URL(`../../../../backend/app/tours/${file}`, import.meta.url)), 'utf8');
 const policy = backend('policy.py');
@@ -76,5 +76,12 @@ describe('companion age bands match the server (FE-08)', () => {
   it('are exactly service.py AGE_BANDS', () => {
     const bands = [...(backend('service.py').match(/AGE_BANDS = \(([^)]*)\)/)?.[1] ?? '').matchAll(/"([0-9-]+)"/g)].map((m) => m[1]);
     expect(Object.keys(COMPANION_AGE)).toEqual(bands);
+  });
+});
+
+describe('recruitment states match the server (FE-13)', () => {
+  it('are exactly models.py RECRUITMENTS', () => {
+    const states = [...(backend('models.py').match(/RECRUITMENTS = \(([^)]*)\)/)?.[1] ?? '').matchAll(/"([A-Z]+)"/g)].map((m) => m[1]);
+    expect(Object.keys(RECRUITMENT).sort()).toEqual(states.sort());
   });
 });

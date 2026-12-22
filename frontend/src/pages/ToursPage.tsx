@@ -6,8 +6,8 @@ import {
   acceptInvitation, addMeetingPoint, answerCheckin, approveJoinRequest, blockPerson, cancelTour, deleteMeetingPoint, createTour, declineInvitation,
   declineJoinRequest, editTour, findPeople, findTours, getItinerary, getMessages, getSafety, getTourAccess,
   getBlocks, getTourByCode, getTourDashboard, getTourSummary, getTourWorkspace, getTravelPreferences, invitePerson,
-  leaveTour, markMessagesRead, publishTour, raiseSos, regenerateTourCode, removeTourMember,
-  reportTour, requestCheckin, requestToJoin, saveDiscovery, saveSafety, saveTravelPreferences, setMemberRole, unblockPerson,
+  leaveTour, lowerMinimum, markMessagesRead, publishTour, raiseSos, regenerateTourCode, removeTourMember,
+  reportTour, requestCheckin, requestToJoin, saveDiscovery, saveSafety, saveTravelPreferences, setMemberRole, setRecruitment, transferOwnership, unblockPerson,
   type BlockedPerson,
   type ChatView, type ItineraryView, type SafetyView, type TourAccess, type TourCard,
   type TourDashboard, type TourWorkspace,
@@ -19,7 +19,7 @@ import { Notice, accountErrorMessage, primaryButtonClass } from '../components/a
 import { ErrorState, LoadingState } from '../components/common/StatusViews';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
-import { ALERT, blockerText, COMPANION_AGE, DECLINE_REASON, DIVISION, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, REMOVE_REASON, REPORT_REASON, REQUEST_STATE, ROLE, SORT, STYLE } from '../features/tours/text';
+import { ALERT, blockerText, COMPANION_AGE, DECLINE_REASON, DIVISION, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, RECRUITMENT, REMOVE_REASON, REPORT_REASON, REQUEST_STATE, ROLE, SORT, STYLE } from '../features/tours/text';
 import { RULE, rulesBody, STANDARD_RULES, tourRules } from '../features/tours/rules';
 import { openTab, tourTabPath } from '../features/tours/tabs';
 import { useTourAction } from '../features/tours/actions';
@@ -202,6 +202,7 @@ function OverviewTab({ tour, code, reload, setError }: { tour: TourWorkspace; co
     {tour.your_request && <Notice tone="info">{t(`আপনার অনুরোধ: ${label(REQUEST_STATE, tour.your_request.state, t)}।`, `Your request is ${label(REQUEST_STATE, tour.your_request.state, t)}.`)}</Notice>}
     {organiser && tour.lifecycle === 'DRAFT' && <section aria-labelledby="publish-rules" className="flex flex-col gap-2"><h3 id="publish-rules" className="font-bold">{t('ট্যুরের নিয়ম', 'Tour rules')}</h3>{shownRules.length > 0 ? <ul className="list-disc ps-5 text-sm">{shownRules.map((rule) => <li key={rule}>{rule}</li>)}</ul> : <p className="text-sm">{t('এই ট্যুরে আলাদা কোনো নিয়ম নেই।', 'This tour has no extra rules.')}</p>}{editingRules ? <form className="flex flex-col gap-2" onSubmit={(event) => { event.preventDefault(); saveRules(); }}><RulesFields rules={rules} setRules={setRules} customRules={customRules} setCustomRules={setCustomRules} hideLegend /><div className="flex flex-wrap gap-2"><button type="submit" disabled={savingRules} className={`${primaryButtonClass} px-5`}>{t('নিয়ম সংরক্ষণ করুন', 'Save rules')}</button><button type="button" className="underline min-h-11 px-2" onClick={() => setEditingRules(false)}>{t('বাতিল', 'Cancel')}</button></div></form> : <button type="button" className="underline min-h-11 px-2 self-start text-sm font-semibold" onClick={editRules}>{t('নিয়ম বদলান', 'Change rules')}</button>}<label className="flex items-center gap-2 min-h-11 text-sm font-semibold"><input type="checkbox" className="size-5" checked={publishAccepted} onChange={(e) => setPublishAccepted(e.target.checked)} />{t('আমি নিয়মগুলো দেখেছি এবং ট্যুরটি প্রকাশ করতে চাই', 'I have checked these rules and want to publish the tour')}</label><button className={`${primaryButtonClass} px-5 self-start`} disabled={!publishAccepted || editingRules || action.busy('publish')} onClick={() => void action.run('publish', () => publishTour(tour.public_id, publishAccepted), reload)}>{t('ট্যুর প্রকাশ করুন', 'Publish tour')}</button>{action.message('publish')}</section>}
     {organiser && tour.code && <div className="rounded-xl bg-surface-container p-3"><strong>{t('ব্যক্তিগত কোড', 'Private code')}: {tour.code}</strong><p className="text-xs">{tour.private_link}</p><button className="text-sm font-bold text-foreground underline underline-offset-2 min-h-11 self-start" disabled={action.busy('code')} onClick={() => void action.run('code', () => regenerateTourCode(tour.public_id), reload, t('নতুন কোড তৈরি হয়েছে। পুরোনো কোড ও লিংক আর কাজ করবে না।', 'A new code is ready. The old code and link no longer work.'))}>{t('নতুন কোড বানান', 'Regenerate code')}</button>{action.message('code')}</div>}
+    {['RECRUITING', 'CONFIRMED'].includes(tour.lifecycle) && !tour.suspended && (tour.permissions.includes('tour.recruitment') || tour.permissions.includes('tour.edit_key_details')) && <OrganiserControls tour={tour} reload={reload} />}
     {tour.is_member && <ReportTour tour={tour} />}
     {tour.your_role === 'CREATOR' && ['RECRUITING', 'CONFIRMED', 'ONGOING'].includes(tour.lifecycle) && <CancelTour tour={tour} reload={reload} />}
     {tour.is_member && tour.your_role !== 'CREATOR' && <div className="mt-4 border-t border-surface-muted/40 pt-4">
@@ -286,6 +287,54 @@ function RemoveMember({ tourId, memberId, name, after }: { tourId: string; membe
   </div>;
 }
 
+/**
+ * Organisers decide whether the tour takes new members, and the creator can lower the minimum group size (FE-13,
+ * TM-F16). The server allows both only while the tour is recruiting or confirmed.
+ */
+function OrganiserControls({ tour, reload }: { tour: TourWorkspace; reload: () => Promise<void> }) {
+  const { t, language } = useLanguage();
+  const action = useTourAction();
+  const lowest = Math.max(2, tour.members.approved);
+  const [minimum, setMinimum] = useState(String(Math.max(lowest, tour.members.minimum - 1)));
+  const canRecruit = tour.permissions.includes('tour.recruitment') && tour.recruitment !== 'EXPIRED';
+  const canLower = tour.permissions.includes('tour.edit_key_details') && tour.members.minimum > lowest;
+  const choices: ['OPEN' | 'PAUSED' | 'CLOSED', string, string][] = [
+    ['OPEN', 'নতুন সদস্য নেওয়া চালু করুন', 'Take new members'],
+    ['PAUSED', 'কিছুদিনের জন্য থামান', 'Pause for now'],
+    ['CLOSED', 'নতুন সদস্য নেওয়া বন্ধ করুন', 'Stop taking new members'],
+  ];
+  const value = Number(minimum);
+  const minimumOk = Number.isInteger(value) && value >= lowest && value < tour.members.minimum;
+  if (!canRecruit && !canLower && !action.message('minimum')) return null;
+  return <section aria-labelledby="organise-h" className="rounded-xl border border-border p-3 flex flex-col gap-3">
+    <h3 id="organise-h" className="font-bold">{t('আয়োজকের নিয়ন্ত্রণ', 'Organiser controls')}</h3>
+    {canRecruit && <div className="flex flex-col gap-2">
+      <p className="text-sm">{t('এখন', 'Now')}: <strong>{label(RECRUITMENT, tour.recruitment, t)}</strong>{tour.recruitment === 'FULL' && ` ${t('(কেউ ছেড়ে গেলে আপনার বেছে নেওয়া অবস্থা ফিরে আসবে)', '(if someone leaves, your choice below applies again)')}`}</p>
+      <div className="flex flex-wrap gap-2">{choices.filter(([state]) => state !== tour.recruitment).map(([state, bn, en]) => <button key={state} type="button" className="underline min-h-11 px-2 font-semibold" disabled={action.busy('recruitment')} onClick={() => void action.run('recruitment', () => setRecruitment(tour.public_id, state), reload)}>{t(bn, en)}</button>)}</div>
+      {action.message('recruitment')}
+    </div>}
+    {canLower && <form className="flex flex-col gap-2" onSubmit={(event) => { event.preventDefault(); if (minimumOk) void action.run('minimum', () => lowerMinimum(tour.public_id, value), reload, t('সর্বনিম্ন সদস্যসংখ্যা কমানো হয়েছে।', 'The minimum group size is lower now.')); }}>
+      <label className="flex flex-col gap-1 text-sm font-semibold">{t(`সর্বনিম্ন সদস্যসংখ্যা কমান (এখন ${formatNumber(tour.members.minimum, language)}, ${formatNumber(lowest, language)} পর্যন্ত কমানো যায়)`, `Lower the minimum group size (now ${tour.members.minimum}; down to ${lowest})`)}<input type="number" inputMode="numeric" className={field} min={lowest} max={tour.members.minimum - 1} value={minimum} onChange={(e) => setMinimum(e.target.value)} /></label>
+      <button type="submit" className={`${primaryButtonClass} px-4 self-start`} disabled={!minimumOk || action.busy('minimum')}>{t('সর্বনিম্ন সংখ্যা কমান', 'Lower the minimum')}</button>
+    </form>}
+    {action.message('minimum')}
+  </section>;
+}
+
+/** The creator hands the tour to a co-organiser and becomes a co-organiser (FE-13). */
+function TransferOwnership({ tour, memberId, name, reload }: { tour: TourWorkspace; memberId: string; name: string; reload: () => Promise<void> }) {
+  const { t } = useLanguage();
+  const action = useTourAction();
+  const [open, setOpen] = useState(false);
+  if (!open) return <button type="button" className="min-h-11 px-2 underline" onClick={() => setOpen(true)}>{t('মালিকানা দিন…', 'Make owner…')}</button>;
+  return <div role="alertdialog" aria-labelledby={`owner-${memberId}`} className="basis-full rounded-xl border-2 border-border p-3 flex flex-col gap-2">
+    <strong id={`owner-${memberId}`}>{t(`ট্যুরের মালিকানা ${name}-কে দেবেন?`, `Make ${name} the owner of this tour?`)}</strong>
+    <p className="text-sm">{t('তিনি নির্মাতা হবেন, আপনি সহ-আয়োজক হবেন। ট্যুর বাতিল, মালিকানা দেওয়া আর সহ-আয়োজক বাছাই তখন শুধু তিনিই পারবেন।', 'They become the creator and you become a co-organiser. Only they can then cancel the tour, hand it on or choose co-organisers.')}</p>
+    {action.message('owner')}
+    <div className="flex flex-wrap gap-3"><button type="button" className={`${primaryButtonClass} px-4`} disabled={action.busy('owner')} onClick={() => void action.run('owner', () => transferOwnership(tour.public_id, memberId), () => { setOpen(false); return reload(); })}>{t('হ্যাঁ, মালিকানা দিন', 'Yes, make them owner')}</button><button type="button" autoFocus className="underline min-h-11 px-2" onClick={() => setOpen(false)}>{t('বাতিল', 'Cancel')}</button></div>
+  </div>;
+}
+
 /** Report a tour to staff with a reason the server knows (FE-04: no window.prompt, no fixed "other"). */
 function ReportTour({ tour }: { tour: TourWorkspace }) {
   const { t } = useLanguage();
@@ -322,7 +371,11 @@ function CancelTour({ tour, reload }: { tour: TourWorkspace; reload: () => Promi
 function TourmatesTab({ tour, reload }: { tour: TourWorkspace; reload: () => Promise<void> }) {
   const { t, language } = useLanguage();
   const action = useTourAction();
-  return <section className="flex flex-col gap-4"><div className="grid sm:grid-cols-2 gap-3">{tour.members_list.map((member) => <article className={panel} key={member.member_id || member.name}><strong>{member.name} {member.is_you ? t('(আপনি)', '(you)') : ''}</strong><p>{label(ROLE, member.role, t)} · {t(`${formatNumber(member.seats, language)}টি আসন`, `${member.seats} seat${member.seats === 1 ? '' : 's'}`)}</p>{!member.is_you && member.member_id && tour.permissions.includes('tour.appoint') && <div className="flex gap-3"><button className="min-h-11 px-2" disabled={action.busy(`member-${member.member_id}`)} onClick={() => void action.run(`member-${member.member_id}`, () => setMemberRole(tour.public_id, member.member_id!, member.role === 'TOURMATE' ? 'CO_ORGANIZER' : 'TOURMATE'), reload)}>{t('ভূমিকা বদলান', 'Change role')}</button><RemoveMember tourId={tour.public_id} memberId={member.member_id} name={member.name} after={reload} /></div>}{action.message(`member-${member.member_id}`)}</article>)}</div>{tour.pending_requests?.map((request) => <article className={panel} key={request.id}><strong>{request.first_name}</strong><p>{request.message || request.answer}</p><div className="flex gap-3"><button disabled={!request.can_be_approved || action.busy(`req-${request.id}`)} className={`${primaryButtonClass} px-4`} onClick={() => void action.run(`req-${request.id}`, () => approveJoinRequest(tour.public_id, request.id), reload)}>{t('গ্রহণ করুন', 'Approve')}</button><DeclineRequest tourId={tour.public_id} requestId={request.id} after={reload} /></div>{action.message(`req-${request.id}`)}</article>)}</section>;
+  const coOrganisers = tour.members_list.filter((member) => member.role === 'CO_ORGANIZER').length;
+  return <section className="flex flex-col gap-4">{coOrganisers >= 3 && tour.permissions.includes('tour.appoint') && <p className="text-sm">{t('এই ট্যুরে ইতিমধ্যে ৩ জন সহ-আয়োজক আছেন, এর বেশি রাখা যায় না।', 'This tour already has 3 co-organisers, the most allowed.')}</p>}<div className="grid sm:grid-cols-2 gap-3">{tour.members_list.map((member) => <article className={panel} key={member.member_id || member.name}><strong>{member.name} {member.is_you ? t('(আপনি)', '(you)') : ''}</strong><p>{label(ROLE, member.role, t)} · {t(`${formatNumber(member.seats, language)}টি আসন`, `${member.seats} seat${member.seats === 1 ? '' : 's'}`)}</p>{!member.is_you && member.member_id && tour.permissions.includes('tour.appoint') && <div className="flex gap-3">{member.role === 'TOURMATE'
+          ? <button className="min-h-11 px-2 underline" disabled={coOrganisers >= 3 || action.busy(`member-${member.member_id}`)} title={coOrganisers >= 3 ? t('সর্বোচ্চ ৩ জন সহ-আয়োজক থাকতে পারেন।', 'A tour can have at most 3 co-organisers.') : undefined} onClick={() => void action.run(`member-${member.member_id}`, () => setMemberRole(tour.public_id, member.member_id!, 'CO_ORGANIZER'), reload)}>{t('সহ-আয়োজক করুন', 'Make co-organiser')}</button>
+          : <button className="min-h-11 px-2 underline" disabled={action.busy(`member-${member.member_id}`)} onClick={() => void action.run(`member-${member.member_id}`, () => setMemberRole(tour.public_id, member.member_id!, 'TOURMATE'), reload)}>{t('সহ-আয়োজক থেকে সরান', 'Remove as co-organiser')}</button>}
+        {member.role === 'CO_ORGANIZER' && tour.permissions.includes('tour.transfer') && <TransferOwnership tour={tour} memberId={member.member_id} name={member.name} reload={reload} />}<RemoveMember tourId={tour.public_id} memberId={member.member_id} name={member.name} after={reload} /></div>}{action.message(`member-${member.member_id}`)}</article>)}</div>{tour.pending_requests?.map((request) => <article className={panel} key={request.id}><strong>{request.first_name}</strong><p>{request.message || request.answer}</p><div className="flex gap-3"><button disabled={!request.can_be_approved || action.busy(`req-${request.id}`)} className={`${primaryButtonClass} px-4`} onClick={() => void action.run(`req-${request.id}`, () => approveJoinRequest(tour.public_id, request.id), reload)}>{t('গ্রহণ করুন', 'Approve')}</button><DeclineRequest tourId={tour.public_id} requestId={request.id} after={reload} /></div>{action.message(`req-${request.id}`)}</article>)}</section>;
 }
 
 function ItineraryTab({ tour }: { tour: TourWorkspace }) {

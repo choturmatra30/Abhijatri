@@ -151,3 +151,12 @@ export const COMPANION_AGE: Record<string, Pair> = {
   '6-12': ['৬–১২ বছর', '6–12 years'],
   '13-17': ['১৩–১৭ বছর', '13–17 years'],
 };
+
+/** Whether a tour takes new members (backend app/tours/models.py `RECRUITMENTS`). */
+export const RECRUITMENT: Record<string, Pair> = {
+  OPEN: ['নতুন সদস্য নেওয়া হচ্ছে', 'Taking new members'],
+  PAUSED: ['সাময়িকভাবে বন্ধ', 'Paused for now'],
+  FULL: ['সব আসন পূর্ণ', 'Full'],
+  CLOSED: ['নতুন সদস্য নেওয়া বন্ধ', 'Closed to new members'],
+  EXPIRED: ['যোগ দেওয়ার শেষ সময় পেরিয়ে গেছে', 'Deadline passed'],
+};
