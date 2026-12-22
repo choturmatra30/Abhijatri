@@ -31,6 +31,9 @@ describe('page titles (#167)', () => {
   it('leaves guides and tours to name themselves', () => {
     expect(routeTitle('/destinations/6f1c2a7e-1111-4222-8333-944444444444', en)).toBeNull();
     expect(routeTitle('/tours/TR-AB12/budget', en)).toBeNull();
+    expect(routeTitle('/communities/sajek-travellers', en)).toBeNull();
+    expect(routeTitle('/communities', en)).toBe('Communities');
+    expect(routeTitle('/communities/invitations', en)).toBe('Community invitations');
   });
 
   it('names an unknown address', () => {

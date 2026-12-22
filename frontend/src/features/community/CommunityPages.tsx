@@ -61,6 +61,7 @@ import { ConfirmDialog } from './dialogs';
 import { cacheDrop, cacheGet, cachePut, mergeById, newAtTop, parseShareFragment, removeAuthor, removeById, replaceById, type NewAtTop } from './logic';
 import { communityError, fieldProblem, POST_KIND_LABEL, STATUS_LABEL } from './text';
 import { scrollBackTo, useCursorList } from './useCursorList';
+import { usePageTitle } from '../../utils/pageTitle';
 import { useItemMenu } from './useItemMenu';
 
 const isNotFound = (error: unknown) => error instanceof ApiError && (error.status === 404 || error.code === 'NOT_FOUND');
@@ -478,18 +479,25 @@ export function useCommunity(slug: string) {
 
 export const CommunityPage: React.FC = () => {
   const { slug = '' } = useParams();
-  return <CommunityGate><CommunityFeed slug={slug} /></CommunityGate>;
+  const { t } = useLanguage();
+  // The tab names the community once it is known (#167); until then, and on the sign-in screen, it says Community.
+  const [name, setName] = useState<string | null>(null);
+  useEffect(() => setName(null), [slug]);
+  usePageTitle(name || t('কমিউনিটি', 'Community'), t);
+  return <CommunityGate><CommunityFeed slug={slug} onName={setName} /></CommunityGate>;
 };
 
 const FILTERS: (PostKind | '')[] = ['', 'QUESTION', 'TIP', 'FIELD_REPORT'];
 
-const CommunityFeed: React.FC<{ slug: string }> = ({ slug }) => {
+const CommunityFeed: React.FC<{ slug: string; onName: (name: string) => void }> = ({ slug, onName }) => {
   const { t, language } = useLanguage();
   const { session } = useSession();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const kind = (params.get('kind') ?? '') as PostKind | '';
   const { community, error, reload, replace } = useCommunity(slug);
+  const shownName = community ? communityName(language, community) : '';
+  useEffect(() => { if (shownName) onName(shownName); }, [shownName, onName]);
   const feed = useCursorList(`feed:${slug}:${kind}`, (after, signal) => listPosts(slug, { kind: kind || null, after, limit: 20 }, signal), {
     keepFor: session.kind === 'member' ? session.userId : '',
   });
