@@ -268,6 +268,7 @@ def test_status_requires_the_right_receipt(api: Any) -> None:
         "version": 1,
         "published_at": None,
         "decision_reason": None,
+        "decision_reason_label": None,
         "appeal_deadline": None,
         "appeal_state": None,
     }
