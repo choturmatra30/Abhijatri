@@ -407,8 +407,8 @@ export const PeopleScreen: React.FC = () => {
         </ul>
         {ctx.can('ledger.participants') && (
           <form className="flex flex-wrap gap-2 items-end" onSubmit={(e) => { e.preventDefault(); void run(() => addParticipant(ctx.ledgerId, { kind, label: label.trim(), ...(kind === 'COMPANION' ? { responsible_participant_id: summary.you.participant_id } : {}) }), t('যোগ হয়েছে।', 'Added.')).then(() => setLabel('')); }}>
-            {standalone && <select className={`${field} max-w-48`} value={kind} onChange={(e) => setKind(e.target.value as 'PLACEHOLDER' | 'COMPANION')}><option value="PLACEHOLDER">{t('নাম (পরে যোগ দেবেন)', 'Name (joins later)')}</option><option value="COMPANION">{t('আমার সঙ্গী (শিশু ইত্যাদি)', 'My companion (child etc.)')}</option></select>}
-            <input className={`${field} max-w-xs`} value={label} minLength={1} maxLength={60} onChange={(e) => setLabel(e.target.value)} placeholder={t('নাম', 'Name')} required />
+            {standalone && <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('কে', 'Who')}</span><select className={`${field} max-w-48`} value={kind} onChange={(e) => setKind(e.target.value as 'PLACEHOLDER' | 'COMPANION')}><option value="PLACEHOLDER">{t('নাম (পরে যোগ দেবেন)', 'Name (joins later)')}</option><option value="COMPANION">{t('আমার সঙ্গী (শিশু ইত্যাদি)', 'My companion (child etc.)')}</option></select></label>}
+            <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('নাম', 'Name')}</span><input className={`${field} max-w-xs`} value={label} minLength={1} maxLength={60} onChange={(e) => setLabel(e.target.value)} required /></label>
             <button disabled={busy || !label.trim()} className={pill}>{t('যোগ করুন', 'Add')}</button>
           </form>
         )}
@@ -478,8 +478,8 @@ const LedgerAdmin: React.FC = () => {
         </div>
       )}
       {open && summary.ledger.kind === 'STANDALONE' && summary.you.role === 'OWNER' && (
-        <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void run(() => linkTour(ctx.ledgerId, tourId.trim(), summary.ledger.version), t('ট্যুরের সাথে যুক্ত হয়েছে।', 'Linked to the tour.')); }}>
-          <input className={`${field} max-w-xs`} value={tourId} onChange={(e) => setTourId(e.target.value)} placeholder={t('ট্যুরের পাবলিক আইডি', 'Tour public ID')} />
+        <form className="flex flex-wrap gap-2 items-end" onSubmit={(e) => { e.preventDefault(); void run(() => linkTour(ctx.ledgerId, tourId.trim(), summary.ledger.version), t('ট্যুরের সাথে যুক্ত হয়েছে।', 'Linked to the tour.')); }}>
+          <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('ট্যুরের পাবলিক আইডি', 'Tour public ID')}</span><input className={`${field} max-w-xs`} value={tourId} onChange={(e) => setTourId(e.target.value)} placeholder="TR-0001" /></label>
           <button className={pill} disabled={!tourId.trim()}>{t('ট্যুরের সাথে যুক্ত করুন', 'Link to a tour')}</button>
         </form>
       )}
@@ -834,28 +834,28 @@ export const PlanScreen: React.FC = () => {
         <section className={panel}>
           <h3 className="font-semibold">{term(t, 'plannedBudget')}</h3>
           <form className="flex flex-col gap-3" onSubmit={(e) => void save(e)}>
-            <select className={field} value={source} onChange={(e) => setSource(e.target.value as typeof source)}>
+            <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('বাজেট কোথা থেকে', 'Budget from')}</span><select className={field} value={source} onChange={(e) => setSource(e.target.value as typeof source)}>
               <option value="MANUAL">{t('নিজে লিখুন', 'Enter it myself')}</option>
               <option value="TRIP_BRIEF">{t('সংরক্ষিত ভ্রমণ পরিকল্পনা থেকে', 'From a saved Trip Brief')}</option>
               {summary.ledger.kind === 'TOUR' && <option value="TOUR_RANGE">{t('ট্যুরের বাজেট থেকে', "From the tour's budget")}</option>}
               <option value="NONE">{t('বাজেট নেই', 'No budget')}</option>
-            </select>
+            </select></label>
             {source === 'MANUAL' && (
-              <div className="grid sm:grid-cols-3 gap-2">
-                <select className={field} value={basis} onChange={(e) => setBasis(e.target.value)}>
+              <div className="grid sm:grid-cols-3 gap-2 items-end">
+                <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('বাজেটের হিসাব', 'Budget basis')}</span><select className={field} value={basis} onChange={(e) => setBasis(e.target.value)}>
                   <option value="PER_PERSON_PER_DAY">{t('জনপ্রতি দৈনিক', 'Per person per day')}</option>
                   <option value="PER_PERSON_PER_TRIP">{t('জনপ্রতি পুরো ভ্রমণ', 'Per person, whole trip')}</option>
                   <option value="GROUP_PER_TRIP">{t('পুরো দল, পুরো ভ্রমণ', 'Whole group, whole trip')}</option>
-                </select>
-                <input className={field} inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} placeholder={t('সর্বনিম্ন ৳', 'Minimum ৳')} aria-label={t('সর্বনিম্ন ৳', 'Minimum ৳')} />
-                <input className={field} inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} placeholder={t('সর্বোচ্চ ৳', 'Maximum ৳')} aria-label={t('সর্বোচ্চ ৳', 'Maximum ৳')} />
+                </select></label>
+                <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('সর্বনিম্ন (৳)', 'Minimum (৳)')}</span><input className={field} inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} /></label>
+                <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('সর্বোচ্চ (৳)', 'Maximum (৳)')}</span><input className={field} inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} /></label>
               </div>
             )}
             {source === 'TRIP_BRIEF' && (
-              <select className={field} value={briefId} onChange={(e) => setBriefId(e.target.value)}>
+              <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('সংরক্ষিত ভ্রমণ পরিকল্পনা', 'Saved Trip Brief')}</span><select className={field} value={briefId} onChange={(e) => setBriefId(e.target.value)}>
                 <option value="">{t('একটি বেছে নিন', 'Choose one')}</option>
                 {briefs.map((b) => <option key={b.id} value={b.id}>{b.title}</option>)}
-              </select>
+              </select></label>
             )}
             {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
             <button className={`${primaryButtonClass} px-5 self-start`}>{t('সংরক্ষণ', 'Save')}</button>
