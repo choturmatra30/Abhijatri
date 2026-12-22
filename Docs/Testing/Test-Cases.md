@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 15:07 (Dhaka), run R0049.
+**Last updated:** 22 Dec 2026 15:11 (Dhaka), run R0050.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 65 | 609 | R0049, 22 Dec 2026 15:07 | PASSED: 615 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 65 | 610 | R0050, 22 Dec 2026 15:11 | PASSED: 616 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1455,7 +1455,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-REVIEW-AUTHOR](#fe-api-review-author) | `frontend/src/api/reviewAuthor.test.ts` |  | 12 | 12 pass |
 | [FE-API-REVIEWS](#fe-api-reviews) | `frontend/src/api/reviews.test.ts` |  | 20 | 20 pass |
 | [FE-API-STATUS-TEXT](#fe-api-status-text) | `frontend/src/api/statusText.test.ts` |  | 3 | 3 pass |
-| [FE-COMPONENTS-A11Y-LABELS](#fe-components-a11y-labels) | `frontend/src/components/a11yLabels.test.ts` |  | 2 | 2 pass |
+| [FE-COMPONENTS-A11Y-LABELS](#fe-components-a11y-labels) | `frontend/src/components/a11yLabels.test.ts` |  | 3 | 3 pass |
 | [FE-COMPONENTS-AUTH-ACCOUNT-UI](#fe-components-auth-account-ui) | `frontend/src/components/auth/AccountUi.test.ts` |  | 1 | 1 pass |
 | [FE-COMPONENTS-COMMON-LEGAL-DOCUMENT](#fe-components-common-legal-document) | `frontend/src/components/common/LegalDocument.test.ts` |  | 2 | 2 pass |
 | [FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY](#fe-components-common-route-error-boundary) | `frontend/src/components/common/RouteErrorBoundary.test.ts` |  | 9 | 9 pass |
@@ -1700,6 +1700,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 |---|---|---|---|
 | FE-COMPONENTS-A11Y-LABELS-001 | accessible names (#168) > no <span>, <div> or <p> carries an aria-label without a role | 22 Dec 2026 | pass |
 | FE-COMPONENTS-A11Y-LABELS-002 | accessible names (#168) > an old warning is not made paler with opacity | 22 Dec 2026 | pass |
+| FE-COMPONENTS-A11Y-LABELS-003 | accessible names (#168) > a read notification is not made paler with opacity | 22 Dec 2026 | pass |
 
 #### FE-COMPONENTS-AUTH-ACCOUNT-UI
 
