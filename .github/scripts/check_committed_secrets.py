@@ -92,6 +92,12 @@ if __name__ == "__main__":
     issues = problems()
     for issue in issues:
         print(f"::error::{issue}")
-    if issues:
+    if any("binary document" in issue for issue in issues):
+        print(
+            "A binary document (PDF, Office) was added. Open it and check every sheet or page for credentials, "
+            "then add its exact path to ALLOWED_DOCUMENTS in .github/scripts/check_committed_secrets.py in the "
+            "same commit, with a comment saying what was checked, when, and who approved it."
+        )
+    if any("connection URL" in issue for issue in issues):
         print("Remove the credential (rotate it if it was ever pushed) or use a placeholder.")
     sys.exit(1 if issues else 0)
