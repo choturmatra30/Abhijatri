@@ -272,6 +272,23 @@ class OptionsResponse(BaseModel):
     as_of: date
 
 
+class PackCosts(BaseModel):
+    """The destination's published planner prices inside an offline pack (#181, Proposal FR10 and US3).
+
+    The same items, tiers and display ranges as ``GET /planner/destinations/{id}/options``, evaluated on the
+    pack's ``generated_on`` date (``freshness`` included), without the request-only fields (``destination``,
+    ``defaults``, ``as_of``). A device shows them offline next to the traveller's last estimate. It is
+    ``null`` in a pack when the destination has no price list.
+    """
+
+    catalogue_version: str
+    rules_version: str
+    is_demo: bool
+    tiers: list[R.Tier]
+    groups: list[OptionGroup]
+    season_dates: list[SeasonDay]
+
+
 # ---- destination suggestions ---------------------------------------------------------------------------------
 
 
