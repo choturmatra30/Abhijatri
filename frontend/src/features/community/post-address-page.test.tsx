@@ -1,5 +1,4 @@
 /** #134: the post and edit pages at an address that is not a post id show Not found and ask the server nothing. */
-import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
