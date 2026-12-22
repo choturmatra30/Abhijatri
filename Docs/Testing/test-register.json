@@ -6828,6 +6828,26 @@
        "title": "tour labels (#153) > a server message is signed in words, never SYSTEM",
        "kind": "unit",
        "last": "passed"
+      },
+      "reason lists match the server (FE-04, FE-08) > report reasons are exactly the server REASONS": {
+       "id": "FE-FEATURES-TOURS-LABELS-029",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0052",
+       "title": "reason lists match the server (FE-04, FE-08) > report reasons are exactly the server REASONS",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "reason lists match the server (FE-04, FE-08) > decline and remove reasons are exactly the server Literal values": {
+       "id": "FE-FEATURES-TOURS-LABELS-030",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0052",
+       "title": "reason lists match the server (FE-04, FE-08) > decline and remove reasons are exactly the server Literal values",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -7174,6 +7194,54 @@
        "params": 0,
        "since": "R0051",
        "title": "tour writes keep one idempotency key per action (FE-02) > a server refusal keeps the key too: only 2xx answers are stored, so the retry runs again",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/tours/actions.test.ts": {
+     "code": "FEATURES-TOURS-ACTIONS",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "performAction > a failure re-enables the button and shows why; nothing is reloaded": {
+       "id": "FE-FEATURES-TOURS-ACTIONS-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0052",
+       "title": "performAction > a failure re-enables the button and shows why; nothing is reloaded",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "performAction > success reloads and shows the success text when there is one": {
+       "id": "FE-FEATURES-TOURS-ACTIONS-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0052",
+       "title": "performAction > success reloads and shows the success text when there is one",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "performAction > a second tap while it runs sends nothing": {
+       "id": "FE-FEATURES-TOURS-ACTIONS-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0052",
+       "title": "performAction > a second tap while it runs sends nothing",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "performAction > a failed reload after a done action is not reported as the action failing": {
+       "id": "FE-FEATURES-TOURS-ACTIONS-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0052",
+       "title": "performAction > a failed reload after a done action is not reported as the action failing",
        "kind": "unit",
        "last": "passed"
       }
@@ -19554,6 +19622,38 @@
     "FE-API-TOURS-003",
     "FE-API-TOURS-004",
     "FE-API-TOURS-005"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0052",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-22 15:44",
+   "branch": "abd",
+   "commit": "a513f1b",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 627,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 2.557,
+   "first_run": false,
+   "new": [
+    "FE-FEATURES-TOURS-ACTIONS-001",
+    "FE-FEATURES-TOURS-ACTIONS-002",
+    "FE-FEATURES-TOURS-ACTIONS-003",
+    "FE-FEATURES-TOURS-ACTIONS-004",
+    "FE-FEATURES-TOURS-LABELS-029",
+    "FE-FEATURES-TOURS-LABELS-030"
    ],
    "removed": [],
    "failures": [],

@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 15:36 (Dhaka), run R0051.
+**Last updated:** 22 Dec 2026 15:44 (Dhaka), run R0052.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 66 | 615 | R0051, 22 Dec 2026 15:36 | PASSED: 621 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 67 | 621 | R0052, 22 Dec 2026 15:44 | PASSED: 627 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1473,8 +1473,9 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-LEDGERS-CHANGES](#fe-features-ledgers-changes) | `frontend/src/features/ledgers/changes.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 58 | 58 pass |
 | [FE-FEATURES-LEDGERS-OFFLINE-STORE](#fe-features-ledgers-offline-store) | `frontend/src/features/ledgers/offlineStore.test.ts` |  | 9 | 9 pass |
+| [FE-FEATURES-TOURS-ACTIONS](#fe-features-tours-actions) | `frontend/src/features/tours/actions.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-FIELD-LABELS](#fe-features-tours-field-labels) | `frontend/src/features/tours/fieldLabels.test.ts` |  | 2 | 2 pass |
-| [FE-FEATURES-TOURS-LABELS](#fe-features-tours-labels) | `frontend/src/features/tours/labels.test.ts` |  | 28 | 28 pass |
+| [FE-FEATURES-TOURS-LABELS](#fe-features-tours-labels) | `frontend/src/features/tours/labels.test.ts` |  | 30 | 30 pass |
 | [FE-FEATURES-TOURS-RULES](#fe-features-tours-rules) | `frontend/src/features/tours/rules.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-TABS](#fe-features-tours-tabs) | `frontend/src/features/tours/tabs.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-TEXT](#fe-features-tours-text) | `frontend/src/features/tours/text.test.ts` |  | 10 | 10 pass |
@@ -1973,6 +1974,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-LEDGERS-OFFLINE-STORE-008 | provisional view (15.3 display) > counts queued expenses with the shared engine and labels them provisional | 17 Dec 2026 | pass |
 | FE-FEATURES-LEDGERS-OFFLINE-STORE-009 | provisional view (15.3 display) > CST-X06: a queued confirmation is "will be sent", never confirmed | 17 Dec 2026 | pass |
 
+#### FE-FEATURES-TOURS-ACTIONS
+
+`frontend/src/features/tours/actions.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-ACTIONS-001 | performAction > a failure re-enables the button and shows why; nothing is reloaded | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-ACTIONS-002 | performAction > success reloads and shows the success text when there is one | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-ACTIONS-003 | performAction > a second tap while it runs sends nothing | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-ACTIONS-004 | performAction > a failed reload after a done action is not reported as the action failing | 22 Dec 2026 | pass |
+
 #### FE-FEATURES-TOURS-FIELD-LABELS
 
 `frontend/src/features/tours/fieldLabels.test.ts`
@@ -2016,6 +2028,8 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-LABELS-026 | tour labels (#153) > 5: style or pace reads in Bangla | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-LABELS-027 | tour labels (#153) > every division the server sends has a Bangla name | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-LABELS-028 | tour labels (#153) > a server message is signed in words, never SYSTEM | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-029 | reason lists match the server (FE-04, FE-08) > report reasons are exactly the server REASONS | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-030 | reason lists match the server (FE-04, FE-08) > decline and remove reasons are exactly the server Literal values | 22 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-RULES
 

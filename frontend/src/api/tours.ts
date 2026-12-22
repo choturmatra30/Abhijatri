@@ -88,7 +88,7 @@ export const leaveTour = (id: string, safe_checkout = false) => write(`/api/v1/t
 export const setMemberRole = (tour: string, member: string, role: string) => write(`/api/v1/tours/${tour}/members/${member}/role`, { role });
 export const removeTourMember = (tour: string, member: string) => write(`/api/v1/tours/${tour}/members/${member}/remove`, { reason_code: 'OTHER' });
 export const regenerateTourCode = (id: string) => write<{ code: string; version: number }>(`/api/v1/tours/${id}/code/regenerate`);
-export const cancelTour = (id: string, reason: string) => write(`/api/v1/tours/${id}/cancel`, { reason });
+export const cancelTour = (id: string, reason: string) => write(`/api/v1/tours/${id}/cancel`, { reason: reason.trim() || null });
 
 export const getTravelPreferences = () => call<Record<string, unknown>>('/api/v1/me/travel-preferences', { method: 'GET' });
 export const saveTravelPreferences = (body: Record<string, unknown>) => call<Record<string, unknown>>('/api/v1/me/travel-preferences', { method: 'PUT', body, session: true });
@@ -109,4 +109,4 @@ export const raiseSos = (id: string, message: string) => write<SafetyView>(`/api
 export const getMessages = (id: string, after = 0) => call<ChatView>(`/api/v1/tours/${id}/messages?after_seq=${after}`, { method: 'GET' });
 export const postMessage = (id: string, body: string, client_msg_id: string = crypto.randomUUID()) => write<{ seq: number; duplicate: boolean; message: ChatMessage }>(`/api/v1/tours/${id}/messages`, { body, client_msg_id });
 export const markMessagesRead = (id: string, seq: number) => write(`/api/v1/tours/${id}/messages/read`, { seq });
-export const reportTour = (id: string, details: string) => write(`/api/v1/tours/${id}/reports`, { subject_kind: 'TOUR', reason_code: 'other', details });
+export const reportTour = (id: string, reason_code: string, details: string) => write(`/api/v1/tours/${id}/reports`, { subject_kind: 'TOUR', reason_code, details: details.trim() || null });

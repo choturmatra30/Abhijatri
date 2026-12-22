@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { DIVISION, ITEM_KIND, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, ROLE, STYLE } from './text';
+import { DECLINE_REASON, DIVISION, ITEM_KIND, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, REMOVE_REASON, REPORT_REASON, ROLE, STYLE } from './text';
 
 const backend = (file: string) => readFileSync(fileURLToPath(new URL(`../../../../backend/app/tours/${file}`, import.meta.url)), 'utf8');
 const policy = backend('policy.py');
@@ -57,5 +57,17 @@ describe('tour labels (#153)', () => {
   it('an unknown future code reads as words, not SHOUTED_CODE', () => {
     expect(label(LIFECYCLE, 'ON_HOLD', en)).toBe('On hold');
     expect(label(LIFECYCLE, null, en)).toBe('');
+  });
+});
+
+describe('reason lists match the server (FE-04, FE-08)', () => {
+  const list = (source: string, pattern: RegExp) => [...(source.match(pattern)?.[1] ?? '').matchAll(/"([A-Za-z_]+)"/g)].map((m) => m[1]).sort();
+  it('report reasons are exactly the server REASONS', () => {
+    expect(Object.keys(REPORT_REASON).sort()).toEqual(list(backend('reports.py'), /REASONS = \(([^)]*)\)/));
+  });
+  it('decline and remove reasons are exactly the server Literal values', () => {
+    const schemas = backend('schemas.py');
+    expect(Object.keys(DECLINE_REASON).sort()).toEqual(list(schemas, /class DeclineIn[\s\S]*?Literal\[([^\]]*)\]/));
+    expect(Object.keys(REMOVE_REASON).sort()).toEqual(list(schemas, /class RemoveIn[\s\S]*?Literal\[([^\]]*)\]/));
   });
 });

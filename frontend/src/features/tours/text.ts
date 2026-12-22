@@ -116,3 +116,31 @@ export const SORT: Record<string, Pair> = {
   SEATS: ['সবচেয়ে বেশি আসন', 'Most seats'],
   NEWEST: ['নতুন', 'Newest'],
 };
+
+/** Why a member reports a tour or a person (backend app/tours/reports.py `REASONS`, spec 16.1). */
+export const REPORT_REASON: Record<string, Pair> = {
+  spam: ['স্প্যাম বা বিজ্ঞাপন', 'Spam or advertising'],
+  harassment: ['হয়রানি বা অপমান', 'Harassment or abuse'],
+  safety: ['নিরাপত্তার ঝুঁকি', 'A safety risk'],
+  false_information: ['ভুল বা বিভ্রান্তিকর তথ্য', 'False or misleading information'],
+  privacy: ['ব্যক্তিগত তথ্য প্রকাশ', 'Private information shared'],
+  fraud: ['প্রতারণা বা টাকা চাওয়া', 'Fraud or asking for money'],
+  other: ['অন্য কারণ', 'Something else'],
+};
+
+/** Why an organiser declines a join request (backend app/tours/schemas.py `DeclineIn`). Shown only to the organiser. */
+export const DECLINE_REASON: Record<string, Pair> = {
+  NOT_A_FIT: ['এই ট্যুরের সঙ্গে মেলে না', 'Not a fit for this tour'],
+  GROUP_COMPOSITION: ['দলের গঠনের সঙ্গে মেলে না', "Doesn't suit the group"],
+  DATES: ['তারিখ মেলে না', "The dates don't work"],
+  OTHER: ['অন্য কারণ', 'Another reason'],
+};
+
+/** Why an organiser removes a member (backend app/tours/schemas.py `RemoveIn`). */
+export const REMOVE_REASON: Record<string, Pair> = {
+  NO_SHOW: ['আসেননি বা যোগাযোগ নেই', 'No-show or no contact'],
+  RULE_BREAK: ['ট্যুরের নিয়ম ভেঙেছেন', 'Broke the tour rules'],
+  SAFETY: ['নিরাপত্তার কারণে', 'For safety'],
+  PLAN_CHANGED: ['পরিকল্পনা বদলেছে', 'The plan changed'],
+  OTHER: ['অন্য কারণ', 'Another reason'],
+};
