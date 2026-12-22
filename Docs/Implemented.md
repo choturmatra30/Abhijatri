@@ -49,7 +49,7 @@ R12, R13 and R15 part 1 frontend; earlier: R01/R03/R09 frontend integration, 19 
 
 ## R02: Destination, advisory and contact data services (19 October 2026)
 
-Full account: [`Docs/Backend-Implemented.md`](Backend-Implemented.md), section 1. This entry is a summary; the evidence
+Full account: [`Docs/Backend/Backend-Implemented.md`](Backend/Backend-Implemented.md), section 1. This entry is a summary; the evidence
 below comes from a local run on PostgreSQL 17 on 19 October 2026 (181 backend tests passed, `ruff` and strict `mypy`
 clean, migrations applied and reversed cleanly). A first CI run on the pull request is still to be confirmed.
 
@@ -72,7 +72,7 @@ limits, Turnstile validation) is described in `Docs/Backend-Implemented.md`, sec
 
 ## R01/R03/R09: Destination content, destination screens and Guest review flow (19 October 2026)
 
-Full account: [`Docs/Frontend-Implemented.md`](Frontend-Implemented.md). Evidence is a local run on 19 October 2026
+Full account: [`Docs/Frontend/Frontend-Implemented.md`](Frontend/Frontend-Implemented.md). Evidence is a local run on 19 October 2026
 against an embedded PostgreSQL 16 server: 180 backend unit and 54 integration tests passed, `npm run build` clean, and
 the browser flows below were driven in Microsoft Edge. No shared database was written to.
 

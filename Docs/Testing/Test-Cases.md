@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 18:35 (Dhaka), run R0071.
+**Last updated:** 22 Dec 2026 18:39 (Dhaka), run R0072.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 77 | 678 | R0071, 22 Dec 2026 18:35 | PASSED: 684 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 77 | 678 | R0072, 22 Dec 2026 18:39 | PASSED: 684 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -2822,11 +2822,11 @@ Checked by hand; record a manual pass in the run log with `python tools/test-rec
 
 | Document | What it covers | Last recorded pass |
 |---|---|---|
-| [Docs/QA-Phase1-Manual-Test-Cases.md](../QA-Phase1-Manual-Test-Cases.md) | Phase 1 updates, moderation dashboard and member dashboard (manual QA) | none recorded |
-| [Docs/Handoff-Testing.md](../Handoff-Testing.md) | R12 offline and installable app, R13 offline packs (manual, on devices) | none recorded |
-| [Docs/Testing-and-Implementation-Irfan.md](../Testing-and-Implementation-Irfan.md) | Verified Members and Tours, staff dashboards (manual) | none recorded |
-| [Docs/R08-Rating-Test-Cases.docx](../R08-Rating-Test-Cases.docx) | R08 ratings (manual) | none recorded |
-| [Docs/R11-Reports-Moderation-Audit-Test-Cases.docx](../R11-Reports-Moderation-Audit-Test-Cases.docx) | R11 reports, moderation and audit (manual) | none recorded |
+| Docs/QA-Phase1-Manual-Test-Cases.md (no longer in the repository) | Phase 1 updates, moderation dashboard and member dashboard (manual QA) | none recorded |
+| Docs/Handoff-Testing.md (no longer in the repository) | R12 offline and installable app, R13 offline packs (manual, on devices) | none recorded |
+| [Docs/Testing/Testing-and-Implementation-Irfan.md](Testing-and-Implementation-Irfan.md) | Verified Members and Tours, staff dashboards (manual) | none recorded |
+| Docs/R08-Rating-Test-Cases.docx (no longer in the repository) | R08 ratings (manual) | none recorded |
+| Docs/R11-Reports-Moderation-Audit-Test-Cases.docx (no longer in the repository) | R11 reports, moderation and audit (manual) | none recorded |
 
 ## 4. Removed test cases
 

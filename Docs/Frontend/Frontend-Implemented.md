@@ -1595,7 +1595,7 @@ clean; the public build has no staff or ops code. A real-Chrome run on the local
 
 ## Three-role Chrome run: fixes (8 November 2026)
 
-Full record: [Testing-and-Implementation-Irfan.md](Testing-and-Implementation-Irfan.md).
+Full record: [Testing-and-Implementation-Irfan.md](../Testing/Testing-and-Implementation-Irfan.md).
 
 - Verification page: review-status screen while a case is pending (auto-refresh), data summary with Edit links on the
   review step.

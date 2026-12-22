@@ -2141,7 +2141,7 @@ manual Chrome handover are accepted.
 
 ## 9. Three-role Chrome run and report handling (8 November 2026)
 
-Full record, test cases and defect list: [Testing-and-Implementation-Irfan.md](Testing-and-Implementation-Irfan.md).
+Full record, test cases and defect list: [Testing-and-Implementation-Irfan.md](../Testing/Testing-and-Implementation-Irfan.md).
 
 - Queue summaries for `tour_report`, `chat_report` and `tour_safety` tasks (`tour_ops.report_summary`, wired in
   `admin/routes._case_summary`).
