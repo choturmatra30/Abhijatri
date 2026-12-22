@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0037](#r0037) | 20 Dec 2026 23:30 | `abd` @ `2e2ec73` (with uncommitted changes) | full suite | **PASSED**: 442 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0038](#r0038) | 22 Dec 2026 14:03 | `abd` @ `f1bb0c4` (with uncommitted changes) | full suite | **PASSED**: 593 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0038
+
+**Member app (Vitest)** · 22 Dec 2026 14:03 (Dhaka) · **PASSED**
+
+- **Result:** 593 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `f1bb0c4` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (151):** FE-API-AUTH-011, FE-API-REAUTH-CSRF-001, FE-API-STATUS-TEXT-001, FE-API-STATUS-TEXT-002, FE-API-STATUS-TEXT-003, FE-COMPONENTS-A11Y-LABELS-001, FE-COMPONENTS-A11Y-LABELS-002, FE-HOOKS-USE-DESTINATION-CATALOG-006, FE-HOOKS-USE-DESTINATION-CATALOG-007, FE-HOOKS-USE-DESTINATION-CATALOG-008, FE-LIB-PERFORMANCE-BUDGET-001, FE-LIB-PERFORMANCE-BUDGET-002, FE-LIB-PERFORMANCE-BUDGET-003, FE-LIB-PERFORMANCE-BUDGET-004, FE-LIB-PERFORMANCE-BUDGET-005, FE-LIB-PERFORMANCE-BUDGET-006, FE-LIB-PERFORMANCE-BUDGET-007, FE-LIB-PERFORMANCE-BUDGET-008, FE-OFFLINE-TOUR-CHAT-001, FE-OFFLINE-TOUR-CHAT-002, FE-OFFLINE-TOUR-CHAT-003, FE-OFFLINE-TOUR-CHAT-PRIVACY-001, FE-OFFLINE-TOUR-CHAT-PRIVACY-002, FE-OFFLINE-TOUR-CHAT-PRIVACY-003, FE-OFFLINE-TOUR-CHAT-PRIVACY-004, and 126 more
 
 ### R0037
 

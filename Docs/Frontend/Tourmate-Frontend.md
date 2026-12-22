@@ -345,7 +345,9 @@ rule: a new `if (oldVersion < 5)` block, never deleting earlier stores.
    (VUI 14.1.9).
 3. Never cache other members' emergency contacts or medical notes on the device.
 4. The private link and code are shown only to organisers (server sends them only to organisers).
-5. Clear the tour stores and snapshots on sign-out (same hook the review drafts use, `useGuardedSignOut`).
+5. Clear the tour stores and snapshots on sign-out (same hook the review drafts use, `useGuardedSignOut`). A chat
+   answer or send still on its way at sign-out is not written back after the clear (`chatEpoch` in
+   `offline/tourChat.ts`), and signing in removes any other member's copies (#147).
 
 ---
 

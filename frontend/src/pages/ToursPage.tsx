@@ -22,7 +22,7 @@ import { ALERT, blockerText, label, LIFECYCLE, PACE, POLICY, REQUEST_STATE, ROLE
 import { RULE, rulesBody, STANDARD_RULES, tourRules } from '../features/tours/rules';
 import { openTab, tourTabPath } from '../features/tours/tabs';
 import { usePageTitle } from '../utils/pageTitle';
-import { cacheChat, cachedChat, flushChatOutbox, pendingChat, queueChat } from '../offline/tourChat';
+import { cacheChat, cachedChat, chatEpoch, flushChatOutbox, pendingChat, queueChat } from '../offline/tourChat';
 import type { DestinationSummary } from '../types';
 import { formatCalendarDate, formatDateTime, formatNumber, localDigits } from '../utils/format';
 
@@ -208,8 +208,10 @@ function ChatTab({ tour }: { tour: TourWorkspace }) {
       try { await flushChatOutbox(tour.public_id, userId); } catch (reason) { if (reason instanceof ApiError) refused = accountErrorMessage(reason, t); }
     }
     try {
+      // Taken before asking: if the member signs out while the answer is on its way, it is not saved (#147).
+      const since = chatEpoch();
       const result = await getMessages(tour.public_id);
-      setData(result); await cacheChat(tour.public_id, userId, result.items);
+      setData(result); await cacheChat(tour.public_id, userId, result.items, since);
       if (result.last_seq) void markMessagesRead(tour.public_id, result.last_seq);
       setError(refused ? `${t('পাঠানো যায়নি', 'Not sent')}: ${refused}` : '');
     } catch (reason) {

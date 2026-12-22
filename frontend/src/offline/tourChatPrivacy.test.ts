@@ -5,7 +5,8 @@ import { DB_NAME, resetDbForTests, withDb } from './db';
 import type { ChatMessage } from '../api/tours';
 
 vi.mock('../api/tours', () => ({ postMessage: vi.fn() }));
-const { cacheChat, cachedChat, claimChat, clearChatStores, queueChat, waitingChatCount } = await import('./tourChat');
+const { postMessage } = await import('../api/tours');
+const { cacheChat, cachedChat, chatEpoch, claimChat, clearChatStores, flushChatOutbox, queueChat, waitingChatCount } = await import('./tourChat');
 
 const message = (seq: number, body: string) => ({ seq, id: `m${seq}`, client_msg_id: null, kind: 'TEXT', sender: 'Imran', is_you: true, body, status: 'VISIBLE', edited: false, pinned: false, collapsed: false, seen_by: 1, created_at: '2027-01-21T08:00:00Z' }) as ChatMessage;
 const count = async (store: 'chat_messages' | 'chat_outbox') => {
@@ -37,6 +38,30 @@ describe('tour chat on the device (#147)', () => {
     await claimChat('jannat');
     expect(await count('chat_messages')).toBe(0);
     expect(await waitingChatCount('imran')).toBe(0);
+  });
+
+  it('an answer still on its way at sign-out is not saved after the clear', async () => {
+    const since = chatEpoch(); // the poll asks the server
+    await clearChatStores(); // the member signs out before it answers
+    await cacheChat('T-1', 'imran', [message(1, 'Meet at the jetty at 6')], since);
+    expect(await count('chat_messages')).toBe(0);
+  });
+
+  it('a send interrupted by sign-out writes nothing back', async () => {
+    await queueChat('T-1', 'imran', 'On my way');
+    vi.mocked(postMessage).mockImplementationOnce(async () => {
+      await clearChatStores(); // signed out while the message was on its way
+      throw new TypeError('Failed to fetch'); // a network failure would normally keep the row as FAILED
+    });
+    expect(await flushChatOutbox('T-1', 'imran')).toBe(0);
+    expect(await count('chat_outbox')).toBe(0);
+    expect(await count('chat_messages')).toBe(0);
+  });
+
+  it('saves normally when no sign-out came in between', async () => {
+    const since = chatEpoch();
+    await cacheChat('T-1', 'imran', [message(1, 'Hello')], since);
+    expect(await count('chat_messages')).toBe(1);
   });
 
   it("keeps the signed-in member's own copy", async () => {

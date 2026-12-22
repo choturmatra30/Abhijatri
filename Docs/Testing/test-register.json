@@ -634,6 +634,16 @@
        "params": 0,
        "last": "passed",
        "since": "R0002"
+      },
+      "account calls > signs out this device by default and every device only when asked (#170)": {
+       "id": "FE-API-AUTH-011",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "account calls > signs out this device by default and every device only when asked (#170)",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -2692,6 +2702,36 @@
        "params": 0,
        "last": "passed",
        "since": "R0002"
+      },
+      "server unreachable while online (#157) > shows the error view with Try again when nothing is saved and the device is online": {
+       "id": "FE-HOOKS-USE-DESTINATION-CATALOG-006",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "server unreachable while online (#157) > shows the error view with Try again when nothing is saved and the device is online",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "server unreachable while online (#157) > shows saved guides when there are some, online or not": {
+       "id": "FE-HOOKS-USE-DESTINATION-CATALOG-007",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "server unreachable while online (#157) > shows saved guides when there are some, online or not",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "server unreachable while online (#157) > tells an offline device how to save guides": {
+       "id": "FE-HOOKS-USE-DESTINATION-CATALOG-008",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "server unreachable while online (#157) > tells an offline device how to save guides",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -2898,6 +2938,36 @@
        "params": 0,
        "last": "passed",
        "since": "R0002"
+      },
+      "mergeDestinations (#149) > keeps every destination already offered when the list shrinks offline": {
+       "id": "FE-UTILS-DESTINATION-SORT-014",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "mergeDestinations (#149) > keeps every destination already offered when the list shrinks offline",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "mergeDestinations (#149) > returns the same list when nothing is new, so the form is not re-rendered with a new list": {
+       "id": "FE-UTILS-DESTINATION-SORT-015",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "mergeDestinations (#149) > returns the same list when nothing is new, so the form is not re-rendered with a new list",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "mergeDestinations (#149) > adds destinations that appear later": {
+       "id": "FE-UTILS-DESTINATION-SORT-016",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "mergeDestinations (#149) > adds destinations that appear later",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -5216,6 +5286,1590 @@
        "params": 0,
        "since": "R0036",
        "title": "splitPacks > treats a pack stored under the wrong destination as needing an update",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/api/reauth-csrf.test.ts": {
+     "code": "API-REAUTH-CSRF",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "reauth then delete (#136) > uses the rotated token: one deletion request, answered 200": {
+       "id": "FE-API-REAUTH-CSRF-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "reauth then delete (#136) > uses the rotated token: one deletion request, answered 200",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/api/statusText.test.ts": {
+     "code": "API-STATUS-TEXT",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "no HTTP status text (#161) > a 500 page reads as a sentence in bn": {
+       "id": "FE-API-STATUS-TEXT-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "no HTTP status text (#161) > a 500 page reads as a sentence in bn",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "no HTTP status text (#161) > a 500 page reads as a sentence in en": {
+       "id": "FE-API-STATUS-TEXT-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "no HTTP status text (#161) > a 500 page reads as a sentence in en",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "no HTTP status text (#161) > the review form says the server had a problem and the draft is kept": {
+       "id": "FE-API-STATUS-TEXT-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "no HTTP status text (#161) > the review form says the server had a problem and the draft is kept",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/a11yLabels.test.ts": {
+     "code": "COMPONENTS-A11Y-LABELS",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "accessible names (#168) > no <span>, <div> or <p> carries an aria-label without a role": {
+       "id": "FE-COMPONENTS-A11Y-LABELS-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "accessible names (#168) > no <span>, <div> or <p> carries an aria-label without a role",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "accessible names (#168) > an old warning is not made paler with opacity": {
+       "id": "FE-COMPONENTS-A11Y-LABELS-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "accessible names (#168) > an old warning is not made paler with opacity",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/lib/performanceBudget.test.ts": {
+     "code": "LIB-PERFORMANCE-BUDGET",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "prerendered guide (#156) > puts the name and summary in the HTML, in both languages, before any script": {
+       "id": "FE-LIB-PERFORMANCE-BUDGET-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "prerendered guide (#156) > puts the name and summary in the HTML, in both languages, before any script",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "prerendered guide (#156) > keeps the boot screen the app removes, and names the guide in the title": {
+       "id": "FE-LIB-PERFORMANCE-BUDGET-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "prerendered guide (#156) > keeps the boot screen the app removes, and names the guide in the title",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "prerendered guide (#156) > escapes guide text and refuses ids that are paths": {
+       "id": "FE-LIB-PERFORMANCE-BUDGET-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "prerendered guide (#156) > escapes guide text and refuses ids that are paths",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "prerendered guide (#156) > fails loudly when index.html has no boot screen": {
+       "id": "FE-LIB-PERFORMANCE-BUDGET-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "prerendered guide (#156) > fails loudly when index.html has no boot screen",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "performance budget (#156) > models Slow 3G: six round trips of 400 ms plus bytes at 400 kbps": {
+       "id": "FE-LIB-PERFORMANCE-BUDGET-005",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "performance budget (#156) > models Slow 3G: six round trips of 400 ms plus bytes at 400 kbps",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "performance budget (#156) > reads the shell globs like Workbox": {
+       "id": "FE-LIB-PERFORMANCE-BUDGET-006",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "performance budget (#156) > reads the shell globs like Workbox",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "performance budget (#156) > finds static imports, not dynamic ones": {
+       "id": "FE-LIB-PERFORMANCE-BUDGET-007",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "performance budget (#156) > finds static imports, not dynamic ones",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "performance budget (#156) > never leaves the core offline pages out of the shell": {
+       "id": "FE-LIB-PERFORMANCE-BUDGET-008",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "performance budget (#156) > never leaves the core offline pages out of the shell",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/offline/tourChat.test.ts": {
+     "code": "OFFLINE-TOUR-CHAT",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "tour chat outbox with two accounts on one device (#146) > never sends Imran's waiting message while Jannat is signed in": {
+       "id": "FE-OFFLINE-TOUR-CHAT-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour chat outbox with two accounts on one device (#146) > never sends Imran's waiting message while Jannat is signed in",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour chat outbox with two accounts on one device (#146) > sends it as Imran when Imran signs in again": {
+       "id": "FE-OFFLINE-TOUR-CHAT-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour chat outbox with two accounts on one device (#146) > sends it as Imran when Imran signs in again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour chat outbox with two accounts on one device (#146) > sends only the signed-in member's rows when both have messages waiting": {
+       "id": "FE-OFFLINE-TOUR-CHAT-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour chat outbox with two accounts on one device (#146) > sends only the signed-in member's rows when both have messages waiting",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/offline/tourChatPrivacy.test.ts": {
+     "code": "OFFLINE-TOUR-CHAT-PRIVACY",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "tour chat on the device (#147) > sign-out leaves chat_messages and chat_outbox empty": {
+       "id": "FE-OFFLINE-TOUR-CHAT-PRIVACY-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour chat on the device (#147) > sign-out leaves chat_messages and chat_outbox empty",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour chat on the device (#147) > signing in as another member removes the first member's copies and never shows them": {
+       "id": "FE-OFFLINE-TOUR-CHAT-PRIVACY-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour chat on the device (#147) > signing in as another member removes the first member's copies and never shows them",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour chat on the device (#147) > an answer still on its way at sign-out is not saved after the clear": {
+       "id": "FE-OFFLINE-TOUR-CHAT-PRIVACY-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour chat on the device (#147) > an answer still on its way at sign-out is not saved after the clear",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour chat on the device (#147) > a send interrupted by sign-out writes nothing back": {
+       "id": "FE-OFFLINE-TOUR-CHAT-PRIVACY-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour chat on the device (#147) > a send interrupted by sign-out writes nothing back",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour chat on the device (#147) > saves normally when no sign-out came in between": {
+       "id": "FE-OFFLINE-TOUR-CHAT-PRIVACY-005",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour chat on the device (#147) > saves normally when no sign-out came in between",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour chat on the device (#147) > keeps the signed-in member's own copy": {
+       "id": "FE-OFFLINE-TOUR-CHAT-PRIVACY-006",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour chat on the device (#147) > keeps the signed-in member's own copy",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/pages/matchInstitutions.test.ts": {
+     "code": "PAGES-MATCH-INSTITUTIONS",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "matchInstitutions > returns everything for an empty search": {
+       "id": "FE-PAGES-MATCH-INSTITUTIONS-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "matchInstitutions > returns everything for an empty search",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "matchInstitutions > matches every word in any order": {
+       "id": "FE-PAGES-MATCH-INSTITUTIONS-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "matchInstitutions > matches every word in any order",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "matchInstitutions > matches the Bangla name": {
+       "id": "FE-PAGES-MATCH-INSTITUTIONS-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "matchInstitutions > matches the Bangla name",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "matchInstitutions > keeps the chosen institution even when the search hides it": {
+       "id": "FE-PAGES-MATCH-INSTITUTIONS-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "matchInstitutions > keeps the chosen institution even when the search hides it",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/pages/notFound.test.ts": {
+     "code": "PAGES-NOT-FOUND",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "unknown addresses (#171) > are answered by the not-found page, not a redirect": {
+       "id": "FE-PAGES-NOT-FOUND-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "unknown addresses (#171) > are answered by the not-found page, not a redirect",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "unknown addresses (#171) > get the menu around the page: the catch-all is inside the app layout, after every other route": {
+       "id": "FE-PAGES-NOT-FOUND-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "unknown addresses (#171) > get the menu around the page: the catch-all is inside the app layout, after every other route",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/utils/pageTitle.test.ts": {
+     "code": "UTILS-PAGE-TITLE",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "page titles (#167) > found the routes": {
+       "id": "FE-UTILS-PAGE-TITLE-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > found the routes",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /guest has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /guest has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /login has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /login has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /register has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /register has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /verify-email has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-005",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /verify-email has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /forgot-password has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-006",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /forgot-password has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /reset-password has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-007",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /reset-password has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /overview has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-008",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /overview has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /privacy has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-009",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /privacy has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /terms has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-010",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /terms has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /takedown has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-011",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /takedown has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /destinations has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-012",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /destinations has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /destinations/x has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-013",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /destinations/x has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /planner has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-014",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /planner has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /offline-packs has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-015",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /offline-packs has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /trips has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-016",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /trips has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /trips/x has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-017",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /trips/x has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /ledgers has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-018",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /ledgers has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /ledgers/new has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-019",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /ledgers/new has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /ledgers/join has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-020",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /ledgers/join has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /ledgers/x has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-021",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /ledgers/x has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /communities has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-022",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /communities has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /communities/new has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-023",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /communities/new has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /communities/invitations has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-024",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /communities/invitations has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /communities/join has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-025",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /communities/join has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /communities/blocked has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-026",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /communities/blocked has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /communities/posts/x has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-027",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /communities/posts/x has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /communities/posts/x/edit has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-028",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /communities/posts/x/edit has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /communities/x has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-029",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /communities/x has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /communities/x/new has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-030",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /communities/x/new has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /communities/x/my-posts has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-031",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /communities/x/my-posts has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /communities/x/members has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-032",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /communities/x/members has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /communities/x/moderation has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-033",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /communities/x/moderation has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /communities/x/manage has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-034",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /communities/x/manage has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /reviews has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-035",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /reviews has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /reviews/write has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-036",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /reviews/write has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /reviews/receipt has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-037",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /reviews/receipt has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /health has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-038",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /health has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /verify has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-039",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /verify has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /verify/status has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-040",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /verify/status has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /account/verification has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-041",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /account/verification has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /tours has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-042",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /tours has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /tours/find has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-043",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /tours/find has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /tours/find/people has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-044",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /tours/find/people has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /tours/new has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-045",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /tours/new has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /tours/preferences has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-046",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /tours/preferences has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /tours/requests has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-047",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /tours/requests has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /tours/invitations has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-048",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /tours/invitations has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /tours/x has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-049",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /tours/x has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /tours/x/x has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-050",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /tours/x/x has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /t/x has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-051",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /t/x has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /account has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-052",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /account has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /account/reviews has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-053",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /account/reviews has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /account/reviews/x has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-054",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /account/reviews/x has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /account/reviews/x/edit has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-055",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /account/reviews/x/edit has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /account/appeals has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-056",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /account/appeals has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /account/reports has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-057",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /account/reports has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /account/notifications has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-058",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /account/notifications has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /account/delete has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-059",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > /account/delete has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > different pages read differently in tabs and history": {
+       "id": "FE-UTILS-PAGE-TITLE-060",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > different pages read differently in tabs and history",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > is in Bangla for a Bangla reader": {
+       "id": "FE-UTILS-PAGE-TITLE-061",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > is in Bangla for a Bangla reader",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > leaves guides and tours to name themselves": {
+       "id": "FE-UTILS-PAGE-TITLE-062",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > leaves guides and tours to name themselves",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > names an unknown address": {
+       "id": "FE-UTILS-PAGE-TITLE-063",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "page titles (#167) > names an unknown address",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/destination/mapZoom.test.ts": {
+     "code": "COMPONENTS-DESTINATION-MAP-ZOOM",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "map zoom titles (#169) > are in Bangla for a Bangla reader and English otherwise": {
+       "id": "FE-COMPONENTS-DESTINATION-MAP-ZOOM-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "map zoom titles (#169) > are in Bangla for a Bangla reader and English otherwise",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "map zoom titles (#169) > replace Leaflet's English control": {
+       "id": "FE-COMPONENTS-DESTINATION-MAP-ZOOM-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "map zoom titles (#169) > replace Leaflet's English control",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/layout/skipLink.test.ts": {
+     "code": "COMPONENTS-LAYOUT-SKIP-LINK",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "skip to content (#166) > is the first link, before the sidebar and the navbar": {
+       "id": "FE-COMPONENTS-LAYOUT-SKIP-LINK-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "skip to content (#166) > is the first link, before the sidebar and the navbar",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "skip to content (#166) > lands on a main region that can take focus": {
+       "id": "FE-COMPONENTS-LAYOUT-SKIP-LINK-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "skip to content (#166) > lands on a main region that can take focus",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/community/composer-upload.test.ts": {
+     "code": "FEATURES-COMMUNITY-COMPOSER-UPLOAD",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "uploadPhotos (#132) > sends every photo in order when nothing fails": {
+       "id": "FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "uploadPhotos (#132) > sends every photo in order when nothing fails",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "uploadPhotos (#132) > stops at the failed photo and names it by its number": {
+       "id": "FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "uploadPhotos (#132) > stops at the failed photo and names it by its number",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "uploadPhotos (#132) > a retry sends only the photos not yet attached, to the same post": {
+       "id": "FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "uploadPhotos (#132) > a retry sends only the photos not yet attached, to the same post",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "uploadPhotos (#132) > a thrown network error counts as a failure of that photo, not of the post": {
+       "id": "FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "uploadPhotos (#132) > a thrown network error counts as a failure of that photo, not of the post",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/community/post-address.test.ts": {
+     "code": "FEATURES-COMMUNITY-POST-ADDRESS",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "isUuid (#134) > accepts the ids the server hands out": {
+       "id": "FE-FEATURES-COMMUNITY-POST-ADDRESS-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "isUuid (#134) > accepts the ids the server hands out",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "isUuid (#134) > refuses \"not-a-real-id\"": {
+       "id": "FE-FEATURES-COMMUNITY-POST-ADDRESS-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "isUuid (#134) > refuses \"not-a-real-id\"",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "isUuid (#134) > refuses \"\"": {
+       "id": "FE-FEATURES-COMMUNITY-POST-ADDRESS-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "isUuid (#134) > refuses \"\"",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "isUuid (#134) > refuses \"3f2b8c1e-9d4a-4b7e-8f21\"": {
+       "id": "FE-FEATURES-COMMUNITY-POST-ADDRESS-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "isUuid (#134) > refuses \"3f2b8c1e-9d4a-4b7e-8f21\"",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "isUuid (#134) > refuses \"3f2b8c1e-9d4a-4b7e-8f21-0c5d6e7a8b90x\"": {
+       "id": "FE-FEATURES-COMMUNITY-POST-ADDRESS-005",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "isUuid (#134) > refuses \"3f2b8c1e-9d4a-4b7e-8f21-0c5d6e7a8b90x\"",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "isUuid (#134) > refuses \"3f2b8c1e9d4a4b7e8f210c5d6e7a8b90\"": {
+       "id": "FE-FEATURES-COMMUNITY-POST-ADDRESS-006",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "isUuid (#134) > refuses \"3f2b8c1e9d4a4b7e8f210c5d6e7a8b90\"",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "isUuid (#134) > refuses \"../edit\"": {
+       "id": "FE-FEATURES-COMMUNITY-POST-ADDRESS-007",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "isUuid (#134) > refuses \"../edit\"",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/tours/fieldLabels.test.ts": {
+     "code": "FEATURES-TOURS-FIELD-LABELS",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "Tours form fields (#154) > finds the fields": {
+       "id": "FE-FEATURES-TOURS-FIELD-LABELS-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "Tours form fields (#154) > finds the fields",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "Tours form fields (#154) > has no field without a name": {
+       "id": "FE-FEATURES-TOURS-FIELD-LABELS-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "Tours form fields (#154) > has no field without a name",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/tours/labels.test.ts": {
+     "code": "FEATURES-TOURS-LABELS",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "tour labels (#153) > lifecycle DRAFT reads in Bangla": {
+       "id": "FE-FEATURES-TOURS-LABELS-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > lifecycle DRAFT reads in Bangla",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > lifecycle RECRUITING reads in Bangla": {
+       "id": "FE-FEATURES-TOURS-LABELS-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > lifecycle RECRUITING reads in Bangla",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > lifecycle CONFIRMED reads in Bangla": {
+       "id": "FE-FEATURES-TOURS-LABELS-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > lifecycle CONFIRMED reads in Bangla",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > lifecycle ONGOING reads in Bangla": {
+       "id": "FE-FEATURES-TOURS-LABELS-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > lifecycle ONGOING reads in Bangla",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > lifecycle COMPLETED reads in Bangla": {
+       "id": "FE-FEATURES-TOURS-LABELS-005",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > lifecycle COMPLETED reads in Bangla",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > lifecycle CANCELLED reads in Bangla": {
+       "id": "FE-FEATURES-TOURS-LABELS-006",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > lifecycle CANCELLED reads in Bangla",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > lifecycle ARCHIVED reads in Bangla": {
+       "id": "FE-FEATURES-TOURS-LABELS-007",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > lifecycle ARCHIVED reads in Bangla",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > role CREATOR reads in Bangla": {
+       "id": "FE-FEATURES-TOURS-LABELS-008",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > role CREATOR reads in Bangla",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > role CO_ORGANIZER reads in Bangla": {
+       "id": "FE-FEATURES-TOURS-LABELS-009",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > role CO_ORGANIZER reads in Bangla",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > role TOURMATE reads in Bangla": {
+       "id": "FE-FEATURES-TOURS-LABELS-010",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > role TOURMATE reads in Bangla",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > policy OPEN is known to the server and translated": {
+       "id": "FE-FEATURES-TOURS-LABELS-011",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > policy OPEN is known to the server and translated",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > policy WOMEN is known to the server and translated": {
+       "id": "FE-FEATURES-TOURS-LABELS-012",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > policy WOMEN is known to the server and translated",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > policy MEN is known to the server and translated": {
+       "id": "FE-FEATURES-TOURS-LABELS-013",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > policy MEN is known to the server and translated",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > policy STUDENTS is known to the server and translated": {
+       "id": "FE-FEATURES-TOURS-LABELS-014",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > policy STUDENTS is known to the server and translated",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > policy FAMILY is known to the server and translated": {
+       "id": "FE-FEATURES-TOURS-LABELS-015",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > policy FAMILY is known to the server and translated",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > policy INVITE_ONLY is known to the server and translated": {
+       "id": "FE-FEATURES-TOURS-LABELS-016",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > policy INVITE_ONLY is known to the server and translated",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > itinerary kinds match the server": {
+       "id": "FE-FEATURES-TOURS-LABELS-017",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > itinerary kinds match the server",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour labels (#153) > an unknown future code reads as words, not SHOUTED_CODE": {
+       "id": "FE-FEATURES-TOURS-LABELS-018",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour labels (#153) > an unknown future code reads as words, not SHOUTED_CODE",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/tours/rules.test.ts": {
+     "code": "FEATURES-TOURS-RULES",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "tour rules (#155) > knows exactly the standard rules of the server, each translated": {
+       "id": "FE-FEATURES-TOURS-RULES-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour rules (#155) > knows exactly the standard rules of the server, each translated",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour rules (#155) > sends only what the creator chose, never a fixed pair": {
+       "id": "FE-FEATURES-TOURS-RULES-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour rules (#155) > sends only what the creator chose, never a fixed pair",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour rules (#155) > turns the own-rules box into one rule per non-empty line, within the server limits": {
+       "id": "FE-FEATURES-TOURS-RULES-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour rules (#155) > turns the own-rules box into one rule per non-empty line, within the server limits",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour rules (#155) > shows standard and own rules as sentences": {
+       "id": "FE-FEATURES-TOURS-RULES-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour rules (#155) > shows standard and own rules as sentences",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/tours/tabs.test.ts": {
+     "code": "FEATURES-TOURS-TABS",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "tour tab addresses (#159) > gives every tab its own address and keeps a private code": {
+       "id": "FE-FEATURES-TOURS-TABS-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour tab addresses (#159) > gives every tab its own address and keeps a private code",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour tab addresses (#159) > reopens the tab from the address after a reload": {
+       "id": "FE-FEATURES-TOURS-TABS-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour tab addresses (#159) > reopens the tab from the address after a reload",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour tab addresses (#159) > falls back to Overview for a tab this tour does not have": {
+       "id": "FE-FEATURES-TOURS-TABS-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "tour tab addresses (#159) > falls back to Overview for a tab this tour does not have",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/tours/text.test.ts": {
+     "code": "FEATURES-TOURS-TEXT",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "request blockers (#148) > found the codes in the server": {
+       "id": "FE-FEATURES-TOURS-TEXT-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "request blockers (#148) > found the codes in the server",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "request blockers (#148) > RECRUITMENT_CLOSED has a Bangla and an English sentence": {
+       "id": "FE-FEATURES-TOURS-TEXT-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "request blockers (#148) > RECRUITMENT_CLOSED has a Bangla and an English sentence",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "request blockers (#148) > TOUR_FULL has a Bangla and an English sentence": {
+       "id": "FE-FEATURES-TOURS-TEXT-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "request blockers (#148) > TOUR_FULL has a Bangla and an English sentence",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "request blockers (#148) > DEADLINE_PASSED has a Bangla and an English sentence": {
+       "id": "FE-FEATURES-TOURS-TEXT-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "request blockers (#148) > DEADLINE_PASSED has a Bangla and an English sentence",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "request blockers (#148) > REQUEST_NOT_ALLOWED has a Bangla and an English sentence": {
+       "id": "FE-FEATURES-TOURS-TEXT-005",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "request blockers (#148) > REQUEST_NOT_ALLOWED has a Bangla and an English sentence",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "request blockers (#148) > POLICY_NOT_MET has a Bangla and an English sentence": {
+       "id": "FE-FEATURES-TOURS-TEXT-006",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "request blockers (#148) > POLICY_NOT_MET has a Bangla and an English sentence",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "request blockers (#148) > ALREADY_MEMBER has a Bangla and an English sentence": {
+       "id": "FE-FEATURES-TOURS-TEXT-007",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "request blockers (#148) > ALREADY_MEMBER has a Bangla and an English sentence",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "request blockers (#148) > DATE_OVERLAP has a Bangla and an English sentence": {
+       "id": "FE-FEATURES-TOURS-TEXT-008",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "request blockers (#148) > DATE_OVERLAP has a Bangla and an English sentence",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "request blockers (#148) > REQUEST_COOLDOWN has a Bangla and an English sentence": {
+       "id": "FE-FEATURES-TOURS-TEXT-009",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "request blockers (#148) > REQUEST_COOLDOWN has a Bangla and an English sentence",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "request blockers (#148) > an unknown future code still shows a sentence, not the code": {
+       "id": "FE-FEATURES-TOURS-TEXT-010",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0038",
+       "title": "request blockers (#148) > an unknown future code still shows a sentence, not the code",
        "kind": "unit",
        "last": "passed"
       }
@@ -17058,6 +18712,183 @@
    "duration": 2.182,
    "first_run": false,
    "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0038",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-22 14:03",
+   "branch": "abd",
+   "commit": "f1bb0c4",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 593,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 2.484,
+   "first_run": false,
+   "new": [
+    "FE-API-AUTH-011",
+    "FE-API-REAUTH-CSRF-001",
+    "FE-API-STATUS-TEXT-001",
+    "FE-API-STATUS-TEXT-002",
+    "FE-API-STATUS-TEXT-003",
+    "FE-COMPONENTS-A11Y-LABELS-001",
+    "FE-COMPONENTS-A11Y-LABELS-002",
+    "FE-HOOKS-USE-DESTINATION-CATALOG-006",
+    "FE-HOOKS-USE-DESTINATION-CATALOG-007",
+    "FE-HOOKS-USE-DESTINATION-CATALOG-008",
+    "FE-LIB-PERFORMANCE-BUDGET-001",
+    "FE-LIB-PERFORMANCE-BUDGET-002",
+    "FE-LIB-PERFORMANCE-BUDGET-003",
+    "FE-LIB-PERFORMANCE-BUDGET-004",
+    "FE-LIB-PERFORMANCE-BUDGET-005",
+    "FE-LIB-PERFORMANCE-BUDGET-006",
+    "FE-LIB-PERFORMANCE-BUDGET-007",
+    "FE-LIB-PERFORMANCE-BUDGET-008",
+    "FE-OFFLINE-TOUR-CHAT-001",
+    "FE-OFFLINE-TOUR-CHAT-002",
+    "FE-OFFLINE-TOUR-CHAT-003",
+    "FE-OFFLINE-TOUR-CHAT-PRIVACY-001",
+    "FE-OFFLINE-TOUR-CHAT-PRIVACY-002",
+    "FE-OFFLINE-TOUR-CHAT-PRIVACY-003",
+    "FE-OFFLINE-TOUR-CHAT-PRIVACY-004",
+    "FE-OFFLINE-TOUR-CHAT-PRIVACY-005",
+    "FE-OFFLINE-TOUR-CHAT-PRIVACY-006",
+    "FE-PAGES-MATCH-INSTITUTIONS-001",
+    "FE-PAGES-MATCH-INSTITUTIONS-002",
+    "FE-PAGES-MATCH-INSTITUTIONS-003",
+    "FE-PAGES-MATCH-INSTITUTIONS-004",
+    "FE-PAGES-NOT-FOUND-001",
+    "FE-PAGES-NOT-FOUND-002",
+    "FE-UTILS-DESTINATION-SORT-014",
+    "FE-UTILS-DESTINATION-SORT-015",
+    "FE-UTILS-DESTINATION-SORT-016",
+    "FE-UTILS-PAGE-TITLE-001",
+    "FE-UTILS-PAGE-TITLE-002",
+    "FE-UTILS-PAGE-TITLE-003",
+    "FE-UTILS-PAGE-TITLE-004",
+    "FE-UTILS-PAGE-TITLE-005",
+    "FE-UTILS-PAGE-TITLE-006",
+    "FE-UTILS-PAGE-TITLE-007",
+    "FE-UTILS-PAGE-TITLE-008",
+    "FE-UTILS-PAGE-TITLE-009",
+    "FE-UTILS-PAGE-TITLE-010",
+    "FE-UTILS-PAGE-TITLE-011",
+    "FE-UTILS-PAGE-TITLE-012",
+    "FE-UTILS-PAGE-TITLE-013",
+    "FE-UTILS-PAGE-TITLE-014",
+    "FE-UTILS-PAGE-TITLE-015",
+    "FE-UTILS-PAGE-TITLE-016",
+    "FE-UTILS-PAGE-TITLE-017",
+    "FE-UTILS-PAGE-TITLE-018",
+    "FE-UTILS-PAGE-TITLE-019",
+    "FE-UTILS-PAGE-TITLE-020",
+    "FE-UTILS-PAGE-TITLE-021",
+    "FE-UTILS-PAGE-TITLE-022",
+    "FE-UTILS-PAGE-TITLE-023",
+    "FE-UTILS-PAGE-TITLE-024",
+    "FE-UTILS-PAGE-TITLE-025",
+    "FE-UTILS-PAGE-TITLE-026",
+    "FE-UTILS-PAGE-TITLE-027",
+    "FE-UTILS-PAGE-TITLE-028",
+    "FE-UTILS-PAGE-TITLE-029",
+    "FE-UTILS-PAGE-TITLE-030",
+    "FE-UTILS-PAGE-TITLE-031",
+    "FE-UTILS-PAGE-TITLE-032",
+    "FE-UTILS-PAGE-TITLE-033",
+    "FE-UTILS-PAGE-TITLE-034",
+    "FE-UTILS-PAGE-TITLE-035",
+    "FE-UTILS-PAGE-TITLE-036",
+    "FE-UTILS-PAGE-TITLE-037",
+    "FE-UTILS-PAGE-TITLE-038",
+    "FE-UTILS-PAGE-TITLE-039",
+    "FE-UTILS-PAGE-TITLE-040",
+    "FE-UTILS-PAGE-TITLE-041",
+    "FE-UTILS-PAGE-TITLE-042",
+    "FE-UTILS-PAGE-TITLE-043",
+    "FE-UTILS-PAGE-TITLE-044",
+    "FE-UTILS-PAGE-TITLE-045",
+    "FE-UTILS-PAGE-TITLE-046",
+    "FE-UTILS-PAGE-TITLE-047",
+    "FE-UTILS-PAGE-TITLE-048",
+    "FE-UTILS-PAGE-TITLE-049",
+    "FE-UTILS-PAGE-TITLE-050",
+    "FE-UTILS-PAGE-TITLE-051",
+    "FE-UTILS-PAGE-TITLE-052",
+    "FE-UTILS-PAGE-TITLE-053",
+    "FE-UTILS-PAGE-TITLE-054",
+    "FE-UTILS-PAGE-TITLE-055",
+    "FE-UTILS-PAGE-TITLE-056",
+    "FE-UTILS-PAGE-TITLE-057",
+    "FE-UTILS-PAGE-TITLE-058",
+    "FE-UTILS-PAGE-TITLE-059",
+    "FE-UTILS-PAGE-TITLE-060",
+    "FE-UTILS-PAGE-TITLE-061",
+    "FE-UTILS-PAGE-TITLE-062",
+    "FE-UTILS-PAGE-TITLE-063",
+    "FE-COMPONENTS-DESTINATION-MAP-ZOOM-001",
+    "FE-COMPONENTS-DESTINATION-MAP-ZOOM-002",
+    "FE-COMPONENTS-LAYOUT-SKIP-LINK-001",
+    "FE-COMPONENTS-LAYOUT-SKIP-LINK-002",
+    "FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-001",
+    "FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-002",
+    "FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-003",
+    "FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-004",
+    "FE-FEATURES-COMMUNITY-POST-ADDRESS-001",
+    "FE-FEATURES-COMMUNITY-POST-ADDRESS-002",
+    "FE-FEATURES-COMMUNITY-POST-ADDRESS-003",
+    "FE-FEATURES-COMMUNITY-POST-ADDRESS-004",
+    "FE-FEATURES-COMMUNITY-POST-ADDRESS-005",
+    "FE-FEATURES-COMMUNITY-POST-ADDRESS-006",
+    "FE-FEATURES-COMMUNITY-POST-ADDRESS-007",
+    "FE-FEATURES-TOURS-FIELD-LABELS-001",
+    "FE-FEATURES-TOURS-FIELD-LABELS-002",
+    "FE-FEATURES-TOURS-LABELS-001",
+    "FE-FEATURES-TOURS-LABELS-002",
+    "FE-FEATURES-TOURS-LABELS-003",
+    "FE-FEATURES-TOURS-LABELS-004",
+    "FE-FEATURES-TOURS-LABELS-005",
+    "FE-FEATURES-TOURS-LABELS-006",
+    "FE-FEATURES-TOURS-LABELS-007",
+    "FE-FEATURES-TOURS-LABELS-008",
+    "FE-FEATURES-TOURS-LABELS-009",
+    "FE-FEATURES-TOURS-LABELS-010",
+    "FE-FEATURES-TOURS-LABELS-011",
+    "FE-FEATURES-TOURS-LABELS-012",
+    "FE-FEATURES-TOURS-LABELS-013",
+    "FE-FEATURES-TOURS-LABELS-014",
+    "FE-FEATURES-TOURS-LABELS-015",
+    "FE-FEATURES-TOURS-LABELS-016",
+    "FE-FEATURES-TOURS-LABELS-017",
+    "FE-FEATURES-TOURS-LABELS-018",
+    "FE-FEATURES-TOURS-RULES-001",
+    "FE-FEATURES-TOURS-RULES-002",
+    "FE-FEATURES-TOURS-RULES-003",
+    "FE-FEATURES-TOURS-RULES-004",
+    "FE-FEATURES-TOURS-TABS-001",
+    "FE-FEATURES-TOURS-TABS-002",
+    "FE-FEATURES-TOURS-TABS-003",
+    "FE-FEATURES-TOURS-TEXT-001",
+    "FE-FEATURES-TOURS-TEXT-002",
+    "FE-FEATURES-TOURS-TEXT-003",
+    "FE-FEATURES-TOURS-TEXT-004",
+    "FE-FEATURES-TOURS-TEXT-005",
+    "FE-FEATURES-TOURS-TEXT-006",
+    "FE-FEATURES-TOURS-TEXT-007",
+    "FE-FEATURES-TOURS-TEXT-008",
+    "FE-FEATURES-TOURS-TEXT-009",
+    "FE-FEATURES-TOURS-TEXT-010"
+   ],
    "removed": [],
    "failures": [],
    "errors": []

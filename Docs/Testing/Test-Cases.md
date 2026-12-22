@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 20 Dec 2026 23:30 (Dhaka), run R0037.
+**Last updated:** 22 Dec 2026 14:03 (Dhaka), run R0038.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 45 | 436 | R0037, 20 Dec 2026 23:30 | PASSED: 442 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 63 | 587 | R0038, 22 Dec 2026 14:03 | PASSED: 593 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1445,26 +1445,39 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | Suite ID | Test file | What it covers | Cases | Last results |
 |---|---|---|---|---|
 | [FE-API-ACCOUNT](#fe-api-account) | `frontend/src/api/account.test.ts` |  | 3 | 3 pass |
-| [FE-API-AUTH](#fe-api-auth) | `frontend/src/api/auth.test.ts` |  | 10 | 10 pass |
+| [FE-API-AUTH](#fe-api-auth) | `frontend/src/api/auth.test.ts` |  | 11 | 11 pass |
 | [FE-API-CLIENT](#fe-api-client) | `frontend/src/api/client.test.ts` |  | 12 | 12 pass |
 | [FE-API-COMMUNITY](#fe-api-community) | `frontend/src/api/community.test.ts` |  | 6 | 6 pass |
 | [FE-API-GUESTS](#fe-api-guests) | `frontend/src/api/guests.test.ts` |  | 18 | 18 pass |
 | [FE-API-IDEMPOTENCY](#fe-api-idempotency) | `frontend/src/api/idempotency.test.ts` |  | 8 | 8 pass |
+| [FE-API-REAUTH-CSRF](#fe-api-reauth-csrf) | `frontend/src/api/reauth-csrf.test.ts` |  | 1 | 1 pass |
 | [FE-API-REPORTS](#fe-api-reports) | `frontend/src/api/reports.test.ts` |  | 11 | 11 pass |
 | [FE-API-REVIEW-AUTHOR](#fe-api-review-author) | `frontend/src/api/reviewAuthor.test.ts` |  | 12 | 12 pass |
 | [FE-API-REVIEWS](#fe-api-reviews) | `frontend/src/api/reviews.test.ts` |  | 20 | 20 pass |
+| [FE-API-STATUS-TEXT](#fe-api-status-text) | `frontend/src/api/statusText.test.ts` |  | 3 | 3 pass |
+| [FE-COMPONENTS-A11Y-LABELS](#fe-components-a11y-labels) | `frontend/src/components/a11yLabels.test.ts` |  | 2 | 2 pass |
 | [FE-COMPONENTS-AUTH-ACCOUNT-UI](#fe-components-auth-account-ui) | `frontend/src/components/auth/AccountUi.test.ts` |  | 1 | 1 pass |
 | [FE-COMPONENTS-COMMON-LEGAL-DOCUMENT](#fe-components-common-legal-document) | `frontend/src/components/common/LegalDocument.test.ts` |  | 2 | 2 pass |
 | [FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY](#fe-components-common-route-error-boundary) | `frontend/src/components/common/RouteErrorBoundary.test.ts` |  | 9 | 9 pass |
 | [FE-COMPONENTS-COMMON-STAFF-ONLY](#fe-components-common-staff-only) | `frontend/src/components/common/StaffOnly.test.ts` |  | 5 | 5 pass |
 | [FE-COMPONENTS-DESTINATION-RATING-SUMMARY](#fe-components-destination-rating-summary) | `frontend/src/components/destination/RatingSummary.test.ts` |  | 4 | 4 pass |
+| [FE-COMPONENTS-DESTINATION-MAP-ZOOM](#fe-components-destination-map-zoom) | `frontend/src/components/destination/mapZoom.test.ts` |  | 2 | 2 pass |
+| [FE-COMPONENTS-LAYOUT-SKIP-LINK](#fe-components-layout-skip-link) | `frontend/src/components/layout/skipLink.test.ts` |  | 2 | 2 pass |
 | [FE-COMPONENTS-REVIEWS-REVIEW-LABELS](#fe-components-reviews-review-labels) | `frontend/src/components/reviews/reviewLabels.test.ts` |  | 3 | 3 pass |
 | [FE-DATA-PLACE-IMAGES](#fe-data-place-images) | `frontend/src/data/placeImages.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-COMMUNITY-COMMUNITY](#fe-features-community-community) | `frontend/src/features/community/community.test.ts` |  | 25 | 25 pass |
+| [FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD](#fe-features-community-composer-upload) | `frontend/src/features/community/composer-upload.test.ts` |  | 4 | 4 pass |
+| [FE-FEATURES-COMMUNITY-POST-ADDRESS](#fe-features-community-post-address) | `frontend/src/features/community/post-address.test.ts` |  | 7 | 7 pass |
 | [FE-FEATURES-LEDGERS-CHANGES](#fe-features-ledgers-changes) | `frontend/src/features/ledgers/changes.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 58 | 58 pass |
 | [FE-FEATURES-LEDGERS-OFFLINE-STORE](#fe-features-ledgers-offline-store) | `frontend/src/features/ledgers/offlineStore.test.ts` |  | 9 | 9 pass |
-| [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 5 | 5 pass |
+| [FE-FEATURES-TOURS-FIELD-LABELS](#fe-features-tours-field-labels) | `frontend/src/features/tours/fieldLabels.test.ts` |  | 2 | 2 pass |
+| [FE-FEATURES-TOURS-LABELS](#fe-features-tours-labels) | `frontend/src/features/tours/labels.test.ts` |  | 18 | 18 pass |
+| [FE-FEATURES-TOURS-RULES](#fe-features-tours-rules) | `frontend/src/features/tours/rules.test.ts` |  | 4 | 4 pass |
+| [FE-FEATURES-TOURS-TABS](#fe-features-tours-tabs) | `frontend/src/features/tours/tabs.test.ts` |  | 3 | 3 pass |
+| [FE-FEATURES-TOURS-TEXT](#fe-features-tours-text) | `frontend/src/features/tours/text.test.ts` |  | 10 | 10 pass |
+| [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 8 | 8 pass |
+| [FE-LIB-PERFORMANCE-BUDGET](#fe-lib-performance-budget) | `frontend/src/lib/performanceBudget.test.ts` |  | 8 | 8 pass |
 | [FE-OFFLINE-ADVISORY-STATE](#fe-offline-advisory-state) | `frontend/src/offline/advisoryState.test.ts` |  | 12 | 12 pass |
 | [FE-OFFLINE-BRIEF-STORE](#fe-offline-brief-store) | `frontend/src/offline/briefStore.test.ts` |  | 6 | 6 pass |
 | [FE-OFFLINE-DB](#fe-offline-db) | `frontend/src/offline/db.test.ts` |  | 7 | 7 pass |
@@ -1476,12 +1489,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-OFFLINE-PACKS](#fe-offline-packs) | `frontend/src/offline/packs.test.ts` |  | 14 | 14 pass |
 | [FE-OFFLINE-SERVER-REACHABILITY](#fe-offline-server-reachability) | `frontend/src/offline/serverReachability.test.ts` |  | 4 | 4 pass |
 | [FE-OFFLINE-SUBMIT-DRAFT](#fe-offline-submit-draft) | `frontend/src/offline/submitDraft.test.ts` |  | 34 | 34 pass |
+| [FE-OFFLINE-TOUR-CHAT](#fe-offline-tour-chat) | `frontend/src/offline/tourChat.test.ts` |  | 3 | 3 pass |
+| [FE-OFFLINE-TOUR-CHAT-PRIVACY](#fe-offline-tour-chat-privacy) | `frontend/src/offline/tourChatPrivacy.test.ts` |  | 6 | 6 pass |
+| [FE-PAGES-MATCH-INSTITUTIONS](#fe-pages-match-institutions) | `frontend/src/pages/matchInstitutions.test.ts` |  | 4 | 4 pass |
+| [FE-PAGES-NOT-FOUND](#fe-pages-not-found) | `frontend/src/pages/notFound.test.ts` |  | 2 | 2 pass |
 | [FE-SECURITY-CSP-AND-FONTS](#fe-security-csp-and-fonts) | `frontend/src/security/cspAndFonts.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-AUTH-VALIDATION](#fe-utils-auth-validation) | `frontend/src/utils/authValidation.test.ts` |  | 6 | 6 pass |
 | [FE-UTILS-BANGLA-TYPOGRAPHY](#fe-utils-bangla-typography) | `frontend/src/utils/banglaTypography.test.ts` |  | 2 | 2 pass |
-| [FE-UTILS-DESTINATION-SORT](#fe-utils-destination-sort) | `frontend/src/utils/destinationSort.test.ts` |  | 13 | 13 pass |
+| [FE-UTILS-DESTINATION-SORT](#fe-utils-destination-sort) | `frontend/src/utils/destinationSort.test.ts` |  | 16 | 16 pass |
 | [FE-UTILS-FORMAT](#fe-utils-format) | `frontend/src/utils/format.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-NOTIFICATIONS](#fe-utils-notifications) | `frontend/src/utils/notifications.test.ts` |  | 3 | 3 pass |
+| [FE-UTILS-PAGE-TITLE](#fe-utils-page-title) | `frontend/src/utils/pageTitle.test.ts` |  | 63 | 63 pass |
 | [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 14 | 14 pass |
 | [FE-UTILS-RETURN-TO](#fe-utils-return-to) | `frontend/src/utils/returnTo.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-REVIEW-AUTHOR](#fe-utils-review-author) | `frontend/src/utils/reviewAuthor.test.ts` |  | 19 | 19 pass |
@@ -1516,6 +1534,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-API-AUTH-008 | account calls > sign-in gives up with TIMEOUT when the connection stalls, instead of waiting forever | 2 Dec 2026 | pass |
 | FE-API-AUTH-009 | account calls > reports a review with the CSRF token, to the reviews route | 2 Dec 2026 | pass |
 | FE-API-AUTH-010 | account calls > password reset request sends only the email and the optional challenge token | 2 Dec 2026 | pass |
+| FE-API-AUTH-011 | account calls > signs out this device by default and every device only when asked (#170) | 22 Dec 2026 | pass |
 
 #### FE-API-CLIENT
 
@@ -1589,6 +1608,14 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-API-IDEMPOTENCY-007 | createIdempotencyKeys > uses random UUIDs by default | 2 Dec 2026 | pass |
 | FE-API-IDEMPOTENCY-008 | stableStringify > sorts keys at every level and keeps arrays in order | 2 Dec 2026 | pass |
 
+#### FE-API-REAUTH-CSRF
+
+`frontend/src/api/reauth-csrf.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-REAUTH-CSRF-001 | reauth then delete (#136) > uses the rotated token: one deletion request, answered 200 | 22 Dec 2026 | pass |
+
 #### FE-API-REPORTS
 
 `frontend/src/api/reports.test.ts`
@@ -1653,6 +1680,25 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-API-REVIEWS-019 | overallFromCategories (Review.md amendment A6: the overall rating is calculated) > stays between 1 and 5 | 2 Dec 2026 | pass |
 | FE-API-REVIEWS-020 | overallFromCategories (Review.md amendment A6: the overall rating is calculated) > does not count a value that is not a whole number from 1 to 5 | 2 Dec 2026 | pass |
 
+#### FE-API-STATUS-TEXT
+
+`frontend/src/api/statusText.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-STATUS-TEXT-001 | no HTTP status text (#161) > a 500 page reads as a sentence in bn | 22 Dec 2026 | pass |
+| FE-API-STATUS-TEXT-002 | no HTTP status text (#161) > a 500 page reads as a sentence in en | 22 Dec 2026 | pass |
+| FE-API-STATUS-TEXT-003 | no HTTP status text (#161) > the review form says the server had a problem and the draft is kept | 22 Dec 2026 | pass |
+
+#### FE-COMPONENTS-A11Y-LABELS
+
+`frontend/src/components/a11yLabels.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-A11Y-LABELS-001 | accessible names (#168) > no <span>, <div> or <p> carries an aria-label without a role | 22 Dec 2026 | pass |
+| FE-COMPONENTS-A11Y-LABELS-002 | accessible names (#168) > an old warning is not made paler with opacity | 22 Dec 2026 | pass |
+
 #### FE-COMPONENTS-AUTH-ACCOUNT-UI
 
 `frontend/src/components/auth/AccountUi.test.ts`
@@ -1709,6 +1755,24 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-COMPONENTS-DESTINATION-RATING-SUMMARY-003 | bayesianScore (fallback for the server score) > stays between 1 and 5 and rises with the average | 2 Dec 2026 | pass |
 | FE-COMPONENTS-DESTINATION-RATING-SUMMARY-004 | seeded progress (Review.md 6.1: the count is always shown) > says how many verified reviews exist toward the five needed | 2 Dec 2026 | pass |
 
+#### FE-COMPONENTS-DESTINATION-MAP-ZOOM
+
+`frontend/src/components/destination/mapZoom.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-DESTINATION-MAP-ZOOM-001 | map zoom titles (#169) > are in Bangla for a Bangla reader and English otherwise | 22 Dec 2026 | pass |
+| FE-COMPONENTS-DESTINATION-MAP-ZOOM-002 | map zoom titles (#169) > replace Leaflet's English control | 22 Dec 2026 | pass |
+
+#### FE-COMPONENTS-LAYOUT-SKIP-LINK
+
+`frontend/src/components/layout/skipLink.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-LAYOUT-SKIP-LINK-001 | skip to content (#166) > is the first link, before the sidebar and the navbar | 22 Dec 2026 | pass |
+| FE-COMPONENTS-LAYOUT-SKIP-LINK-002 | skip to content (#166) > lands on a main region that can take focus | 22 Dec 2026 | pass |
+
 #### FE-COMPONENTS-REVIEWS-REVIEW-LABELS
 
 `frontend/src/components/reviews/reviewLabels.test.ts`
@@ -1761,6 +1825,31 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-COMMUNITY-COMMUNITY-023 | new posts found on return (CF 6.4, 7.6) > offers only the posts above the first one on screen, and updates the rest in place | 20 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-COMMUNITY-024 | new posts found on return (CF 6.4, 7.6) > finds nothing new when the first page starts with what is on screen | 20 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-COMMUNITY-025 | new posts found on return (CF 6.4, 7.6) > marks a gap when more arrived than one page holds | 20 Dec 2026 | pass |
+
+#### FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD
+
+`frontend/src/features/community/composer-upload.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-001 | uploadPhotos (#132) > sends every photo in order when nothing fails | 22 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-002 | uploadPhotos (#132) > stops at the failed photo and names it by its number | 22 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-003 | uploadPhotos (#132) > a retry sends only the photos not yet attached, to the same post | 22 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-004 | uploadPhotos (#132) > a thrown network error counts as a failure of that photo, not of the post | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-COMMUNITY-POST-ADDRESS
+
+`frontend/src/features/community/post-address.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-COMMUNITY-POST-ADDRESS-001 | isUuid (#134) > accepts the ids the server hands out | 22 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-POST-ADDRESS-002 | isUuid (#134) > refuses "not-a-real-id" | 22 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-POST-ADDRESS-003 | isUuid (#134) > refuses "" | 22 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-POST-ADDRESS-004 | isUuid (#134) > refuses "3f2b8c1e-9d4a-4b7e-8f21" | 22 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-POST-ADDRESS-005 | isUuid (#134) > refuses "3f2b8c1e-9d4a-4b7e-8f21-0c5d6e7a8b90x" | 22 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-POST-ADDRESS-006 | isUuid (#134) > refuses "3f2b8c1e9d4a4b7e8f210c5d6e7a8b90" | 22 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-POST-ADDRESS-007 | isUuid (#134) > refuses "../edit" | 22 Dec 2026 | pass |
 
 #### FE-FEATURES-LEDGERS-CHANGES
 
@@ -1855,6 +1944,78 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-LEDGERS-OFFLINE-STORE-008 | provisional view (15.3 display) > counts queued expenses with the shared engine and labels them provisional | 17 Dec 2026 | pass |
 | FE-FEATURES-LEDGERS-OFFLINE-STORE-009 | provisional view (15.3 display) > CST-X06: a queued confirmation is "will be sent", never confirmed | 17 Dec 2026 | pass |
 
+#### FE-FEATURES-TOURS-FIELD-LABELS
+
+`frontend/src/features/tours/fieldLabels.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-FIELD-LABELS-001 | Tours form fields (#154) > finds the fields | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-FIELD-LABELS-002 | Tours form fields (#154) > has no field without a name | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-TOURS-LABELS
+
+`frontend/src/features/tours/labels.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-LABELS-001 | tour labels (#153) > lifecycle DRAFT reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-002 | tour labels (#153) > lifecycle RECRUITING reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-003 | tour labels (#153) > lifecycle CONFIRMED reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-004 | tour labels (#153) > lifecycle ONGOING reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-005 | tour labels (#153) > lifecycle COMPLETED reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-006 | tour labels (#153) > lifecycle CANCELLED reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-007 | tour labels (#153) > lifecycle ARCHIVED reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-008 | tour labels (#153) > role CREATOR reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-009 | tour labels (#153) > role CO_ORGANIZER reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-010 | tour labels (#153) > role TOURMATE reads in Bangla | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-011 | tour labels (#153) > policy OPEN is known to the server and translated | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-012 | tour labels (#153) > policy WOMEN is known to the server and translated | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-013 | tour labels (#153) > policy MEN is known to the server and translated | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-014 | tour labels (#153) > policy STUDENTS is known to the server and translated | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-015 | tour labels (#153) > policy FAMILY is known to the server and translated | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-016 | tour labels (#153) > policy INVITE_ONLY is known to the server and translated | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-017 | tour labels (#153) > itinerary kinds match the server | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-LABELS-018 | tour labels (#153) > an unknown future code reads as words, not SHOUTED_CODE | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-TOURS-RULES
+
+`frontend/src/features/tours/rules.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-RULES-001 | tour rules (#155) > knows exactly the standard rules of the server, each translated | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-RULES-002 | tour rules (#155) > sends only what the creator chose, never a fixed pair | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-RULES-003 | tour rules (#155) > turns the own-rules box into one rule per non-empty line, within the server limits | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-RULES-004 | tour rules (#155) > shows standard and own rules as sentences | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-TOURS-TABS
+
+`frontend/src/features/tours/tabs.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-TABS-001 | tour tab addresses (#159) > gives every tab its own address and keeps a private code | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-TABS-002 | tour tab addresses (#159) > reopens the tab from the address after a reload | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-TABS-003 | tour tab addresses (#159) > falls back to Overview for a tab this tour does not have | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-TOURS-TEXT
+
+`frontend/src/features/tours/text.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-TEXT-001 | request blockers (#148) > found the codes in the server | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-TEXT-002 | request blockers (#148) > RECRUITMENT_CLOSED has a Bangla and an English sentence | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-TEXT-003 | request blockers (#148) > TOUR_FULL has a Bangla and an English sentence | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-TEXT-004 | request blockers (#148) > DEADLINE_PASSED has a Bangla and an English sentence | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-TEXT-005 | request blockers (#148) > REQUEST_NOT_ALLOWED has a Bangla and an English sentence | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-TEXT-006 | request blockers (#148) > POLICY_NOT_MET has a Bangla and an English sentence | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-TEXT-007 | request blockers (#148) > ALREADY_MEMBER has a Bangla and an English sentence | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-TEXT-008 | request blockers (#148) > DATE_OVERLAP has a Bangla and an English sentence | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-TEXT-009 | request blockers (#148) > REQUEST_COOLDOWN has a Bangla and an English sentence | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-TEXT-010 | request blockers (#148) > an unknown future code still shows a sentence, not the code | 22 Dec 2026 | pass |
+
 #### FE-HOOKS-USE-DESTINATION-CATALOG
 
 `frontend/src/hooks/useDestinationCatalog.test.ts`
@@ -1866,6 +2027,24 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-HOOKS-USE-DESTINATION-CATALOG-003 | sharedDestinationList (loaded once per tab) > asks again when the copy is older than five minutes | 2 Dec 2026 | pass |
 | FE-HOOKS-USE-DESTINATION-CATALOG-004 | sharedDestinationList (loaded once per tab) > asks again when forced ("Try again", a connection change) | 2 Dec 2026 | pass |
 | FE-HOOKS-USE-DESTINATION-CATALOG-005 | sharedDestinationList (loaded once per tab) > does not keep a failure: the next call asks again | 2 Dec 2026 | pass |
+| FE-HOOKS-USE-DESTINATION-CATALOG-006 | server unreachable while online (#157) > shows the error view with Try again when nothing is saved and the device is online | 22 Dec 2026 | pass |
+| FE-HOOKS-USE-DESTINATION-CATALOG-007 | server unreachable while online (#157) > shows saved guides when there are some, online or not | 22 Dec 2026 | pass |
+| FE-HOOKS-USE-DESTINATION-CATALOG-008 | server unreachable while online (#157) > tells an offline device how to save guides | 22 Dec 2026 | pass |
+
+#### FE-LIB-PERFORMANCE-BUDGET
+
+`frontend/src/lib/performanceBudget.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-LIB-PERFORMANCE-BUDGET-001 | prerendered guide (#156) > puts the name and summary in the HTML, in both languages, before any script | 22 Dec 2026 | pass |
+| FE-LIB-PERFORMANCE-BUDGET-002 | prerendered guide (#156) > keeps the boot screen the app removes, and names the guide in the title | 22 Dec 2026 | pass |
+| FE-LIB-PERFORMANCE-BUDGET-003 | prerendered guide (#156) > escapes guide text and refuses ids that are paths | 22 Dec 2026 | pass |
+| FE-LIB-PERFORMANCE-BUDGET-004 | prerendered guide (#156) > fails loudly when index.html has no boot screen | 22 Dec 2026 | pass |
+| FE-LIB-PERFORMANCE-BUDGET-005 | performance budget (#156) > models Slow 3G: six round trips of 400 ms plus bytes at 400 kbps | 22 Dec 2026 | pass |
+| FE-LIB-PERFORMANCE-BUDGET-006 | performance budget (#156) > reads the shell globs like Workbox | 22 Dec 2026 | pass |
+| FE-LIB-PERFORMANCE-BUDGET-007 | performance budget (#156) > finds static imports, not dynamic ones | 22 Dec 2026 | pass |
+| FE-LIB-PERFORMANCE-BUDGET-008 | performance budget (#156) > never leaves the core offline pages out of the shell | 22 Dec 2026 | pass |
 
 #### FE-OFFLINE-ADVISORY-STATE
 
@@ -2060,6 +2239,49 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-SUBMIT-DRAFT-033 | guest scope write-through (Decisions 2026-11-08) > restores a lost localStorage value from IndexedDB, so the guest tag stays the same | 2 Dec 2026 | pass |
 | FE-OFFLINE-SUBMIT-DRAFT-034 | guest scope write-through (Decisions 2026-11-08) > makes nothing up when both are empty | 2 Dec 2026 | pass |
 
+#### FE-OFFLINE-TOUR-CHAT
+
+`frontend/src/offline/tourChat.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-OFFLINE-TOUR-CHAT-001 | tour chat outbox with two accounts on one device (#146) > never sends Imran's waiting message while Jannat is signed in | 22 Dec 2026 | pass |
+| FE-OFFLINE-TOUR-CHAT-002 | tour chat outbox with two accounts on one device (#146) > sends it as Imran when Imran signs in again | 22 Dec 2026 | pass |
+| FE-OFFLINE-TOUR-CHAT-003 | tour chat outbox with two accounts on one device (#146) > sends only the signed-in member's rows when both have messages waiting | 22 Dec 2026 | pass |
+
+#### FE-OFFLINE-TOUR-CHAT-PRIVACY
+
+`frontend/src/offline/tourChatPrivacy.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-OFFLINE-TOUR-CHAT-PRIVACY-001 | tour chat on the device (#147) > sign-out leaves chat_messages and chat_outbox empty | 22 Dec 2026 | pass |
+| FE-OFFLINE-TOUR-CHAT-PRIVACY-002 | tour chat on the device (#147) > signing in as another member removes the first member's copies and never shows them | 22 Dec 2026 | pass |
+| FE-OFFLINE-TOUR-CHAT-PRIVACY-003 | tour chat on the device (#147) > an answer still on its way at sign-out is not saved after the clear | 22 Dec 2026 | pass |
+| FE-OFFLINE-TOUR-CHAT-PRIVACY-004 | tour chat on the device (#147) > a send interrupted by sign-out writes nothing back | 22 Dec 2026 | pass |
+| FE-OFFLINE-TOUR-CHAT-PRIVACY-005 | tour chat on the device (#147) > saves normally when no sign-out came in between | 22 Dec 2026 | pass |
+| FE-OFFLINE-TOUR-CHAT-PRIVACY-006 | tour chat on the device (#147) > keeps the signed-in member's own copy | 22 Dec 2026 | pass |
+
+#### FE-PAGES-MATCH-INSTITUTIONS
+
+`frontend/src/pages/matchInstitutions.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-PAGES-MATCH-INSTITUTIONS-001 | matchInstitutions > returns everything for an empty search | 22 Dec 2026 | pass |
+| FE-PAGES-MATCH-INSTITUTIONS-002 | matchInstitutions > matches every word in any order | 22 Dec 2026 | pass |
+| FE-PAGES-MATCH-INSTITUTIONS-003 | matchInstitutions > matches the Bangla name | 22 Dec 2026 | pass |
+| FE-PAGES-MATCH-INSTITUTIONS-004 | matchInstitutions > keeps the chosen institution even when the search hides it | 22 Dec 2026 | pass |
+
+#### FE-PAGES-NOT-FOUND
+
+`frontend/src/pages/notFound.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-PAGES-NOT-FOUND-001 | unknown addresses (#171) > are answered by the not-found page, not a redirect | 22 Dec 2026 | pass |
+| FE-PAGES-NOT-FOUND-002 | unknown addresses (#171) > get the menu around the page: the catch-all is inside the app layout, after every other route | 22 Dec 2026 | pass |
+
 #### FE-SECURITY-CSP-AND-FONTS
 
 `frontend/src/security/cspAndFonts.test.ts`
@@ -2112,6 +2334,9 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-DESTINATION-SORT-011 | googleMapsPlaceUrl > searches by name, region and country, encoded | 2 Dec 2026 | pass |
 | FE-UTILS-DESTINATION-SORT-012 | googleMapsPlaceUrl > leaves out a missing region | 2 Dec 2026 | pass |
 | FE-UTILS-DESTINATION-SORT-013 | googleMapsPlaceUrl > falls back to the point without a name, and gives no link without either | 2 Dec 2026 | pass |
+| FE-UTILS-DESTINATION-SORT-014 | mergeDestinations (#149) > keeps every destination already offered when the list shrinks offline | 22 Dec 2026 | pass |
+| FE-UTILS-DESTINATION-SORT-015 | mergeDestinations (#149) > returns the same list when nothing is new, so the form is not re-rendered with a new list | 22 Dec 2026 | pass |
+| FE-UTILS-DESTINATION-SORT-016 | mergeDestinations (#149) > adds destinations that appear later | 22 Dec 2026 | pass |
 
 #### FE-UTILS-FORMAT
 
@@ -2132,6 +2357,76 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-NOTIFICATIONS-001 | notification helpers > merges live items with a refetch, newest first and without duplicates | 2 Dec 2026 | pass |
 | FE-UTILS-NOTIFICATIONS-002 | notification helpers > takes the category from the kind when the server does not send one | 2 Dec 2026 | pass |
 | FE-UTILS-NOTIFICATIONS-003 | notification helpers > sends staff links to the staff dashboard and refuses anything that is not a route | 2 Dec 2026 | pass |
+
+#### FE-UTILS-PAGE-TITLE
+
+`frontend/src/utils/pageTitle.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-PAGE-TITLE-001 | page titles (#167) > found the routes | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-002 | page titles (#167) > /guest has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-003 | page titles (#167) > /login has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-004 | page titles (#167) > /register has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-005 | page titles (#167) > /verify-email has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-006 | page titles (#167) > /forgot-password has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-007 | page titles (#167) > /reset-password has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-008 | page titles (#167) > /overview has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-009 | page titles (#167) > /privacy has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-010 | page titles (#167) > /terms has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-011 | page titles (#167) > /takedown has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-012 | page titles (#167) > /destinations has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-013 | page titles (#167) > /destinations/x has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-014 | page titles (#167) > /planner has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-015 | page titles (#167) > /offline-packs has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-016 | page titles (#167) > /trips has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-017 | page titles (#167) > /trips/x has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-018 | page titles (#167) > /ledgers has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-019 | page titles (#167) > /ledgers/new has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-020 | page titles (#167) > /ledgers/join has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-021 | page titles (#167) > /ledgers/x has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-022 | page titles (#167) > /communities has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-023 | page titles (#167) > /communities/new has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-024 | page titles (#167) > /communities/invitations has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-025 | page titles (#167) > /communities/join has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-026 | page titles (#167) > /communities/blocked has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-027 | page titles (#167) > /communities/posts/x has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-028 | page titles (#167) > /communities/posts/x/edit has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-029 | page titles (#167) > /communities/x has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-030 | page titles (#167) > /communities/x/new has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-031 | page titles (#167) > /communities/x/my-posts has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-032 | page titles (#167) > /communities/x/members has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-033 | page titles (#167) > /communities/x/moderation has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-034 | page titles (#167) > /communities/x/manage has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-035 | page titles (#167) > /reviews has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-036 | page titles (#167) > /reviews/write has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-037 | page titles (#167) > /reviews/receipt has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-038 | page titles (#167) > /health has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-039 | page titles (#167) > /verify has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-040 | page titles (#167) > /verify/status has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-041 | page titles (#167) > /account/verification has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-042 | page titles (#167) > /tours has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-043 | page titles (#167) > /tours/find has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-044 | page titles (#167) > /tours/find/people has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-045 | page titles (#167) > /tours/new has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-046 | page titles (#167) > /tours/preferences has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-047 | page titles (#167) > /tours/requests has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-048 | page titles (#167) > /tours/invitations has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-049 | page titles (#167) > /tours/x has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-050 | page titles (#167) > /tours/x/x has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-051 | page titles (#167) > /t/x has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-052 | page titles (#167) > /account has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-053 | page titles (#167) > /account/reviews has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-054 | page titles (#167) > /account/reviews/x has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-055 | page titles (#167) > /account/reviews/x/edit has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-056 | page titles (#167) > /account/appeals has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-057 | page titles (#167) > /account/reports has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-058 | page titles (#167) > /account/notifications has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-059 | page titles (#167) > /account/delete has its own title or names itself | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-060 | page titles (#167) > different pages read differently in tabs and history | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-061 | page titles (#167) > is in Bangla for a Bangla reader | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-062 | page titles (#167) > leaves guides and tours to name themselves | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-063 | page titles (#167) > names an unknown address | 22 Dec 2026 | pass |
 
 #### FE-UTILS-PLANNER
 
