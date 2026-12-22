@@ -1092,8 +1092,8 @@ text field) answers `422 VALIDATION_FAILED` instead of `503`. `POST /admin/enfor
 ### 5.23 Offline destination packs (R14, implemented 6 November 2026)
 
 A pack is the public content of one published destination for offline use (PF 18, Security 7.4, FR10, FR14, FR15). It
-holds the bilingual profile, published guide items and contacts, the advisories of the pack's lifetime, ratings, and the
-newest published reviews. It never holds researcher or reviewer names, account, receipt, staff or moderation data, or
+holds the bilingual profile, published guide items and contacts, the advisories of the pack's lifetime, ratings, the
+newest published reviews and the published planner prices (`costs`). It never holds researcher or reviewer names, account, receipt, staff or moderation data, or
 signed media links. The three routes are `GET`-only CORS simple requests with no credentials, and every success is
 `Cache-Control: public, max-age=60` with an `ETag` and a `304` on a matching `If-None-Match`. Errors are `no-store`. The
 body never varies with cookies, `Authorization` or `Accept-Language` (both languages are always present).
@@ -1147,6 +1147,7 @@ The stored bytes, `Content-Type: application/json`, a strong `ETag: "<sha256>"` 
 | `advisories`              | `id`, `severity`, `title_*`, `text_*`, `effective_on`, `valid_until`, `provenance`. Included when published, `valid_until` is today or later, and `effective_on` is no later than today plus `PACK_MAX_AGE_DAYS` (Dhaka dates). An advisory that starts during the pack's lifetime is therefore included. Expired advisories are not.                                         |
 | `advisory_states`         | `[{ id, state }]` in the order of `advisories`, evaluated on `generated_on`. Offline, the device recomputes the state from the dates with the 5.13 rules on the current Dhaka date.                                                                                                                                                                                           |
 | `reviews`                 | `{ limit, count, items }`: the newest `PACK_REVIEW_SNAPSHOT_LIMIT` (default 20) published reviews on `(published_at, id)` descending. Each item has `id`, `author_type`, `guest_tag`, `author_display_name`, `overall_rating`, `category_ratings`, `published_at`, `title`, `body`, `media: [{ id, kind, alt_text, caption }]`. Media has no link: it opens only when online. |
+| `costs`                   | Added 22 Dec 2026 (#181, FR10; `schema_version` stays `1`, older readers ignore it). The destination's published planner prices: `{ catalogue_version, rules_version, is_demo, tiers, groups, season_dates }`, the same values as `GET /planner/destinations/{id}/options` (5.24) evaluated on `generated_on`, without `destination`, `defaults` and `as_of`. `null` when the destination has no price list. A production server never includes demo prices. A price change changes `content_version`. |
 
 **`GET /packs/freshness?destination_id=<id>&destination_id=<id>`** (1 to 20 distinct ids, 30 a minute per network)
 

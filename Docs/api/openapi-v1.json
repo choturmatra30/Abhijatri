@@ -6623,6 +6623,54 @@
         "title": "PackAdvisoryStateAtGeneration",
         "type": "object"
       },
+      "PackCosts": {
+        "description": "The destination's published planner prices inside an offline pack (#181, Proposal FR10 and US3).\n\nThe same items, tiers and display ranges as ``GET /planner/destinations/{id}/options``, evaluated on the\npack's ``generated_on`` date (``freshness`` included), without the request-only fields (``destination``,\n``defaults``, ``as_of``). A device shows them offline next to the traveller's last estimate. It is\n``null`` in a pack when the destination has no price list.",
+        "properties": {
+          "catalogue_version": {
+            "title": "Catalogue Version",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/OptionGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "season_dates": {
+            "items": {
+              "$ref": "#/components/schemas/SeasonDay"
+            },
+            "title": "Season Dates",
+            "type": "array"
+          },
+          "tiers": {
+            "items": {
+              "$ref": "#/components/schemas/Tier"
+            },
+            "title": "Tiers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "catalogue_version",
+          "rules_version",
+          "is_demo",
+          "tiers",
+          "groups",
+          "season_dates"
+        ],
+        "title": "PackCosts",
+        "type": "object"
+      },
       "PackDestination": {
         "properties": {
           "community_rating": {
@@ -6839,6 +6887,16 @@
           "content_version": {
             "title": "Content Version",
             "type": "string"
+          },
+          "costs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PackCosts"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "destination": {
             "$ref": "#/components/schemas/PackDestination"
