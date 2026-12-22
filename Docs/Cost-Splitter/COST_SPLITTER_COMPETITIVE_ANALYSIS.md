@@ -2,7 +2,7 @@
 
 **Date:** 22 December 2026. **Purpose:** compare the Cost Splitter as it is today with leading expense-sharing apps, find where it is stronger or weaker, and give the team an honest story for a demonstration or a technical defence. **Status:** for team review.
 
-Companion documents: [Audit Report](COST_SPLITTER_AUDIT_REPORT.md), [V2 Specification](COST_SPLITTER_V2_SPECIFICATION.md). The longer competitor research from 4 to 13 December is in [`Docs/Features/Cost-Splitter-System-Design.md`](https://github.com/shahriar6130/Abhijatri/blob/main/Docs/Features/Cost-Splitter-System-Design.md) section 4, with store reviews and Bangladesh context. This document updates that research against the feature as built and does not repeat it.
+Companion documents: [Audit Report](COST_SPLITTER_AUDIT_REPORT.md), [V2 Specification](COST_SPLITTER_V2_SPECIFICATION.md), [Value Comparison](COST_SPLITTER_VALUE_COMPARISON.md) (Abhijatri against all four competitors combined, with charts). The longer competitor research from 4 to 13 December is in [`Docs/Features/Cost-Splitter-System-Design.md`](https://github.com/shahriar6130/Abhijatri/blob/main/Docs/Features/Cost-Splitter-System-Design.md) section 4, with store reviews and Bangladesh context. This document updates that research against the feature as built and does not repeat it.
 
 ---
 
