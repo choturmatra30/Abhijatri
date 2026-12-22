@@ -1539,14 +1539,14 @@ the protected migration workflow (PF 22); staging and production must still migr
 
 ## 8. Not implemented
 
+Checked against the code on 22 December 2026 (#179): the Turnstile widget, offline drafts, the installable app with its
+service worker and destination packs, the member review path with sign-in, registration and verification, review
+filters, appeals, reports and the staff build are implemented and were taken off this list.
+
 | Item                                                                                                                                                                                 | Task                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| Cloudflare Turnstile widget. Production requires `turnstile_token`; local development has it disabled.                                                                               | R09 follow-up. Needs the site key and the CSP entry in PF 16.3. |
 | Guest scope secret with IndexedDB as the reader. `localStorage` stays the reader for M1; IndexedDB holds a write-through copy (section 5m, Decisions 2026-11-08).                    | Post-M1                                                         |
-| Offline drafts, installable PWA, service worker, destination packs                                                                                                                   | R12, R13, R15                                                   |
-| Member review path; working sign-in, registration and verification screens                                                                                                           | R05, R07, R09 (after R04)                                       |
-| Review filters, edit-pending, appeals, reports                                                                                                                                       | R09, R07, R11                                                   |
-| Staff (admin) build                                                                                                                                                                  | Gate A item "public and staff skeletons building in CI"         |
+| Review edit-pending in the member app (filters, appeals and reports are built)                                                                                                       | R09, R07, R11                                                   |
 | Self-hosted fonts (CSP `style-src 'self'`, 40 KiB Bangla font budget)                                                                                                                | F03 or R12                                                      |
 | Frontend lint in CI (unit tests now run through `npm test`)                                                                                                                          | PF 27 item 2                                                    |
 | Sending `category_ratings`; uploading photos through media intents                                                                                                                   | R07 and the media pipeline (Review.md A1, A2)                   |
