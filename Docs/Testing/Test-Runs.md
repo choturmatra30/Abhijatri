@@ -6,11 +6,28 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | [R0080](#r0080) | 22 Dec 2026 18:58 | `abd` @ `37a6fae` (with uncommitted changes) | full suite | **PASSED**: 750 passed · 0 failed · 839 skipped · 0 errors |
+| Backend API (pytest) | [R0082](#r0082) | 22 Dec 2026 19:07 | `abd` @ `d25a90f` (with uncommitted changes) | full suite | **PASSED**: 754 passed · 0 failed · 839 skipped · 0 errors |
 | Member app (Vitest) | [R0072](#r0072) | 22 Dec 2026 18:39 | `abd` @ `36d4473` (with uncommitted changes) | full suite | **PASSED**: 684 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0082
+
+**Backend API (pytest)** · 22 Dec 2026 19:07 (Dhaka) · **PASSED**
+
+- **Result:** 754 passed · 0 failed · 839 skipped · 0 errors · 21 s
+- **Code:** `abd` @ `d25a90f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`pytest -q -p no:cacheprovider`)
+
+### R0081
+
+**Backend API (pytest)** · 22 Dec 2026 19:06 (Dhaka) · **PASSED**
+
+- **Result:** 4 passed · 0 failed · 0 skipped · 0 errors · 0 s
+- **Code:** `abd` @ `d25a90f` · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_check_production_advisories.py -q -p no:cacheprovider`)
+- **New test cases (4):** BE-CHECK-PRODUCTION-ADVISORIES-001, BE-CHECK-PRODUCTION-ADVISORIES-002, BE-CHECK-PRODUCTION-ADVISORIES-003, BE-CHECK-PRODUCTION-ADVISORIES-004
 
 ### R0080
 

@@ -1,0 +1,29 @@
+name: Production advisories match the seed
+
+# #176: production kept October advisories after the seed gained two December safety notices, because
+# scripts/seed_destinations.py was not re-run. This read-only check (GET requests only) fails when a seed advisory
+# is missing on the live API or a destination shows only STALE advisories. 02:00 UTC = 08:00 Asia/Dhaka.
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  advisories:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.5.11"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked
+      - name: Compare the live advisories with the seed
+        run: uv run python scripts/check_production_advisories.py

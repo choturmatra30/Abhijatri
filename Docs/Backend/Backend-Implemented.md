@@ -2352,6 +2352,22 @@ smoke run over HTTPS checked the API through the Vercel `/api` rewrite and direc
 database and Redis; everything passed. The checks and results are in `Docs/QA-Phase1-Manual-Test-Cases.md` section 13
 (13.12 for the smoke run).
 
+**Deploy checklist: destination content (22 December 2026, #176).** The container runs the migrations on its own, but
+not the content seed. Production once kept its October advisories for two weeks after the seed gained two December
+safety notices (Sajek closed to tourists, parasailing stopped in Cox's Bazar). After a deploy that changes
+`backend/scripts/destination_seed_content.py`:
+
+1. Run `uv run python scripts/seed_destinations.py --force` against production (for example through `railway run`).
+   It replaces each destination's guide items, advisories and contacts, so re-add any advisory created through
+   `POST /api/v1/admin/advisories` that is not also in the seed.
+2. Run `python scripts/check_production_advisories.py` from `backend/`. It makes only GET requests and fails when a
+   seed advisory is missing on the live API or a destination shows only STALE advisories.
+3. When it reports STALE advisories, re-check each one at its `source_ref` and only then move its `verified_on`
+   forward in the seed (the seed's own rule), then repeat steps 1 and 2.
+
+The workflow `.github/workflows/production-content.yml` runs step 2 every day at 08:00 Dhaka time and can be started
+by hand, so a forgotten seed or an overdue re-check shows up as a failed run.
+
 ## 13. Test register and run log (2 December 2026)
 
 Every local backend test run is recorded in `Docs/Testing/`, and the member app and staff app runs are recorded there

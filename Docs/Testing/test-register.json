@@ -18592,6 +18592,54 @@
        "last": "passed"
       }
      }
+    },
+    "tests/test_check_production_advisories.py": {
+     "code": "CHECK-PRODUCTION-ADVISORIES",
+     "about": "The production advisory check (#176) decides from data alone; no network is used here.",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "test_the_reported_production_state_fails_on_the_missing_december_advisory": {
+       "id": "BE-CHECK-PRODUCTION-ADVISORIES-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0081",
+       "title": "The reported production state fails on the missing december advisory",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_one_stale_advisory_beside_a_current_one_is_only_a_warning": {
+       "id": "BE-CHECK-PRODUCTION-ADVISORIES-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0081",
+       "title": "One stale advisory beside a current one is only a warning",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_a_seed_advisory_outside_its_dates_is_not_expected": {
+       "id": "BE-CHECK-PRODUCTION-ADVISORIES-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0081",
+       "title": "A seed advisory outside its dates is not expected",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_a_missing_destination_and_a_staff_added_advisory_are_reported": {
+       "id": "BE-CHECK-PRODUCTION-ADVISORIES-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0081",
+       "title": "A missing destination and a staff added advisory are reported",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   }
@@ -22398,6 +22446,61 @@
     "error": 0
    },
    "duration": 20.84400000000096,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0081",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-22 19:06",
+   "branch": "abd",
+   "commit": "d25a90f",
+   "dirty": false,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_check_production_advisories.py -q -p no:cacheprovider",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 0.09399999999732245,
+   "first_run": false,
+   "new": [
+    "BE-CHECK-PRODUCTION-ADVISORIES-001",
+    "BE-CHECK-PRODUCTION-ADVISORIES-002",
+    "BE-CHECK-PRODUCTION-ADVISORIES-003",
+    "BE-CHECK-PRODUCTION-ADVISORIES-004"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0082",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-22 19:07",
+   "branch": "abd",
+   "commit": "d25a90f",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest -q -p no:cacheprovider",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 754,
+    "failed": 0,
+    "skipped": 839,
+    "error": 0
+   },
+   "duration": 21.0779999999977,
    "first_run": false,
    "new": [],
    "removed": [],

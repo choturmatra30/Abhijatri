@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 18:58 (Dhaka), run R0080.
+**Last updated:** 22 Dec 2026 19:07 (Dhaka), run R0082.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -10,7 +10,7 @@
 
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | `cd backend && uv run pytest` | 79 | 1,005 | R0080, 22 Dec 2026 18:58 | PASSED: 750 passed · 0 failed · 839 skipped · 0 errors |
+| Backend API (pytest) | `cd backend && uv run pytest` | 80 | 1,009 | R0082, 22 Dec 2026 19:07 | PASSED: 754 passed · 0 failed · 839 skipped · 0 errors |
 | Member app (Vitest) | `cd frontend && npm test` | 77 | 678 | R0072, 22 Dec 2026 18:39 | PASSED: 684 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
@@ -34,6 +34,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-CASES](#be-cases) | `backend/tests/test_cases.py` | Verification, enforcement, appeals, notifications and retention (Moderation spec 6.2 to 6.7, 10, 11, 14). | 17 | 1 pass, 16 skip |
 | [BE-CATEGORY-RATINGS](#be-category-ratings) | `backend/tests/test_category_ratings.py` | Seven category ratings (Review.md 3.1, amendment A2): validation, storage and aggregates. | 12 | 8 pass, 4 skip |
 | [BE-CHAT-MEDIA-POLLS](#be-chat-media-polls) | `backend/tests/test_chat_media_polls.py` | Chat photos, short videos and polls (TM-F28; VUI 14.1.4, 14.3) against real PostgreSQL and an in-memory store. | 9 | 9 skip |
+| [BE-CHECK-PRODUCTION-ADVISORIES](#be-check-production-advisories) | `backend/tests/test_check_production_advisories.py` | The production advisory check (#176) decides from data alone; no network is used here. | 4 | 4 pass |
 | [BE-CLIENT-ADDRESS](#be-client-address) | `backend/tests/test_client_address.py` | The trusted client address is derived in one place and cannot be forged (PF 14.2). | 11 | 11 pass |
 | [BE-COMMUNITY-BACKGROUND](#be-community-background) | `backend/tests/test_community_background.py` | Community phases 5 to 7: photos, notices, scheduled work, retention, monitoring, feed speed and the access sweep | 11 | 11 skip |
 | [BE-COMMUNITY-CONTENT](#be-community-content) | `backend/tests/test_community_content.py` | Community phase 2: posts, replies, the feed, accepted answers and reports | 21 | 1 pass, 20 skip |
@@ -386,6 +387,17 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-CHAT-MEDIA-POLLS-007 | Archive removes chat files and polls | `test_archive_removes_chat_files_and_polls` | integration | 22 Dec 2026 | skip |
 | BE-CHAT-MEDIA-POLLS-008 | Polls count votes without names and close | `test_polls_count_votes_without_names_and_close` | integration | 22 Dec 2026 | skip |
 | BE-CHAT-MEDIA-POLLS-009 | A tourmate closes only their own poll and deadlines close polls | `test_a_tourmate_closes_only_their_own_poll_and_deadlines_close_polls` | integration | 22 Dec 2026 | skip |
+
+#### BE-CHECK-PRODUCTION-ADVISORIES
+
+`backend/tests/test_check_production_advisories.py`: The production advisory check (#176) decides from data alone; no network is used here.
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-CHECK-PRODUCTION-ADVISORIES-001 | The reported production state fails on the missing december advisory | `test_the_reported_production_state_fails_on_the_missing_december_advisory` | unit | 22 Dec 2026 | pass |
+| BE-CHECK-PRODUCTION-ADVISORIES-002 | One stale advisory beside a current one is only a warning | `test_one_stale_advisory_beside_a_current_one_is_only_a_warning` | unit | 22 Dec 2026 | pass |
+| BE-CHECK-PRODUCTION-ADVISORIES-003 | A seed advisory outside its dates is not expected | `test_a_seed_advisory_outside_its_dates_is_not_expected` | unit | 22 Dec 2026 | pass |
+| BE-CHECK-PRODUCTION-ADVISORIES-004 | A missing destination and a staff added advisory are reported | `test_a_missing_destination_and_a_staff_added_advisory_are_reported` | unit | 22 Dec 2026 | pass |
 
 #### BE-CLIENT-ADDRESS
 
