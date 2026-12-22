@@ -800,3 +800,11 @@ entry is the answer.
 | CD-8 | Network limit | 20 times the limit of one account, one setting (`COMMUNITY_NETWORK_LIMIT_FACTOR`). | Mobile operators put hundreds of people behind one address. | CB 0 (16) |
 | CD-9 | Scope of the build | Phases 1 to 8, including deletion of the whole account, not only its community content. | The launch gate of Community.md 7 needs it. | CB 11 |
 
+## 2026-12-22 (First visit on Slow 3G, #156)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Prerendered guides | The build writes `dist/destinations/<id>/index.html` for every published guide, with its name and summary on the boot screen in both languages. The guides come from `PRERENDER_API_URL`; without it the build carries on without them (`PRERENDER_REQUIRED=1` makes that an error). | PF 19.2 asks for prerendered content; on Slow 3G the name and summary showed only after JavaScript, fonts and an API call (7.5 s). | Issue #156 (QA-11) |
+| Fonts after the first content | `@font-face` moved from `global.css` to `fonts.css`, which `main.tsx` loads once the first content is on screen. | The 191 KiB of fonts no longer share the slow connection with the page. | Issue #156 |
+| App shell under 1 MiB | Online-only pages and the map library (`frontend/scripts/shell.mjs`) are left out of the precache and stored the first time they load (`abj-assets-*`). | The shell had grown to 1,387 KiB. These pages cannot work offline anyway, and a map works offline only where it was viewed online. | PF 19.3, issue #156 |
+| CI budgets | `node scripts/check-performance.mjs` after the build fails on a shell over 1 MiB, first JS over 200 KiB or CSS over 50 KiB (gzip), fonts in the first CSS, a stored file that needs one left out, or a modelled Slow 3G time over 5 s for a guide name. | The acceptance criteria of #156. The Slow 3G time is a network model of the boot path, not a browser run. | Issue #156 |
