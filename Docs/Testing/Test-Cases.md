@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 16:06 (Dhaka), run R0060.
+**Last updated:** 22 Dec 2026 16:08 (Dhaka), run R0061.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 69 | 632 | R0060, 22 Dec 2026 16:06 | PASSED: 638 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 70 | 641 | R0061, 22 Dec 2026 16:08 | PASSED: 647 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1452,6 +1452,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-IDEMPOTENCY](#fe-api-idempotency) | `frontend/src/api/idempotency.test.ts` |  | 8 | 8 pass |
 | [FE-API-REAUTH-CSRF](#fe-api-reauth-csrf) | `frontend/src/api/reauth-csrf.test.ts` |  | 1 | 1 pass |
 | [FE-API-REPORTS](#fe-api-reports) | `frontend/src/api/reports.test.ts` |  | 11 | 11 pass |
+| [FE-API-REQUEST-BODIES](#fe-api-request-bodies) | `frontend/src/api/requestBodies.test.ts` |  | 9 | 9 pass |
 | [FE-API-REVIEW-AUTHOR](#fe-api-review-author) | `frontend/src/api/reviewAuthor.test.ts` |  | 12 | 12 pass |
 | [FE-API-REVIEWS](#fe-api-reviews) | `frontend/src/api/reviews.test.ts` |  | 20 | 20 pass |
 | [FE-API-STATUS-TEXT](#fe-api-status-text) | `frontend/src/api/statusText.test.ts` |  | 3 | 3 pass |
@@ -1639,6 +1640,22 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-API-REPORTS-009 | contact and review id checks > accepts an email address or a phone number and nothing else | 2 Dec 2026 | pass |
 | FE-API-REPORTS-010 | contact and review id checks > treats an empty contact as fine when optional and as missing when required | 2 Dec 2026 | pass |
 | FE-API-REPORTS-011 | contact and review id checks > recognises a review id as a person pastes it | 2 Dec 2026 | pass |
+
+#### FE-API-REQUEST-BODIES
+
+`frontend/src/api/requestBodies.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-REQUEST-BODIES-001 | typed request bodies (FE-10) > TourFieldsInput has the fields of TourFields | 22 Dec 2026 | pass |
+| FE-API-REQUEST-BODIES-002 | typed request bodies (FE-10) > JoinRequestInput has the fields of JoinRequestIn | 22 Dec 2026 | pass |
+| FE-API-REQUEST-BODIES-003 | typed request bodies (FE-10) > CompanionInput has the fields of CompanionIn | 22 Dec 2026 | pass |
+| FE-API-REQUEST-BODIES-004 | typed request bodies (FE-10) > TravelPreferencesInput has the fields of PreferencesIn | 22 Dec 2026 | pass |
+| FE-API-REQUEST-BODIES-005 | typed request bodies (FE-10) > DateRangeInput has the fields of DateRangeIn | 22 Dec 2026 | pass |
+| FE-API-REQUEST-BODIES-006 | typed request bodies (FE-10) > ContactInput has the fields of ContactIn | 22 Dec 2026 | pass |
+| FE-API-REQUEST-BODIES-007 | typed request bodies (FE-10) > SafetyInput has the fields of SafetyIn | 22 Dec 2026 | pass |
+| FE-API-REQUEST-BODIES-008 | typed request bodies (FE-10) > copies every saved preference into the PUT body, since the PUT replaces them all | 22 Dec 2026 | pass |
+| FE-API-REQUEST-BODIES-009 | typed request bodies (FE-10) > no tour client function takes an untyped body | 22 Dec 2026 | pass |
 
 #### FE-API-REVIEW-AUTHOR
 

@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0060](#r0060) | 22 Dec 2026 16:06 | `abd` @ `06b5352` (with uncommitted changes) | full suite | **PASSED**: 638 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0061](#r0061) | 22 Dec 2026 16:08 | `abd` @ `d95c24d` (with uncommitted changes) | full suite | **PASSED**: 647 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0061
+
+**Member app (Vitest)** · 22 Dec 2026 16:08 (Dhaka) · **PASSED**
+
+- **Result:** 647 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `d95c24d` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (9):** FE-API-REQUEST-BODIES-001, FE-API-REQUEST-BODIES-002, FE-API-REQUEST-BODIES-003, FE-API-REQUEST-BODIES-004, FE-API-REQUEST-BODIES-005, FE-API-REQUEST-BODIES-006, FE-API-REQUEST-BODIES-007, FE-API-REQUEST-BODIES-008, FE-API-REQUEST-BODIES-009
 
 ### R0060
 

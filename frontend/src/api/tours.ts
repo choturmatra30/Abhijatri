@@ -76,6 +76,43 @@ const write = async <T>(path: string, body: unknown = {}, method: 'POST' | 'PUT'
   return answer;
 };
 
+/*
+ * Request bodies (FE-10). Each interface mirrors a backend schema in app/tours/schemas.py field for field;
+ * api/requestBodies.test.ts compares the names, so a renamed or new server field fails the tests.
+ */
+/** `TourFields`: the wizard and `PATCH /tours/{id}`. Every field is optional; a PATCH sends only what changed. */
+export interface TourFieldsInput {
+  title?: string; description?: string; destinations?: string[]; start_date?: string; end_date?: string; recruit_deadline?: string | null;
+  min_members?: number; max_members?: number; policy?: string; join_question?: string | null; rules?: string[]; custom_rules?: string[];
+  budget_min_bdt?: number | null; budget_max_bdt?: number | null; budget_basis?: 'PER_PERSON_PER_DAY' | 'PER_PERSON_TRIP' | 'GROUP_TRIP' | null; budget_includes?: string[];
+  style?: string | null; pace?: string | null; transport?: string | null; activities?: string[]; departure_city?: string | null; meeting_area?: string | null; itinerary_outline?: string | null;
+}
+/** `CompanionIn`: a child on a family tour. */
+export interface CompanionInput { first_name: string; age_band: string | null; relationship: string }
+/** `JoinRequestIn`. */
+export interface JoinRequestInput { answer?: string | null; message?: string | null; accept_rules?: boolean; companions?: CompanionInput[] | null; code?: string | null }
+/** `DateRangeIn`. */
+export interface DateRangeInput { from: string; to: string }
+/** `PreferencesIn`. */
+export interface TravelPreferencesInput {
+  date_ranges?: DateRangeInput[] | null; flexible_dates?: boolean; budget_min_bdt?: number | null; budget_max_bdt?: number | null; destinations?: string[] | null; regions?: string[] | null;
+  style?: string | null; pace?: string | null; activities?: string[] | null; languages?: string[] | null; smoking?: string | null; must_no_smoking?: boolean;
+}
+/**
+ * The saved preferences as a PUT body. The PUT replaces every field, so the form sends back what it loaded with its
+ * own edits on top; this copies exactly the `PreferencesIn` fields and nothing else.
+ */
+export const preferencesInput = (saved: TravelPreferencesInput): TravelPreferencesInput => ({
+  date_ranges: saved.date_ranges ?? [], flexible_dates: !!saved.flexible_dates, budget_min_bdt: saved.budget_min_bdt ?? null, budget_max_bdt: saved.budget_max_bdt ?? null,
+  destinations: saved.destinations ?? [], regions: saved.regions ?? [], style: saved.style ?? null, pace: saved.pace ?? null, activities: saved.activities ?? [],
+  languages: saved.languages ?? [], smoking: saved.smoking ?? null, must_no_smoking: !!saved.must_no_smoking,
+});
+/** `GET /me/travel-preferences`: the saved fields plus discovery settings and the completion score. */
+export interface TravelPreferencesView extends Required<TravelPreferencesInput> { discoverable: boolean; audience: string; completion: number; divisions: string[] }
+/** `ContactIn` and `SafetyIn`. */
+export interface ContactInput { name: string; relationship: string; phone: string }
+export interface SafetyInput { contact?: ContactInput | null; medical_notes?: string | null }
+
 export const getTourAccess = () => call<TourAccess>('/api/v1/tours/access', { method: 'GET' });
 export const getTourDashboard = () => call<TourDashboard>('/api/v1/me/tours', { method: 'GET' });
 export const findTours = (filters: Record<string, string>) => call<{ items: TourCard[]; total: number; next_offset: number | null; preferences_completion: number }>(query('/api/v1/tours/search', filters), { method: 'GET' });
@@ -83,10 +120,10 @@ export const findPeople = (filters: Record<string, string>) => call<{ items: { u
 export const getTourByCode = (code: string) => call<TourWorkspace>(`/api/v1/tours/by-code/${encodeURIComponent(code)}`, { method: 'GET' });
 export const getTourSummary = (id: string) => call<TourWorkspace>(`/api/v1/tours/${encodeURIComponent(id)}/summary`, { method: 'GET' });
 export const getTourWorkspace = (id: string) => call<TourWorkspace>(`/api/v1/tours/${encodeURIComponent(id)}`, { method: 'GET' });
-export const createTour = (body: Record<string, unknown>) => write<TourWorkspace>('/api/v1/tours', body);
-export const editTour = (id: string, version: number, body: Record<string, unknown>) => call<TourWorkspace>(`/api/v1/tours/${id}`, { method: 'PATCH', body, session: true, headers: { 'If-Match': String(version) } });
+export const createTour = (body: TourFieldsInput) => write<TourWorkspace>('/api/v1/tours', body);
+export const editTour = (id: string, version: number, body: TourFieldsInput) => call<TourWorkspace>(`/api/v1/tours/${id}`, { method: 'PATCH', body, session: true, headers: { 'If-Match': String(version) } });
 export const publishTour = (id: string, acceptRules: boolean) => write<TourWorkspace>(`/api/v1/tours/${id}/publish`, { accept_rules: acceptRules });
-export const requestToJoin = (id: string, body: Record<string, unknown>) => write<{ id: string; state: string }>(`/api/v1/tours/${id}/requests`, body);
+export const requestToJoin = (id: string, body: JoinRequestInput) => write<{ id: string; state: string }>(`/api/v1/tours/${id}/requests`, body);
 export const withdrawJoinRequest = (id: string) => call(`/api/v1/me/requests/${id}`, { method: 'DELETE', session: true });
 export const approveJoinRequest = (tour: string, request: string) => write(`/api/v1/tours/${tour}/requests/${request}/approve`);
 export const declineJoinRequest = (tour: string, request: string, reason_code = 'OTHER') => write(`/api/v1/tours/${tour}/requests/${request}/decline`, { reason_code });
@@ -99,8 +136,8 @@ export const transferOwnership = (id: string, member_id: string) => write<TourCa
 export const regenerateTourCode = (id: string) => write<{ code: string; version: number }>(`/api/v1/tours/${id}/code/regenerate`);
 export const cancelTour = (id: string, reason: string) => write(`/api/v1/tours/${id}/cancel`, { reason: reason.trim() || null });
 
-export const getTravelPreferences = () => call<Record<string, unknown>>('/api/v1/me/travel-preferences', { method: 'GET' });
-export const saveTravelPreferences = (body: Record<string, unknown>) => call<Record<string, unknown>>('/api/v1/me/travel-preferences', { method: 'PUT', body, session: true });
+export const getTravelPreferences = () => call<TravelPreferencesView>('/api/v1/me/travel-preferences', { method: 'GET' });
+export const saveTravelPreferences = (body: TravelPreferencesInput) => call<TravelPreferencesView>('/api/v1/me/travel-preferences', { method: 'PUT', body, session: true });
 export const saveDiscovery = (discoverable: boolean, audience: string) => call('/api/v1/me/discovery', { method: 'PUT', body: { discoverable, audience }, session: true });
 export const invitePerson = (tour: string, invitee_id: string) => write(`/api/v1/tours/${tour}/invitations`, { invitee_id });
 export const getMyInvitations = () => call<{ items: TourInvitation[] }>('/api/v1/me/invitations', { method: 'GET' });
@@ -119,7 +156,7 @@ export const suggestItineraryItem = (id: string, item: ItineraryItemInput) => wr
 export const decideSuggestion = (id: string, suggestionId: string, accept: boolean) => write<ItineraryView>(`/api/v1/tours/${id}/itinerary/suggestions/${suggestionId}`, { accept });
 // The Budget tab moved to the Cost Splitter: see api/ledgers.ts (getTourLedger).
 export const getSafety = (id: string) => call<SafetyView>(`/api/v1/tours/${id}/safety`, { method: 'GET' });
-export const saveSafety = (id: string, body: Record<string, unknown>) => call<SafetyView>(`/api/v1/tours/${id}/safety/me`, { method: 'PUT', body, session: true });
+export const saveSafety = (id: string, body: SafetyInput) => call<SafetyView>(`/api/v1/tours/${id}/safety/me`, { method: 'PUT', body, session: true });
 export interface MeetingPointInput { title: string; meet_at: string | null; map_url: string | null; notes: string | null }
 export const addMeetingPoint = (id: string, body: MeetingPointInput) => write<SafetyView>(`/api/v1/tours/${id}/safety/meeting-points`, body);
 export const deleteMeetingPoint = (id: string, pointId: string) => call<SafetyView>(`/api/v1/tours/${id}/safety/meeting-points/${encodeURIComponent(pointId)}`, { method: 'DELETE', session: true });
