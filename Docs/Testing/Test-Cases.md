@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 18:21 (Dhaka), run R0069.
+**Last updated:** 22 Dec 2026 18:35 (Dhaka), run R0071.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 76 | 671 | R0069, 22 Dec 2026 18:21 | PASSED: 677 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 77 | 678 | R0071, 22 Dec 2026 18:35 | PASSED: 684 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1495,6 +1495,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-OFFLINE-DB](#fe-offline-db) | `frontend/src/offline/db.test.ts` |  | 7 | 7 pass |
 | [FE-OFFLINE-DESTINATION-SOURCE](#fe-offline-destination-source) | `frontend/src/offline/destinationSource.test.ts` |  | 6 | 6 pass |
 | [FE-OFFLINE-DRAFT-STORE](#fe-offline-draft-store) | `frontend/src/offline/draftStore.test.ts` |  | 11 | 11 pass |
+| [FE-OFFLINE-ESTIMATE-STORE](#fe-offline-estimate-store) | `frontend/src/offline/estimateStore.test.ts` |  | 7 | 7 pass |
 | [FE-OFFLINE-FRESHNESS](#fe-offline-freshness) | `frontend/src/offline/freshness.test.ts` |  | 14 | 14 pass |
 | [FE-OFFLINE-OFFLINE-IMAGES](#fe-offline-offline-images) | `frontend/src/offline/offlineImages.test.ts` |  | 4 | 4 pass |
 | [FE-OFFLINE-PACK-FORMAT](#fe-offline-pack-format) | `frontend/src/offline/packFormat.test.ts` |  | 4 | 4 pass |
@@ -2291,6 +2292,20 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-DRAFT-STORE-009 | draft store > deletes one draft only | 2 Dec 2026 | pass |
 | FE-OFFLINE-DRAFT-STORE-010 | draft store > keeps only drafts with something written or chosen | 2 Dec 2026 | pass |
 | FE-OFFLINE-DRAFT-STORE-011 | stored review parameters > round-trips the last answer for offline use | 2 Dec 2026 | pass |
+
+#### FE-OFFLINE-ESTIMATE-STORE
+
+`frontend/src/offline/estimateStore.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-OFFLINE-ESTIMATE-STORE-001 | estimates kept on the device (#181) > a guest reopens the last estimate for a destination, with its request | 22 Dec 2026 | pass |
+| FE-OFFLINE-ESTIMATE-STORE-002 | estimates kept on the device (#181) > a newer estimate for the same destination replaces the old one | 22 Dec 2026 | pass |
+| FE-OFFLINE-ESTIMATE-STORE-003 | estimates kept on the device (#181) > keeps one per destination, newest first, up to the limit | 22 Dec 2026 | pass |
+| FE-OFFLINE-ESTIMATE-STORE-004 | estimates kept on the device (#181) > nobody sees another owner’s copy | 22 Dec 2026 | pass |
+| FE-OFFLINE-ESTIMATE-STORE-005 | estimates kept on the device (#181) > sign-out removes members’ copies and keeps guests’ | 22 Dec 2026 | pass |
+| FE-OFFLINE-ESTIMATE-STORE-006 | estimates kept on the device (#181) > can forget one copy | 22 Dec 2026 | pass |
+| FE-OFFLINE-ESTIMATE-STORE-007 | estimates kept on the device (#181) > names the owner from the session, and nobody without a tag or id | 22 Dec 2026 | pass |
 
 #### FE-OFFLINE-FRESHNESS
 

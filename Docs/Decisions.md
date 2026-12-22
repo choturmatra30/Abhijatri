@@ -808,3 +808,10 @@ entry is the answer.
 | Fonts after the first content | `@font-face` moved from `global.css` to `fonts.css`, which `main.tsx` loads once the first content is on screen. | The 191 KiB of fonts no longer share the slow connection with the page. | Issue #156 |
 | App shell under 1 MiB | Online-only pages and the map library (`frontend/scripts/shell.mjs`) are left out of the precache and stored the first time they load (`abj-assets-*`). | The shell had grown to 1,387 KiB. These pages cannot work offline anyway, and a map works offline only where it was viewed online. | PF 19.3, issue #156 |
 | CI budgets | `node scripts/check-performance.mjs` after the build fails on a shell over 1 MiB, first JS over 200 KiB or CSS over 50 KiB (gzip), fonts in the first CSS, a stored file that needs one left out, or a modelled Slow 3G time over 5 s for a guide name. | The acceptance criteria of #156. The Slow 3G time is a network model of the boot path, not a browser run. | Issue #156 |
+
+## 2026-12-22 (Guest estimates offline, #181)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Offline costs for guests | Option (b): the last estimate per destination is kept on the device (`offline/estimateStore.ts`, IndexedDB `meta`, at most 10), for guests and members, and opens on the cost planner without a connection, also from `?saved=<destination id>` and from the destination's offline pack. It is the server's answer as shown, with a note that prices may have changed; nothing is calculated offline and the pack format is unchanged. | FR10 and US3 promise the estimate offline; saved trip briefs (2026-12-02) need an account, so guests lost their estimate without internet. | Issue #181; owner chose (b) |
+| Owner of a kept estimate | The guest tag (`guest:<tag>`) or the member (`member:<id>`); each sees only their own. A member's copies leave at sign-out, like trip briefs; a guest's stay. | Estimates hold dates, group size and choices but no names or contacts; the guest secret is never stored with them. | Issue #181 |

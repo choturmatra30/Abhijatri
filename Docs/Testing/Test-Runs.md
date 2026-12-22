@@ -6,11 +6,28 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0069](#r0069) | 22 Dec 2026 18:21 | `abd` @ `52a9f57` (with uncommitted changes) | full suite | **PASSED**: 677 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0071](#r0071) | 22 Dec 2026 18:35 | `abd` @ `175d70d` (with uncommitted changes) | full suite | **PASSED**: 684 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0071
+
+**Member app (Vitest)** · 22 Dec 2026 18:35 (Dhaka) · **PASSED**
+
+- **Result:** 684 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `175d70d` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0070
+
+**Member app (Vitest)** · 22 Dec 2026 18:33 (Dhaka) · **PASSED**
+
+- **Result:** 684 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `175d70d` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (7):** FE-OFFLINE-ESTIMATE-STORE-001, FE-OFFLINE-ESTIMATE-STORE-002, FE-OFFLINE-ESTIMATE-STORE-003, FE-OFFLINE-ESTIMATE-STORE-004, FE-OFFLINE-ESTIMATE-STORE-005, FE-OFFLINE-ESTIMATE-STORE-006, FE-OFFLINE-ESTIMATE-STORE-007
 
 ### R0069
 
