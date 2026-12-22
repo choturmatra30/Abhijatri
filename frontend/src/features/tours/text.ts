@@ -220,3 +220,10 @@ export const FORM_PROBLEM: Record<string, Pair> = {
   'budget_max:OUT_OF_RANGE': ['বাজেট ০ থেকে ১০,০০,০০০ টাকার মধ্যে পুরো টাকায় লিখুন।', 'Enter the budget in whole taka, from 0 to 10,00,000.'],
   'budget_max:BELOW_MINIMUM': ['সর্বোচ্চ বাজেট সর্বনিম্নের চেয়ে কম হতে পারে না।', 'The highest budget cannot be below the lowest.'],
 };
+
+/** The sentence for a form problem: the app's own text, else the server's message, else a general one (#223). */
+export function formProblemText(problem: { field: string; code: string; message?: string }, t: T): string {
+  const pair = FORM_PROBLEM[`${problem.field}:${problem.code}`];
+  if (pair) return t(pair[0], pair[1]);
+  return problem.message || t('এই ঘরটি আবার দেখুন।', 'Check this box again.');
+}

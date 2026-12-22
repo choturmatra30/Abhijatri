@@ -8122,6 +8122,94 @@
        "title": "helpers > dhakaNow is Bangladesh time (UTC+6) whatever the device time zone",
        "kind": "unit",
        "last": "passed"
+      },
+      "checkTourForm > lists every problem at once, one per box, in the order the boxes appear (#223)": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-023",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0087",
+       "title": "checkTourForm > lists every problem at once, one per box, in the order the boxes appear (#223)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "checkTourForm > a start that is too soon is reported once, not again as a passed default deadline": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-024",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0087",
+       "title": "checkTourForm > a start that is too soon is reported once, not again as a passed default deadline",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "serverProblems: a refusal that names a box is shown under it (#223) > maps the server field names to the boxes, in box order, and leaves out other fields": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-025",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0087",
+       "title": "serverProblems: a refusal that names a box is shown under it (#223) > maps the server field names to the boxes, in box order, and leaves out other fields",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "serverProblems: a refusal that names a box is shown under it (#223) > the sentence is the app's own, else the server's message, else a general one": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-026",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0087",
+       "title": "serverProblems: a refusal that names a box is shown under it (#223) > the sentence is the app's own, else the server's message, else a general one",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/tours/summary.test.ts": {
+     "code": "FEATURES-TOURS-SUMMARY",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "summaryAsWorkspace (#218) > a visitor has no permissions, no code and only the overview and tourmates tabs": {
+       "id": "FE-FEATURES-TOURS-SUMMARY-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0087",
+       "title": "summaryAsWorkspace (#218) > a visitor has no permissions, no code and only the overview and tourmates tabs",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "summaryAsWorkspace (#218) > keeps members-only details when the answer has them": {
+       "id": "FE-FEATURES-TOURS-SUMMARY-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0087",
+       "title": "summaryAsWorkspace (#218) > keeps members-only details when the answer has them",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "summaryAsWorkspace (#218) > the summary type leaves out exactly what the backend summary leaves out": {
+       "id": "FE-FEATURES-TOURS-SUMMARY-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0087",
+       "title": "summaryAsWorkspace (#218) > the summary type leaves out exactly what the backend summary leaves out",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "isClosedTour (#219) > a member who may not join gets only the title and dates": {
+       "id": "FE-FEATURES-TOURS-SUMMARY-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0087",
+       "title": "isClosedTour (#219) > a member who may not join gets only the title and dates",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     }
@@ -23320,6 +23408,40 @@
    "duration": 238.95300000000134,
    "first_run": false,
    "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0087",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-22 23:59",
+   "branch": "abd",
+   "commit": "3a20141",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 714,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.049,
+   "first_run": false,
+   "new": [
+    "FE-FEATURES-TOURS-CREATE-FORM-023",
+    "FE-FEATURES-TOURS-CREATE-FORM-024",
+    "FE-FEATURES-TOURS-CREATE-FORM-025",
+    "FE-FEATURES-TOURS-CREATE-FORM-026",
+    "FE-FEATURES-TOURS-SUMMARY-001",
+    "FE-FEATURES-TOURS-SUMMARY-002",
+    "FE-FEATURES-TOURS-SUMMARY-003",
+    "FE-FEATURES-TOURS-SUMMARY-004"
+   ],
    "removed": [],
    "failures": [],
    "errors": []

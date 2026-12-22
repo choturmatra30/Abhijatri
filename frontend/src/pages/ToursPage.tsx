@@ -10,7 +10,7 @@ import {
   reportTour, requestCheckin, requestToJoin, saveDiscovery, saveSafety, saveTravelPreferences, setMemberRole, setRecruitment, transferOwnership, unblockPerson, withdrawJoinRequest,
   type BlockedPerson, type TourInvitation,
   type ChatView, type ItineraryView, type TravelPreferencesInput, preferencesInput, type SafetyView, type TourAccess, type TourCard,
-  type TourDashboard, type TourWorkspace,
+  type ClosedTourSummary, type TourDashboard, type TourWorkspace,
 } from '../api/tours';
 import { ApiError } from '../api/client';
 import { getTourLedger } from '../api/ledgers';
@@ -19,11 +19,12 @@ import { Notice, accountErrorMessage, primaryButtonClass } from '../components/a
 import { ErrorState, LoadingState } from '../components/common/StatusViews';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
-import { ACTIVITY, ALERT, blockerText, BUDGET_BASIS, BUDGET_INCLUDES, COMPANION_AGE, DECLINE_REASON, DIVISION, FORM_PROBLEM, ITEM_KIND, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, RECRUITMENT, REMOVE_REASON, REPORT_REASON, REQUEST_STATE, ROLE, SORT, STYLE, TRANSPORT } from '../features/tours/text';
-import { addDays, checkTourForm, defaultDeadline, dhakaNow, emptyTourForm, JOIN_QUESTION_MAX, latestDeadline, MAX_DESTINATIONS, toggle, tourBody, type CreateTourForm, type FormProblem } from '../features/tours/createForm';
+import { ACTIVITY, ALERT, blockerText, BUDGET_BASIS, BUDGET_INCLUDES, COMPANION_AGE, DECLINE_REASON, DIVISION, formProblemText, ITEM_KIND, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, RECRUITMENT, REMOVE_REASON, REPORT_REASON, REQUEST_STATE, ROLE, SORT, STYLE, TRANSPORT } from '../features/tours/text';
+import { addDays, checkTourForm, defaultDeadline, dhakaNow, emptyTourForm, JOIN_QUESTION_MAX, latestDeadline, MAX_DESTINATIONS, serverProblems, toggle, tourBody, type CreateTourForm, type FormProblem } from '../features/tours/createForm';
 import { RULE, rulesBody, STANDARD_RULES, tourRules } from '../features/tours/rules';
 import { openTab, tourTabPath } from '../features/tours/tabs';
 import { useTourAction } from '../features/tours/actions';
+import { isClosedTour, summaryAsWorkspace } from '../features/tours/summary';
 import { keyChangeLines, tourLabel } from '../features/tours/changes';
 import { startPolling } from '../features/tours/polling';
 import { dayDate, draftFrom, ITEM_KINDS, listBody, moveWithinDay, NOTES_MAX, ordered, proposalItem, readDraft, TITLE_MAX, TITLE_MIN, type ItineraryDraft, type ItineraryItem, type ItineraryItemInput } from '../features/tours/itinerary';
@@ -195,28 +196,38 @@ function TourCreator() {
   // The creator picks the rules; nothing is chosen for them (#155).
   const [rules, setRules] = useState<string[]>([]);
   const [customRules, setCustomRules] = useState('');
-  const [problem, setProblem] = useState<FormProblem | null>(null);
+  const [problems, setProblems] = useState<FormProblem[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { void sharedDestinationList().then(setDestinations).catch(() => undefined); }, []);
-  const set = <K extends keyof CreateTourForm>(key: K, value: CreateTourForm[K]) => { setForm((current) => ({ ...current, [key]: value })); setProblem(null); };
+  // Changing a box clears its own problem; the others stay listed until the next submit (#223).
+  const set = <K extends keyof CreateTourForm>(key: K, value: CreateTourForm[K]) => { setForm((current) => ({ ...current, [key]: value })); setProblems((current) => current.filter((item) => item.field !== key)); };
   const placeName = (id: string) => { const item = destinations.find((d) => d.id === id); return item ? (language === 'bn' ? item.name_bn || item.name_en : item.name_en) : id; };
   const today = currentDisplayDate();
   const now = dhakaNow();
   // Shown under the box it belongs to; `aria-describedby` points the box at it (FE-01).
-  const note = (key: keyof CreateTourForm) => problem?.field === key ? <p id={`tour-${key}-problem`} role="alert" className="text-sm text-error-alert">{label(FORM_PROBLEM, `${problem.field}:${problem.code}`, t)}</p> : null;
-  const invalid = (key: keyof CreateTourForm) => problem?.field === key ? { 'aria-invalid': true, 'aria-describedby': `tour-${key}-problem` } : {};
+  const problemOf = (key: keyof CreateTourForm) => problems.find((item) => item.field === key);
+  // The summary at the top announces the problems; each box's own note is read with the box (aria-describedby).
+  const note = (key: keyof CreateTourForm) => { const found = problemOf(key); return found ? <p id={`tour-${key}-problem`} className="text-sm text-error-alert">{formProblemText(found, t)}</p> : null; };
+  const invalid = (key: keyof CreateTourForm) => problemOf(key) ? { 'aria-invalid': true, 'aria-describedby': `tour-${key}-problem` } : {};
+  const focusBox = (key: keyof CreateTourForm) => document.getElementById(`tour-${key}`)?.focus();
+  const show = (found: FormProblem[]) => { setProblems(found); if (found.length) window.setTimeout(() => focusBox(found[0].field), 0); };
   const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
+    // Every problem at once, and the first box is focused (#223).
     const found = checkTourForm(form, today, now);
-    setProblem(found);
-    if (found) { document.getElementById(`tour-${found.field}`)?.focus(); return; }
+    show(found);
+    if (found.length) return;
     setBusy(true);
     setError('');
     void createTour({ ...tourBody(form), ...rulesBody(rules, customRules) })
       .then((tour) => navigate(`/tours/${tour.public_id}`))
-      .catch((reason) => setError(accountErrorMessage(reason, t)))
+      .catch((reason) => {
+        // A refusal that names a box is shown under that box; anything else stays a general message.
+        const named = reason instanceof ApiError ? serverProblems(reason.fieldErrors) : [];
+        if (named.length) show(named); else setError(accountErrorMessage(reason, t));
+      })
       .finally(() => setBusy(false));
   };
   const remaining = destinations.filter((item) => !form.destinations.includes(item.id));
@@ -225,6 +236,10 @@ function TourCreator() {
     <h1 className="text-3xl font-bold mb-5">{t('নতুন ট্যুর তৈরি করুন', 'Create a tour')}</h1>
     <form className={panel} noValidate onSubmit={submit}>
       {error && <Notice tone="error">{error}</Notice>}
+      {problems.length > 0 && <div role="alert" aria-labelledby="tour-problems-h" className="rounded-xl border-2 border-error-alert p-3 flex flex-col gap-1">
+        <h2 id="tour-problems-h" className="font-bold">{problems.length === 1 ? t('পাঠানোর আগে ১টি বিষয় ঠিক করুন', 'Fix 1 thing before saving') : t(`পাঠানোর আগে ${formatNumber(problems.length, language)}টি বিষয় ঠিক করুন`, `Fix ${problems.length} things before saving`)}</h2>
+        <ul className="list-disc ps-5 text-sm">{problems.map((item) => <li key={item.field}><a href={`#tour-${item.field}`} className="underline underline-offset-2 inline-flex min-h-11 items-center" onClick={(event) => { event.preventDefault(); focusBox(item.field); }}>{formProblemText(item, t)}</a></li>)}</ul>
+      </div>}
       <label className={fieldLabel}>{t('শিরোনাম', 'Title')}
         <input id="tour-title" className={field} minLength={8} maxLength={80} required value={form.title} onChange={(e) => set('title', e.target.value)} {...invalid('title')} />
       </label>
@@ -255,7 +270,7 @@ function TourCreator() {
           <input id="tour-end_date" className={field} type="date" required min={form.start_date || undefined} max={form.start_date ? addDays(form.start_date, 30) : undefined} value={form.end_date} onChange={(e) => set('end_date', e.target.value)} {...invalid('end_date')} /></label>{note('end_date')}</div>
       </div>
       <label className={fieldLabel}>{t('যোগ দেওয়ার শেষ সময় (বাংলাদেশ সময়)', 'Last time to ask to join (Bangladesh time)')}
-        <input id="tour-recruit_deadline" className={field} type="datetime-local" min={now} max={deadlineMax} value={form.recruit_deadline} onChange={(e) => set('recruit_deadline', e.target.value)} aria-describedby={problem?.field === 'recruit_deadline' ? 'tour-recruit_deadline-problem' : 'tour-deadline-hint'} aria-invalid={problem?.field === 'recruit_deadline' || undefined} />
+        <input id="tour-recruit_deadline" className={field} type="datetime-local" min={now} max={deadlineMax} value={form.recruit_deadline} onChange={(e) => set('recruit_deadline', e.target.value)} aria-describedby={problemOf('recruit_deadline') ? 'tour-recruit_deadline-problem tour-deadline-hint' : 'tour-deadline-hint'} aria-invalid={problemOf('recruit_deadline') ? true : undefined} />
       </label>
       <p id="tour-deadline-hint" className="-mt-2 text-xs text-on-surface-variant">{form.start_date
         ? t(`খালি রাখলে শুরুর ৩ দিন আগে (${formatDateTime(`${defaultDeadline(form.start_date)}:00+06:00`, language)})। শুরুর অন্তত ২৪ ঘণ্টা আগে হতে হবে।`, `Leave empty for 3 days before the start (${formatDateTime(`${defaultDeadline(form.start_date)}:00+06:00`, language)}). It must be at least 24 hours before the start.`)
@@ -340,9 +355,20 @@ export const TourDetailPage: React.FC = () => <AccessBoundary><TourDetail /></Ac
 function TourDetail() {
   const { t, language } = useLanguage();
   const { publicId = '', tab: routeTab = 'overview' } = useParams(); const [params] = useSearchParams(); const code = params.get('code'); const [tour, setTour] = useState<TourWorkspace | null>(null); const [error, setError] = useState('');
+  // Set when this member may not join the tour: the summary then has only the title and dates (#219).
+  const [closed, setClosed] = useState<ClosedTourSummary | null>(null);
   const navigate = useNavigate(); const tabNav = useRef<HTMLElement>(null);
   // Depends on the code, not on the search object: a new tab is a new address but the same tour (#159).
-  const load = useCallback(async () => { try { const summary = code ? await getTourByCode(code) : await getTourSummary(publicId); setTour(summary.is_member ? await getTourWorkspace(publicId) : summary); } catch (reason) { setError(accountErrorMessage(reason, t)); } }, [publicId, code, t]);
+  // A member gets the workspace; anyone else the summary, which has no members-only details (#218), or only the
+  // title and dates when they may not join (#219).
+  const load = useCallback(async () => {
+    try {
+      const summary = code ? await getTourByCode(code) : await getTourSummary(publicId);
+      if (isClosedTour(summary)) { setClosed(summary); setTour(null); return; }
+      setClosed(null);
+      setTour(summary.is_member ? await getTourWorkspace(publicId) : summaryAsWorkspace(summary));
+    } catch (reason) { setError(accountErrorMessage(reason, t)); }
+  }, [publicId, code, t]);
   // Staff actions (suspend, restore, cancel) and members joining change the tour: refresh while it is open and
   // shown; a hidden page asks nothing and catches up when shown (FE-05).
   useEffect(() => startPolling(() => void load(), 15_000), [load]);
@@ -358,7 +384,8 @@ function TourDetail() {
     const a = open.getBoundingClientRect(); const b = bar.getBoundingClientRect();
     if (a.left < b.left || a.right > b.right) bar.scrollLeft += a.left - b.left - 16;
   }, [routeTab, hasTour]);
-  usePageTitle(tour ? tour.title : t('ট্যুর', 'Tour'), t);
+  usePageTitle(tour?.title ?? closed?.title ?? t('ট্যুর', 'Tour'), t);
+  if (closed) return <ClosedTour tour={closed} />;
   if (!tour && !error) return <LoadingState />;
   if (!tour) return <div className="max-w-xl py-6"><Notice tone="error">{error}</Notice></div>;
   const tabs = tourTabs(tour);
@@ -367,6 +394,27 @@ function TourDetail() {
   const search = params.get('code') ? `?code=${encodeURIComponent(params.get('code')!)}` : '';
   return <div className="flex flex-col gap-5 pb-12"><div><p className="text-xs font-bold text-forest-primary">{tour.public_id} · {label(LIFECYCLE, tour.lifecycle, t)}</p><h1 className="text-3xl font-bold">{tour.title}</h1><TourLabels labels={tour.labels ?? []} /><p>{dateRange(tour.start_date, tour.end_date, language)} · {label(POLICY, tour.policy, t)} · {formatNumber(tour.members.approved, language)}/{formatNumber(tour.members.maximum, language)}</p></div>{tour.suspended && <Notice tone="error">{t('একটি অভিযোগ যাচাইয়ের সময় অভিযাত্রীর নিরাপত্তা দল এই ট্যুর সাময়িক বন্ধ রেখেছে। আলোচনা এখন শুধু পড়া যাবে এবং নতুন অনুরোধ বন্ধ। সদস্যদের জানানো হয়েছে।', 'This tour is suspended by Abhijatri safety staff while a report is reviewed. The discussion is read-only and new requests are paused. Members have been notified.')}</Notice>}{tour.is_at_risk && !tour.suspended && <Notice tone="info">{t('এই ট্যুরে ন্যূনতম সদস্য হয়নি। পূর্ণ না হলে বাতিল হতে পারে।', 'This tour is below its minimum size. It may be cancelled if it does not fill up.')}</Notice>}{error && <Notice tone="error">{error}</Notice>}<nav ref={tabNav} aria-label={t('ট্যুরের অংশ', 'Tour sections')} className="flex gap-2 overflow-x-auto">{tabs.map((name) => <Link key={name} to={tourTabPath(tour.public_id, name, search)} aria-current={tab === name ? 'page' : undefined} className={`rounded-full px-4 py-2 text-sm font-bold whitespace-nowrap ${tab === name ? 'bg-forest-primary text-primary-foreground' : 'bg-surface-container'}`}>{label(TAB, name, t)}</Link>)}</nav>
     {tab === 'overview' && <OverviewTab tour={tour} code={params.get('code')} reload={load} setError={setError} />}{tab === 'tourmates' && <TourmatesTab tour={tour} reload={load} />}{tab === 'itinerary' && <ItineraryTab tour={tour} />}{tab === 'discussion' && <ChatTab tour={tour} />}{tab === 'budget' && <BudgetTab tour={tour} />}{tab === 'safety' && <SafetyTab tour={tour} />}
+  </div>;
+}
+
+/**
+ * A tour this member may not join (#219): who may join is limited by the organisers (women only, men only, students,
+ * family groups). The server sends only the title and dates (spec 6.3), so the page says that kindly and offers a way on,
+ * instead of failing on details it does not have.
+ */
+function ClosedTour({ tour }: { tour: ClosedTourSummary }) {
+  const { t, language } = useLanguage();
+  const navigate = useNavigate();
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+  const back = () => (window.history.length > 1 ? navigate(-1) : navigate('/tours'));
+  return <div className="max-w-xl py-6 flex flex-col gap-4">
+    <div><h1 ref={heading} tabIndex={-1} className="text-3xl font-bold">{tour.title}</h1><p>{dateRange(tour.start_date, tour.end_date, language)}</p></div>
+    <Notice tone="info">{t('আপনি এই ট্যুরে যোগ দিতে পারবেন না। আয়োজকেরা ঠিক করেছেন কারা যোগ দিতে পারবেন, যেমন শুধু নারী, শুধু পুরুষ, শিক্ষার্থী বা পরিবার।', "You can't join this tour. Its organisers chose who may join, for example women only, men only, students or families.")}</Notice>
+    <div className="flex flex-wrap gap-3">
+      <Link to="/tours/find" className="rounded-xl bg-forest-primary text-primary-foreground px-4 min-h-11 inline-flex items-center font-bold">{t('অন্য ট্যুর খুঁজুন', 'Find other tours')}</Link>
+      <button type="button" className="rounded-xl border border-border px-4 min-h-11 font-bold" onClick={back}>{t('ফিরে যান', 'Back')}</button>
+    </div>
   </div>;
 }
 

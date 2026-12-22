@@ -2,8 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { addDays, checkTourForm, defaultDeadline, dhakaNow, emptyTourForm, latestDeadline, toggle, tourBody, wholeTaka, type CreateTourForm } from './createForm';
-import { ACTIVITY, BUDGET_BASIS, BUDGET_INCLUDES, FORM_PROBLEM, PACE, STYLE, TRANSPORT } from './text';
+import { addDays, checkTourForm, defaultDeadline, dhakaNow, emptyTourForm, FIELD_ORDER, latestDeadline, serverProblems, toggle, tourBody, wholeTaka, type CreateTourForm } from './createForm';
+import { ACTIVITY, BUDGET_BASIS, BUDGET_INCLUDES, FORM_PROBLEM, formProblemText, PACE, STYLE, TRANSPORT } from './text';
 
 const backend = (path: string) => readFileSync(fileURLToPath(new URL(`../../../../backend/app/tours/${path}`, import.meta.url)), 'utf8');
 const tuple = (source: string, name: string) => [...source.match(new RegExp(`^${name} = \\(([^)]*)\\)`, 'm'))![1].matchAll(/"([A-Z_]+)"/g)].map((m) => m[1]);
@@ -13,7 +13,9 @@ const NOW = '2026-12-22T10:00';
 const valid = (changes: Partial<CreateTourForm> = {}): CreateTourForm => ({
   ...emptyTourForm(), title: 'Bandarban winter trek', destinations: ['d1'], start_date: '2027-01-10', end_date: '2027-01-13', ...changes,
 });
-const problem = (changes: Partial<CreateTourForm>) => checkTourForm(valid(changes), TODAY, NOW);
+const problems = (changes: Partial<CreateTourForm>) => checkTourForm(valid(changes), TODAY, NOW);
+/** The only problem, for checks about one box. */
+const problem = (changes: Partial<CreateTourForm>) => { const found = problems(changes); expect(found.length).toBeLessThanOrEqual(1); return found[0] ?? null; };
 
 describe('the labels name every code the server accepts', () => {
   const models = backend('models.py');
@@ -25,7 +27,7 @@ describe('the labels name every code the server accepts', () => {
 
   it('every problem the form can report has a sentence', () => {
     const source = readFileSync(fileURLToPath(new URL('./createForm.ts', import.meta.url)), 'utf8');
-    const reported = [...source.matchAll(/field: '([a-z_]+)', code: '([A-Z_]+)'/g)].map((m) => `${m[1]}:${m[2]}`);
+    const reported = [...source.matchAll(/add\('([a-z_]+)', '([A-Z_]+)'\)/g)].map((m) => `${m[1]}:${m[2]}`);
     const fromLoops = ['min_members:OUT_OF_RANGE', 'max_members:OUT_OF_RANGE', 'budget_min:OUT_OF_RANGE', 'budget_max:OUT_OF_RANGE'];
     expect(reported.length).toBeGreaterThan(10);
     for (const key of [...reported, ...fromLoops]) expect(FORM_PROBLEM[key], key).toBeDefined();
@@ -33,7 +35,20 @@ describe('the labels name every code the server accepts', () => {
 });
 
 describe('checkTourForm', () => {
-  it('a filled-in form passes', () => expect(checkTourForm(valid(), TODAY, NOW)).toBeNull());
+  it('a filled-in form passes', () => expect(checkTourForm(valid(), TODAY, NOW)).toEqual([]));
+
+  it('lists every problem at once, one per box, in the order the boxes appear (#223)', () => {
+    expect(problems({ min_members: 6, max_members: 4, budget_min: '5000', budget_max: '3000' })).toEqual([
+      { field: 'max_members', code: 'BELOW_MINIMUM' }, { field: 'budget_max', code: 'BELOW_MINIMUM' },
+    ]);
+    const all = problems({ title: 'x', destinations: [], start_date: '', end_date: '', min_members: 1, join_question: 'x'.repeat(201), budget_min: 'abc' });
+    expect(all.map((item) => item.field)).toEqual(['title', 'destinations', 'start_date', 'end_date', 'min_members', 'join_question', 'budget_min']);
+    expect(all.map((item) => FIELD_ORDER.indexOf(item.field))).toEqual([...all.map((item) => FIELD_ORDER.indexOf(item.field))].sort((a, b) => a - b));
+  });
+
+  it('a start that is too soon is reported once, not again as a passed default deadline', () => {
+    expect(problems({ start_date: '2026-12-24', end_date: '2026-12-25' })).toEqual([{ field: 'start_date', code: 'TOO_SOON' }]);
+  });
 
   it('needs a title of 8 to 80 characters and at least one destination', () => {
     expect(problem({ title: '  short ' })).toEqual({ field: 'title', code: 'LENGTH' });
@@ -132,5 +147,20 @@ describe('helpers', () => {
 
   it('dhakaNow is Bangladesh time (UTC+6) whatever the device time zone', () => {
     expect(dhakaNow(new Date('2026-12-22T20:30:00Z'))).toBe('2026-12-23T02:30');
+  });
+});
+
+describe('serverProblems: a refusal that names a box is shown under it (#223)', () => {
+  const t = (_bn: string, en: string) => en;
+  it('maps the server field names to the boxes, in box order, and leaves out other fields', () => {
+    expect(serverProblems([
+      { field: 'budget_max_bdt', code: 'BELOW_MINIMUM' }, { field: 'end_date', code: 'OUT_OF_RANGE' }, { field: 'accept_rules', code: 'REQUIRED' },
+    ])).toEqual([{ field: 'end_date', code: 'OUT_OF_RANGE' }, { field: 'budget_max', code: 'BELOW_MINIMUM' }]);
+    expect(serverProblems([{ field: 'answer', code: 'REQUIRED' }])).toEqual([]);
+  });
+  it('the sentence is the app\'s own, else the server\'s message, else a general one', () => {
+    expect(formProblemText({ field: 'start_date', code: 'TOO_SOON' }, t)).toBe(FORM_PROBLEM['start_date:TOO_SOON'][1]);
+    expect(formProblemText({ field: 'title', code: 'NEW_CODE', message: 'From the server.' }, t)).toBe('From the server.');
+    expect(formProblemText({ field: 'title', code: 'NEW_CODE' }, t)).toBe('Check this box again.');
   });
 });

@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 21:02 (Dhaka), run R0086.
+**Last updated:** 22 Dec 2026 23:59 (Dhaka), run R0087.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,029 | R0086, 22 Dec 2026 21:02 | PASSED: 202 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 78 | 700 | R0085, 22 Dec 2026 20:58 | PASSED: 706 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 79 | 708 | R0087, 22 Dec 2026 23:59 | PASSED: 714 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1749,12 +1749,13 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-LEDGERS-TEXT](#fe-features-ledgers-text) | `frontend/src/features/ledgers/text.test.ts` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ACTIONS](#fe-features-tours-actions) | `frontend/src/features/tours/actions.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-CHANGES](#fe-features-tours-changes) | `frontend/src/features/tours/changes.test.ts` |  | 4 | 4 pass |
-| [FE-FEATURES-TOURS-CREATE-FORM](#fe-features-tours-create-form) | `frontend/src/features/tours/createForm.test.ts` |  | 22 | 22 pass |
+| [FE-FEATURES-TOURS-CREATE-FORM](#fe-features-tours-create-form) | `frontend/src/features/tours/createForm.test.ts` |  | 26 | 26 pass |
 | [FE-FEATURES-TOURS-FIELD-LABELS](#fe-features-tours-field-labels) | `frontend/src/features/tours/fieldLabels.test.ts` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ITINERARY](#fe-features-tours-itinerary) | `frontend/src/features/tours/itinerary.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-LABELS](#fe-features-tours-labels) | `frontend/src/features/tours/labels.test.ts` |  | 32 | 32 pass |
 | [FE-FEATURES-TOURS-POLLING](#fe-features-tours-polling) | `frontend/src/features/tours/polling.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-RULES](#fe-features-tours-rules) | `frontend/src/features/tours/rules.test.ts` |  | 5 | 5 pass |
+| [FE-FEATURES-TOURS-SUMMARY](#fe-features-tours-summary) | `frontend/src/features/tours/summary.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-TABS](#fe-features-tours-tabs) | `frontend/src/features/tours/tabs.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-TEXT](#fe-features-tours-text) | `frontend/src/features/tours/text.test.ts` |  | 10 | 10 pass |
 | [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 8 | 8 pass |
@@ -2353,6 +2354,10 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-CREATE-FORM-020 | helpers > addDays crosses months and years | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-CREATE-FORM-021 | helpers > toggle keeps the order things were picked in | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-CREATE-FORM-022 | helpers > dhakaNow is Bangladesh time (UTC+6) whatever the device time zone | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-023 | checkTourForm > lists every problem at once, one per box, in the order the boxes appear (#223) | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-024 | checkTourForm > a start that is too soon is reported once, not again as a passed default deadline | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-025 | serverProblems: a refusal that names a box is shown under it (#223) > maps the server field names to the boxes, in box order, and leaves out other fields | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-026 | serverProblems: a refusal that names a box is shown under it (#223) > the sentence is the app's own, else the server's message, else a general one | 22 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-FIELD-LABELS
 
@@ -2436,6 +2441,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-RULES-003 | tour rules (#155) > turns the own-rules box into one rule per non-empty line, within the server limits | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-RULES-004 | tour rules (#155) > shows standard and own rules as sentences | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-RULES-005 | tour rules (#155) > a draft opened for editing and saved unchanged keeps its rules | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-TOURS-SUMMARY
+
+`frontend/src/features/tours/summary.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-SUMMARY-001 | summaryAsWorkspace (#218) > a visitor has no permissions, no code and only the overview and tourmates tabs | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-SUMMARY-002 | summaryAsWorkspace (#218) > keeps members-only details when the answer has them | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-SUMMARY-003 | summaryAsWorkspace (#218) > the summary type leaves out exactly what the backend summary leaves out | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-SUMMARY-004 | isClosedTour (#219) > a member who may not join gets only the title and dates | 22 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-TABS
 
