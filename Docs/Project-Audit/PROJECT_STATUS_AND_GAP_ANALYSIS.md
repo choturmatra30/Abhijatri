@@ -342,7 +342,7 @@ Shahriar's items are decisions, sign-offs and records (scope, content review, am
 - No real phone, Safari, Firefox, SMS gateway, object storage or real Supabase project was available. Tests that need them are Blocked, not passed.
 - The local stack used self-hosted GoTrue v2.177.0, Mailpit, PostgreSQL 16 and Redis, not the hosted Supabase project.
 - The staff app was covered by its automated tests and by API calls with staff roles, not by a browser session with TOTP.
-- Irfan's GitHub login could not be confirmed, so QA issues name Irfan in the body but are not assigned on GitHub.
+- Irfan's GitHub login (`Ir-Rafi`) was confirmed after the issues were filed; #180 was then assigned to Irfan.
 
 **Assumptions**
 
