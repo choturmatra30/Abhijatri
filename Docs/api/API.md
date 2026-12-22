@@ -126,6 +126,7 @@ paths, or whether an account exists.
 | 409  | `MODULE_LOCKED`                                           | A tour's ledger (Budget tab) before the tour is confirmed (5.25).                                                                        |
 | 409  | `LEDGER_CLOSED`, `LEDGER_LIMIT`, `LEDGER_FULL`            | Write to a closed ledger; 20 open ledgers per member; 30 participants (or 5,000 expenses, 2,000 settlements) per ledger.                 |
 | 409  | `DUPLICATE_CLIENT_ID`                                     | An offline `client_id` reused with a different body.                                                                                     |
+| 409  | `DUPLICATE_NAME`                                          | A participant name already in the ledger (NFC, trimmed, spaces collapsed, case ignored); `field_errors` names the field (#184).          |
 | 403  | `NOT_AUTHOR`                                              | A direct edit of someone else's expense; request a correction instead.                                                                   |
 | 409  | `CORRECTION_SUPERSEDED`, `OVERPAY_NOT_ACKNOWLEDGED`       | The expense changed after the correction was filed; a settlement above the confirmed debt without acknowledgement.                       |
 | 404  | `INVITATION_INVALID`                                      | Unknown, expired, revoked or used-up ledger invitation (one code for all).                                                               |
@@ -1367,7 +1368,8 @@ an `Idempotency-Key` that the client keeps across retries of one action, and cre
 settlement records a payment made elsewhere and counts only when the receiver confirms it.
 
 - **`POST /ledgers`** `{ client_id?, title, start_date?, end_date?, placeholders?: [{label}], plan? }` → `201` with the
-  summary and `Location`. `403 EMAIL_NOT_VERIFIED`, `409 LEDGER_LIMIT`.
+  summary and `Location`. `403 EMAIL_NOT_VERIFIED`, `409 LEDGER_LIMIT`, `409 DUPLICATE_NAME` (field
+  `placeholders[i].label`: two placeholders, or a placeholder and the owner, with the same name).
 - **`GET /ledgers?state=&after=&limit=`** →
   `{ items: [{ id, kind, title, state, tour_public_id, role, my_confirmed_balance_paisa, my_pending_incoming_paisa, my_pending_outgoing_paisa, total_paisa, needs_my_confirmation, ... }], next, open_count, open_limit }`.
 - **`GET /ledgers/{ledger_id}`** →
@@ -1385,6 +1387,10 @@ settlement records a payment made elsewhere and counts only when the receiver co
   **`PATCH /ledgers/{ledger_id}/participants/{participant_id}`**
   `{ role?, include_in_new?, default_weight?, label?, remove? }`. Owner for `role`, organisers for the rest, also on
   their own row (`403 FORBIDDEN` otherwise); every participant may `remove` themselves (balances stay).
+  Names tell people apart (#184): adding or renaming to a name someone in the ledger has, or had, is
+  `409 DUPLICATE_NAME` (field `label`), compared after NFC, trimming, collapsing spaces and ignoring case. A member who
+  joins is never refused for their own name; every `label`, `from_name` and `to_name` in the summary, settlements and
+  `export.csv` is distinct, the later participant (by position) being shown as "Name (2)".
 - **`GET /ledgers/{ledger_id}/participants/{participant_id}/balance`** →
   `{ participant, equation: { paid_paisa, share_paisa, sent_paisa, received_paisa, net_paisa }, expenses[], settlements[], transfers[] }`
   (screen 7; the equation always reproduces the balance).
@@ -1405,7 +1411,9 @@ settlement records a payment made elsewhere and counts only when the receiver co
   Shares use the largest remainder with a rotating tie-break and always add up; `split.extra_paisa_to` names who got an
   extra paisa; `split.rotation` is the expense's tie-break offset (kept by edits) and the summary's
   `totals.next_rotation` the one the next expense gets, so a client can preview the same split. `original` (Phase 5) is
-  `{ amount, currency, exponent, rate, source }`, converted once, half up.
+  `{ amount, currency, exponent, rate, source }`, converted once, half up. `receipt_object` is refused until receipt
+  upload ships: a non-null value on create or edit is `422 VALIDATION_FAILED` (field `receipt_object`, code
+  `NOT_SUPPORTED`), and `has_receipt` is always `false` (#185).
 - **`PATCH /ledgers/{ledger_id}/expenses/{expense_id}`** (author only) `{ expected_version, ...fields }`,
   `{ expected_version, delete: true }` or `{ expected_version, restore: true }` →
   `{ expense, ledger, changed_balances }`. `403 NOT_AUTHOR`, `409 STALE_VERSION` with `details.current`.
