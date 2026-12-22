@@ -7896,6 +7896,234 @@
        "last": "passed"
       }
      }
+    },
+    "src/features/tours/createForm.test.ts": {
+     "code": "FEATURES-TOURS-CREATE-FORM",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "the labels name every code the server accepts > STYLES": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "the labels name every code the server accepts > STYLES",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the labels name every code the server accepts > PACES": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "the labels name every code the server accepts > PACES",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the labels name every code the server accepts > TRANSPORTS": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "the labels name every code the server accepts > TRANSPORTS",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the labels name every code the server accepts > ACTIVITIES": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "the labels name every code the server accepts > ACTIVITIES",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the labels name every code the server accepts > BUDGET_BASES": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-005",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "the labels name every code the server accepts > BUDGET_BASES",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the labels name every code the server accepts > BUDGET_INCLUDES": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-006",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "the labels name every code the server accepts > BUDGET_INCLUDES",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the labels name every code the server accepts > every problem the form can report has a sentence": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-007",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "the labels name every code the server accepts > every problem the form can report has a sentence",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "checkTourForm > a filled-in form passes": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-008",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "checkTourForm > a filled-in form passes",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "checkTourForm > needs a title of 8 to 80 characters and at least one destination": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-009",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "checkTourForm > needs a title of 8 to 80 characters and at least one destination",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "checkTourForm > dates: the end within 30 days of the start, the start at least 3 days away (publish rule)": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-010",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "checkTourForm > dates: the end within 30 days of the start, the start at least 3 days away (publish rule)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "checkTourForm > the deadline is at least 24 hours before the start and still ahead": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-011",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "checkTourForm > the deadline is at least 24 hours before the start and still ahead",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "checkTourForm > an empty deadline is fine unless the server default (3 days before) has already passed": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-012",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "checkTourForm > an empty deadline is fine unless the server default (3 days before) has already passed",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "checkTourForm > group size 2 to 30, the maximum not below the minimum": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-013",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "checkTourForm > group size 2 to 30, the maximum not below the minimum",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "checkTourForm > budget: whole taka up to 10,00,000, the highest not below the lowest": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-014",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "checkTourForm > budget: whole taka up to 10,00,000, the highest not below the lowest",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "checkTourForm > the join question is at most 200 characters": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-015",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "checkTourForm > the join question is at most 200 characters",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tourBody > leaves out every optional box that was left empty, so the server keeps its defaults": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-016",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "tourBody > leaves out every optional box that was left empty, so the server keeps its defaults",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tourBody > sends everything the creator filled in, destinations in the order picked": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-017",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "tourBody > sends everything the creator filled in, destinations in the order picked",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tourBody > the budget basis and what it covers go only with a budget": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-018",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "tourBody > the budget basis and what it covers go only with a budget",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "helpers > wholeTaka reads Bangla and Latin digits with commas; empty is not set": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-019",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "helpers > wholeTaka reads Bangla and Latin digits with commas; empty is not set",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "helpers > addDays crosses months and years": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-020",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "helpers > addDays crosses months and years",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "helpers > toggle keeps the order things were picked in": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-021",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "helpers > toggle keeps the order things were picked in",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "helpers > dhakaNow is Bangladesh time (UTC+6) whatever the device time zone": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-022",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0083",
+       "title": "helpers > dhakaNow is Bangladesh time (UTC+6) whatever the device time zone",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -22503,6 +22731,54 @@
    "duration": 21.0779999999977,
    "first_run": false,
    "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0083",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-22 19:23",
+   "branch": "abd",
+   "commit": "4ee09a9",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 706,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 2.876,
+   "first_run": false,
+   "new": [
+    "FE-FEATURES-TOURS-CREATE-FORM-001",
+    "FE-FEATURES-TOURS-CREATE-FORM-002",
+    "FE-FEATURES-TOURS-CREATE-FORM-003",
+    "FE-FEATURES-TOURS-CREATE-FORM-004",
+    "FE-FEATURES-TOURS-CREATE-FORM-005",
+    "FE-FEATURES-TOURS-CREATE-FORM-006",
+    "FE-FEATURES-TOURS-CREATE-FORM-007",
+    "FE-FEATURES-TOURS-CREATE-FORM-008",
+    "FE-FEATURES-TOURS-CREATE-FORM-009",
+    "FE-FEATURES-TOURS-CREATE-FORM-010",
+    "FE-FEATURES-TOURS-CREATE-FORM-011",
+    "FE-FEATURES-TOURS-CREATE-FORM-012",
+    "FE-FEATURES-TOURS-CREATE-FORM-013",
+    "FE-FEATURES-TOURS-CREATE-FORM-014",
+    "FE-FEATURES-TOURS-CREATE-FORM-015",
+    "FE-FEATURES-TOURS-CREATE-FORM-016",
+    "FE-FEATURES-TOURS-CREATE-FORM-017",
+    "FE-FEATURES-TOURS-CREATE-FORM-018",
+    "FE-FEATURES-TOURS-CREATE-FORM-019",
+    "FE-FEATURES-TOURS-CREATE-FORM-020",
+    "FE-FEATURES-TOURS-CREATE-FORM-021",
+    "FE-FEATURES-TOURS-CREATE-FORM-022"
+   ],
    "removed": [],
    "failures": [],
    "errors": []

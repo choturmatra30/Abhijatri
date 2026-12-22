@@ -1,0 +1,136 @@
+/** FE-01: the Create Tour form checks what the server checks, and sends only what the creator filled in. */
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { addDays, checkTourForm, defaultDeadline, dhakaNow, emptyTourForm, latestDeadline, toggle, tourBody, wholeTaka, type CreateTourForm } from './createForm';
+import { ACTIVITY, BUDGET_BASIS, BUDGET_INCLUDES, FORM_PROBLEM, PACE, STYLE, TRANSPORT } from './text';
+
+const backend = (path: string) => readFileSync(fileURLToPath(new URL(`../../../../backend/app/tours/${path}`, import.meta.url)), 'utf8');
+const tuple = (source: string, name: string) => [...source.match(new RegExp(`^${name} = \\(([^)]*)\\)`, 'm'))![1].matchAll(/"([A-Z_]+)"/g)].map((m) => m[1]);
+
+const TODAY = '2026-12-22';
+const NOW = '2026-12-22T10:00';
+const valid = (changes: Partial<CreateTourForm> = {}): CreateTourForm => ({
+  ...emptyTourForm(), title: 'Bandarban winter trek', destinations: ['d1'], start_date: '2027-01-10', end_date: '2027-01-13', ...changes,
+});
+const problem = (changes: Partial<CreateTourForm>) => checkTourForm(valid(changes), TODAY, NOW);
+
+describe('the labels name every code the server accepts', () => {
+  const models = backend('models.py');
+  it.each([
+    ['STYLES', STYLE], ['PACES', PACE], ['TRANSPORTS', TRANSPORT], ['ACTIVITIES', ACTIVITY], ['BUDGET_BASES', BUDGET_BASIS],
+  ] as const)('%s', (name, labels) => expect(Object.keys(labels).sort()).toEqual(tuple(models, name).sort()));
+
+  it('BUDGET_INCLUDES', () => expect(Object.keys(BUDGET_INCLUDES).sort()).toEqual(tuple(backend('service.py'), 'BUDGET_INCLUDES').sort()));
+
+  it('every problem the form can report has a sentence', () => {
+    const source = readFileSync(fileURLToPath(new URL('./createForm.ts', import.meta.url)), 'utf8');
+    const reported = [...source.matchAll(/field: '([a-z_]+)', code: '([A-Z_]+)'/g)].map((m) => `${m[1]}:${m[2]}`);
+    const fromLoops = ['min_members:OUT_OF_RANGE', 'max_members:OUT_OF_RANGE', 'budget_min:OUT_OF_RANGE', 'budget_max:OUT_OF_RANGE'];
+    expect(reported.length).toBeGreaterThan(10);
+    for (const key of [...reported, ...fromLoops]) expect(FORM_PROBLEM[key], key).toBeDefined();
+  });
+});
+
+describe('checkTourForm', () => {
+  it('a filled-in form passes', () => expect(checkTourForm(valid(), TODAY, NOW)).toBeNull());
+
+  it('needs a title of 8 to 80 characters and at least one destination', () => {
+    expect(problem({ title: '  short ' })).toEqual({ field: 'title', code: 'LENGTH' });
+    expect(problem({ destinations: [] })).toEqual({ field: 'destinations', code: 'REQUIRED' });
+    expect(problem({ destinations: Array.from({ length: 11 }, (_, i) => `d${i}`) })).toEqual({ field: 'destinations', code: 'TOO_MANY' });
+    expect(problem({ destinations: ['d1', 'd1'] })).toEqual({ field: 'destinations', code: 'DUPLICATE' });
+  });
+
+  it('dates: the end within 30 days of the start, the start at least 3 days away (publish rule)', () => {
+    expect(problem({ end_date: '2027-01-09' })).toEqual({ field: 'end_date', code: 'OUT_OF_RANGE' });
+    expect(problem({ end_date: '2027-02-10' })).toEqual({ field: 'end_date', code: 'OUT_OF_RANGE' });
+    expect(problem({ end_date: '2027-02-09' })).toBeNull();
+    expect(problem({ start_date: '2026-12-24', end_date: '2026-12-25' })).toEqual({ field: 'start_date', code: 'TOO_SOON' });
+  });
+
+  it('the deadline is at least 24 hours before the start and still ahead', () => {
+    expect(latestDeadline('2027-01-10')).toBe('2027-01-09T00:00');
+    expect(problem({ recruit_deadline: '2027-01-09T00:00' })).toBeNull();
+    expect(problem({ recruit_deadline: '2027-01-09T00:01' })).toEqual({ field: 'recruit_deadline', code: 'TOO_LATE' });
+    expect(problem({ recruit_deadline: '2026-12-22T09:59' })).toEqual({ field: 'recruit_deadline', code: 'IN_THE_PAST' });
+  });
+
+  it('an empty deadline is fine unless the server default (3 days before) has already passed', () => {
+    expect(defaultDeadline('2027-01-10')).toBe('2027-01-07T00:00');
+    expect(problem({ start_date: '2026-12-25', end_date: '2026-12-26' })).toEqual({ field: 'recruit_deadline', code: 'DEFAULT_PASSED' });
+    expect(problem({ start_date: '2026-12-25', end_date: '2026-12-26', recruit_deadline: '2026-12-23T20:00' })).toBeNull();
+    expect(problem({ start_date: '2026-12-26', end_date: '2026-12-27' })).toBeNull();
+  });
+
+  it('group size 2 to 30, the maximum not below the minimum', () => {
+    expect(problem({ min_members: 1 })).toEqual({ field: 'min_members', code: 'OUT_OF_RANGE' });
+    expect(problem({ max_members: 31 })).toEqual({ field: 'max_members', code: 'OUT_OF_RANGE' });
+    expect(problem({ min_members: 6, max_members: 4 })).toEqual({ field: 'max_members', code: 'BELOW_MINIMUM' });
+  });
+
+  it('budget: whole taka up to 10,00,000, the highest not below the lowest', () => {
+    expect(problem({ budget_min: '1500.50' })).toEqual({ field: 'budget_min', code: 'OUT_OF_RANGE' });
+    expect(problem({ budget_max: '10,00,001' })).toEqual({ field: 'budget_max', code: 'OUT_OF_RANGE' });
+    expect(problem({ budget_min: '৩০০০', budget_max: '2,000' })).toEqual({ field: 'budget_max', code: 'BELOW_MINIMUM' });
+    expect(problem({ budget_min: '২,০০০', budget_max: '3000' })).toBeNull();
+  });
+
+  it('the join question is at most 200 characters', () => {
+    expect(problem({ join_question: 'x'.repeat(201) })).toEqual({ field: 'join_question', code: 'TOO_LONG' });
+  });
+});
+
+describe('tourBody', () => {
+  it('leaves out every optional box that was left empty, so the server keeps its defaults', () => {
+    expect(tourBody(valid())).toEqual({
+      title: 'Bandarban winter trek', destinations: ['d1'], start_date: '2027-01-10', end_date: '2027-01-13', min_members: 2, max_members: 5,
+      policy: 'OPEN', description: '',
+    });
+  });
+
+  it('sends everything the creator filled in, destinations in the order picked', () => {
+    const body = tourBody(valid({
+      destinations: ['d2', 'd1'], recruit_deadline: '2027-01-06T20:00', join_question: ' Have you trekked before? ', style: 'BUDGET', pace: 'PACKED',
+      transport: 'BUS', activities: ['HIKING', 'CAMPING'], budget_min: '২,৫০০', budget_max: '4000', budget_basis: 'PER_PERSON_TRIP',
+      budget_includes: ['TRANSPORT', 'STAY'], departure_city: ' Dhaka ',
+    }));
+    expect(body).toMatchObject({
+      destinations: ['d2', 'd1'], recruit_deadline: '2027-01-06T20:00', join_question: 'Have you trekked before?', style: 'BUDGET', pace: 'PACKED',
+      transport: 'BUS', activities: ['HIKING', 'CAMPING'], budget_min_bdt: 2500, budget_max_bdt: 4000, budget_basis: 'PER_PERSON_TRIP',
+      budget_includes: ['TRANSPORT', 'STAY'], departure_city: 'Dhaka',
+    });
+  });
+
+  it('the budget basis and what it covers go only with a budget', () => {
+    const body = tourBody(valid({ budget_basis: 'GROUP_TRIP', budget_includes: ['FOOD'] }));
+    expect(body).not.toHaveProperty('budget_basis');
+    expect(body).not.toHaveProperty('budget_includes');
+    expect(tourBody(valid({ budget_max: '5000' }))).toMatchObject({ budget_max_bdt: 5000, budget_basis: 'PER_PERSON_PER_DAY', budget_includes: [] });
+    expect(tourBody(valid({ budget_max: '5000' }))).not.toHaveProperty('budget_min_bdt');
+  });
+});
+
+describe('helpers', () => {
+  it('wholeTaka reads Bangla and Latin digits with commas; empty is not set', () => {
+    expect(wholeTaka('১০,০০,০০০')).toBe(1_000_000);
+    expect(wholeTaka(' 2,500 ')).toBe(2500);
+    expect(wholeTaka('')).toBeNull();
+    expect(wholeTaka('12a')).toBeNaN();
+    expect(wholeTaka('-5')).toBeNaN();
+  });
+
+  it('addDays crosses months and years', () => {
+    expect(addDays('2026-12-30', 3)).toBe('2027-01-02');
+    expect(addDays('2027-03-01', -1)).toBe('2027-02-28');
+  });
+
+  it('toggle keeps the order things were picked in', () => {
+    expect(toggle(['A'], 'B')).toEqual(['A', 'B']);
+    expect(toggle(['A', 'B'], 'A')).toEqual(['B']);
+  });
+
+  it('dhakaNow is Bangladesh time (UTC+6) whatever the device time zone', () => {
+    expect(dhakaNow(new Date('2026-12-22T20:30:00Z'))).toBe('2026-12-23T02:30');
+  });
+});

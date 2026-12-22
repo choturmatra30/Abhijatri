@@ -19,7 +19,8 @@ import { Notice, accountErrorMessage, primaryButtonClass } from '../components/a
 import { ErrorState, LoadingState } from '../components/common/StatusViews';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
-import { ALERT, blockerText, COMPANION_AGE, DECLINE_REASON, DIVISION, ITEM_KIND, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, RECRUITMENT, REMOVE_REASON, REPORT_REASON, REQUEST_STATE, ROLE, SORT, STYLE } from '../features/tours/text';
+import { ACTIVITY, ALERT, blockerText, BUDGET_BASIS, BUDGET_INCLUDES, COMPANION_AGE, DECLINE_REASON, DIVISION, FORM_PROBLEM, ITEM_KIND, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, RECRUITMENT, REMOVE_REASON, REPORT_REASON, REQUEST_STATE, ROLE, SORT, STYLE, TRANSPORT } from '../features/tours/text';
+import { addDays, checkTourForm, defaultDeadline, dhakaNow, emptyTourForm, JOIN_QUESTION_MAX, latestDeadline, MAX_DESTINATIONS, toggle, tourBody, type CreateTourForm, type FormProblem } from '../features/tours/createForm';
 import { RULE, rulesBody, STANDARD_RULES, tourRules } from '../features/tours/rules';
 import { openTab, tourTabPath } from '../features/tours/tabs';
 import { useTourAction } from '../features/tours/actions';
@@ -29,7 +30,7 @@ import { dayDate, draftFrom, ITEM_KINDS, listBody, moveWithinDay, NOTES_MAX, ord
 import { usePageTitle } from '../utils/pageTitle';
 import { cacheChat, cachedChat, chatEpoch, flushChatOutbox, pendingChat, queueChat } from '../offline/tourChat';
 import type { DestinationSummary } from '../types';
-import { formatCalendarDate, formatDateTime, formatNumber, localDigits } from '../utils/format';
+import { currentDisplayDate, formatCalendarDate, formatDateTime, formatNumber, localDigits } from '../utils/format';
 
 /** Tab names of a tour (#153). */
 const TAB: Record<string, readonly [string, string]> = {
@@ -190,15 +191,139 @@ function TourCreator() {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
   const [destinations, setDestinations] = useState<DestinationSummary[]>([]);
-  const [form, setForm] = useState({ title: '', destination: '', start_date: '', end_date: '', min_members: 2, max_members: 5, policy: 'OPEN', description: '', departure_city: '' });
+  const [form, setForm] = useState<CreateTourForm>(emptyTourForm);
   // The creator picks the rules; nothing is chosen for them (#155).
   const [rules, setRules] = useState<string[]>([]);
   const [customRules, setCustomRules] = useState('');
+  const [problem, setProblem] = useState<FormProblem | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { void sharedDestinationList().then(setDestinations).catch(() => undefined); }, []);
-  return <div className="max-w-2xl pb-12"><h1 className="text-3xl font-bold mb-5">{t('নতুন ট্যুর তৈরি করুন', 'Create a tour')}</h1><form className={panel} onSubmit={(event) => { event.preventDefault(); setBusy(true); void createTour({ title: form.title, description: form.description, departure_city: form.departure_city, start_date: form.start_date, end_date: form.end_date, min_members: form.min_members, max_members: form.max_members, policy: form.policy, destinations: [form.destination], ...rulesBody(rules, customRules) }).then((tour) => navigate(`/tours/${tour.public_id}`)).catch((reason) => setError(accountErrorMessage(reason, t))).finally(() => setBusy(false)); }}>
-    {error && <Notice tone="error">{error}</Notice>}<label>{t('শিরোনাম', 'Title')}<input className={`${field} mt-1`} minLength={8} maxLength={80} required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></label><label>{t('গন্তব্য', 'Destination')}<select className={`${field} mt-1`} required value={form.destination} onChange={(e) => setForm({ ...form, destination: e.target.value })}><option value="">{t('বেছে নিন', 'Choose')}</option>{destinations.map((item) => <option value={item.id} key={item.id}>{language === 'bn' ? item.name_bn || item.name_en : item.name_en}</option>)}</select></label><div className="grid sm:grid-cols-2 gap-3"><label>{t('শুরু', 'Start')}<input className={`${field} mt-1`} type="date" required value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} /></label><label>{t('শেষ', 'End')}<input className={`${field} mt-1`} type="date" required value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} /></label><label>{t('ন্যূনতম সদস্য', 'Minimum members')}<input className={`${field} mt-1`} type="number" min={2} max={30} value={form.min_members} onChange={(e) => setForm({ ...form, min_members: Number(e.target.value) })} /></label><label>{t('সর্বোচ্চ সদস্য', 'Maximum members')}<input className={`${field} mt-1`} type="number" min={2} max={30} value={form.max_members} onChange={(e) => setForm({ ...form, max_members: Number(e.target.value) })} /></label></div><label className="flex flex-col gap-1 text-sm font-semibold">{t('কারা যেতে পারবেন', 'Who can join')}<select className={field} value={form.policy} onChange={(e) => setForm({ ...form, policy: e.target.value })}>{Object.keys(POLICY).map((code) => <option key={code} value={code}>{label(POLICY, code, t)}</option>)}</select></label><RulesFields rules={rules} setRules={setRules} customRules={customRules} setCustomRules={setCustomRules} /><label className="flex flex-col gap-1 text-sm font-semibold">{t('যাত্রা শুরুর শহর', 'Departure city')}<input className={field} placeholder={t('যাত্রা শুরুর শহর', 'Departure city')} value={form.departure_city} onChange={(e) => setForm({ ...form, departure_city: e.target.value })} /></label><label className="flex flex-col gap-1 text-sm font-semibold">{t('বিবরণ', 'Description')}<textarea className={field} rows={4} placeholder={t('বিবরণ', 'Description')} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label><button disabled={busy} className={`${primaryButtonClass} px-6 self-start`}>{t('খসড়া সংরক্ষণ করুন', 'Save draft')}</button></form></div>;
+  const set = <K extends keyof CreateTourForm>(key: K, value: CreateTourForm[K]) => { setForm((current) => ({ ...current, [key]: value })); setProblem(null); };
+  const placeName = (id: string) => { const item = destinations.find((d) => d.id === id); return item ? (language === 'bn' ? item.name_bn || item.name_en : item.name_en) : id; };
+  const today = currentDisplayDate();
+  const now = dhakaNow();
+  // Shown under the box it belongs to; `aria-describedby` points the box at it (FE-01).
+  const note = (key: keyof CreateTourForm) => problem?.field === key ? <p id={`tour-${key}-problem`} role="alert" className="text-sm text-error-alert">{label(FORM_PROBLEM, `${problem.field}:${problem.code}`, t)}</p> : null;
+  const invalid = (key: keyof CreateTourForm) => problem?.field === key ? { 'aria-invalid': true, 'aria-describedby': `tour-${key}-problem` } : {};
+  const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    const found = checkTourForm(form, today, now);
+    setProblem(found);
+    if (found) { document.getElementById(`tour-${found.field}`)?.focus(); return; }
+    setBusy(true);
+    setError('');
+    void createTour({ ...tourBody(form), ...rulesBody(rules, customRules) })
+      .then((tour) => navigate(`/tours/${tour.public_id}`))
+      .catch((reason) => setError(accountErrorMessage(reason, t)))
+      .finally(() => setBusy(false));
+  };
+  const remaining = destinations.filter((item) => !form.destinations.includes(item.id));
+  const deadlineMax = form.start_date ? latestDeadline(form.start_date) : undefined;
+  return <div className="max-w-2xl pb-12">
+    <h1 className="text-3xl font-bold mb-5">{t('নতুন ট্যুর তৈরি করুন', 'Create a tour')}</h1>
+    <form className={panel} noValidate onSubmit={submit}>
+      {error && <Notice tone="error">{error}</Notice>}
+      <label className={fieldLabel}>{t('শিরোনাম', 'Title')}
+        <input id="tour-title" className={field} minLength={8} maxLength={80} required value={form.title} onChange={(e) => set('title', e.target.value)} {...invalid('title')} />
+      </label>
+      {note('title')}
+
+      <fieldset className="flex flex-col gap-2 text-sm">
+        <legend className="font-semibold">{t('গন্তব্য', 'Destinations')}</legend>
+        {form.destinations.length > 0 && <ol className="flex flex-col gap-1">
+          {form.destinations.map((id, index) => <li key={id} className="flex items-center justify-between gap-2 rounded-xl bg-surface-muted/10 px-3 py-2">
+            <span>{localDigits(String(index + 1), language)}. {placeName(id)}{index === 0 && <>{' '}<span className="ml-1 text-xs font-bold text-forest-primary">{t('প্রধান', 'Main')}</span></>}</span>
+            <button type="button" className="text-sm font-semibold underline" onClick={() => set('destinations', form.destinations.filter((item) => item !== id))}>{t('সরান', 'Remove')}<span className="sr-only"> {placeName(id)}</span></button>
+          </li>)}
+        </ol>}
+        {form.destinations.length < MAX_DESTINATIONS && <label className={fieldLabel}>{form.destinations.length ? t('আরেকটি গন্তব্য যোগ করুন', 'Add another destination') : t('গন্তব্য বেছে নিন', 'Choose a destination')}
+          <select id="tour-destinations" className={field} value="" onChange={(e) => { if (e.target.value) set('destinations', [...form.destinations, e.target.value]); }} {...invalid('destinations')}>
+            <option value="">{t('বেছে নিন', 'Choose')}</option>
+            {remaining.map((item) => <option value={item.id} key={item.id}>{language === 'bn' ? item.name_bn || item.name_en : item.name_en}</option>)}
+          </select>
+        </label>}
+        <p className="text-xs text-on-surface-variant">{t('প্রথমটি প্রধান গন্তব্য। সর্বোচ্চ ১০টি।', 'The first one is the main destination. Up to 10.')}</p>
+      </fieldset>
+      {note('destinations')}
+
+      <div className="grid sm:grid-cols-2 gap-3">
+        <div className="flex flex-col gap-1"><label className={fieldLabel}>{t('শুরু', 'Start')}
+          <input id="tour-start_date" className={field} type="date" required min={addDays(today, 3)} value={form.start_date} onChange={(e) => set('start_date', e.target.value)} {...invalid('start_date')} /></label>{note('start_date')}</div>
+        <div className="flex flex-col gap-1"><label className={fieldLabel}>{t('শেষ', 'End')}
+          <input id="tour-end_date" className={field} type="date" required min={form.start_date || undefined} max={form.start_date ? addDays(form.start_date, 30) : undefined} value={form.end_date} onChange={(e) => set('end_date', e.target.value)} {...invalid('end_date')} /></label>{note('end_date')}</div>
+      </div>
+      <label className={fieldLabel}>{t('যোগ দেওয়ার শেষ সময় (বাংলাদেশ সময়)', 'Last time to ask to join (Bangladesh time)')}
+        <input id="tour-recruit_deadline" className={field} type="datetime-local" min={now} max={deadlineMax} value={form.recruit_deadline} onChange={(e) => set('recruit_deadline', e.target.value)} aria-describedby={problem?.field === 'recruit_deadline' ? 'tour-recruit_deadline-problem' : 'tour-deadline-hint'} aria-invalid={problem?.field === 'recruit_deadline' || undefined} />
+      </label>
+      <p id="tour-deadline-hint" className="-mt-2 text-xs text-on-surface-variant">{form.start_date
+        ? t(`খালি রাখলে শুরুর ৩ দিন আগে (${formatDateTime(`${defaultDeadline(form.start_date)}:00+06:00`, language)})। শুরুর অন্তত ২৪ ঘণ্টা আগে হতে হবে।`, `Leave empty for 3 days before the start (${formatDateTime(`${defaultDeadline(form.start_date)}:00+06:00`, language)}). It must be at least 24 hours before the start.`)
+        : t('খালি রাখলে শুরুর ৩ দিন আগে। শুরুর অন্তত ২৪ ঘণ্টা আগে হতে হবে।', 'Leave empty for 3 days before the start. It must be at least 24 hours before the start.')}</p>
+      {note('recruit_deadline')}
+
+      <div className="grid sm:grid-cols-2 gap-3">
+        <div className="flex flex-col gap-1"><label className={fieldLabel}>{t('ন্যূনতম সদস্য', 'Minimum members')}
+          <input id="tour-min_members" className={field} type="number" min={2} max={30} value={form.min_members} onChange={(e) => set('min_members', Number(e.target.value))} {...invalid('min_members')} /></label>{note('min_members')}</div>
+        <div className="flex flex-col gap-1"><label className={fieldLabel}>{t('সর্বোচ্চ সদস্য', 'Maximum members')}
+          <input id="tour-max_members" className={field} type="number" min={2} max={30} value={form.max_members} onChange={(e) => set('max_members', Number(e.target.value))} {...invalid('max_members')} /></label>{note('max_members')}</div>
+      </div>
+      <label className={fieldLabel}>{t('কারা যেতে পারবেন', 'Who can join')}
+        <select className={field} value={form.policy} onChange={(e) => set('policy', e.target.value)}>{Object.keys(POLICY).map((code) => <option key={code} value={code}>{label(POLICY, code, t)}</option>)}</select>
+      </label>
+      <label className={fieldLabel}>{t('যোগ দিতে চাওয়া মানুষদের জন্য প্রশ্ন (ঐচ্ছিক)', 'A question for people who ask to join (optional)')}
+        <textarea id="tour-join_question" className={field} rows={2} maxLength={JOIN_QUESTION_MAX} value={form.join_question} onChange={(e) => set('join_question', e.target.value)} {...invalid('join_question')} />
+        <span className="text-xs font-normal text-on-surface-variant">{t('যে-ই যোগ দিতে চাইবেন তাঁকে এর উত্তর দিতে হবে। সর্বোচ্চ ২০০ অক্ষর।', 'Everyone who asks to join has to answer it. Up to 200 characters.')}</span>
+      </label>
+      {note('join_question')}
+      <RulesFields rules={rules} setRules={setRules} customRules={customRules} setCustomRules={setCustomRules} />
+
+      <fieldset className="flex flex-col gap-3 text-sm">
+        <legend className="font-semibold">{t('ভ্রমণের ধরন (ঐচ্ছিক)', 'Kind of trip (optional)')}</legend>
+        <div className="grid sm:grid-cols-3 gap-3">
+          {([['style', STYLE, t('খরচের ধরন', 'Style')], ['pace', PACE, t('গতি', 'Pace')], ['transport', TRANSPORT, t('যাতায়াত', 'Transport')]] as const).map(([key, map, name]) => <label key={key} className={fieldLabel}>{name}
+            <select className={field} value={form[key]} onChange={(e) => set(key, e.target.value)}>
+              <option value="">{t('ঠিক করা নেই', 'Not set')}</option>
+              {Object.keys(map).map((code) => <option key={code} value={code}>{label(map, code, t)}</option>)}
+            </select>
+          </label>)}
+        </div>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="font-semibold">{t('কী কী করা হবে', 'Activities')}</legend>
+          <div className="flex flex-wrap gap-x-5">{Object.keys(ACTIVITY).map((code) => <label key={code} className="flex items-center gap-2 min-h-11 font-normal">
+            <input type="checkbox" className="size-5" checked={form.activities.includes(code)} onChange={() => set('activities', toggle(form.activities, code))} />{label(ACTIVITY, code, t)}
+          </label>)}</div>
+        </fieldset>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3 text-sm">
+        <legend className="font-semibold">{t('বাজেট (ঐচ্ছিক, টাকায়)', 'Budget (optional, in taka)')}</legend>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1"><label className={fieldLabel}>{t('সর্বনিম্ন', 'Lowest')}
+            <input id="tour-budget_min" className={field} inputMode="numeric" autoComplete="off" value={form.budget_min} onChange={(e) => set('budget_min', e.target.value)} {...invalid('budget_min')} /></label>{note('budget_min')}</div>
+          <div className="flex flex-col gap-1"><label className={fieldLabel}>{t('সর্বোচ্চ', 'Highest')}
+            <input id="tour-budget_max" className={field} inputMode="numeric" autoComplete="off" value={form.budget_max} onChange={(e) => set('budget_max', e.target.value)} {...invalid('budget_max')} /></label>{note('budget_max')}</div>
+        </div>
+        <label className={fieldLabel}>{t('হিসাবের ভিত্তি', 'Counted')}
+          <select className={field} value={form.budget_basis} onChange={(e) => set('budget_basis', e.target.value as CreateTourForm['budget_basis'])}>{Object.keys(BUDGET_BASIS).map((code) => <option key={code} value={code}>{label(BUDGET_BASIS, code, t)}</option>)}</select>
+        </label>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="font-semibold">{t('বাজেটে যা ধরা আছে', 'The budget covers')}</legend>
+          <div className="flex flex-wrap gap-x-5">{Object.keys(BUDGET_INCLUDES).map((code) => <label key={code} className="flex items-center gap-2 min-h-11 font-normal">
+            <input type="checkbox" className="size-5" checked={form.budget_includes.includes(code)} onChange={() => set('budget_includes', toggle(form.budget_includes, code))} />{label(BUDGET_INCLUDES, code, t)}
+          </label>)}</div>
+        </fieldset>
+      </fieldset>
+
+      <label className={fieldLabel}>{t('যাত্রা শুরুর শহর', 'Departure city')}
+        <input className={field} maxLength={60} value={form.departure_city} onChange={(e) => set('departure_city', e.target.value)} />
+      </label>
+      <label className={fieldLabel}>{t('বিবরণ', 'Description')}
+        <textarea className={field} rows={4} maxLength={1000} value={form.description} onChange={(e) => set('description', e.target.value)} />
+      </label>
+      <button disabled={busy} className={`${primaryButtonClass} px-6 self-start`}>{t('খসড়া সংরক্ষণ করুন', 'Save draft')}</button>
+    </form>
+  </div>;
 }
 
 export const TourCodePage: React.FC = () => {

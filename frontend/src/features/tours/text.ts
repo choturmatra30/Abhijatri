@@ -160,3 +160,63 @@ export const RECRUITMENT: Record<string, Pair> = {
   CLOSED: ['নতুন সদস্য নেওয়া বন্ধ', 'Closed to new members'],
   EXPIRED: ['যোগ দেওয়ার শেষ সময় পেরিয়ে গেছে', 'Deadline passed'],
 };
+
+/** How the group travels (backend app/tours/models.py `TRANSPORTS`). */
+export const TRANSPORT: Record<string, Pair> = {
+  BUS: ['বাস', 'Bus'],
+  TRAIN: ['ট্রেন', 'Train'],
+  LAUNCH: ['লঞ্চ', 'Launch'],
+  PRIVATE_CAR: ['ভাড়া করা গাড়ি', 'Private car'],
+  MIXED: ['একাধিক বাহন', 'Mixed'],
+};
+
+/** What the trip is about (backend app/tours/models.py `ACTIVITIES`). */
+export const ACTIVITY: Record<string, Pair> = {
+  HIKING: ['হাইকিং', 'Hiking'],
+  BEACH: ['সমুদ্রসৈকত', 'Beach'],
+  HERITAGE: ['ঐতিহ্য ও ইতিহাস', 'Heritage'],
+  FOOD: ['খাবার', 'Food'],
+  PHOTOGRAPHY: ['ছবি তোলা', 'Photography'],
+  WILDLIFE: ['বন্যপ্রাণী', 'Wildlife'],
+  BOATING: ['নৌকাভ্রমণ', 'Boating'],
+  CAMPING: ['ক্যাম্পিং', 'Camping'],
+  RELIGIOUS_SITES: ['ধর্মীয় স্থান', 'Religious sites'],
+  CITY: ['শহর ঘোরা', 'City'],
+};
+
+/** What a tour budget is counted per (backend app/tours/models.py `BUDGET_BASES`). */
+export const BUDGET_BASIS: Record<string, Pair> = {
+  PER_PERSON_PER_DAY: ['জনপ্রতি দৈনিক', 'Per person per day'],
+  PER_PERSON_TRIP: ['জনপ্রতি পুরো ভ্রমণে', 'Per person for the whole trip'],
+  GROUP_TRIP: ['পুরো দলের পুরো ভ্রমণে', 'Whole group for the whole trip'],
+};
+
+/** What the budget covers (backend app/tours/service.py `BUDGET_INCLUDES`). */
+export const BUDGET_INCLUDES: Record<string, Pair> = {
+  TRANSPORT: ['যাতায়াত', 'Transport'],
+  STAY: ['থাকা', 'Stay'],
+  FOOD: ['খাবার', 'Food'],
+  ENTRY: ['প্রবেশ ফি', 'Entry fees'],
+};
+
+/** Create Tour form problems (features/tours/createForm.ts `checkTourForm`), keyed `field:code`. */
+export const FORM_PROBLEM: Record<string, Pair> = {
+  'title:LENGTH': ['শিরোনাম ৮ থেকে ৮০ অক্ষরের মধ্যে লিখুন।', 'Write a title of 8 to 80 characters.'],
+  'destinations:REQUIRED': ['অন্তত একটি গন্তব্য বেছে নিন।', 'Choose at least one destination.'],
+  'destinations:TOO_MANY': ['সর্বোচ্চ ১০টি গন্তব্য দেওয়া যায়।', 'A tour can have at most 10 destinations.'],
+  'destinations:DUPLICATE': ['একই গন্তব্য দুবার আছে।', 'The same destination is listed twice.'],
+  'start_date:REQUIRED': ['শুরুর তারিখ দিন।', 'Choose a start date.'],
+  'start_date:TOO_SOON': ['সদস্য খোঁজার সময় দিতে শুরুর তারিখ আজ থেকে অন্তত ৩ দিন পরে দিন।', 'Start at least 3 days from today, so there is time to find members.'],
+  'end_date:REQUIRED': ['শেষের তারিখ দিন।', 'Choose an end date.'],
+  'end_date:OUT_OF_RANGE': ['শেষের তারিখ শুরুর দিন বা তার পরে, এবং ৩০ দিনের মধ্যে হতে হবে।', 'The end date must be on or after the start, and within 30 days of it.'],
+  'recruit_deadline:TOO_LATE': ['যোগ দেওয়ার শেষ সময় শুরুর অন্তত ২৪ ঘণ্টা আগে হতে হবে।', 'The last time to join must be at least 24 hours before the start.'],
+  'recruit_deadline:IN_THE_PAST': ['যোগ দেওয়ার শেষ সময় ইতিমধ্যে পেরিয়ে গেছে।', 'That last time to join has already passed.'],
+  'recruit_deadline:DEFAULT_PASSED': ['শুরু খুব কাছে, তাই যোগ দেওয়ার শেষ সময় নিজে বেছে নিন।', 'The start is close, so choose the last time to join yourself.'],
+  'min_members:OUT_OF_RANGE': ['ন্যূনতম সদস্য ২ থেকে ৩০ জনের মধ্যে দিন।', 'The minimum must be 2 to 30 people.'],
+  'max_members:OUT_OF_RANGE': ['সর্বোচ্চ সদস্য ২ থেকে ৩০ জনের মধ্যে দিন।', 'The maximum must be 2 to 30 people.'],
+  'max_members:BELOW_MINIMUM': ['সর্বোচ্চ সদস্য ন্যূনতমের চেয়ে কম হতে পারে না।', 'The maximum cannot be below the minimum.'],
+  'join_question:TOO_LONG': ['প্রশ্নটি ২০০ অক্ষরের মধ্যে রাখুন।', 'Keep the question to 200 characters.'],
+  'budget_min:OUT_OF_RANGE': ['বাজেট ০ থেকে ১০,০০,০০০ টাকার মধ্যে পুরো টাকায় লিখুন।', 'Enter the budget in whole taka, from 0 to 10,00,000.'],
+  'budget_max:OUT_OF_RANGE': ['বাজেট ০ থেকে ১০,০০,০০০ টাকার মধ্যে পুরো টাকায় লিখুন।', 'Enter the budget in whole taka, from 0 to 10,00,000.'],
+  'budget_max:BELOW_MINIMUM': ['সর্বোচ্চ বাজেট সর্বনিম্নের চেয়ে কম হতে পারে না।', 'The highest budget cannot be below the lowest.'],
+};

@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 19:07 (Dhaka), run R0082.
+**Last updated:** 22 Dec 2026 19:23 (Dhaka), run R0083.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 80 | 1,009 | R0082, 22 Dec 2026 19:07 | PASSED: 754 passed · 0 failed · 839 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 77 | 678 | R0072, 22 Dec 2026 18:39 | PASSED: 684 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 78 | 700 | R0083, 22 Dec 2026 19:23 | PASSED: 706 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1713,6 +1713,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-LEDGERS-TEXT](#fe-features-ledgers-text) | `frontend/src/features/ledgers/text.test.ts` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ACTIONS](#fe-features-tours-actions) | `frontend/src/features/tours/actions.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-CHANGES](#fe-features-tours-changes) | `frontend/src/features/tours/changes.test.ts` |  | 4 | 4 pass |
+| [FE-FEATURES-TOURS-CREATE-FORM](#fe-features-tours-create-form) | `frontend/src/features/tours/createForm.test.ts` |  | 22 | 22 pass |
 | [FE-FEATURES-TOURS-FIELD-LABELS](#fe-features-tours-field-labels) | `frontend/src/features/tours/fieldLabels.test.ts` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ITINERARY](#fe-features-tours-itinerary) | `frontend/src/features/tours/itinerary.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-LABELS](#fe-features-tours-labels) | `frontend/src/features/tours/labels.test.ts` |  | 32 | 32 pass |
@@ -2287,6 +2288,35 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-CHANGES-002 | key changes (FE-14) > writes a date change in words, newest change first | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-CHANGES-003 | key changes (FE-14) > names destinations from their ids, and never prints an id | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-CHANGES-004 | key changes (FE-14) > labels read as words in both languages | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-TOURS-CREATE-FORM
+
+`frontend/src/features/tours/createForm.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-CREATE-FORM-001 | the labels name every code the server accepts > STYLES | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-002 | the labels name every code the server accepts > PACES | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-003 | the labels name every code the server accepts > TRANSPORTS | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-004 | the labels name every code the server accepts > ACTIVITIES | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-005 | the labels name every code the server accepts > BUDGET_BASES | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-006 | the labels name every code the server accepts > BUDGET_INCLUDES | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-007 | the labels name every code the server accepts > every problem the form can report has a sentence | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-008 | checkTourForm > a filled-in form passes | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-009 | checkTourForm > needs a title of 8 to 80 characters and at least one destination | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-010 | checkTourForm > dates: the end within 30 days of the start, the start at least 3 days away (publish rule) | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-011 | checkTourForm > the deadline is at least 24 hours before the start and still ahead | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-012 | checkTourForm > an empty deadline is fine unless the server default (3 days before) has already passed | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-013 | checkTourForm > group size 2 to 30, the maximum not below the minimum | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-014 | checkTourForm > budget: whole taka up to 10,00,000, the highest not below the lowest | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-015 | checkTourForm > the join question is at most 200 characters | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-016 | tourBody > leaves out every optional box that was left empty, so the server keeps its defaults | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-017 | tourBody > sends everything the creator filled in, destinations in the order picked | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-018 | tourBody > the budget basis and what it covers go only with a budget | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-019 | helpers > wholeTaka reads Bangla and Latin digits with commas; empty is not set | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-020 | helpers > addDays crosses months and years | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-021 | helpers > toggle keeps the order things were picked in | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-022 | helpers > dhakaNow is Bangladesh time (UTC+6) whatever the device time zone | 22 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-FIELD-LABELS
 

@@ -1541,7 +1541,8 @@ the protected migration workflow (PF 22); staging and production must still migr
 
 Checked against the code on 22 December 2026 (#179): the Turnstile widget, offline drafts, the installable app with its
 service worker and destination packs, the member review path with sign-in, registration and verification, review
-filters, appeals, reports and the staff build are implemented and were taken off this list.
+filters, appeals, reports and the staff build are implemented and were taken off this list. Sending `category_ratings`, photo upload through media intents and the public Vercel deployment were taken off
+later the same day: the review form sends both and the app is live on Vercel.
 
 | Item                                                                                                                                                                                 | Task                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
@@ -1549,8 +1550,6 @@ filters, appeals, reports and the staff build are implemented and were taken off
 | Review edit-pending in the member app (filters, appeals and reports are built)                                                                                                       | R09, R07, R11                                                   |
 | Self-hosted fonts (CSP `style-src 'self'`, 40 KiB Bangla font budget)                                                                                                                | F03 or R12                                                      |
 | Frontend lint in CI (unit tests now run through `npm test`)                                                                                                                          | PF 27 item 2                                                    |
-| Sending `category_ratings`; uploading photos through media intents                                                                                                                   | R07 and the media pipeline (Review.md A1, A2)                   |
-| Public deployment. `frontend/vercel.json` is ready; deploying and adding the Vercel origin to the API's `CORS_ALLOWED_ORIGINS` is with Shahriar Islam (`Architecture.md` section 5). | Interim Vercel deploy                                           |
 
 ## R07/R09 review author controls, list and filters (30 October 2026)
 

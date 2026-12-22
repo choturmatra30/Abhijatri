@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
+| Member app (Vitest) | [R0083](#r0083) | 22 Dec 2026 19:23 | `abd` @ `4ee09a9` (with uncommitted changes) | full suite | **PASSED**: 706 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0082](#r0082) | 22 Dec 2026 19:07 | `abd` @ `d25a90f` (with uncommitted changes) | full suite | **PASSED**: 754 passed · 0 failed · 839 skipped · 0 errors |
-| Member app (Vitest) | [R0072](#r0072) | 22 Dec 2026 18:39 | `abd` @ `36d4473` (with uncommitted changes) | full suite | **PASSED**: 684 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0083
+
+**Member app (Vitest)** · 22 Dec 2026 19:23 (Dhaka) · **PASSED**
+
+- **Result:** 706 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `4ee09a9` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (22):** FE-FEATURES-TOURS-CREATE-FORM-001, FE-FEATURES-TOURS-CREATE-FORM-002, FE-FEATURES-TOURS-CREATE-FORM-003, FE-FEATURES-TOURS-CREATE-FORM-004, FE-FEATURES-TOURS-CREATE-FORM-005, FE-FEATURES-TOURS-CREATE-FORM-006, FE-FEATURES-TOURS-CREATE-FORM-007, FE-FEATURES-TOURS-CREATE-FORM-008, FE-FEATURES-TOURS-CREATE-FORM-009, FE-FEATURES-TOURS-CREATE-FORM-010, FE-FEATURES-TOURS-CREATE-FORM-011, FE-FEATURES-TOURS-CREATE-FORM-012, FE-FEATURES-TOURS-CREATE-FORM-013, FE-FEATURES-TOURS-CREATE-FORM-014, FE-FEATURES-TOURS-CREATE-FORM-015, FE-FEATURES-TOURS-CREATE-FORM-016, FE-FEATURES-TOURS-CREATE-FORM-017, FE-FEATURES-TOURS-CREATE-FORM-018, FE-FEATURES-TOURS-CREATE-FORM-019, FE-FEATURES-TOURS-CREATE-FORM-020, FE-FEATURES-TOURS-CREATE-FORM-021, FE-FEATURES-TOURS-CREATE-FORM-022
 
 ### R0082
 
