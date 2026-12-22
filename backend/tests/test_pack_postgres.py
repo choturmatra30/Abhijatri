@@ -154,7 +154,7 @@ def _review(session: Session, destination: Destination, author: User | None, tit
         review_id=review.id, sequence=1, status=RevisionStatus.PENDING, language=ReviewLanguage.EN,
         traveller_type=TravellerType.SOLO, comfort_tier=ComfortTier.STANDARD, title=title,
         body="The road was steep but the view at sunrise was worth the climb.", overall_rating=4,
-        consent_version="v1",
+        consent_version="2026-10-01",
     )  # fmt: skip
     session.add(revision)
     session.flush()

@@ -158,7 +158,7 @@ def _payload(destination_id: uuid.UUID, **overrides: Any) -> dict[str, Any]:
         "body": "A long enough review body for the validation rules.",
         "overall_rating": 5,
         "category_ratings": {c: 5 for c in ("CLEANLINESS","ACCESSIBILITY","HOSPITALITY","FOOD","TRANSPORT","SAFETY_PERCEPTION","VALUE")},
-        "consent_version": "v1",
+        "consent_version": "2026-10-01",
     }
     body.update(overrides)
     return body

@@ -332,7 +332,10 @@ Idempotency-Key: 4a7e0b52-3f6d-4c1a-9a2e-6c1f0d7b8e21
 
 Field rules: `guest_display_name` 1 to 80 characters; `title` 3 to 160; `body` 1 to 6000, plain text (the 20-character
 minimum was removed on 12 Nov 2026, Decisions 2026-11-12); `overall_rating` optional, see below; `visit_month` is the
-first day of a month and not in the future in the display time zone. Unknown fields return 422.
+first day of a month, not in the future in the display time zone and at most 10 years back; `title` and `body` are
+trimmed before their length is counted, so text of only spaces is refused; `consent_version` must be a consent text the
+server has published (today `2026-10-01`). Each refused value returns 422 naming its field (#151). Unknown fields
+return 422.
 
 **Overall rating is calculated (12 Nov 2026, Review.md amendment A6, Decisions 2026-11-11 and 2026-11-12).**
 `category_ratings` is now **required with all seven keys**, each 1 to 5; "not applicable" no longer exists. The server
