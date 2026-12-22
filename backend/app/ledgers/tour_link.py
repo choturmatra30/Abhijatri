@@ -20,6 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.ledgers import feed
+from app.ledgers import names as names_module
 from app.ledgers.models import Ledger, LedgerParticipant, utcnow
 from app.models import User
 from app.tours import policy as tour_policy
@@ -156,7 +157,8 @@ def _mirror_members(session: Session, tour: Tour, ledger: Ledger) -> None:
             next_position += 1
             row = LedgerParticipant(
                 ledger_id=ledger.id, kind="MEMBER", user_id=member.user_id, role=role,
-                label=_first_name(names.get(member.user_id)), position=next_position, joined_at=member.joined_at,
+                label=names_module.member_label(session, ledger.id, _first_name(names.get(member.user_id))),  # #184
+                position=next_position, joined_at=member.joined_at,
             )
             session.add(row)
             session.flush()

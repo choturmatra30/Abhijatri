@@ -16134,250 +16134,250 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Cst n04 n05 pending never counts until the receiver confirms",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_cst_n08_overpay_needs_acknowledgement": {
        "id": "BE-LEDGERS-API-002",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Cst n08 overpay needs acknowledgement",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_settlement_note_never_holds_an_account_number": {
        "id": "BE-LEDGERS-API-003",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Settlement note never holds an account number",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_received_is_the_receivers_own_confirmation": {
        "id": "BE-LEDGERS-API-004",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Received is the receivers own confirmation",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_cst_z01_outsider_and_z14_staff_get_404": {
        "id": "BE-LEDGERS-API-005",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Cst z01 outsider and z14 staff get 404",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_cst_z02_to_z05_only_the_author_edits_and_corrections_need_approval": {
        "id": "BE-LEDGERS-API-006",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Cst z02 to z05 only the author edits and corrections need approval",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_cst_z06_correction_is_superseded_by_a_later_author_edit": {
        "id": "BE-LEDGERS-API-007",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Cst z06 correction is superseded by a later author edit",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_stale_author_edit_names_the_current_version": {
        "id": "BE-LEDGERS-API-008",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Stale author edit names the current version",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_cst_z15_writes_need_the_csrf_token": {
        "id": "BE-LEDGERS-API-009",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Cst z15 writes need the csrf token",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_unknown_fields_and_float_amounts_are_refused": {
        "id": "BE-LEDGERS-API-010",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Unknown fields and float amounts are refused",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_cst_z13_another_members_brief_is_404": {
        "id": "BE-LEDGERS-API-011",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Cst z13 another members brief is 404",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_manual_plan_and_comparison": {
        "id": "BE-LEDGERS-API-012",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Manual plan and comparison",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_cst_z10_z11_invitations": {
        "id": "BE-LEDGERS-API-013",
        "added": "2026-12-17",
        "removed": null,
        "params": 0,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Cst z10 z11 invitations",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_cst_z12_tour_ledgers_use_tour_membership": {
        "id": "BE-LEDGERS-API-014",
        "added": "2026-12-17",
        "removed": null,
        "params": 0,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Cst z12 tour ledgers use tour membership",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_standalone_close_with_debts_needs_confirmation": {
        "id": "BE-LEDGERS-API-015",
        "added": "2026-12-17",
        "removed": null,
        "params": 0,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Standalone close with debts needs confirmation",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_cst_x02_x03_retries_never_duplicate": {
        "id": "BE-LEDGERS-API-016",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Cst x02 x03 retries never duplicate",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_changes_feed_and_csv_reconcile": {
        "id": "BE-LEDGERS-API-017",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Changes feed and csv reconcile",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_participant_balance_equation": {
        "id": "BE-LEDGERS-API-018",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Participant balance equation",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_cst_k01_parallel_creates_keep_seq_and_balances": {
        "id": "BE-LEDGERS-API-019",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Cst k01 parallel creates keep seq and balances",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_cst_k02_parallel_edits_one_wins": {
        "id": "BE-LEDGERS-API-020",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Cst k02 parallel edits one wins",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_cst_k05_confirm_and_void_race_has_one_outcome": {
        "id": "BE-LEDGERS-API-021",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Cst k05 confirm and void race has one outcome",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_cst_m01_m02_migration_keeps_every_balance": {
        "id": "BE-LEDGERS-API-022",
        "added": "2026-12-17",
        "removed": null,
        "params": 0,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Cst m01 m02 migration keeps every balance",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_cst_m03_corrupt_data_aborts_with_the_tour_id": {
        "id": "BE-LEDGERS-API-023",
        "added": "2026-12-17",
        "removed": null,
        "params": 0,
-       "since": "R0080",
+       "since": "R0086",
        "title": "Cst m03 corrupt data aborts with the tour id",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_cancelling_a_confirmed_payment": {
        "id": "BE-LEDGERS-API-024",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "13.8: both people agree; a payment the receiver recorded for someone without an account needs only the receiver.",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_rotation_lets_a_client_preview_the_extra_paisa": {
        "id": "BE-LEDGERS-API-025",
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "The form must be able to show who gets the extra paisa: deleted expenses count, and an edit keeps its own rotation.",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       }
      }
     },
@@ -17552,105 +17552,105 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "119 the api refuses 12 34",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_120_receiver_cancels_a_placeholder_payment_an_organiser_recorded": {
        "id": "BE-LEDGER-ISSUES-004",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0080",
+       "since": "R0086",
        "title": "120 receiver cancels a placeholder payment an organiser recorded",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_120_a_member_whose_account_is_gone_counts_as_no_account": {
        "id": "BE-LEDGER-ISSUES-005",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0080",
+       "since": "R0086",
        "title": "120 a member whose account is gone counts as no account",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_120_two_members_still_both_agree": {
        "id": "BE-LEDGER-ISSUES-006",
        "added": "2026-12-20",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "120 two members still both agree",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_121_the_receiver_can_reject_a_pending_claim_after_closing": {
        "id": "BE-LEDGER-ISSUES-007",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0080",
+       "since": "R0086",
        "title": "121 the receiver can reject a pending claim after closing",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_122_a_participant_cannot_change_their_own_inclusion_or_weight": {
        "id": "BE-LEDGER-ISSUES-008",
        "added": "2026-12-20",
        "removed": null,
        "params": 6,
-       "since": "R0080",
+       "since": "R0086",
        "title": "122 a participant cannot change their own inclusion or weight",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_122_organisers_can_and_participants_can_still_leave": {
        "id": "BE-LEDGER-ISSUES-009",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0080",
+       "since": "R0086",
        "title": "122 organisers can and participants can still leave",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_123_only_the_other_side_is_asked_to_agree": {
        "id": "BE-LEDGER-ISSUES-010",
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0080",
+       "since": "R0086",
        "title": "123 only the other side is asked to agree",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_123_the_asker_can_withdraw_and_the_other_side_can_decline": {
        "id": "BE-LEDGER-ISSUES-011",
        "added": "2026-12-20",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "123 the asker can withdraw and the other side can decline",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_123_keep_is_refused_on_a_pending_payment": {
        "id": "BE-LEDGER-ISSUES-012",
        "added": "2026-12-20",
        "removed": null,
        "params": 2,
-       "since": "R0080",
+       "since": "R0086",
        "title": "123 keep is refused on a pending payment",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_185_an_expense_with_a_receipt_object_is_refused_and_nothing_is_stored": {
        "id": "BE-LEDGER-ISSUES-013",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 4,
        "since": "R0080",
        "title": "185 an expense with a receipt object is refused and nothing is stored",
@@ -17660,7 +17660,7 @@
       "test_185_an_edit_cannot_add_a_receipt_object_but_null_is_still_fine": {
        "id": "BE-LEDGER-ISSUES-014",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 2,
        "since": "R0080",
        "title": "185 an edit cannot add a receipt object but null is still fine",
@@ -17670,7 +17670,7 @@
       "test_184_create_refuses_rafi_and_space_padded_rafi_and_writes_nothing": {
        "id": "BE-LEDGER-ISSUES-015",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 0,
        "since": "R0080",
        "title": "184 create refuses rafi and space padded rafi and writes nothing",
@@ -17680,7 +17680,7 @@
       "test_184_create_refuses_a_placeholder_with_the_owners_name": {
        "id": "BE-LEDGER-ISSUES-016",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 0,
        "since": "R0080",
        "title": "184 create refuses a placeholder with the owners name",
@@ -17690,7 +17690,7 @@
       "test_184_adding_a_placeholder_with_a_members_or_placeholders_name_is_refused": {
        "id": "BE-LEDGER-ISSUES-017",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 0,
        "since": "R0080",
        "title": "184 adding a placeholder with a members or placeholders name is refused",
@@ -17700,7 +17700,7 @@
       "test_184_renaming_to_someone_elses_name_is_refused_but_a_new_spelling_of_ones_own_is_fine": {
        "id": "BE-LEDGER-ISSUES-018",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 0,
        "since": "R0080",
        "title": "184 renaming to someone elses name is refused but a new spelling of ones own is fine",
@@ -18739,12 +18739,12 @@
      "code": "LEDGER-RECEIPTS",
      "about": "#185: no receipt can be attached until the receipt upload pipeline exists.",
      "added": "2026-12-22",
-     "removed": null,
+     "removed": "2026-12-22",
      "cases": {
       "test_a_new_expense_with_a_receipt_object_is_refused": {
        "id": "BE-LEDGER-RECEIPTS-001",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 2,
        "since": "R0075",
        "title": "A new expense with a receipt object is refused",
@@ -18754,7 +18754,7 @@
       "test_an_edit_that_sets_a_receipt_object_is_refused": {
        "id": "BE-LEDGER-RECEIPTS-002",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 0,
        "since": "R0075",
        "title": "An edit that sets a receipt object is refused",
@@ -18767,12 +18767,12 @@
      "code": "LEDGER-NAMES",
      "about": "#184: participant names in one ledger must tell people apart.",
      "added": "2026-12-22",
-     "removed": null,
+     "removed": "2026-12-22",
      "cases": {
       "test_names_that_look_the_same_have_the_same_key": {
        "id": "BE-LEDGER-NAMES-001",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 5,
        "since": "R0077",
        "title": "Names that look the same have the same key",
@@ -18782,7 +18782,7 @@
       "test_names_that_tell_people_apart_have_different_keys": {
        "id": "BE-LEDGER-NAMES-002",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 3,
        "since": "R0077",
        "title": "Names that tell people apart have different keys",
@@ -18792,7 +18792,7 @@
       "test_a_name_repeated_within_one_request_is_refused_on_its_own_field": {
        "id": "BE-LEDGER-NAMES-003",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 0,
        "since": "R0077",
        "title": "A name repeated within one request is refused on its own field",
@@ -18802,7 +18802,7 @@
       "test_a_name_already_in_the_ledger_is_refused": {
        "id": "BE-LEDGER-NAMES-004",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 0,
        "since": "R0077",
        "title": "A name already in the ledger is refused",
@@ -18812,7 +18812,7 @@
       "test_distinct_names_pass": {
        "id": "BE-LEDGER-NAMES-005",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 0,
        "since": "R0077",
        "title": "Distinct names pass",
@@ -18825,12 +18825,12 @@
      "code": "CHECK-PRODUCTION-ADVISORIES",
      "about": "The production advisory check (#176) decides from data alone; no network is used here.",
      "added": "2026-12-22",
-     "removed": null,
+     "removed": "2026-12-22",
      "cases": {
       "test_the_reported_production_state_fails_on_the_missing_december_advisory": {
        "id": "BE-CHECK-PRODUCTION-ADVISORIES-001",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 0,
        "since": "R0081",
        "title": "The reported production state fails on the missing december advisory",
@@ -18840,7 +18840,7 @@
       "test_one_stale_advisory_beside_a_current_one_is_only_a_warning": {
        "id": "BE-CHECK-PRODUCTION-ADVISORIES-002",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 0,
        "since": "R0081",
        "title": "One stale advisory beside a current one is only a warning",
@@ -18850,7 +18850,7 @@
       "test_a_seed_advisory_outside_its_dates_is_not_expected": {
        "id": "BE-CHECK-PRODUCTION-ADVISORIES-003",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 0,
        "since": "R0081",
        "title": "A seed advisory outside its dates is not expected",
@@ -18860,11 +18860,421 @@
       "test_a_missing_destination_and_a_staff_added_advisory_are_reported": {
        "id": "BE-CHECK-PRODUCTION-ADVISORIES-004",
        "added": "2026-12-22",
-       "removed": null,
+       "removed": "2026-12-22",
        "params": 0,
        "since": "R0081",
        "title": "A missing destination and a staff added advisory are reported",
        "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "tests/test_issue_175_demo_prices.py": {
+     "code": "ISSUE-175-DEMO-PRICES",
+     "about": "#175: production served the demo price list. Test IDs PLN-DEMO-01 to PLN-DEMO-07.",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "test_production_never_prices_with_demo_records": {
+       "id": "BE-ISSUE-175-DEMO-PRICES-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Production never prices with demo records",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_public_planner_answers_hide_demo_in_production": {
+       "id": "BE-ISSUE-175-DEMO-PRICES-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Public planner answers hide demo in production",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_demo_only_destination_has_no_catalogue_in_production": {
+       "id": "BE-ISSUE-175-DEMO-PRICES-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Demo only destination has no catalogue in production",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_repair_procedure_leaves_the_researched_catalogue": {
+       "id": "BE-ISSUE-175-DEMO-PRICES-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Repair procedure leaves the researched catalogue",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_demo_seed_needs_a_local_database": {
+       "id": "BE-ISSUE-175-DEMO-PRICES-005",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 5,
+       "since": "R0084",
+       "title": "Demo seed needs a local database",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_demo_seed_refuses_a_remote_database": {
+       "id": "BE-ISSUE-175-DEMO-PRICES-006",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0084",
+       "title": "Demo seed refuses a remote database",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_release_check_passes_researched_prices": {
+       "id": "BE-ISSUE-175-DEMO-PRICES-007",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0084",
+       "title": "Release check passes researched prices",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_release_check_fails_on_the_production_defect": {
+       "id": "BE-ISSUE-175-DEMO-PRICES-008",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0084",
+       "title": "Release check fails on the production defect",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "tests/test_issue_176_advisory_seed.py": {
+     "code": "ISSUE-176-ADVISORY-SEED",
+     "about": "#176: production lacked the December advisories. Test IDs DST-SEED-01 to DST-SEED-07.",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "test_seed_is_idempotent": {
+       "id": "BE-ISSUE-176-ADVISORY-SEED-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Seed is idempotent",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_reseed_adds_the_missing_december_advisories": {
+       "id": "BE-ISSUE-176-ADVISORY-SEED-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Reseed adds the missing december advisories",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_staff_created_advisory_survives_a_reseed": {
+       "id": "BE-ISSUE-176-ADVISORY-SEED-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Staff created advisory survives a reseed",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_staff_change_to_a_seeded_advisory_wins": {
+       "id": "BE-ISSUE-176-ADVISORY-SEED-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Staff change to a seeded advisory wins",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_seeded_advisories_follow_the_content_file": {
+       "id": "BE-ISSUE-176-ADVISORY-SEED-005",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Seeded advisories follow the content file",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_dry_run_and_production_guard": {
+       "id": "BE-ISSUE-176-ADVISORY-SEED-006",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0084",
+       "title": "Dry run and production guard",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_release_check_fails_on_the_production_defect": {
+       "id": "BE-ISSUE-176-ADVISORY-SEED-007",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0084",
+       "title": "Release check fails on the production defect",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_release_check_passes_after_reseed_and_reverification": {
+       "id": "BE-ISSUE-176-ADVISORY-SEED-008",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0084",
+       "title": "Release check passes after reseed and reverification",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "tests/test_issue_181_pack_costs.py": {
+     "code": "ISSUE-181-PACK-COSTS",
+     "about": "#181: the offline pack had no costs (FR10, US3). Test IDs PCK-COST-01 to PCK-COST-06.",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "test_pack_carries_the_published_prices": {
+       "id": "BE-ISSUE-181-PACK-COSTS-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Pack carries the published prices",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_pack_costs_hold_public_fields_only": {
+       "id": "BE-ISSUE-181-PACK-COSTS-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Pack costs hold public fields only",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_pack_without_price_list_has_null_costs": {
+       "id": "BE-ISSUE-181-PACK-COSTS-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Pack without price list has null costs",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_price_change_rebuilds_the_pack": {
+       "id": "BE-ISSUE-181-PACK-COSTS-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Price change rebuilds the pack",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_production_pack_has_no_demo_prices": {
+       "id": "BE-ISSUE-181-PACK-COSTS-005",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Production pack has no demo prices",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_costs_is_an_optional_addition": {
+       "id": "BE-ISSUE-181-PACK-COSTS-006",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0084",
+       "title": "Costs is an optional addition",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "tests/test_issue_184_duplicate_names.py": {
+     "code": "ISSUE-184-DUPLICATE-NAMES",
+     "about": "#184: two participants with the same visible name make balances, the payer picker, settlements and the CSV ambiguous.",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "test_ldg_name_01_names_compare_like_the_frontend": {
+       "id": "BE-ISSUE-184-DUPLICATE-NAMES-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 5,
+       "since": "R0084",
+       "title": "Ldg name 01 names compare like the frontend",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_ldg_name_02_first_repeat_and_distinct_label": {
+       "id": "BE-ISSUE-184-DUPLICATE-NAMES-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0084",
+       "title": "Ldg name 02 first repeat and distinct label",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_ldg_name_03_the_error_is_a_409_with_both_languages": {
+       "id": "BE-ISSUE-184-DUPLICATE-NAMES-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0084",
+       "title": "Ldg name 03 the error is a 409 with both languages",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_ldg_name_04_creating_with_rafi_and_spaced_rafi_is_refused": {
+       "id": "BE-ISSUE-184-DUPLICATE-NAMES-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Ldg name 04 creating with rafi and spaced rafi is refused",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_ldg_name_05_adding_an_existing_name_is_refused": {
+       "id": "BE-ISSUE-184-DUPLICATE-NAMES-005",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Ldg name 05 adding an existing name is refused",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_ldg_name_06_renaming_to_someone_elses_name_is_refused": {
+       "id": "BE-ISSUE-184-DUPLICATE-NAMES-006",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Ldg name 06 renaming to someone elses name is refused",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_ldg_name_07_a_former_participants_name_stays_taken": {
+       "id": "BE-ISSUE-184-DUPLICATE-NAMES-007",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Ldg name 07 a former participants name stays taken",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_ldg_name_08_a_member_joining_with_a_taken_name_is_shown_as_name_2": {
+       "id": "BE-ISSUE-184-DUPLICATE-NAMES-008",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Ldg name 08 a member joining with a taken name is shown as name 2",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_ldg_name_09_every_view_shows_distinct_names": {
+       "id": "BE-ISSUE-184-DUPLICATE-NAMES-009",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 2,
+       "since": "R0086",
+       "title": "The issue's steps: same first names, an expense between everyone, a payment, then every view. Both ledger kinds.",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_ldg_name_10_claiming_your_own_placeholder_keeps_your_name": {
+       "id": "BE-ISSUE-184-DUPLICATE-NAMES-010",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0086",
+       "title": "Ldg name 10 claiming your own placeholder keeps your name",
+       "kind": "integration",
+       "last": "passed"
+      }
+     }
+    },
+    "tests/test_issue_185_receipts.py": {
+     "code": "ISSUE-185-RECEIPTS",
+     "about": "#185: an expense accepted any receipt_object string and then reported has_receipt: true.",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "test_ldg_rcpt_01_receipts_are_off_until_upload_ships": {
+       "id": "BE-ISSUE-185-RECEIPTS-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0084",
+       "title": "Ldg rcpt 01 receipts are off until upload ships",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_ldg_rcpt_02_create_with_a_receipt_is_refused_and_stores_nothing": {
+       "id": "BE-ISSUE-185-RECEIPTS-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 2,
+       "since": "R0086",
+       "title": "Ldg rcpt 02 create with a receipt is refused and stores nothing",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_ldg_rcpt_03_edit_with_a_receipt_is_refused": {
+       "id": "BE-ISSUE-185-RECEIPTS-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 2,
+       "since": "R0086",
+       "title": "Ldg rcpt 03 edit with a receipt is refused",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_ldg_rcpt_04_null_and_absent_receipt_still_work": {
+       "id": "BE-ISSUE-185-RECEIPTS-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 2,
+       "since": "R0086",
+       "title": "Ldg rcpt 04 null and absent receipt still work",
+       "kind": "integration",
+       "last": "passed"
+      },
+      "test_ldg_rcpt_05_a_value_stored_before_the_fix_is_never_reported": {
+       "id": "BE-ISSUE-185-RECEIPTS-005",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 2,
+       "since": "R0086",
+       "title": "Ldg rcpt 05 a value stored before the fix is never reported",
+       "kind": "integration",
        "last": "passed"
       }
      }
@@ -22779,6 +23189,137 @@
     "FE-FEATURES-TOURS-CREATE-FORM-021",
     "FE-FEATURES-TOURS-CREATE-FORM-022"
    ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0084",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-22 20:58",
+   "branch": "abd",
+   "commit": "85fca0f",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest -q -p no:cacheprovider",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 756,
+    "failed": 0,
+    "skipped": 859,
+    "error": 0
+   },
+   "duration": 19.96900000000096,
+   "first_run": false,
+   "new": [
+    "BE-ISSUE-175-DEMO-PRICES-001",
+    "BE-ISSUE-175-DEMO-PRICES-002",
+    "BE-ISSUE-175-DEMO-PRICES-003",
+    "BE-ISSUE-175-DEMO-PRICES-004",
+    "BE-ISSUE-175-DEMO-PRICES-005",
+    "BE-ISSUE-175-DEMO-PRICES-006",
+    "BE-ISSUE-175-DEMO-PRICES-007",
+    "BE-ISSUE-175-DEMO-PRICES-008",
+    "BE-ISSUE-176-ADVISORY-SEED-001",
+    "BE-ISSUE-176-ADVISORY-SEED-002",
+    "BE-ISSUE-176-ADVISORY-SEED-003",
+    "BE-ISSUE-176-ADVISORY-SEED-004",
+    "BE-ISSUE-176-ADVISORY-SEED-005",
+    "BE-ISSUE-176-ADVISORY-SEED-006",
+    "BE-ISSUE-176-ADVISORY-SEED-007",
+    "BE-ISSUE-176-ADVISORY-SEED-008",
+    "BE-ISSUE-181-PACK-COSTS-001",
+    "BE-ISSUE-181-PACK-COSTS-002",
+    "BE-ISSUE-181-PACK-COSTS-003",
+    "BE-ISSUE-181-PACK-COSTS-004",
+    "BE-ISSUE-181-PACK-COSTS-005",
+    "BE-ISSUE-181-PACK-COSTS-006",
+    "BE-ISSUE-184-DUPLICATE-NAMES-001",
+    "BE-ISSUE-184-DUPLICATE-NAMES-002",
+    "BE-ISSUE-184-DUPLICATE-NAMES-003",
+    "BE-ISSUE-184-DUPLICATE-NAMES-004",
+    "BE-ISSUE-184-DUPLICATE-NAMES-005",
+    "BE-ISSUE-184-DUPLICATE-NAMES-006",
+    "BE-ISSUE-184-DUPLICATE-NAMES-007",
+    "BE-ISSUE-184-DUPLICATE-NAMES-008",
+    "BE-ISSUE-184-DUPLICATE-NAMES-009",
+    "BE-ISSUE-184-DUPLICATE-NAMES-010",
+    "BE-ISSUE-185-RECEIPTS-001",
+    "BE-ISSUE-185-RECEIPTS-002",
+    "BE-ISSUE-185-RECEIPTS-003",
+    "BE-ISSUE-185-RECEIPTS-004",
+    "BE-ISSUE-185-RECEIPTS-005"
+   ],
+   "removed": [
+    "BE-LEDGER-ISSUES-013",
+    "BE-LEDGER-ISSUES-014",
+    "BE-LEDGER-ISSUES-015",
+    "BE-LEDGER-ISSUES-016",
+    "BE-LEDGER-ISSUES-017",
+    "BE-LEDGER-ISSUES-018",
+    "BE-LEDGER-RECEIPTS-001",
+    "BE-LEDGER-RECEIPTS-002",
+    "BE-LEDGER-NAMES-001",
+    "BE-LEDGER-NAMES-002",
+    "BE-LEDGER-NAMES-003",
+    "BE-LEDGER-NAMES-004",
+    "BE-LEDGER-NAMES-005",
+    "BE-CHECK-PRODUCTION-ADVISORIES-001",
+    "BE-CHECK-PRODUCTION-ADVISORIES-002",
+    "BE-CHECK-PRODUCTION-ADVISORIES-003",
+    "BE-CHECK-PRODUCTION-ADVISORIES-004"
+   ],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0085",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-22 20:58",
+   "branch": "abd",
+   "commit": "85fca0f",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 706,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 2.614,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0086",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-22 21:02",
+   "branch": "abd",
+   "commit": "85fca0f",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest -q -p no:cacheprovider tests/test_ledger_engine.py tests/test_ledger_issues.py tests/test_ledgers_api.py tests/test_issue_181_pack_costs.py tests/test_issue_184_duplicate_names.py tests/test_issue_185_receipts.py tests/test_issue_175_demo_prices.py tests/test_issue_176_advisory_seed.py tests/test_e2e_smoke_payload.py",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 202,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 238.95300000000134,
+   "first_run": false,
+   "new": [],
    "removed": [],
    "failures": [],
    "errors": []

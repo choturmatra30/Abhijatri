@@ -30,7 +30,7 @@ from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError
-from app.ledgers import engine, feed, policy, tour_link
+from app.ledgers import engine, feed, names, policy, tour_link
 from app.ledgers.models import (
     CATEGORIES,
     FORMER_LABEL,
@@ -224,42 +224,10 @@ class State:
         return engine.minimise_transfers(self.net, self.order)
 
 
-def name_key(label: str) -> str:
-    """How two participant names are compared (#184): NFC, trimmed, inner spaces collapsed, case-folded.
-    The member app's `nameKey` (frontend/src/features/ledgers/names.ts) uses the same rule."""
-    return " ".join(unicodedata.normalize("NFC", label).split()).casefold()
-
-
-def _names_in_ledger(session: Session, ledger: Ledger, *, ignore: uuid.UUID | None = None) -> list[str]:
-    """Names of everyone still in the ledger as people see them: a member's current first name, everyone
-    else's stored label. `ignore` leaves out the participant being renamed."""
-    current = session.scalars(select(LedgerParticipant).where(LedgerParticipant.ledger_id == ledger.id, LedgerParticipant.left_at.is_(None)))
-    return list(names_for(session, [p for p in current if p.id != ignore]).values())
-
-
-def refuse_repeated_names(labels: list[tuple[str, str]], existing: list[str]) -> None:
-    """409 DUPLICATE_NAME when a new or changed name matches an existing one or another name in the same
-    request (#184). `labels` holds (field, name) pairs; the first clash is reported on its field."""
-    taken = {name_key(name) for name in existing}
-    for field_name, label in labels:
-        key = name_key(label)
-        if key in taken:
-            raise ApiError("DUPLICATE_NAME", field_errors=[{"field": field_name, "code": "DUPLICATE_NAME"}])
-        taken.add(key)
-
-
 def names_for(session: Session, participants: list[LedgerParticipant]) -> dict[uuid.UUID, str]:
     """First names of members as they are now; the stored label for placeholders, companions and anyone
-    whose account is gone ("Former participant", CS-A7)."""
-    user_ids = [p.user_id for p in participants if p.user_id]
-    current = dict(session.execute(select(User.id, User.display_name).where(User.id.in_(user_ids))).tuples().all()) if user_ids else {}
-    out: dict[uuid.UUID, str] = {}
-    for p in participants:
-        if p.user_id and current.get(p.user_id):
-            out[p.id] = (current[p.user_id].strip().split(" ")[0] or p.label)[:60]
-        else:
-            out[p.id] = p.label
-    return out
+    whose account is gone ("Former participant", CS-A7). Never two identical names in one ledger (#184)."""
+    return names.display_names(session, participants)
 
 
 def load_state(session: Session, ledger: Ledger) -> State:
@@ -481,14 +449,14 @@ def create_ledger(session: Session, user: User, body: Any) -> dict[str, Any]:
     if _open_count(session, user.id) >= policy.OPEN_LEDGER_LIMIT:
         raise ApiError("LEDGER_LIMIT")
     labels = [clean_text(p.label, f"placeholders[{i}].label", minimum=1, maximum=60) for i, p in enumerate(body.placeholders)]
-    owner_label = (user.display_name or "").strip().split(" ")[0][:60] or "Traveller"
-    # #184: no placeholder may repeat the owner's first name or another placeholder; checked before anything is written.
-    refuse_repeated_names([(f"placeholders[{i}].label", label) for i, label in enumerate(labels) if label], [owner_label])
     ledger = Ledger(kind="STANDALONE", title=title, start_date=body.start_date, end_date=body.end_date, state="OPEN")
     session.add(ledger)
     session.flush()
-    owner = _new_participant(session, ledger, kind="MEMBER", user_id=user.id, role="OWNER", label=owner_label)
+    owner = _new_participant(session, ledger, kind="MEMBER", user_id=user.id, role="OWNER", label=(user.display_name or "").strip().split(" ")[0][:60] or "Traveller")
     ledger.owner_participant_id = owner.id
+    repeat = names.first_repeat([label or "" for label in labels], {names.name_key(owner.label)})
+    if repeat is not None:
+        raise names.duplicate_name(f"placeholders[{repeat}].label")  # two "Rafi"s cannot be told apart (#184)
     feed.bump(session, ledger, "ledger.created", actor=owner.id, subject=ledger.id)
     for label in labels:
         row = _new_participant(session, ledger, kind="PLACEHOLDER", label=label)
@@ -626,7 +594,7 @@ def add_participant(session: Session, actor: Actor, body: Any) -> dict[str, Any]
     policy.require(actor.role, "ledger.participants")
     _writable(actor)
     label = clean_text(body.label, "label", minimum=1, maximum=60)
-    refuse_repeated_names([("label", label or "")], _names_in_ledger(session, ledger))
+    names.require_unique(session, ledger.id, label or "", "label")  # #184
     if body.kind == "PLACEHOLDER":
         if ledger.kind == "TOUR":
             raise ApiError("TOUR_LEDGER_USES_TOUR_MEMBERSHIP")  # tours have no placeholders (7.1.3)
@@ -668,9 +636,9 @@ def patch_participant(session: Session, actor: Actor, participant_id: uuid.UUID,
         if body.label is not None:
             if target.kind == "MEMBER":
                 raise invalid("label")  # members are named by their account
-            label = clean_text(body.label, "label", minimum=1, maximum=60) or target.label
-            refuse_repeated_names([("label", label)], _names_in_ledger(session, ledger, ignore=target.id))
-            target.label = label
+            new_label = clean_text(body.label, "label", minimum=1, maximum=60) or target.label
+            names.require_unique(session, ledger.id, new_label, "label", except_id=target.id)  # #184
+            target.label = new_label
     if body.remove:
         if ledger.kind == "TOUR":
             raise ApiError("TOUR_LEDGER_USES_TOUR_MEMBERSHIP")  # leaving happens in the tour
@@ -725,7 +693,7 @@ class Draft:
             "inputs": {str(k): v for k, v in self.inputs.items()},
             "extra_paisa_to": self.extra_paisa_to,
             "original": self.original,
-            "receipt": bool(self.receipt_object),
+            "receipt": policy.RECEIPTS_ENABLED and bool(self.receipt_object),
         }
 
 
@@ -789,12 +757,6 @@ def build_draft(
 
     def given(name: str) -> bool:
         return not editing or name in fields
-
-    # #185: receipt upload (Phase 5) is not built, so no value can come from the media pipeline yet. A client
-    # string would be stored as given and show `has_receipt: true` with nothing behind it; refuse it before
-    # anything is written. Sending null (or leaving the field out) stays allowed.
-    if given("receipt_object") and getattr(body, "receipt_object", None) is not None:
-        raise invalid("receipt_object", "NOT_SUPPORTED")
 
     description = clean_text(body.description, "description", minimum=2, maximum=200) if given("description") else existing.description  # type: ignore[union-attr]
     foreign = _foreign(getattr(body, "original", None)) if given("original") else None
@@ -868,6 +830,8 @@ def build_draft(
         allocation = engine.split(amount, method, entries, positions, rotation)
     except engine.InputError as error:
         raise _input(error) from error
+    if given("receipt_object") and getattr(body, "receipt_object", None) is not None and not policy.RECEIPTS_ENABLED:
+        raise invalid("receipt_object", "NOT_SUPPORTED")  # no upload pipeline yet: nothing to point at (#185)
     receipt = getattr(body, "receipt_object", None) if given("receipt_object") else (existing.receipt_object if existing else None)
     return Draft(
         description=description or "",
@@ -980,7 +944,7 @@ def expense_view(expense: LedgerExpense, payers: dict[uuid.UUID, int], shares: d
         "deleted": expense.deleted_at is not None,
         "deleted_at": _iso(expense.deleted_at),
         "original": {"amount_minor": expense.original_amount_minor, "currency": expense.original_currency, "exponent": expense.original_exponent, "rate": str(expense.fx_rate), "source": expense.fx_source, "at": _iso(expense.fx_at)} if expense.original_currency else None,
-        "has_receipt": bool(expense.receipt_object),
+        "has_receipt": policy.RECEIPTS_ENABLED and bool(expense.receipt_object),  # #185
         "created_at": _iso(expense.created_at),
         "updated_at": _iso(expense.updated_at),
     }

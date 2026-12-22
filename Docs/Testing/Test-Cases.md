@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 19:23 (Dhaka), run R0083.
+**Last updated:** 22 Dec 2026 21:02 (Dhaka), run R0086.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -10,8 +10,8 @@
 
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | `cd backend && uv run pytest` | 80 | 1,009 | R0082, 22 Dec 2026 19:07 | PASSED: 754 passed · 0 failed · 839 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 78 | 700 | R0083, 22 Dec 2026 19:23 | PASSED: 706 passed · 0 failed · 0 skipped · 0 errors |
+| Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,029 | R0086, 22 Dec 2026 21:02 | PASSED: 202 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 78 | 700 | R0085, 22 Dec 2026 20:58 | PASSED: 706 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -34,7 +34,6 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-CASES](#be-cases) | `backend/tests/test_cases.py` | Verification, enforcement, appeals, notifications and retention (Moderation spec 6.2 to 6.7, 10, 11, 14). | 17 | 1 pass, 16 skip |
 | [BE-CATEGORY-RATINGS](#be-category-ratings) | `backend/tests/test_category_ratings.py` | Seven category ratings (Review.md 3.1, amendment A2): validation, storage and aggregates. | 12 | 8 pass, 4 skip |
 | [BE-CHAT-MEDIA-POLLS](#be-chat-media-polls) | `backend/tests/test_chat_media_polls.py` | Chat photos, short videos and polls (TM-F28; VUI 14.1.4, 14.3) against real PostgreSQL and an in-memory store. | 9 | 9 skip |
-| [BE-CHECK-PRODUCTION-ADVISORIES](#be-check-production-advisories) | `backend/tests/test_check_production_advisories.py` | The production advisory check (#176) decides from data alone; no network is used here. | 4 | 4 pass |
 | [BE-CLIENT-ADDRESS](#be-client-address) | `backend/tests/test_client_address.py` | The trusted client address is derived in one place and cannot be forged (PF 14.2). | 11 | 11 pass |
 | [BE-COMMUNITY-BACKGROUND](#be-community-background) | `backend/tests/test_community_background.py` | Community phases 5 to 7: photos, notices, scheduled work, retention, monitoring, feed speed and the access sweep | 11 | 11 skip |
 | [BE-COMMUNITY-CONTENT](#be-community-content) | `backend/tests/test_community_content.py` | Community phase 2: posts, replies, the feed, accepted answers and reports | 21 | 1 pass, 20 skip |
@@ -59,11 +58,14 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-ISSUE-163-ITINERARY-DAY](#be-issue-163-itinerary-day) | `backend/tests/test_issue_163_itinerary_day.py` | #163: an itinerary day of 0 is refused, not moved to day 1; a missing day still means day 1. | 3 | 3 pass |
 | [BE-ISSUE-164-REVIEWS-FEED-404](#be-issue-164-reviews-feed-404) | `backend/tests/test_issue_164_reviews_feed_404.py` | #164: the reviews feed of an unknown or unpublished destination is 404, as the destination itself is. | 4 | 4 skip |
 | [BE-ISSUE-170-SIGNOUT-SCOPE](#be-issue-170-signout-scope) | `backend/tests/test_issue_170_signout_scope.py` | #170: the normal sign-out ends this device only; "sign out on all devices" is a separate, named action. | 4 | 1 pass, 3 skip |
+| [BE-ISSUE-175-DEMO-PRICES](#be-issue-175-demo-prices) | `backend/tests/test_issue_175_demo_prices.py` | #175: production served the demo price list. Test IDs PLN-DEMO-01 to PLN-DEMO-07. | 8 | 8 pass |
+| [BE-ISSUE-176-ADVISORY-SEED](#be-issue-176-advisory-seed) | `backend/tests/test_issue_176_advisory_seed.py` | #176: production lacked the December advisories. Test IDs DST-SEED-01 to DST-SEED-07. | 8 | 8 pass |
+| [BE-ISSUE-181-PACK-COSTS](#be-issue-181-pack-costs) | `backend/tests/test_issue_181_pack_costs.py` | #181: the offline pack had no costs (FR10, US3). Test IDs PCK-COST-01 to PCK-COST-06. | 6 | 6 pass |
+| [BE-ISSUE-184-DUPLICATE-NAMES](#be-issue-184-duplicate-names) | `backend/tests/test_issue_184_duplicate_names.py` | #184: two participants with the same visible name make balances, the payer picker, settlements and the CSV ambiguous. | 10 | 10 pass |
+| [BE-ISSUE-185-RECEIPTS](#be-issue-185-receipts) | `backend/tests/test_issue_185_receipts.py` | #185: an expense accepted any receipt_object string and then reported has_receipt: true. | 5 | 5 pass |
 | [BE-LEDGER-ENGINE](#be-ledger-engine) | `backend/tests/test_ledger_engine.py` | Cost Splitter engine: CST-U, CST-R, CST-N, CST-S, CST-B and CST-C (Features/Cost-Splitter-System-Design.md 18). | 23 | 23 pass |
-| [BE-LEDGER-ISSUES](#be-ledger-issues) | `backend/tests/test_ledger_issues.py` | Cost Splitter fixes for GitHub issues #119 to #123, each test following the issue's own steps. | 18 | 2 pass, 16 skip |
-| [BE-LEDGER-NAMES](#be-ledger-names) | `backend/tests/test_ledger_names.py` | #184: participant names in one ledger must tell people apart. | 5 | 5 pass |
-| [BE-LEDGER-RECEIPTS](#be-ledger-receipts) | `backend/tests/test_ledger_receipts.py` | #185: no receipt can be attached until the receipt upload pipeline exists. | 2 | 2 pass |
-| [BE-LEDGERS-API](#be-ledgers-api) | `backend/tests/test_ledgers_api.py` | Cost Splitter API against real PostgreSQL (Features/Cost-Splitter-System-Design.md 18.9 to 18.11). | 25 | 25 skip |
+| [BE-LEDGER-ISSUES](#be-ledger-issues) | `backend/tests/test_ledger_issues.py` | Cost Splitter fixes for GitHub issues #119 to #123, each test following the issue's own steps. | 12 | 12 pass |
+| [BE-LEDGERS-API](#be-ledgers-api) | `backend/tests/test_ledgers_api.py` | Cost Splitter API against real PostgreSQL (Features/Cost-Splitter-System-Design.md 18.9 to 18.11). | 25 | 25 pass |
 | [BE-LOG-REDACTION](#be-log-redaction) | `backend/tests/test_log_redaction.py` | The log filter keeps guest tags and receipts out of log output (Guest-Identity-and-Visits 6). | 2 | 2 pass |
 | [BE-MEDIA](#be-media) | `backend/tests/test_media.py` | Member reviews with photos and videos (Review.md 3.3 and 8; amendment A4 without transcoding). | 12 | 6 pass, 6 skip |
 | [BE-MODERATION-ACTIONS](#be-moderation-actions) | `backend/tests/test_moderation_actions.py` | R11 moderation actions (Review.md 5.4; Moderation spec 11.1, P-00, P-03, P-06): hide pending a decision, a | 40 | 3 pass, 37 skip |
@@ -387,17 +389,6 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-CHAT-MEDIA-POLLS-007 | Archive removes chat files and polls | `test_archive_removes_chat_files_and_polls` | integration | 22 Dec 2026 | skip |
 | BE-CHAT-MEDIA-POLLS-008 | Polls count votes without names and close | `test_polls_count_votes_without_names_and_close` | integration | 22 Dec 2026 | skip |
 | BE-CHAT-MEDIA-POLLS-009 | A tourmate closes only their own poll and deadlines close polls | `test_a_tourmate_closes_only_their_own_poll_and_deadlines_close_polls` | integration | 22 Dec 2026 | skip |
-
-#### BE-CHECK-PRODUCTION-ADVISORIES
-
-`backend/tests/test_check_production_advisories.py`: The production advisory check (#176) decides from data alone; no network is used here.
-
-| ID | Test case | Test function | Type | Added | Last result |
-|---|---|---|---|---|---|
-| BE-CHECK-PRODUCTION-ADVISORIES-001 | The reported production state fails on the missing december advisory | `test_the_reported_production_state_fails_on_the_missing_december_advisory` | unit | 22 Dec 2026 | pass |
-| BE-CHECK-PRODUCTION-ADVISORIES-002 | One stale advisory beside a current one is only a warning | `test_one_stale_advisory_beside_a_current_one_is_only_a_warning` | unit | 22 Dec 2026 | pass |
-| BE-CHECK-PRODUCTION-ADVISORIES-003 | A seed advisory outside its dates is not expected | `test_a_seed_advisory_outside_its_dates_is_not_expected` | unit | 22 Dec 2026 | pass |
-| BE-CHECK-PRODUCTION-ADVISORIES-004 | A missing destination and a staff added advisory are reported | `test_a_missing_destination_and_a_staff_added_advisory_are_reported` | unit | 22 Dec 2026 | pass |
 
 #### BE-CLIENT-ADDRESS
 
@@ -815,6 +806,78 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-ISSUE-170-SIGNOUT-SCOPE-003 | An unknown scope is refused | `test_an_unknown_scope_is_refused` | integration | 22 Dec 2026 | skip |
 | BE-ISSUE-170-SIGNOUT-SCOPE-004 | The identity service is called with the chosen scope | `test_the_identity_service_is_called_with_the_chosen_scope` | unit | 22 Dec 2026 | pass |
 
+#### BE-ISSUE-175-DEMO-PRICES
+
+`backend/tests/test_issue_175_demo_prices.py`: #175: production served the demo price list. Test IDs PLN-DEMO-01 to PLN-DEMO-07.
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-ISSUE-175-DEMO-PRICES-001 | Production never prices with demo records | `test_production_never_prices_with_demo_records` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-175-DEMO-PRICES-002 | Public planner answers hide demo in production | `test_public_planner_answers_hide_demo_in_production` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-175-DEMO-PRICES-003 | Demo only destination has no catalogue in production | `test_demo_only_destination_has_no_catalogue_in_production` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-175-DEMO-PRICES-004 | Repair procedure leaves the researched catalogue | `test_repair_procedure_leaves_the_researched_catalogue` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-175-DEMO-PRICES-005 | Demo seed needs a local database × 5 | `test_demo_seed_needs_a_local_database` | unit | 22 Dec 2026 | pass |
+| BE-ISSUE-175-DEMO-PRICES-006 | Demo seed refuses a remote database | `test_demo_seed_refuses_a_remote_database` | unit | 22 Dec 2026 | pass |
+| BE-ISSUE-175-DEMO-PRICES-007 | Release check passes researched prices | `test_release_check_passes_researched_prices` | unit | 22 Dec 2026 | pass |
+| BE-ISSUE-175-DEMO-PRICES-008 | Release check fails on the production defect | `test_release_check_fails_on_the_production_defect` | unit | 22 Dec 2026 | pass |
+
+#### BE-ISSUE-176-ADVISORY-SEED
+
+`backend/tests/test_issue_176_advisory_seed.py`: #176: production lacked the December advisories. Test IDs DST-SEED-01 to DST-SEED-07.
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-ISSUE-176-ADVISORY-SEED-001 | Seed is idempotent | `test_seed_is_idempotent` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-176-ADVISORY-SEED-002 | Reseed adds the missing december advisories | `test_reseed_adds_the_missing_december_advisories` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-176-ADVISORY-SEED-003 | Staff created advisory survives a reseed | `test_staff_created_advisory_survives_a_reseed` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-176-ADVISORY-SEED-004 | Staff change to a seeded advisory wins | `test_staff_change_to_a_seeded_advisory_wins` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-176-ADVISORY-SEED-005 | Seeded advisories follow the content file | `test_seeded_advisories_follow_the_content_file` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-176-ADVISORY-SEED-006 | Dry run and production guard | `test_dry_run_and_production_guard` | unit | 22 Dec 2026 | pass |
+| BE-ISSUE-176-ADVISORY-SEED-007 | Release check fails on the production defect | `test_release_check_fails_on_the_production_defect` | unit | 22 Dec 2026 | pass |
+| BE-ISSUE-176-ADVISORY-SEED-008 | Release check passes after reseed and reverification | `test_release_check_passes_after_reseed_and_reverification` | unit | 22 Dec 2026 | pass |
+
+#### BE-ISSUE-181-PACK-COSTS
+
+`backend/tests/test_issue_181_pack_costs.py`: #181: the offline pack had no costs (FR10, US3). Test IDs PCK-COST-01 to PCK-COST-06.
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-ISSUE-181-PACK-COSTS-001 | Pack carries the published prices | `test_pack_carries_the_published_prices` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-181-PACK-COSTS-002 | Pack costs hold public fields only | `test_pack_costs_hold_public_fields_only` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-181-PACK-COSTS-003 | Pack without price list has null costs | `test_pack_without_price_list_has_null_costs` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-181-PACK-COSTS-004 | Price change rebuilds the pack | `test_price_change_rebuilds_the_pack` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-181-PACK-COSTS-005 | Production pack has no demo prices | `test_production_pack_has_no_demo_prices` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-181-PACK-COSTS-006 | Costs is an optional addition | `test_costs_is_an_optional_addition` | unit | 22 Dec 2026 | pass |
+
+#### BE-ISSUE-184-DUPLICATE-NAMES
+
+`backend/tests/test_issue_184_duplicate_names.py`: #184: two participants with the same visible name make balances, the payer picker, settlements and the CSV ambiguous.
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-ISSUE-184-DUPLICATE-NAMES-001 | Ldg name 01 names compare like the frontend × 5 | `test_ldg_name_01_names_compare_like_the_frontend` | unit | 22 Dec 2026 | pass |
+| BE-ISSUE-184-DUPLICATE-NAMES-002 | Ldg name 02 first repeat and distinct label | `test_ldg_name_02_first_repeat_and_distinct_label` | unit | 22 Dec 2026 | pass |
+| BE-ISSUE-184-DUPLICATE-NAMES-003 | Ldg name 03 the error is a 409 with both languages | `test_ldg_name_03_the_error_is_a_409_with_both_languages` | unit | 22 Dec 2026 | pass |
+| BE-ISSUE-184-DUPLICATE-NAMES-004 | Ldg name 04 creating with rafi and spaced rafi is refused | `test_ldg_name_04_creating_with_rafi_and_spaced_rafi_is_refused` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-184-DUPLICATE-NAMES-005 | Ldg name 05 adding an existing name is refused | `test_ldg_name_05_adding_an_existing_name_is_refused` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-184-DUPLICATE-NAMES-006 | Ldg name 06 renaming to someone elses name is refused | `test_ldg_name_06_renaming_to_someone_elses_name_is_refused` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-184-DUPLICATE-NAMES-007 | Ldg name 07 a former participants name stays taken | `test_ldg_name_07_a_former_participants_name_stays_taken` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-184-DUPLICATE-NAMES-008 | Ldg name 08 a member joining with a taken name is shown as name 2 | `test_ldg_name_08_a_member_joining_with_a_taken_name_is_shown_as_name_2` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-184-DUPLICATE-NAMES-009 | The issue's steps: same first names, an expense between everyone, a payment, then every view. Both ledger kinds. × 2 | `test_ldg_name_09_every_view_shows_distinct_names` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-184-DUPLICATE-NAMES-010 | Ldg name 10 claiming your own placeholder keeps your name | `test_ldg_name_10_claiming_your_own_placeholder_keeps_your_name` | integration | 22 Dec 2026 | pass |
+
+#### BE-ISSUE-185-RECEIPTS
+
+`backend/tests/test_issue_185_receipts.py`: #185: an expense accepted any receipt_object string and then reported has_receipt: true.
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-ISSUE-185-RECEIPTS-001 | Ldg rcpt 01 receipts are off until upload ships | `test_ldg_rcpt_01_receipts_are_off_until_upload_ships` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-185-RECEIPTS-002 | Ldg rcpt 02 create with a receipt is refused and stores nothing × 2 | `test_ldg_rcpt_02_create_with_a_receipt_is_refused_and_stores_nothing` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-185-RECEIPTS-003 | Ldg rcpt 03 edit with a receipt is refused × 2 | `test_ldg_rcpt_03_edit_with_a_receipt_is_refused` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-185-RECEIPTS-004 | Ldg rcpt 04 null and absent receipt still work × 2 | `test_ldg_rcpt_04_null_and_absent_receipt_still_work` | integration | 22 Dec 2026 | pass |
+| BE-ISSUE-185-RECEIPTS-005 | Ldg rcpt 05 a value stored before the fix is never reported × 2 | `test_ldg_rcpt_05_a_value_stored_before_the_fix_is_never_reported` | integration | 22 Dec 2026 | pass |
+
 #### BE-LEDGER-ENGINE
 
 `backend/tests/test_ledger_engine.py`: Cost Splitter engine: CST-U, CST-R, CST-N, CST-S, CST-B and CST-C (Features/Cost-Splitter-System-Design.md 18).
@@ -853,43 +916,16 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 |---|---|---|---|---|---|
 | BE-LEDGER-ISSUES-001 | 119 a two digit comma group is refused × 6 | `test_119_a_two_digit_comma_group_is_refused` | integration | 20 Dec 2026 | pass |
 | BE-LEDGER-ISSUES-002 | 119 thousands and lakh commas still work × 5 | `test_119_thousands_and_lakh_commas_still_work` | integration | 20 Dec 2026 | pass |
-| BE-LEDGER-ISSUES-003 | 119 the api refuses 12 34 × 2 | `test_119_the_api_refuses_12_34` | integration | 20 Dec 2026 | skip |
-| BE-LEDGER-ISSUES-004 | 120 receiver cancels a placeholder payment an organiser recorded | `test_120_receiver_cancels_a_placeholder_payment_an_organiser_recorded` | integration | 20 Dec 2026 | skip |
-| BE-LEDGER-ISSUES-005 | 120 a member whose account is gone counts as no account | `test_120_a_member_whose_account_is_gone_counts_as_no_account` | integration | 20 Dec 2026 | skip |
-| BE-LEDGER-ISSUES-006 | 120 two members still both agree × 2 | `test_120_two_members_still_both_agree` | integration | 20 Dec 2026 | skip |
-| BE-LEDGER-ISSUES-007 | 121 the receiver can reject a pending claim after closing | `test_121_the_receiver_can_reject_a_pending_claim_after_closing` | integration | 20 Dec 2026 | skip |
-| BE-LEDGER-ISSUES-008 | 122 a participant cannot change their own inclusion or weight × 6 | `test_122_a_participant_cannot_change_their_own_inclusion_or_weight` | integration | 20 Dec 2026 | skip |
-| BE-LEDGER-ISSUES-009 | 122 organisers can and participants can still leave | `test_122_organisers_can_and_participants_can_still_leave` | integration | 20 Dec 2026 | skip |
-| BE-LEDGER-ISSUES-010 | 123 only the other side is asked to agree | `test_123_only_the_other_side_is_asked_to_agree` | integration | 20 Dec 2026 | skip |
-| BE-LEDGER-ISSUES-011 | 123 the asker can withdraw and the other side can decline × 2 | `test_123_the_asker_can_withdraw_and_the_other_side_can_decline` | integration | 20 Dec 2026 | skip |
-| BE-LEDGER-ISSUES-012 | 123 keep is refused on a pending payment × 2 | `test_123_keep_is_refused_on_a_pending_payment` | integration | 20 Dec 2026 | skip |
-| BE-LEDGER-ISSUES-013 | 185 an expense with a receipt object is refused and nothing is stored × 4 | `test_185_an_expense_with_a_receipt_object_is_refused_and_nothing_is_stored` | integration | 22 Dec 2026 | skip |
-| BE-LEDGER-ISSUES-014 | 185 an edit cannot add a receipt object but null is still fine × 2 | `test_185_an_edit_cannot_add_a_receipt_object_but_null_is_still_fine` | integration | 22 Dec 2026 | skip |
-| BE-LEDGER-ISSUES-015 | 184 create refuses rafi and space padded rafi and writes nothing | `test_184_create_refuses_rafi_and_space_padded_rafi_and_writes_nothing` | integration | 22 Dec 2026 | skip |
-| BE-LEDGER-ISSUES-016 | 184 create refuses a placeholder with the owners name | `test_184_create_refuses_a_placeholder_with_the_owners_name` | integration | 22 Dec 2026 | skip |
-| BE-LEDGER-ISSUES-017 | 184 adding a placeholder with a members or placeholders name is refused | `test_184_adding_a_placeholder_with_a_members_or_placeholders_name_is_refused` | integration | 22 Dec 2026 | skip |
-| BE-LEDGER-ISSUES-018 | 184 renaming to someone elses name is refused but a new spelling of ones own is fine | `test_184_renaming_to_someone_elses_name_is_refused_but_a_new_spelling_of_ones_own_is_fine` | integration | 22 Dec 2026 | skip |
-
-#### BE-LEDGER-NAMES
-
-`backend/tests/test_ledger_names.py`: #184: participant names in one ledger must tell people apart.
-
-| ID | Test case | Test function | Type | Added | Last result |
-|---|---|---|---|---|---|
-| BE-LEDGER-NAMES-001 | Names that look the same have the same key × 5 | `test_names_that_look_the_same_have_the_same_key` | unit | 22 Dec 2026 | pass |
-| BE-LEDGER-NAMES-002 | Names that tell people apart have different keys × 3 | `test_names_that_tell_people_apart_have_different_keys` | unit | 22 Dec 2026 | pass |
-| BE-LEDGER-NAMES-003 | A name repeated within one request is refused on its own field | `test_a_name_repeated_within_one_request_is_refused_on_its_own_field` | unit | 22 Dec 2026 | pass |
-| BE-LEDGER-NAMES-004 | A name already in the ledger is refused | `test_a_name_already_in_the_ledger_is_refused` | unit | 22 Dec 2026 | pass |
-| BE-LEDGER-NAMES-005 | Distinct names pass | `test_distinct_names_pass` | unit | 22 Dec 2026 | pass |
-
-#### BE-LEDGER-RECEIPTS
-
-`backend/tests/test_ledger_receipts.py`: #185: no receipt can be attached until the receipt upload pipeline exists.
-
-| ID | Test case | Test function | Type | Added | Last result |
-|---|---|---|---|---|---|
-| BE-LEDGER-RECEIPTS-001 | A new expense with a receipt object is refused × 2 | `test_a_new_expense_with_a_receipt_object_is_refused` | unit | 22 Dec 2026 | pass |
-| BE-LEDGER-RECEIPTS-002 | An edit that sets a receipt object is refused | `test_an_edit_that_sets_a_receipt_object_is_refused` | unit | 22 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-003 | 119 the api refuses 12 34 × 2 | `test_119_the_api_refuses_12_34` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-004 | 120 receiver cancels a placeholder payment an organiser recorded | `test_120_receiver_cancels_a_placeholder_payment_an_organiser_recorded` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-005 | 120 a member whose account is gone counts as no account | `test_120_a_member_whose_account_is_gone_counts_as_no_account` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-006 | 120 two members still both agree × 2 | `test_120_two_members_still_both_agree` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-007 | 121 the receiver can reject a pending claim after closing | `test_121_the_receiver_can_reject_a_pending_claim_after_closing` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-008 | 122 a participant cannot change their own inclusion or weight × 6 | `test_122_a_participant_cannot_change_their_own_inclusion_or_weight` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-009 | 122 organisers can and participants can still leave | `test_122_organisers_can_and_participants_can_still_leave` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-010 | 123 only the other side is asked to agree | `test_123_only_the_other_side_is_asked_to_agree` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-011 | 123 the asker can withdraw and the other side can decline × 2 | `test_123_the_asker_can_withdraw_and_the_other_side_can_decline` | integration | 20 Dec 2026 | pass |
+| BE-LEDGER-ISSUES-012 | 123 keep is refused on a pending payment × 2 | `test_123_keep_is_refused_on_a_pending_payment` | integration | 20 Dec 2026 | pass |
 
 #### BE-LEDGERS-API
 
@@ -897,31 +933,31 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-LEDGERS-API-001 | Cst n04 n05 pending never counts until the receiver confirms × 2 | `test_cst_n04_n05_pending_never_counts_until_the_receiver_confirms` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-002 | Cst n08 overpay needs acknowledgement × 2 | `test_cst_n08_overpay_needs_acknowledgement` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-003 | Settlement note never holds an account number × 2 | `test_settlement_note_never_holds_an_account_number` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-004 | Received is the receivers own confirmation × 2 | `test_received_is_the_receivers_own_confirmation` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-005 | Cst z01 outsider and z14 staff get 404 × 2 | `test_cst_z01_outsider_and_z14_staff_get_404` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-006 | Cst z02 to z05 only the author edits and corrections need approval × 2 | `test_cst_z02_to_z05_only_the_author_edits_and_corrections_need_approval` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-007 | Cst z06 correction is superseded by a later author edit × 2 | `test_cst_z06_correction_is_superseded_by_a_later_author_edit` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-008 | Stale author edit names the current version × 2 | `test_stale_author_edit_names_the_current_version` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-009 | Cst z15 writes need the csrf token × 2 | `test_cst_z15_writes_need_the_csrf_token` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-010 | Unknown fields and float amounts are refused × 2 | `test_unknown_fields_and_float_amounts_are_refused` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-011 | Cst z13 another members brief is 404 × 2 | `test_cst_z13_another_members_brief_is_404` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-012 | Manual plan and comparison × 2 | `test_manual_plan_and_comparison` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-013 | Cst z10 z11 invitations | `test_cst_z10_z11_invitations` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-014 | Cst z12 tour ledgers use tour membership | `test_cst_z12_tour_ledgers_use_tour_membership` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-015 | Standalone close with debts needs confirmation | `test_standalone_close_with_debts_needs_confirmation` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-016 | Cst x02 x03 retries never duplicate × 2 | `test_cst_x02_x03_retries_never_duplicate` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-017 | Changes feed and csv reconcile × 2 | `test_changes_feed_and_csv_reconcile` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-018 | Participant balance equation × 2 | `test_participant_balance_equation` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-019 | Cst k01 parallel creates keep seq and balances × 2 | `test_cst_k01_parallel_creates_keep_seq_and_balances` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-020 | Cst k02 parallel edits one wins × 2 | `test_cst_k02_parallel_edits_one_wins` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-021 | Cst k05 confirm and void race has one outcome × 2 | `test_cst_k05_confirm_and_void_race_has_one_outcome` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-022 | Cst m01 m02 migration keeps every balance | `test_cst_m01_m02_migration_keeps_every_balance` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-023 | Cst m03 corrupt data aborts with the tour id | `test_cst_m03_corrupt_data_aborts_with_the_tour_id` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-024 | 13.8: both people agree; a payment the receiver recorded for someone without an account needs only the receiver. × 2 | `test_cancelling_a_confirmed_payment` | integration | 17 Dec 2026 | skip |
-| BE-LEDGERS-API-025 | The form must be able to show who gets the extra paisa: deleted expenses count, and an edit keeps its own rotation. × 2 | `test_rotation_lets_a_client_preview_the_extra_paisa` | integration | 17 Dec 2026 | skip |
+| BE-LEDGERS-API-001 | Cst n04 n05 pending never counts until the receiver confirms × 2 | `test_cst_n04_n05_pending_never_counts_until_the_receiver_confirms` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-002 | Cst n08 overpay needs acknowledgement × 2 | `test_cst_n08_overpay_needs_acknowledgement` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-003 | Settlement note never holds an account number × 2 | `test_settlement_note_never_holds_an_account_number` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-004 | Received is the receivers own confirmation × 2 | `test_received_is_the_receivers_own_confirmation` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-005 | Cst z01 outsider and z14 staff get 404 × 2 | `test_cst_z01_outsider_and_z14_staff_get_404` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-006 | Cst z02 to z05 only the author edits and corrections need approval × 2 | `test_cst_z02_to_z05_only_the_author_edits_and_corrections_need_approval` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-007 | Cst z06 correction is superseded by a later author edit × 2 | `test_cst_z06_correction_is_superseded_by_a_later_author_edit` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-008 | Stale author edit names the current version × 2 | `test_stale_author_edit_names_the_current_version` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-009 | Cst z15 writes need the csrf token × 2 | `test_cst_z15_writes_need_the_csrf_token` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-010 | Unknown fields and float amounts are refused × 2 | `test_unknown_fields_and_float_amounts_are_refused` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-011 | Cst z13 another members brief is 404 × 2 | `test_cst_z13_another_members_brief_is_404` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-012 | Manual plan and comparison × 2 | `test_manual_plan_and_comparison` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-013 | Cst z10 z11 invitations | `test_cst_z10_z11_invitations` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-014 | Cst z12 tour ledgers use tour membership | `test_cst_z12_tour_ledgers_use_tour_membership` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-015 | Standalone close with debts needs confirmation | `test_standalone_close_with_debts_needs_confirmation` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-016 | Cst x02 x03 retries never duplicate × 2 | `test_cst_x02_x03_retries_never_duplicate` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-017 | Changes feed and csv reconcile × 2 | `test_changes_feed_and_csv_reconcile` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-018 | Participant balance equation × 2 | `test_participant_balance_equation` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-019 | Cst k01 parallel creates keep seq and balances × 2 | `test_cst_k01_parallel_creates_keep_seq_and_balances` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-020 | Cst k02 parallel edits one wins × 2 | `test_cst_k02_parallel_edits_one_wins` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-021 | Cst k05 confirm and void race has one outcome × 2 | `test_cst_k05_confirm_and_void_race_has_one_outcome` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-022 | Cst m01 m02 migration keeps every balance | `test_cst_m01_m02_migration_keeps_every_balance` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-023 | Cst m03 corrupt data aborts with the tour id | `test_cst_m03_corrupt_data_aborts_with_the_tour_id` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-024 | 13.8: both people agree; a payment the receiver recorded for someone without an account needs only the receiver. × 2 | `test_cancelling_a_confirmed_payment` | integration | 17 Dec 2026 | pass |
+| BE-LEDGERS-API-025 | The form must be able to show who gets the extra paisa: deleted expenses count, and an edit keeps its own rotation. × 2 | `test_rotation_lets_a_client_preview_the_extra_paisa` | integration | 17 Dec 2026 | pass |
 
 #### BE-LOG-REDACTION
 
@@ -3096,6 +3132,23 @@ Checked by hand; record a manual pass in the run log with `python tools/test-rec
 
 | ID | Test case | File | Added | Removed |
 |---|---|---|---|---|
+| BE-CHECK-PRODUCTION-ADVISORIES-001 | `test_the_reported_production_state_fails_on_the_missing_december_advisory` | `backend/tests/test_check_production_advisories.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-CHECK-PRODUCTION-ADVISORIES-002 | `test_one_stale_advisory_beside_a_current_one_is_only_a_warning` | `backend/tests/test_check_production_advisories.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-CHECK-PRODUCTION-ADVISORIES-003 | `test_a_seed_advisory_outside_its_dates_is_not_expected` | `backend/tests/test_check_production_advisories.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-CHECK-PRODUCTION-ADVISORIES-004 | `test_a_missing_destination_and_a_staff_added_advisory_are_reported` | `backend/tests/test_check_production_advisories.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-LEDGER-ISSUES-013 | `test_185_an_expense_with_a_receipt_object_is_refused_and_nothing_is_stored` | `backend/tests/test_ledger_issues.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-LEDGER-ISSUES-014 | `test_185_an_edit_cannot_add_a_receipt_object_but_null_is_still_fine` | `backend/tests/test_ledger_issues.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-LEDGER-ISSUES-015 | `test_184_create_refuses_rafi_and_space_padded_rafi_and_writes_nothing` | `backend/tests/test_ledger_issues.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-LEDGER-ISSUES-016 | `test_184_create_refuses_a_placeholder_with_the_owners_name` | `backend/tests/test_ledger_issues.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-LEDGER-ISSUES-017 | `test_184_adding_a_placeholder_with_a_members_or_placeholders_name_is_refused` | `backend/tests/test_ledger_issues.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-LEDGER-ISSUES-018 | `test_184_renaming_to_someone_elses_name_is_refused_but_a_new_spelling_of_ones_own_is_fine` | `backend/tests/test_ledger_issues.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-LEDGER-NAMES-001 | `test_names_that_look_the_same_have_the_same_key` | `backend/tests/test_ledger_names.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-LEDGER-NAMES-002 | `test_names_that_tell_people_apart_have_different_keys` | `backend/tests/test_ledger_names.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-LEDGER-NAMES-003 | `test_a_name_repeated_within_one_request_is_refused_on_its_own_field` | `backend/tests/test_ledger_names.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-LEDGER-NAMES-004 | `test_a_name_already_in_the_ledger_is_refused` | `backend/tests/test_ledger_names.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-LEDGER-NAMES-005 | `test_distinct_names_pass` | `backend/tests/test_ledger_names.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-LEDGER-RECEIPTS-001 | `test_a_new_expense_with_a_receipt_object_is_refused` | `backend/tests/test_ledger_receipts.py` | 22 Dec 2026 | 22 Dec 2026 |
+| BE-LEDGER-RECEIPTS-002 | `test_an_edit_that_sets_a_receipt_object_is_refused` | `backend/tests/test_ledger_receipts.py` | 22 Dec 2026 | 22 Dec 2026 |
 | BE-STAFF-SITE-001 | `test_staff_site_is_served_with_its_own_headers` | `backend/tests/test_staff_site.py` | 2 Dec 2026 | 17 Dec 2026 |
 | FE-OFFLINE-DB-001 | `offline database > creates the packs, drafts and meta stores` | `frontend/src/offline/db.test.ts` | 2 Dec 2026 | 17 Dec 2026 |
 

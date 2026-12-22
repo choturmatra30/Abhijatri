@@ -76,6 +76,19 @@ export interface PlannerOptions {
   as_of: string;
 }
 
+/**
+ * The planner prices inside an offline pack (#181, API.md 5.23 `costs`): the options of `GET .../options`
+ * evaluated on the pack's `generated_on`, without `destination`, `defaults` and `as_of`.
+ */
+export interface PackCosts {
+  catalogue_version: string;
+  rules_version: string;
+  is_demo: boolean;
+  tiers: PlannerTier[];
+  groups: PlannerOptionGroup[];
+  season_dates: PlannerSeasonDate[];
+}
+
 export interface TravellerTypes {
   adults: number;
   students: number;

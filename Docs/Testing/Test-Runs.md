@@ -6,11 +6,37 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0083](#r0083) | 22 Dec 2026 19:23 | `abd` @ `4ee09a9` (with uncommitted changes) | full suite | **PASSED**: 706 passed · 0 failed · 0 skipped · 0 errors |
-| Backend API (pytest) | [R0082](#r0082) | 22 Dec 2026 19:07 | `abd` @ `d25a90f` (with uncommitted changes) | full suite | **PASSED**: 754 passed · 0 failed · 839 skipped · 0 errors |
+| Backend API (pytest) | [R0086](#r0086) | 22 Dec 2026 21:02 | `abd` @ `85fca0f` (with uncommitted changes) | pytest -q -p no:cacheprovider tests/test_ledger_engine.py tests/test_ledger_issues.py tests/test_ledgers_api.py tests/test_issue_181_pack_costs.py tests/test_issue_184_duplicate_names.py tests/test_issue_185_receipts.py tests/test_issue_175_demo_prices.py tests/test_issue_176_advisory_seed.py tests/test_e2e_smoke_payload.py | **PASSED**: 202 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0085](#r0085) | 22 Dec 2026 20:58 | `abd` @ `85fca0f` (with uncommitted changes) | full suite | **PASSED**: 706 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0086
+
+**Backend API (pytest)** · 22 Dec 2026 21:02 (Dhaka) · **PASSED**
+
+- **Result:** 202 passed · 0 failed · 0 skipped · 0 errors · 3 min 59 s
+- **Code:** `abd` @ `85fca0f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest -q -p no:cacheprovider tests/test_ledger_engine.py tests/test_ledger_issues.py tests/test_ledgers_api.py tests/test_issue_181_pack_costs.py tests/test_issue_184_duplicate_names.py tests/test_issue_185_receipts.py tests/test_issue_175_demo_prices.py tests/test_issue_176_advisory_seed.py tests/test_e2e_smoke_payload.py`)
+
+### R0085
+
+**Member app (Vitest)** · 22 Dec 2026 20:58 (Dhaka) · **PASSED**
+
+- **Result:** 706 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `85fca0f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0084
+
+**Backend API (pytest)** · 22 Dec 2026 20:58 (Dhaka) · **PASSED**
+
+- **Result:** 756 passed · 0 failed · 859 skipped · 0 errors · 20 s
+- **Code:** `abd` @ `85fca0f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`pytest -q -p no:cacheprovider`)
+- **New test cases (37):** BE-ISSUE-175-DEMO-PRICES-001, BE-ISSUE-175-DEMO-PRICES-002, BE-ISSUE-175-DEMO-PRICES-003, BE-ISSUE-175-DEMO-PRICES-004, BE-ISSUE-175-DEMO-PRICES-005, BE-ISSUE-175-DEMO-PRICES-006, BE-ISSUE-175-DEMO-PRICES-007, BE-ISSUE-175-DEMO-PRICES-008, BE-ISSUE-176-ADVISORY-SEED-001, BE-ISSUE-176-ADVISORY-SEED-002, BE-ISSUE-176-ADVISORY-SEED-003, BE-ISSUE-176-ADVISORY-SEED-004, BE-ISSUE-176-ADVISORY-SEED-005, BE-ISSUE-176-ADVISORY-SEED-006, BE-ISSUE-176-ADVISORY-SEED-007, BE-ISSUE-176-ADVISORY-SEED-008, BE-ISSUE-181-PACK-COSTS-001, BE-ISSUE-181-PACK-COSTS-002, BE-ISSUE-181-PACK-COSTS-003, BE-ISSUE-181-PACK-COSTS-004, BE-ISSUE-181-PACK-COSTS-005, BE-ISSUE-181-PACK-COSTS-006, BE-ISSUE-184-DUPLICATE-NAMES-001, BE-ISSUE-184-DUPLICATE-NAMES-002, BE-ISSUE-184-DUPLICATE-NAMES-003, and 12 more
+- **Removed test cases (17):** BE-LEDGER-ISSUES-013, BE-LEDGER-ISSUES-014, BE-LEDGER-ISSUES-015, BE-LEDGER-ISSUES-016, BE-LEDGER-ISSUES-017, BE-LEDGER-ISSUES-018, BE-LEDGER-RECEIPTS-001, BE-LEDGER-RECEIPTS-002, BE-LEDGER-NAMES-001, BE-LEDGER-NAMES-002, BE-LEDGER-NAMES-003, BE-LEDGER-NAMES-004, BE-LEDGER-NAMES-005, BE-CHECK-PRODUCTION-ADVISORIES-001, BE-CHECK-PRODUCTION-ADVISORIES-002, BE-CHECK-PRODUCTION-ADVISORIES-003, BE-CHECK-PRODUCTION-ADVISORIES-004
 
 ### R0083
 

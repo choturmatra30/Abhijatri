@@ -1,3 +1,5 @@
+import type { PackCosts } from './planner';
+
 export type Language = 'bn' | 'en';
 export type Theme = 'light' | 'dark';
 
@@ -611,6 +613,8 @@ export interface PackDocument {
   advisory_states: { id: string; state: AdvisoryState }[];
   contacts: Contact[];
   reviews: { limit: number; count: number; items: PackReview[] };
+  /** Published planner prices (#181); null without a price list, absent in packs built before 22 Dec 2026. */
+  costs?: PackCosts | null;
 }
 
 export type PackFreshnessStatus = 'AVAILABLE' | 'WITHDRAWN' | 'NOT_FOUND';

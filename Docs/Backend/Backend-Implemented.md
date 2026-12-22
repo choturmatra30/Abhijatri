@@ -2360,13 +2360,14 @@ safety notices (Sajek closed to tourists, parasailing stopped in Cox's Bazar). A
 1. Run `uv run python scripts/seed_destinations.py --force` against production (for example through `railway run`).
    It replaces each destination's guide items, advisories and contacts, so re-add any advisory created through
    `POST /api/v1/admin/advisories` that is not also in the seed.
-2. Run `python scripts/check_production_advisories.py` from `backend/`. It makes only GET requests and fails when a
-   seed advisory is missing on the live API or a destination shows only STALE advisories.
+2. Run `uv run python scripts/check_live_advisories.py https://<api host>` from `backend/`. It makes only GET requests
+   and fails when an advisory in force is missing on the live API or a destination shows only STALE advisories.
 3. When it reports STALE advisories, re-check each one at its `source_ref` and only then move its `verified_on`
    forward in the seed (the seed's own rule), then repeat steps 1 and 2.
 
-The workflow `.github/workflows/production-content.yml` runs step 2 every day at 08:00 Dhaka time and can be started
-by hand, so a forgotten seed or an overdue re-check shows up as a failed run.
+The workflow `.github/workflows/live-content.yml` runs step 2 (and the planner price check) every day at 09:00 Dhaka
+time and can be started by hand, so a forgotten seed or an overdue re-check shows up as a failed run. It needs the
+`OPS_API_URL` repository secret and skips itself without it.
 
 ## 13. Test register and run log (2 December 2026)
 
