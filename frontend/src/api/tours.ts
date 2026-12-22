@@ -97,6 +97,12 @@ export const invitePerson = (tour: string, invitee_id: string) => write(`/api/v1
 export const acceptInvitation = (id: string) => write(`/api/v1/me/invitations/${id}/accept`);
 export const declineInvitation = (id: string, dont_invite_again = false) => write(`/api/v1/me/invitations/${id}/decline`, { dont_invite_again });
 
+/** People you blocked (one platform-wide list). Blocking hides you from each other in people search and stops either joining a tour with the other. */
+export interface BlockedPerson { user_id: string; first_name: string }
+export const getBlocks = () => call<{ items: BlockedPerson[] }>('/api/v1/me/blocks', { method: 'GET' });
+export const blockPerson = (userId: string) => write<{ blocked: boolean }>(`/api/v1/me/blocks/${encodeURIComponent(userId)}`);
+export const unblockPerson = (userId: string) => call<{ blocked: boolean }>(`/api/v1/me/blocks/${encodeURIComponent(userId)}`, { method: 'DELETE', session: true });
+
 export const getItinerary = (id: string) => call<ItineraryView>(`/api/v1/tours/${id}/itinerary`, { method: 'GET' });
 export const saveItinerary = (id: string, items: Record<string, unknown>[]) => call<ItineraryView>(`/api/v1/tours/${id}/itinerary`, { method: 'PUT', body: { items }, session: true });
 // The Budget tab moved to the Cost Splitter: see api/ledgers.ts (getTourLedger).
