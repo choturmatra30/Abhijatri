@@ -142,7 +142,7 @@ export const DestinationDetailPage: React.FC = () => {
       )}
 
       {!loading && destination && (
-        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-500">
+        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_auto_auto_1fr_auto] lg:items-start motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-500">
           {/* On a phone the page reads top to bottom, so warnings and emergency numbers come right after these links,
               before ratings, reviews and costs (#150). On a wide screen they head the right column. */}
           <nav aria-label={t('এই গাইডে', 'On this guide')} className="flex flex-wrap gap-2 lg:col-span-2 lg:row-start-1">
