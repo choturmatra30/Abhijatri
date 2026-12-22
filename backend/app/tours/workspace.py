@@ -45,7 +45,9 @@ def _active(session: Session, viewer: Viewer, tour: Tour) -> TourMember:
 def _clean_item(session: Session, tour: Tour, raw: dict[str, Any], position: int) -> dict[str, Any]:
     days = (tour.end_date - tour.start_date).days + 1
     try:
-        day = int(raw.get("day") or 1)
+        # The default is for a missing day only: 0 is a wrong day and is refused, not moved to day 1 (#163).
+        raw_day = raw.get("day")
+        day = 1 if raw_day is None or raw_day == "" else int(raw_day)
     except (TypeError, ValueError) as error:
         raise _bad("day") from error
     if not 1 <= day <= days:
