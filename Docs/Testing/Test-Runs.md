@@ -6,11 +6,19 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0057](#r0057) | 22 Dec 2026 15:56 | `abd` @ `7c5f453` (with uncommitted changes) | full suite | **PASSED**: 629 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0058](#r0058) | 22 Dec 2026 15:57 | `abd` @ `1939df5` (with uncommitted changes) | full suite | **PASSED**: 629 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0058
+
+**Member app (Vitest)** · 22 Dec 2026 15:57 (Dhaka) · **PASSED**
+
+- **Result:** 629 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `1939df5` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
 
 ### R0057
 

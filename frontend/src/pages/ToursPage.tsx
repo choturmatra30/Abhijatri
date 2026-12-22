@@ -107,14 +107,71 @@ function ToursDashboard() {
 
 export const FindToursPage: React.FC = () => <AccessBoundary><TourFinder /></AccessBoundary>;
 function TourFinder() {
-  const { t } = useLanguage();
-  const [filters, setFilters] = useState({ date_from: '', date_to: '', policy: '', status: '', sort: 'BEST' });
-  const [items, setItems] = useState<TourCard[]>([]);
-  const [error, setError] = useState('');
-  const searchNow = useCallback(() => findTours(filters).then((result) => setItems(result.items)).catch((reason) => setError(accountErrorMessage(reason, t))), [filters, t]);
-  useEffect(() => { void searchNow(); }, []); // initial catalogue only; form submit controls later calls
-  return <div className="pb-12"><h1 className="text-3xl font-bold mb-4">{t('ট্যুর খুঁজুন', 'Find tours')}</h1><form className={`${panel} grid sm:grid-cols-3 lg:grid-cols-6 mb-5`} onSubmit={(event) => { event.preventDefault(); void searchNow(); }}><label className="flex flex-col gap-1 text-sm font-semibold">{t('যাত্রার শুরু (থেকে)', 'Starts from')}<input className={field} type="date" value={filters.date_from} onChange={(e) => setFilters({ ...filters, date_from: e.target.value })} /></label><label className="flex flex-col gap-1 text-sm font-semibold">{t('যাত্রার শেষ (পর্যন্ত)', 'Ends by')}<input className={field} type="date" value={filters.date_to} onChange={(e) => setFilters({ ...filters, date_to: e.target.value })} /></label><label className="flex flex-col gap-1 text-sm font-semibold">{t('কারা যেতে পারবেন', 'Who can join')}<select className={field} value={filters.policy} onChange={(e) => setFilters({ ...filters, policy: e.target.value })}><option value="">{t('যেকোনো দল', 'Any group')}</option>{['OPEN', 'WOMEN', 'MEN', 'STUDENTS', 'FAMILY'].map((code) => <option key={code} value={code}>{label(POLICY, code, t)}</option>)}</select></label><label className="flex flex-col gap-1 text-sm font-semibold">{t('অবস্থা', 'Status')}<select className={field} value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}><option value="">{t('যেকোনো অবস্থা', 'Any status')}</option>{['RECRUITING', 'CONFIRMED'].map((code) => <option key={code} value={code}>{label(LIFECYCLE, code, t)}</option>)}</select></label><label className="flex flex-col gap-1 text-sm font-semibold">{t('সাজানো', 'Sort by')}<select className={field} value={filters.sort} onChange={(e) => setFilters({ ...filters, sort: e.target.value })}>{Object.keys(SORT).map((code) => <option key={code} value={code}>{label(SORT, code, t)}</option>)}</select></label><button className={`${primaryButtonClass} px-5`}><Search size={16} />{t('খুঁজুন', 'Search')}</button></form>{error && <Notice tone="error">{error}</Notice>}<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">{items.map((tour) => <TourCardView key={tour.public_id} tour={tour} />)}</div></div>;
+  const { t, language } = useLanguage();
+  const blank = { q: '', destination: '', date_from: '', date_to: '', starts_within: '', policy: '', status: '', style: '', pace: '', budget_min: '', budget_max: '', seats_left: '', sort: 'BEST' };
+  const [filters, setFilters] = useState(blank);
+  const [items, setItems] = useState<TourCard[] | null>(null);
+  const [total, setTotal] = useState(0); const [next, setNext] = useState<number | null>(null);
+  const [error, setError] = useState(''); const [loadingMore, setLoadingMore] = useState(false);
+  const [destinations, setDestinations] = useState<DestinationSummary[]>([]);
+  useEffect(() => { void sharedDestinationList().then(setDestinations).catch(() => undefined); }, []);
+  // The filters of the list on screen: "Load more" continues that search, not what is typed since (FE-06).
+  const shown = useRef(blank);
+  const search = useRef(0);
+  const run = useCallback(async (values: typeof blank, offset: number) => {
+    const ticket = ++search.current;
+    const query: Record<string, string> = Object.fromEntries(Object.entries(values).filter(([, value]) => value !== ''));
+    if (offset) query.offset = String(offset);
+    try {
+      const result = await findTours(query);
+      if (ticket !== search.current) return;
+      setError(''); setTotal(result.total); setNext(result.next_offset);
+      setItems((old) => (offset ? [...(old ?? []), ...result.items.filter((item) => !(old ?? []).some((o) => o.public_id === item.public_id))] : result.items));
+    } catch (reason) {
+      if (ticket === search.current) setError(accountErrorMessage(reason, t));
+    }
+  }, [t]);
+  useEffect(() => { void run(blank, 0); }, []); // the first list; the form decides later searches
+  const submit = (event: React.FormEvent) => { event.preventDefault(); shown.current = filters; setItems(null); void run(filters, 0); };
+  const more = async () => { if (next === null) return; setLoadingMore(true); await run(shown.current, next); setLoadingMore(false); };
+  const set = (key: keyof typeof blank) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setFilters({ ...filters, [key]: event.target.value });
+  const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
+  const datesWrong = !!filters.date_from && !!filters.date_to && filters.date_to < filters.date_from;
+  const budgetWrong = !!filters.budget_min && !!filters.budget_max && Number(filters.budget_max) < Number(filters.budget_min);
+  return <div className="pb-12"><h1 className="text-3xl font-bold mb-4">{t('ট্যুর খুঁজুন', 'Find tours')}</h1>
+    <form className={`${panel} mb-5`} onSubmit={submit}>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <label className={`${fieldLabel} sm:col-span-2`}>{t('নাম বা জায়গা দিয়ে খুঁজুন', 'Search by name or place')}<input className={field} type="search" maxLength={80} value={filters.q} onChange={set('q')} /></label>
+        <label className={fieldLabel}>{t('গন্তব্য', 'Destination')}<select className={field} value={filters.destination} onChange={set('destination')}><option value="">{t('যেকোনো গন্তব্য', 'Any destination')}</option>{destinations.map((item) => <option key={item.id} value={item.id}>{t(item.name_bn, item.name_en)}</option>)}</select></label>
+        <label className={fieldLabel}>{t('কবে শুরু', 'Starts within')}<select className={field} value={filters.starts_within} onChange={set('starts_within')}><option value="">{t('যেকোনো সময়', 'Any time')}</option>{[7, 14, 30, 60].map((days) => <option key={days} value={days}>{t(`${formatNumber(days, language)} দিনের মধ্যে`, `${days} days`)}</option>)}</select></label>
+        <label className={fieldLabel}>{t('যাত্রার শুরু (থেকে)', 'Starts from')}<input className={field} type="date" value={filters.date_from} onChange={set('date_from')} /></label>
+        <label className={fieldLabel}>{t('যাত্রার শেষ (পর্যন্ত)', 'Ends by')}<input className={field} type="date" value={filters.date_to} min={filters.date_from || undefined} onChange={set('date_to')} aria-invalid={datesWrong} /></label>
+        <label className={fieldLabel}>{t('কারা যেতে পারবেন', 'Who can join')}<select className={field} value={filters.policy} onChange={set('policy')}><option value="">{t('যেকোনো দল', 'Any group')}</option>{['OPEN', 'WOMEN', 'MEN', 'STUDENTS', 'FAMILY'].map((code) => <option key={code} value={code}>{label(POLICY, code, t)}</option>)}</select></label>
+        <label className={fieldLabel}>{t('অবস্থা', 'Status')}<select className={field} value={filters.status} onChange={set('status')}><option value="">{t('যেকোনো অবস্থা', 'Any status')}</option>{['RECRUITING', 'CONFIRMED'].map((code) => <option key={code} value={code}>{label(LIFECYCLE, code, t)}</option>)}</select></label>
+      </div>
+      <details className="mt-3"><summary className="min-h-11 flex items-center font-semibold cursor-pointer">{t('আরও ফিল্টার', 'More filters')}</summary>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+          <label className={fieldLabel}>{t('ভ্রমণের ধরন', 'Travel style')}<select className={field} value={filters.style} onChange={set('style')}><option value="">{t('যেকোনো', 'Any')}</option>{Object.keys(STYLE).map((code) => <option key={code} value={code}>{label(STYLE, code, t)}</option>)}</select></label>
+          <label className={fieldLabel}>{t('গতি', 'Pace')}<select className={field} value={filters.pace} onChange={set('pace')}><option value="">{t('যেকোনো', 'Any')}</option>{Object.keys(PACE).map((code) => <option key={code} value={code}>{label(PACE, code, t)}</option>)}</select></label>
+          <label className={fieldLabel}>{t('দৈনিক বাজেট, কমপক্ষে (৳/জন)', 'Daily budget from (৳ per person)')}<input className={field} type="number" inputMode="numeric" min={0} max={1000000} value={filters.budget_min} onChange={set('budget_min')} /></label>
+          <label className={fieldLabel}>{t('দৈনিক বাজেট, সর্বোচ্চ (৳/জন)', 'Daily budget up to (৳ per person)')}<input className={field} type="number" inputMode="numeric" min={0} max={1000000} value={filters.budget_max} onChange={set('budget_max')} aria-invalid={budgetWrong} /></label>
+          <label className={fieldLabel}>{t('ফাঁকা আসন', 'Free seats')}<select className={field} value={filters.seats_left} onChange={set('seats_left')}><option value="">{t('যেকোনো', 'Any')}</option>{[1, 2, 4].map((n) => <option key={n} value={n}>{t(`কমপক্ষে ${formatNumber(n, language)}টি`, `At least ${n}`)}</option>)}</select></label>
+          <label className={fieldLabel}>{t('সাজানো', 'Sort by')}<select className={field} value={filters.sort} onChange={set('sort')}>{Object.keys(SORT).map((code) => <option key={code} value={code}>{label(SORT, code, t)}</option>)}</select></label>
+        </div>
+      </details>
+      {datesWrong && <p className="text-sm text-red-700 dark:text-error-alert">{t('শেষের তারিখ শুরুর আগে হতে পারে না।', "The end date can't be before the start date.")}</p>}
+      {budgetWrong && <p className="text-sm text-red-700 dark:text-error-alert">{t('সর্বোচ্চ বাজেট সর্বনিম্নের চেয়ে কম হতে পারে না।', "The highest budget can't be below the lowest.")}</p>}
+      <div className="flex flex-wrap gap-3 mt-3"><button className={`${primaryButtonClass} px-5`} disabled={datesWrong || budgetWrong}><Search size={16} />{t('খুঁজুন', 'Search')}</button><button type="button" className="underline min-h-11 px-2" onClick={() => { setFilters(blank); shown.current = blank; setItems(null); void run(blank, 0); }}>{t('সব ফিল্টার মুছুন', 'Clear filters')}</button></div>
+    </form>
+    {error && <Notice tone="error">{error}</Notice>}
+    {items === null && !error && <LoadingState />}
+    {items !== null && <p role="status" className="mb-3 text-sm">{t(`${formatNumber(total, language)}টি ট্যুর পাওয়া গেছে`, `${total} tour${total === 1 ? '' : 's'} found`)}</p>}
+    {items?.length === 0 && <p>{t('এই ফিল্টারে কোনো ট্যুর নেই। কিছু ফিল্টার সরিয়ে দেখুন, বা নিজেই একটি ট্যুর তৈরি করুন।', 'No tours match these filters. Remove some, or create a tour yourself.')} <Link to="/tours/new" className="underline font-semibold">{t('ট্যুর তৈরি করুন', 'Create a tour')}</Link></p>}
+    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">{items?.map((tour) => <TourCardView key={tour.public_id} tour={tour} />)}</div>
+    {next !== null && <button type="button" className={`${primaryButtonClass} px-5 mt-5`} disabled={loadingMore} onClick={() => void more()}>{loadingMore ? t('লোড হচ্ছে…', 'Loading…') : t('আরও ট্যুর দেখুন', 'Show more tours')}</button>}
+  </div>;
 }
+
 
 export const CreateTourPage: React.FC = () => <AccessBoundary><TourCreator /></AccessBoundary>;
 function TourCreator() {
