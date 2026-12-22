@@ -2,6 +2,7 @@ import React, { lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { routeTitle, usePageTitle } from './utils/pageTitle';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { ThemeProvider } from './context/ThemeContext';
 import { SessionProvider } from './context/SessionContext';
 import { UpdatePrompt } from './components/common/UpdatePrompt';
@@ -176,9 +177,9 @@ export const App: React.FC = () => {
                 <Route path="account/reports" element={<MyReportsPage />} />
                 <Route path="account/notifications" element={<NotificationsPage />} />
                 <Route path="account/delete" element={<AccountDeletionPage />} />
+                {/* An unknown address keeps the address and says so, with the menu around it (#171). */}
+                <Route path="*" element={<NotFoundPage />} />
               </Route>
-
-              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             {/* "Loading… hang tight" between signing in (or a guest's Continue) and the dashboard. */}
             <HandoffCurtain />
