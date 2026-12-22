@@ -6,11 +6,28 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | [R0074](#r0074) | 22 Dec 2026 18:45 | `abd` @ `5be4439` (with uncommitted changes) | pytest -q -x | **PASSED**: 736 passed · 0 failed · 829 skipped · 0 errors |
+| Backend API (pytest) | [R0076](#r0076) | 22 Dec 2026 18:47 | `abd` @ `227293d` (with uncommitted changes) | full suite | **PASSED**: 739 passed · 0 failed · 835 skipped · 0 errors |
 | Member app (Vitest) | [R0072](#r0072) | 22 Dec 2026 18:39 | `abd` @ `36d4473` (with uncommitted changes) | full suite | **PASSED**: 684 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0076
+
+**Backend API (pytest)** · 22 Dec 2026 18:47 (Dhaka) · **PASSED**
+
+- **Result:** 739 passed · 0 failed · 835 skipped · 0 errors · 22 s
+- **Code:** `abd` @ `227293d` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`pytest -q`)
+
+### R0075
+
+**Backend API (pytest)** · 22 Dec 2026 18:47 (Dhaka) · **PASSED**
+
+- **Result:** 14 passed · 0 failed · 25 skipped · 0 errors · 1 s
+- **Code:** `abd` @ `227293d` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_ledger_receipts.py tests/test_ledger_issues.py -q`)
+- **New test cases (4):** BE-LEDGER-RECEIPTS-001, BE-LEDGER-RECEIPTS-002, BE-LEDGER-ISSUES-013, BE-LEDGER-ISSUES-014
 
 ### R0074
 

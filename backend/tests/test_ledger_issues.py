@@ -201,3 +201,26 @@ def test_123_keep_is_refused_on_a_pending_payment(group: L.Group) -> None:
     L.add(group)
     claim = group.browsers["nila"].post(group.url("/settlements"), json={"direction": "PAID", "counterparty_id": group.pid["owner"], "amount": "100"}).json()["settlement"]
     assert answer(group, "owner", claim, "KEEP").json()["error"]["code"] == "INVALID_TRANSITION"
+
+
+# ---------------------------------------------------------------- #185 receipt_object without an upload pipeline
+
+
+@pytest.mark.parametrize("value", ["../not-a-real-object/anything.jpg", "receipts/real-looking.jpg"])
+def test_185_an_expense_with_a_receipt_object_is_refused_and_nothing_is_stored(group: L.Group, value: str) -> None:
+    body = {"client_id": str(uuid.uuid4()), "description": "Hotel", "amount": "4200", "category": "food", "receipt_object": value, **({"incurred_on": group.first_day} if group.first_day else {})}
+    refused = group.browsers["owner"].post(group.url("/expenses"), json=body)
+    assert refused.status_code == 422, refused.text
+    assert refused.json()["error"]["field_errors"] == [{"field": "receipt_object", "code": "NOT_SUPPORTED"}]
+    assert group.browsers["owner"].get(group.url("/expenses")).json()["items"] == []
+
+
+def test_185_an_edit_cannot_add_a_receipt_object_but_null_is_still_fine(group: L.Group) -> None:
+    expense = L.add(group)
+    assert expense["has_receipt"] is False
+    url = group.url(f"/expenses/{expense['id']}")
+    refused = group.browsers["owner"].patch(url, json={"expected_version": expense["version"], "receipt_object": "other-user/receipt.jpg"})
+    assert refused.status_code == 422, refused.text
+    assert refused.json()["error"]["field_errors"][0]["code"] == "NOT_SUPPORTED"
+    cleared = group.browsers["owner"].patch(url, json={"expected_version": expense["version"], "receipt_object": None})
+    assert cleared.status_code == 200, cleared.text

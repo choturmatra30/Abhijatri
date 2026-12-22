@@ -760,6 +760,12 @@ def build_draft(
     def given(name: str) -> bool:
         return not editing or name in fields
 
+    # #185: receipt upload (Phase 5) is not built, so no value can come from the media pipeline yet. A client
+    # string would be stored as given and show `has_receipt: true` with nothing behind it; refuse it before
+    # anything is written. Sending null (or leaving the field out) stays allowed.
+    if given("receipt_object") and getattr(body, "receipt_object", None) is not None:
+        raise invalid("receipt_object", "NOT_SUPPORTED")
+
     description = clean_text(body.description, "description", minimum=2, maximum=200) if given("description") else existing.description  # type: ignore[union-attr]
     foreign = _foreign(getattr(body, "original", None)) if given("original") else None
     original = foreign[1] if foreign else (existing.original if existing is not None and not given("original") else None)

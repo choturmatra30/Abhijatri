@@ -17418,6 +17418,26 @@
        "title": "123 keep is refused on a pending payment",
        "kind": "integration",
        "last": "skipped"
+      },
+      "test_185_an_expense_with_a_receipt_object_is_refused_and_nothing_is_stored": {
+       "id": "BE-LEDGER-ISSUES-013",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 4,
+       "since": "R0075",
+       "title": "185 an expense with a receipt object is refused and nothing is stored",
+       "kind": "integration",
+       "last": "skipped"
+      },
+      "test_185_an_edit_cannot_add_a_receipt_object_but_null_is_still_fine": {
+       "id": "BE-LEDGER-ISSUES-014",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 2,
+       "since": "R0075",
+       "title": "185 an edit cannot add a receipt object but null is still fine",
+       "kind": "integration",
+       "last": "skipped"
       }
      }
     },
@@ -18442,6 +18462,34 @@
        "params": 0,
        "since": "R0074",
        "title": "Payload drops long bodies but keeps the wake up",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "tests/test_ledger_receipts.py": {
+     "code": "LEDGER-RECEIPTS",
+     "about": "#185: no receipt can be attached until the receipt upload pipeline exists.",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "test_a_new_expense_with_a_receipt_object_is_refused": {
+       "id": "BE-LEDGER-RECEIPTS-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 2,
+       "since": "R0075",
+       "title": "A new expense with a receipt object is refused",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_an_edit_that_sets_a_receipt_object_is_refused": {
+       "id": "BE-LEDGER-RECEIPTS-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0075",
+       "title": "An edit that sets a receipt object is refused",
        "kind": "unit",
        "last": "passed"
       }
@@ -22089,6 +22137,61 @@
     "BE-WEB-PUSH-011",
     "BE-WEB-PUSH-012"
    ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0075",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-22 18:47",
+   "branch": "abd",
+   "commit": "227293d",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_ledger_receipts.py tests/test_ledger_issues.py -q",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 14,
+    "failed": 0,
+    "skipped": 25,
+    "error": 0
+   },
+   "duration": 1.0470000000022992,
+   "first_run": false,
+   "new": [
+    "BE-LEDGER-RECEIPTS-001",
+    "BE-LEDGER-RECEIPTS-002",
+    "BE-LEDGER-ISSUES-013",
+    "BE-LEDGER-ISSUES-014"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0076",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-22 18:47",
+   "branch": "abd",
+   "commit": "227293d",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest -q",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 739,
+    "failed": 0,
+    "skipped": 835,
+    "error": 0
+   },
+   "duration": 22.34400000000096,
+   "first_run": false,
+   "new": [],
    "removed": [],
    "failures": [],
    "errors": []

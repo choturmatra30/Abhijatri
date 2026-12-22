@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 18:45 (Dhaka), run R0074.
+**Last updated:** 22 Dec 2026 18:47 (Dhaka), run R0076.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -10,7 +10,7 @@
 
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | `cd backend && uv run pytest` | 77 | 992 | R0074, 22 Dec 2026 18:45 | PASSED: 736 passed · 0 failed · 829 skipped · 0 errors |
+| Backend API (pytest) | `cd backend && uv run pytest` | 78 | 996 | R0076, 22 Dec 2026 18:47 | PASSED: 739 passed · 0 failed · 835 skipped · 0 errors |
 | Member app (Vitest) | `cd frontend && npm test` | 77 | 678 | R0072, 22 Dec 2026 18:39 | PASSED: 684 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
@@ -59,7 +59,8 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-ISSUE-164-REVIEWS-FEED-404](#be-issue-164-reviews-feed-404) | `backend/tests/test_issue_164_reviews_feed_404.py` | #164: the reviews feed of an unknown or unpublished destination is 404, as the destination itself is. | 4 | 4 skip |
 | [BE-ISSUE-170-SIGNOUT-SCOPE](#be-issue-170-signout-scope) | `backend/tests/test_issue_170_signout_scope.py` | #170: the normal sign-out ends this device only; "sign out on all devices" is a separate, named action. | 4 | 1 pass, 3 skip |
 | [BE-LEDGER-ENGINE](#be-ledger-engine) | `backend/tests/test_ledger_engine.py` | Cost Splitter engine: CST-U, CST-R, CST-N, CST-S, CST-B and CST-C (Features/Cost-Splitter-System-Design.md 18). | 23 | 23 pass |
-| [BE-LEDGER-ISSUES](#be-ledger-issues) | `backend/tests/test_ledger_issues.py` | Cost Splitter fixes for GitHub issues #119 to #123, each test following the issue's own steps. | 12 | 2 pass, 10 skip |
+| [BE-LEDGER-ISSUES](#be-ledger-issues) | `backend/tests/test_ledger_issues.py` | Cost Splitter fixes for GitHub issues #119 to #123, each test following the issue's own steps. | 14 | 2 pass, 12 skip |
+| [BE-LEDGER-RECEIPTS](#be-ledger-receipts) | `backend/tests/test_ledger_receipts.py` | #185: no receipt can be attached until the receipt upload pipeline exists. | 2 | 2 pass |
 | [BE-LEDGERS-API](#be-ledgers-api) | `backend/tests/test_ledgers_api.py` | Cost Splitter API against real PostgreSQL (Features/Cost-Splitter-System-Design.md 18.9 to 18.11). | 25 | 25 skip |
 | [BE-LOG-REDACTION](#be-log-redaction) | `backend/tests/test_log_redaction.py` | The log filter keeps guest tags and receipts out of log output (Guest-Identity-and-Visits 6). | 2 | 2 pass |
 | [BE-MEDIA](#be-media) | `backend/tests/test_media.py` | Member reviews with photos and videos (Review.md 3.3 and 8; amendment A4 without transcoding). | 12 | 6 pass, 6 skip |
@@ -849,6 +850,17 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-LEDGER-ISSUES-010 | 123 only the other side is asked to agree | `test_123_only_the_other_side_is_asked_to_agree` | integration | 20 Dec 2026 | skip |
 | BE-LEDGER-ISSUES-011 | 123 the asker can withdraw and the other side can decline × 2 | `test_123_the_asker_can_withdraw_and_the_other_side_can_decline` | integration | 20 Dec 2026 | skip |
 | BE-LEDGER-ISSUES-012 | 123 keep is refused on a pending payment × 2 | `test_123_keep_is_refused_on_a_pending_payment` | integration | 20 Dec 2026 | skip |
+| BE-LEDGER-ISSUES-013 | 185 an expense with a receipt object is refused and nothing is stored × 4 | `test_185_an_expense_with_a_receipt_object_is_refused_and_nothing_is_stored` | integration | 22 Dec 2026 | skip |
+| BE-LEDGER-ISSUES-014 | 185 an edit cannot add a receipt object but null is still fine × 2 | `test_185_an_edit_cannot_add_a_receipt_object_but_null_is_still_fine` | integration | 22 Dec 2026 | skip |
+
+#### BE-LEDGER-RECEIPTS
+
+`backend/tests/test_ledger_receipts.py`: #185: no receipt can be attached until the receipt upload pipeline exists.
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-LEDGER-RECEIPTS-001 | A new expense with a receipt object is refused × 2 | `test_a_new_expense_with_a_receipt_object_is_refused` | unit | 22 Dec 2026 | pass |
+| BE-LEDGER-RECEIPTS-002 | An edit that sets a receipt object is refused | `test_an_edit_that_sets_a_receipt_object_is_refused` | unit | 22 Dec 2026 | pass |
 
 #### BE-LEDGERS-API
 
