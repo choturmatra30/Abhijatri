@@ -4,6 +4,7 @@ import { AUTH_REQUIRED_EVENT } from '../api/client';
 import type { AuthSession, StaffRole } from '../types';
 import { ApiError, NETWORK_ERROR, TIMEOUT_ERROR } from '../api/client';
 import { claimBriefs, clearBriefs } from '../offline/briefStore';
+import { clearEstimates } from '../offline/estimateStore';
 import { claimLedgers, clearLedgerStores } from '../features/ledgers/offlineStore';
 import { clearCommunityCache } from '../features/community/logic';
 import { claimChat, clearChatStores } from '../offline/tourChat';
@@ -208,6 +209,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       } finally {
         // Saved trip briefs kept for offline use leave with the member (E09, owner decision 6 Dec 2026).
         await clearBriefs();
+        // Estimates kept on the device (#181) go with them.
+        await clearEstimates();
         // So do ledger copies and the ledger queue (Cost Splitter 15.2 rule 1; the user was warned).
         await clearLedgerStores();
         // Tour conversations are private: messages and waiting messages leave with the member (#147).

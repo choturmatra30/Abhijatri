@@ -24,6 +24,7 @@ from app.models import (
     SourceType,
     TravellerType,
 )
+from app.planner.schemas import PackCosts
 
 
 class StrictRequestModel(BaseModel):
@@ -674,6 +675,9 @@ class PackContent(BaseModel):
     advisories: list[PackAdvisory]
     contacts: list[Contact]
     reviews: PackReviewSnapshot
+    # Published planner prices (#181, FR10); null when the destination has no price list. Added without a
+    # schema_version change: older readers ignore it.
+    costs: PackCosts | None = None
 
 
 class PackAdvisoryStateAtGeneration(BaseModel):
