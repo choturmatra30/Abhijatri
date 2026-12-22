@@ -144,3 +144,10 @@ export const REMOVE_REASON: Record<string, Pair> = {
   PLAN_CHANGED: ['পরিকল্পনা বদলেছে', 'The plan changed'],
   OTHER: ['অন্য কারণ', 'Another reason'],
 };
+
+/** Age bands of a child joining a Family groups tour (backend app/tours/service.py `AGE_BANDS`, spec 8.3). */
+export const COMPANION_AGE: Record<string, Pair> = {
+  '0-5': ['০–৫ বছর', '0–5 years'],
+  '6-12': ['৬–১২ বছর', '6–12 years'],
+  '13-17': ['১৩–১৭ বছর', '13–17 years'],
+};

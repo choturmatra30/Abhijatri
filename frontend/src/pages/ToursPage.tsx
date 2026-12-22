@@ -18,7 +18,7 @@ import { Notice, accountErrorMessage, primaryButtonClass } from '../components/a
 import { ErrorState, LoadingState } from '../components/common/StatusViews';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
-import { ALERT, blockerText, DIVISION, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, REPORT_REASON, REQUEST_STATE, ROLE, SORT, STYLE } from '../features/tours/text';
+import { ALERT, blockerText, COMPANION_AGE, DECLINE_REASON, DIVISION, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, REMOVE_REASON, REPORT_REASON, REQUEST_STATE, ROLE, SORT, STYLE } from '../features/tours/text';
 import { RULE, rulesBody, STANDARD_RULES, tourRules } from '../features/tours/rules';
 import { openTab, tourTabPath } from '../features/tours/tabs';
 import { useTourAction } from '../features/tours/actions';
@@ -98,7 +98,7 @@ function ToursDashboard() {
     {data?.alerts.map((item) => <Notice key={`${item.kind}-${item.public_id}`} tone="info"><AlertTriangle size={15} className="inline" /> {item.title}: {label(ALERT, item.kind, t)} {item.count ? `(${formatNumber(item.count, language)})` : ''}</Notice>)}
     <section><h2 className="text-xl font-bold mb-3">{t('আমার ট্যুর', 'My tours')}</h2><div className="grid md:grid-cols-2 gap-4">{data?.my_tours.map((tour) => <TourCardView key={tour.public_id} tour={tour} />)}{!data?.my_tours.length && <p className="text-sm">{t('এখনো কোনো চলমান ট্যুর নেই।', 'No active tours yet.')}</p>}</div></section>
     <section><h2 className="text-xl font-bold mb-3">{t('খসড়া', 'Drafts')}</h2><div className="grid md:grid-cols-2 gap-4">{data?.drafts.map((tour) => <TourCardView key={tour.public_id} tour={tour} />)}</div></section>
-    {!!data?.requests.to_review.length && <section><h2 className="text-xl font-bold mb-3">{t('যোগ দেওয়ার অনুরোধ', 'Join requests')}</h2><div className="grid md:grid-cols-2 gap-3">{data.requests.to_review.map((request) => <div className={panel} key={request.id}><strong>{request.first_name} → {request.title}</strong><p>{request.message || request.answer || t('কোনো বার্তা নেই', 'No message')}</p><div className="flex gap-2"><button className={`${primaryButtonClass} px-4`} disabled={!request.can_be_approved || action.busy(`req-${request.id}`)} onClick={() => void action.run(`req-${request.id}`, () => approveJoinRequest(request.public_id!, request.id), load)}>{t('গ্রহণ করুন', 'Approve')}</button><button className="text-error-alert min-h-11 px-2" disabled={action.busy(`req-${request.id}`)} onClick={() => void action.run(`req-${request.id}`, () => declineJoinRequest(request.public_id!, request.id), load)}>{t('ফিরিয়ে দিন', 'Decline')}</button></div>{action.message(`req-${request.id}`)}</div>)}</div></section>}
+    {!!data?.requests.to_review.length && <section><h2 className="text-xl font-bold mb-3">{t('যোগ দেওয়ার অনুরোধ', 'Join requests')}</h2><div className="grid md:grid-cols-2 gap-3">{data.requests.to_review.map((request) => <div className={panel} key={request.id}><strong>{request.first_name} → {request.title}</strong><p>{request.message || request.answer || t('কোনো বার্তা নেই', 'No message')}</p><div className="flex gap-2"><button className={`${primaryButtonClass} px-4`} disabled={!request.can_be_approved || action.busy(`req-${request.id}`)} onClick={() => void action.run(`req-${request.id}`, () => approveJoinRequest(request.public_id!, request.id), load)}>{t('গ্রহণ করুন', 'Approve')}</button><DeclineRequest tourId={request.public_id!} requestId={request.id} after={load} /></div>{action.message(`req-${request.id}`)}</div>)}</div></section>}
     {!!data?.invitations.length && <section><h2 className="text-xl font-bold mb-3">{t('আমন্ত্রণ', 'Invitations')}</h2>{data.invitations.map((invitation) => <div className={`${panel} mb-3`} key={invitation.id}><strong>{t(`${invitation.from} আপনাকে "${invitation.tour.title}" ট্যুরে আমন্ত্রণ জানিয়েছেন`, `${invitation.from} invited you to ${invitation.tour.title}`)}</strong><div className="flex gap-3"><button className={`${primaryButtonClass} px-4`} disabled={action.busy(`inv-${invitation.id}`)} onClick={() => void action.run(`inv-${invitation.id}`, () => acceptInvitation(invitation.id), load)}>{t('গ্রহণ করুন', 'Accept')}</button><button className="min-h-11 px-2" disabled={action.busy(`inv-${invitation.id}`)} onClick={() => void action.run(`inv-${invitation.id}`, () => declineInvitation(invitation.id), load)}>{t('ফিরিয়ে দিন', 'Decline')}</button></div>{action.message(`inv-${invitation.id}`)}</div>)}</section>}
     <section><div className="flex justify-between"><h2 className="text-xl font-bold">{t('আপনার জন্য প্রস্তাবিত', 'Suggested')}</h2><Link to="/tours/preferences" className="font-bold text-forest-primary">{t('পছন্দ', 'Preferences')} {formatNumber(data?.preferences_completion ?? 0, language)}%</Link></div><div className="grid md:grid-cols-3 gap-4 mt-3">{data?.suggested.map((tour) => <TourCardView key={tour.public_id} tour={tour} />)}</div></section>
   </div>;
@@ -188,7 +188,7 @@ function RulesFields({ rules, setRules, customRules, setCustomRules, hideLegend 
 
 function OverviewTab({ tour, code, reload, setError }: { tour: TourWorkspace; code: string | null; reload: () => Promise<void>; setError: (value: string) => void }) {
   const { t, language } = useLanguage();
-  const [message, setMessage] = useState(''); const [accepted, setAccepted] = useState(false); const [publishAccepted, setPublishAccepted] = useState(false);
+  const [publishAccepted, setPublishAccepted] = useState(false);
   // The creator can still change the rules of a draft before publishing (#155); a change asks for the tick again.
   const [editingRules, setEditingRules] = useState(false); const [rules, setRules] = useState<string[]>([]); const [customRules, setCustomRules] = useState(''); const [savingRules, setSavingRules] = useState(false);
   const editRules = () => { setRules(tour.rules ?? []); setCustomRules((tour.custom_rules ?? []).join('\n')); setEditingRules(true); };
@@ -197,7 +197,7 @@ function OverviewTab({ tour, code, reload, setError }: { tour: TourWorkspace; co
   const [leaving, setLeaving] = useState(false);
   const action = useTourAction();
   return <section className={panel}><p>{tour.description || t('এখনো কোনো বিবরণ নেই।', 'No description yet.')}</p><p><MapPin size={16} className="inline" /> {tour.destinations.map((item) => t(item.name_bn, item.name_en)).join(' · ')}</p>{tour.match?.score != null && <p><BadgeCheck size={16} className="inline" /> {t(`${formatNumber(tour.match.factors_used, language)}টি বিষয়ে মিল ${formatNumber(tour.match.score, language)}%`, `Match ${tour.match.score}% using ${tour.match.factors_used} factors`)}</p>}{tour.request_blocker && <Notice tone="info">{blockerText(tour.request_blocker, t)}</Notice>}
-    {!tour.is_member && tour.can_request && <><label className="flex flex-col gap-1 text-sm font-semibold">{t('আয়োজকদের জন্য বার্তা', 'Message to the organisers')}<textarea className={field} placeholder={t('আয়োজকদের জন্য বার্তা', 'Message to the organisers')} value={message} onChange={(e) => setMessage(e.target.value)} /></label><section aria-labelledby="join-rules" className="flex flex-col gap-2"><h3 id="join-rules" className="font-bold">{t('ট্যুরের নিয়ম', 'Tour rules')}</h3>{shownRules.length > 0 ? <ul className="list-disc ps-5 text-sm">{shownRules.map((rule) => <li key={rule}>{rule}</li>)}</ul> : <p className="text-sm">{t('এই ট্যুরে আলাদা কোনো নিয়ম নেই।', 'This tour has no extra rules.')}</p>}<label className="flex items-center gap-2 min-h-11 text-sm font-semibold"><input type="checkbox" className="size-5" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />{t('আমি এই ট্যুরের নিয়ম মেনে চলব', 'I agree to follow these tour rules')}</label></section><button className={`${primaryButtonClass} px-5 self-start`} disabled={!accepted || action.busy('join')} onClick={() => void action.run('join', () => requestToJoin(tour.public_id, { message, answer: '', accept_rules: accepted, ...(code ? { code } : {}) }), reload)}>{t('যোগ দেওয়ার অনুরোধ পাঠান', 'Request to join')}</button>{action.message('join')}</>}
+    {!tour.is_member && tour.can_request && <JoinRequestForm tour={tour} code={code} reload={reload} />}
     {tour.your_request && <Notice tone="info">{t(`আপনার অনুরোধ: ${label(REQUEST_STATE, tour.your_request.state, t)}।`, `Your request is ${label(REQUEST_STATE, tour.your_request.state, t)}.`)}</Notice>}
     {organiser && tour.lifecycle === 'DRAFT' && <section aria-labelledby="publish-rules" className="flex flex-col gap-2"><h3 id="publish-rules" className="font-bold">{t('ট্যুরের নিয়ম', 'Tour rules')}</h3>{shownRules.length > 0 ? <ul className="list-disc ps-5 text-sm">{shownRules.map((rule) => <li key={rule}>{rule}</li>)}</ul> : <p className="text-sm">{t('এই ট্যুরে আলাদা কোনো নিয়ম নেই।', 'This tour has no extra rules.')}</p>}{editingRules ? <form className="flex flex-col gap-2" onSubmit={(event) => { event.preventDefault(); saveRules(); }}><RulesFields rules={rules} setRules={setRules} customRules={customRules} setCustomRules={setCustomRules} hideLegend /><div className="flex flex-wrap gap-2"><button type="submit" disabled={savingRules} className={`${primaryButtonClass} px-5`}>{t('নিয়ম সংরক্ষণ করুন', 'Save rules')}</button><button type="button" className="underline min-h-11 px-2" onClick={() => setEditingRules(false)}>{t('বাতিল', 'Cancel')}</button></div></form> : <button type="button" className="underline min-h-11 px-2 self-start text-sm font-semibold" onClick={editRules}>{t('নিয়ম বদলান', 'Change rules')}</button>}<label className="flex items-center gap-2 min-h-11 text-sm font-semibold"><input type="checkbox" className="size-5" checked={publishAccepted} onChange={(e) => setPublishAccepted(e.target.checked)} />{t('আমি নিয়মগুলো দেখেছি এবং ট্যুরটি প্রকাশ করতে চাই', 'I have checked these rules and want to publish the tour')}</label><button className={`${primaryButtonClass} px-5 self-start`} disabled={!publishAccepted || editingRules || action.busy('publish')} onClick={() => void action.run('publish', () => publishTour(tour.public_id, publishAccepted), reload)}>{t('ট্যুর প্রকাশ করুন', 'Publish tour')}</button>{action.message('publish')}</section>}
     {organiser && tour.code && <div className="rounded-xl bg-surface-container p-3"><strong>{t('ব্যক্তিগত কোড', 'Private code')}: {tour.code}</strong><p className="text-xs">{tour.private_link}</p><button className="text-sm font-bold text-foreground underline underline-offset-2 min-h-11 self-start" disabled={action.busy('code')} onClick={() => void action.run('code', () => regenerateTourCode(tour.public_id), reload, t('নতুন কোড তৈরি হয়েছে। পুরোনো কোড ও লিংক আর কাজ করবে না।', 'A new code is ready. The old code and link no longer work.'))}>{t('নতুন কোড বানান', 'Regenerate code')}</button>{action.message('code')}</div>}
@@ -213,6 +213,76 @@ function OverviewTab({ tour, code, reload, setError }: { tour: TourWorkspace; co
         </div>}
     </div>}
   </section>;
+}
+
+interface Companion { first_name: string; age_band: string; relationship: string }
+
+/**
+ * Ask to join (FE-08): the organisers' question is answered when they set one (the server requires it), and on a
+ * Family groups tour up to four children under 18 can come along, each on their own seat (spec 8.3).
+ */
+function JoinRequestForm({ tour, code, reload }: { tour: TourWorkspace; code: string | null; reload: () => Promise<void> }) {
+  const { t, language } = useLanguage();
+  const action = useTourAction();
+  const [message, setMessage] = useState(''); const [answer, setAnswer] = useState(''); const [accepted, setAccepted] = useState(false);
+  const [companions, setCompanions] = useState<Companion[]>([]);
+  const family = tour.policy === 'FAMILY';
+  const rules = tourRules(tour, t);
+  const free = Math.max(0, tour.members.maximum - tour.members.approved);
+  const seats = 1 + companions.length;
+  const companionsOk = companions.every((c) => c.first_name.trim() && c.age_band && c.relationship.trim().length >= 2);
+  const ready = accepted && (!tour.join_question || answer.trim().length > 0) && companionsOk && seats <= free;
+  const change = (index: number, patch: Partial<Companion>) => setCompanions((list) => list.map((item, n) => (n === index ? { ...item, ...patch } : item)));
+  const send = (event: React.FormEvent) => {
+    event.preventDefault();
+    void action.run('join', () => requestToJoin(tour.public_id, { message: message.trim() || null, answer: answer.trim() || null, accept_rules: accepted, ...(companions.length ? { companions: companions.map((c) => ({ first_name: c.first_name.trim(), age_band: c.age_band, relationship: c.relationship.trim() })) } : {}), ...(code ? { code } : {}) }), reload);
+  };
+  return <form onSubmit={send} className="flex flex-col gap-3">
+    {tour.join_question && <label className="flex flex-col gap-1 text-sm font-semibold">{t('আয়োজকদের প্রশ্ন', "The organisers' question")}: {tour.join_question}<textarea className={field} required maxLength={500} value={answer} onChange={(e) => setAnswer(e.target.value)} /></label>}
+    <label className="flex flex-col gap-1 text-sm font-semibold">{t('আয়োজকদের জন্য বার্তা (ঐচ্ছিক)', 'Message to the organisers (optional)')}<textarea className={field} maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)} /></label>
+    {family && <fieldset className="flex flex-col gap-2"><legend className="font-bold">{t('সঙ্গে আসা শিশু (১৮ বছরের কম)', 'Children coming with you (under 18)')}</legend>
+      <p className="text-sm">{t(`প্রত্যেকে একটি করে আসন নেবে। আপনি সহ ${formatNumber(seats, language)}টি আসন; ট্যুরে ফাঁকা ${formatNumber(free, language)}টি।`, `Each takes a seat. ${seats} seat${seats === 1 ? '' : 's'} with you; ${free} free on this tour.`)}</p>
+      {companions.map((item, index) => <div key={index} className="rounded-xl border border-border p-3 grid gap-2 sm:grid-cols-3">
+        <label className="flex flex-col gap-1 text-sm font-semibold">{t('নামের প্রথম অংশ', 'First name')}<input className={field} required maxLength={40} value={item.first_name} onChange={(e) => change(index, { first_name: e.target.value })} /></label>
+        <label className="flex flex-col gap-1 text-sm font-semibold">{t('বয়স', 'Age')}<select className={field} required value={item.age_band} onChange={(e) => change(index, { age_band: e.target.value })}><option value="">{t('বেছে নিন', 'Choose')}</option>{Object.entries(COMPANION_AGE).map(([band, pair]) => <option key={band} value={band}>{t(pair[0], pair[1])}</option>)}</select></label>
+        <label className="flex flex-col gap-1 text-sm font-semibold">{t('আপনার সঙ্গে সম্পর্ক', 'Relationship to you')}<input className={field} required minLength={2} maxLength={30} value={item.relationship} onChange={(e) => change(index, { relationship: e.target.value })} /></label>
+        <button type="button" className="underline min-h-11 px-2 self-start text-sm" onClick={() => setCompanions((list) => list.filter((_, n) => n !== index))}>{t(item.first_name ? `${item.first_name}-কে সরান` : 'এই শিশুকে সরান', `Remove ${item.first_name || 'this child'}`)}</button>
+      </div>)}
+      {companions.length < 4 && <button type="button" className="underline min-h-11 px-2 self-start text-sm font-semibold" onClick={() => setCompanions((list) => [...list, { first_name: '', age_band: '', relationship: '' }])}>{t('একটি শিশু যোগ করুন', 'Add a child')}</button>}
+      {seats > free && <p className="text-sm text-red-700 dark:text-error-alert">{t('এত আসন ফাঁকা নেই।', "There aren't that many free seats.")}</p>}
+    </fieldset>}
+    <section aria-labelledby="join-rules" className="flex flex-col gap-2"><h3 id="join-rules" className="font-bold">{t('ট্যুরের নিয়ম', 'Tour rules')}</h3>{rules.length > 0 ? <ul className="list-disc ps-5 text-sm">{rules.map((rule) => <li key={rule}>{rule}</li>)}</ul> : <p className="text-sm">{t('এই ট্যুরে আলাদা কোনো নিয়ম নেই।', 'This tour has no extra rules.')}</p>}<label className="flex items-center gap-2 min-h-11 text-sm font-semibold"><input type="checkbox" className="size-5" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />{t('আমি এই ট্যুরের নিয়ম মেনে চলব', 'I agree to follow these tour rules')}</label></section>
+    {action.message('join')}
+    <button type="submit" className={`${primaryButtonClass} px-5 self-start`} disabled={!ready || action.busy('join')}>{t('যোগ দেওয়ার অনুরোধ পাঠান', 'Request to join')}</button>
+  </form>;
+}
+
+/** Decline a join request with a reason the server knows (FE-08). The person only learns it was declined. */
+function DeclineRequest({ tourId, requestId, after }: { tourId: string; requestId: string; after: () => unknown }) {
+  const { t } = useLanguage();
+  const action = useTourAction();
+  const [open, setOpen] = useState(false); const [reason, setReason] = useState('OTHER');
+  if (!open) return <button type="button" className="text-red-700 dark:text-error-alert min-h-11 px-2" onClick={() => setOpen(true)}>{t('ফিরিয়ে দিন…', 'Decline…')}</button>;
+  return <div className="basis-full flex flex-col gap-2 rounded-xl border border-border p-3">
+    <label className="flex flex-col gap-1 text-sm font-semibold">{t('কেন? (শুধু আয়োজকরা দেখবেন)', 'Why? (only organisers see this)')}<select className={field} value={reason} onChange={(e) => setReason(e.target.value)}>{Object.entries(DECLINE_REASON).map(([value, pair]) => <option key={value} value={value}>{t(pair[0], pair[1])}</option>)}</select></label>
+    {action.message('decline')}
+    <div className="flex flex-wrap gap-3"><button type="button" className={`${primaryButtonClass} px-4`} disabled={action.busy('decline')} onClick={() => void action.run('decline', () => declineJoinRequest(tourId, requestId, reason), () => { setOpen(false); return after(); })}>{t('ফিরিয়ে দিন', 'Decline')}</button><button type="button" className="underline min-h-11 px-2" onClick={() => setOpen(false)}>{t('বাতিল', 'Cancel')}</button></div>
+  </div>;
+}
+
+/** Remove a member, with a reason and a clear warning (FE-08). Someone removed can't ask to join again. */
+function RemoveMember({ tourId, memberId, name, after }: { tourId: string; memberId: string; name: string; after: () => unknown }) {
+  const { t } = useLanguage();
+  const action = useTourAction();
+  const [open, setOpen] = useState(false); const [reason, setReason] = useState('');
+  if (!open) return <button type="button" className="text-red-700 dark:text-error-alert min-h-11 px-2" onClick={() => setOpen(true)}>{t('সরিয়ে দিন…', 'Remove…')}</button>;
+  return <div role="alertdialog" aria-labelledby={`remove-${memberId}`} className="basis-full rounded-xl border-2 border-error-alert p-3 flex flex-col gap-2">
+    <strong id={`remove-${memberId}`}>{t(`${name}-কে ট্যুর থেকে সরাবেন?`, `Remove ${name} from the tour?`)}</strong>
+    <p className="text-sm">{t('সরিয়ে দিলে তিনি আর এই ট্যুরে যোগ দেওয়ার অনুরোধ পাঠাতে পারবেন না।', "Once removed, they can't ask to join this tour again.")}</p>
+    <label className="flex flex-col gap-1 text-sm font-semibold">{t('কারণ', 'Reason')}<select className={field} required value={reason} onChange={(e) => setReason(e.target.value)}><option value="">{t('বেছে নিন', 'Choose')}</option>{Object.entries(REMOVE_REASON).map(([value, pair]) => <option key={value} value={value}>{t(pair[0], pair[1])}</option>)}</select></label>
+    {action.message('remove')}
+    <div className="flex flex-wrap gap-3"><button type="button" className="rounded-xl bg-error-alert dark:bg-[oklch(0.577_0.245_27.325)] text-white px-4 min-h-11 font-bold" disabled={!reason || action.busy('remove')} onClick={() => void action.run('remove', () => removeTourMember(tourId, memberId, reason), () => { setOpen(false); return after(); })}>{t('হ্যাঁ, সরিয়ে দিন', 'Yes, remove')}</button><button type="button" autoFocus className="underline min-h-11 px-2" onClick={() => setOpen(false)}>{t('রাখুন', 'Keep')}</button></div>
+  </div>;
 }
 
 /** Report a tour to staff with a reason the server knows (FE-04: no window.prompt, no fixed "other"). */
@@ -251,7 +321,7 @@ function CancelTour({ tour, reload }: { tour: TourWorkspace; reload: () => Promi
 function TourmatesTab({ tour, reload }: { tour: TourWorkspace; reload: () => Promise<void> }) {
   const { t, language } = useLanguage();
   const action = useTourAction();
-  return <section className="flex flex-col gap-4"><div className="grid sm:grid-cols-2 gap-3">{tour.members_list.map((member) => <article className={panel} key={member.member_id || member.name}><strong>{member.name} {member.is_you ? t('(আপনি)', '(you)') : ''}</strong><p>{label(ROLE, member.role, t)} · {t(`${formatNumber(member.seats, language)}টি আসন`, `${member.seats} seat${member.seats === 1 ? '' : 's'}`)}</p>{!member.is_you && member.member_id && tour.permissions.includes('tour.appoint') && <div className="flex gap-3"><button className="min-h-11 px-2" disabled={action.busy(`member-${member.member_id}`)} onClick={() => void action.run(`member-${member.member_id}`, () => setMemberRole(tour.public_id, member.member_id!, member.role === 'TOURMATE' ? 'CO_ORGANIZER' : 'TOURMATE'), reload)}>{t('ভূমিকা বদলান', 'Change role')}</button><button className="text-error-alert min-h-11 px-2" disabled={action.busy(`member-${member.member_id}`)} onClick={() => void action.run(`member-${member.member_id}`, () => removeTourMember(tour.public_id, member.member_id!), reload)}>{t('সরিয়ে দিন', 'Remove')}</button></div>}{action.message(`member-${member.member_id}`)}</article>)}</div>{tour.pending_requests?.map((request) => <article className={panel} key={request.id}><strong>{request.first_name}</strong><p>{request.message || request.answer}</p><div className="flex gap-3"><button disabled={!request.can_be_approved || action.busy(`req-${request.id}`)} className={`${primaryButtonClass} px-4`} onClick={() => void action.run(`req-${request.id}`, () => approveJoinRequest(tour.public_id, request.id), reload)}>{t('গ্রহণ করুন', 'Approve')}</button><button className="min-h-11 px-2" disabled={action.busy(`req-${request.id}`)} onClick={() => void action.run(`req-${request.id}`, () => declineJoinRequest(tour.public_id, request.id), reload)}>{t('ফিরিয়ে দিন', 'Decline')}</button></div>{action.message(`req-${request.id}`)}</article>)}</section>;
+  return <section className="flex flex-col gap-4"><div className="grid sm:grid-cols-2 gap-3">{tour.members_list.map((member) => <article className={panel} key={member.member_id || member.name}><strong>{member.name} {member.is_you ? t('(আপনি)', '(you)') : ''}</strong><p>{label(ROLE, member.role, t)} · {t(`${formatNumber(member.seats, language)}টি আসন`, `${member.seats} seat${member.seats === 1 ? '' : 's'}`)}</p>{!member.is_you && member.member_id && tour.permissions.includes('tour.appoint') && <div className="flex gap-3"><button className="min-h-11 px-2" disabled={action.busy(`member-${member.member_id}`)} onClick={() => void action.run(`member-${member.member_id}`, () => setMemberRole(tour.public_id, member.member_id!, member.role === 'TOURMATE' ? 'CO_ORGANIZER' : 'TOURMATE'), reload)}>{t('ভূমিকা বদলান', 'Change role')}</button><RemoveMember tourId={tour.public_id} memberId={member.member_id} name={member.name} after={reload} /></div>}{action.message(`member-${member.member_id}`)}</article>)}</div>{tour.pending_requests?.map((request) => <article className={panel} key={request.id}><strong>{request.first_name}</strong><p>{request.message || request.answer}</p><div className="flex gap-3"><button disabled={!request.can_be_approved || action.busy(`req-${request.id}`)} className={`${primaryButtonClass} px-4`} onClick={() => void action.run(`req-${request.id}`, () => approveJoinRequest(tour.public_id, request.id), reload)}>{t('গ্রহণ করুন', 'Approve')}</button><DeclineRequest tourId={tour.public_id} requestId={request.id} after={reload} /></div>{action.message(`req-${request.id}`)}</article>)}</section>;
 }
 
 function ItineraryTab({ tour }: { tour: TourWorkspace }) {
