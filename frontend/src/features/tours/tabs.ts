@@ -10,3 +10,15 @@ export function tourTabPath(publicId: string, tab: string, search = ''): string 
 export function openTab(routeTab: string | undefined, available: readonly string[]): string {
   return routeTab && available.includes(routeTab) ? routeTab : 'overview';
 }
+
+/** Tour pages that are not a tour (`/tours/find`, `/tours/new`, ...): their second segment is a page, not a tab. */
+const NOT_A_TOUR = new Set(['find', 'new', 'preferences', 'requests', 'invitations']);
+
+/**
+ * The page an address shows, for the layout's page fade: all tabs of one tour are one page (#159), so a tab
+ * change neither fades the page nor mounts it again (which reloaded the tour and lost the discussion's place).
+ */
+export function pageKey(pathname: string): string {
+  const match = /^\/tours\/([^/]+)\/[^/]+\/?$/.exec(pathname);
+  return match && !NOT_A_TOUR.has(match[1]) ? `/tours/${match[1]}` : pathname.replace(/\/$/, '') || '/';
+}

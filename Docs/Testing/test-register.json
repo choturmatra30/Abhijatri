@@ -6874,6 +6874,26 @@
        "title": "tour tab addresses (#159) > falls back to Overview for a tab this tour does not have",
        "kind": "unit",
        "last": "passed"
+      },
+      "tour tab addresses (#159) > treats all tabs of one tour as one page, so a tab change does not mount the page again": {
+       "id": "FE-FEATURES-TOURS-TABS-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0044",
+       "title": "tour tab addresses (#159) > treats all tabs of one tour as one page, so a tab change does not mount the page again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour tab addresses (#159) > keeps other pages apart": {
+       "id": "FE-FEATURES-TOURS-TABS-005",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0044",
+       "title": "tour tab addresses (#159) > keeps other pages apart",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -19167,6 +19187,34 @@
    "first_run": false,
    "new": [
     "FE-FEATURES-TOURS-RULES-005"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0044",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-22 14:39",
+   "branch": "abd",
+   "commit": "be9bcbb",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 608,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 2.195,
+   "first_run": false,
+   "new": [
+    "FE-FEATURES-TOURS-TABS-004",
+    "FE-FEATURES-TOURS-TABS-005"
    ],
    "removed": [],
    "failures": [],

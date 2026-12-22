@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0043](#r0043) | 22 Dec 2026 14:32 | `abd` @ `0241576` (with uncommitted changes) | full suite | **PASSED**: 606 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0044](#r0044) | 22 Dec 2026 14:39 | `abd` @ `be9bcbb` (with uncommitted changes) | full suite | **PASSED**: 608 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0044
+
+**Member app (Vitest)** · 22 Dec 2026 14:39 (Dhaka) · **PASSED**
+
+- **Result:** 608 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `be9bcbb` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (2):** FE-FEATURES-TOURS-TABS-004, FE-FEATURES-TOURS-TABS-005
 
 ### R0043
 

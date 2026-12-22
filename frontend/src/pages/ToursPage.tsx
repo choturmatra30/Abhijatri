@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, BadgeCheck, CalendarDays, MapPin, MessageCircle, Plus, Search, Shield, Users } from 'lucide-react';
 import { sharedDestinationList } from '../hooks/useDestinationCatalog';
@@ -136,11 +136,16 @@ export const TourCodePage: React.FC = () => {
   return <AccessBoundary>{error ? <div className="max-w-xl py-6"><Notice tone="error">{error}</Notice></div> : <LoadingState />}</AccessBoundary>;
 };
 
+/** The tabs this tour has: modules the organisers switched off have none. */
+const tourTabs = (tour: TourWorkspace): string[] => ['overview', 'tourmates', ...(tour.modules?.itinerary ? ['itinerary'] : []), ...(tour.modules?.discussion ? ['discussion'] : []), ...(tour.modules?.budget ? ['budget'] : []), ...(tour.modules?.safety ? ['safety'] : [])];
+
 export const TourDetailPage: React.FC = () => <AccessBoundary><TourDetail /></AccessBoundary>;
 function TourDetail() {
   const { t, language } = useLanguage();
-  const { publicId = '', tab: routeTab = 'overview' } = useParams(); const [params] = useSearchParams(); const [tour, setTour] = useState<TourWorkspace | null>(null); const [error, setError] = useState('');
-  const load = useCallback(async () => { try { const summary = params.get('code') ? await getTourByCode(params.get('code')!) : await getTourSummary(publicId); setTour(summary.is_member ? await getTourWorkspace(publicId) : summary); } catch (reason) { setError(accountErrorMessage(reason, t)); } }, [publicId, params, t]);
+  const { publicId = '', tab: routeTab = 'overview' } = useParams(); const [params] = useSearchParams(); const code = params.get('code'); const [tour, setTour] = useState<TourWorkspace | null>(null); const [error, setError] = useState('');
+  const navigate = useNavigate(); const tabNav = useRef<HTMLElement>(null);
+  // Depends on the code, not on the search object: a new tab is a new address but the same tour (#159).
+  const load = useCallback(async () => { try { const summary = code ? await getTourByCode(code) : await getTourSummary(publicId); setTour(summary.is_member ? await getTourWorkspace(publicId) : summary); } catch (reason) { setError(accountErrorMessage(reason, t)); } }, [publicId, code, t]);
   useEffect(() => {
     void load();
     // Staff actions (suspend, restore, cancel) and members joining change the tour: refresh while it is open.
@@ -149,14 +154,26 @@ function TourDetail() {
     window.addEventListener('focus', focus);
     return () => { window.clearInterval(timer); window.removeEventListener('focus', focus); };
   }, [load]);
+  const hasTour = tour !== null;
+  // An address for a tab this tour does not have (a typo, a module switched off) becomes the tour's own address.
+  useEffect(() => {
+    if (tour && !tourTabs(tour).includes(routeTab)) navigate(tourTabPath(tour.public_id, 'overview', code ? `?code=${encodeURIComponent(code)}` : ''), { replace: true });
+  }, [tour, routeTab, code, navigate]);
+  // The open tab is scrolled into the tab bar, also after a reload on a tab past the edge of a phone screen.
+  useEffect(() => {
+    const bar = tabNav.current; const open = bar?.querySelector<HTMLElement>('[aria-current=page]');
+    if (!bar || !open) return;
+    const a = open.getBoundingClientRect(); const b = bar.getBoundingClientRect();
+    if (a.left < b.left || a.right > b.right) bar.scrollLeft += a.left - b.left - 16;
+  }, [routeTab, hasTour]);
   usePageTitle(tour ? tour.title : t('ট্যুর', 'Tour'), t);
   if (!tour && !error) return <LoadingState />;
   if (!tour) return <div className="max-w-xl py-6"><Notice tone="error">{error}</Notice></div>;
-  const tabs = ['overview', 'tourmates', ...(tour.modules?.itinerary ? ['itinerary'] : []), ...(tour.modules?.discussion ? ['discussion'] : []), ...(tour.modules?.budget ? ['budget'] : []), ...(tour.modules?.safety ? ['safety'] : [])];
+  const tabs = tourTabs(tour);
   // The open tab comes from the address (#159).
   const tab = openTab(routeTab, tabs);
   const search = params.get('code') ? `?code=${encodeURIComponent(params.get('code')!)}` : '';
-  return <div className="flex flex-col gap-5 pb-12"><div><p className="text-xs font-bold text-forest-primary">{tour.public_id} · {label(LIFECYCLE, tour.lifecycle, t)}</p><h1 className="text-3xl font-bold">{tour.title}</h1><p>{dateRange(tour.start_date, tour.end_date, language)} · {label(POLICY, tour.policy, t)} · {formatNumber(tour.members.approved, language)}/{formatNumber(tour.members.maximum, language)}</p></div>{tour.suspended && <Notice tone="error">{t('একটি অভিযোগ যাচাইয়ের সময় অভিযাত্রীর নিরাপত্তা দল এই ট্যুর সাময়িক বন্ধ রেখেছে। আলোচনা এখন শুধু পড়া যাবে এবং নতুন অনুরোধ বন্ধ। সদস্যদের জানানো হয়েছে।', 'This tour is suspended by Abhijatri safety staff while a report is reviewed. The discussion is read-only and new requests are paused. Members have been notified.')}</Notice>}{tour.is_at_risk && !tour.suspended && <Notice tone="info">{t('এই ট্যুরে ন্যূনতম সদস্য হয়নি। পূর্ণ না হলে বাতিল হতে পারে।', 'This tour is below its minimum size. It may be cancelled if it does not fill up.')}</Notice>}{error && <Notice tone="error">{error}</Notice>}<nav aria-label={t('ট্যুরের অংশ', 'Tour sections')} className="flex gap-2 overflow-x-auto">{tabs.map((name) => <Link key={name} to={tourTabPath(tour.public_id, name, search)} aria-current={tab === name ? 'page' : undefined} className={`rounded-full px-4 py-2 text-sm font-bold whitespace-nowrap ${tab === name ? 'bg-forest-primary text-primary-foreground' : 'bg-surface-container'}`}>{label(TAB, name, t)}</Link>)}</nav>
+  return <div className="flex flex-col gap-5 pb-12"><div><p className="text-xs font-bold text-forest-primary">{tour.public_id} · {label(LIFECYCLE, tour.lifecycle, t)}</p><h1 className="text-3xl font-bold">{tour.title}</h1><p>{dateRange(tour.start_date, tour.end_date, language)} · {label(POLICY, tour.policy, t)} · {formatNumber(tour.members.approved, language)}/{formatNumber(tour.members.maximum, language)}</p></div>{tour.suspended && <Notice tone="error">{t('একটি অভিযোগ যাচাইয়ের সময় অভিযাত্রীর নিরাপত্তা দল এই ট্যুর সাময়িক বন্ধ রেখেছে। আলোচনা এখন শুধু পড়া যাবে এবং নতুন অনুরোধ বন্ধ। সদস্যদের জানানো হয়েছে।', 'This tour is suspended by Abhijatri safety staff while a report is reviewed. The discussion is read-only and new requests are paused. Members have been notified.')}</Notice>}{tour.is_at_risk && !tour.suspended && <Notice tone="info">{t('এই ট্যুরে ন্যূনতম সদস্য হয়নি। পূর্ণ না হলে বাতিল হতে পারে।', 'This tour is below its minimum size. It may be cancelled if it does not fill up.')}</Notice>}{error && <Notice tone="error">{error}</Notice>}<nav ref={tabNav} aria-label={t('ট্যুরের অংশ', 'Tour sections')} className="flex gap-2 overflow-x-auto">{tabs.map((name) => <Link key={name} to={tourTabPath(tour.public_id, name, search)} aria-current={tab === name ? 'page' : undefined} className={`rounded-full px-4 py-2 text-sm font-bold whitespace-nowrap ${tab === name ? 'bg-forest-primary text-primary-foreground' : 'bg-surface-container'}`}>{label(TAB, name, t)}</Link>)}</nav>
     {tab === 'overview' && <OverviewTab tour={tour} code={params.get('code')} reload={load} setError={setError} />}{tab === 'tourmates' && <TourmatesTab tour={tour} reload={load} />}{tab === 'itinerary' && <ItineraryTab tour={tour} />}{tab === 'discussion' && <ChatTab tour={tour} />}{tab === 'budget' && <BudgetTab tour={tour} />}{tab === 'safety' && <SafetyTab tour={tour} />}
   </div>;
 }
