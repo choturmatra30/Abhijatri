@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 18:47 (Dhaka), run R0076.
+**Last updated:** 22 Dec 2026 18:58 (Dhaka), run R0080.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -10,7 +10,7 @@
 
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | `cd backend && uv run pytest` | 78 | 996 | R0076, 22 Dec 2026 18:47 | PASSED: 739 passed · 0 failed · 835 skipped · 0 errors |
+| Backend API (pytest) | `cd backend && uv run pytest` | 79 | 1,005 | R0080, 22 Dec 2026 18:58 | PASSED: 750 passed · 0 failed · 839 skipped · 0 errors |
 | Member app (Vitest) | `cd frontend && npm test` | 77 | 678 | R0072, 22 Dec 2026 18:39 | PASSED: 684 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
@@ -59,7 +59,8 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-ISSUE-164-REVIEWS-FEED-404](#be-issue-164-reviews-feed-404) | `backend/tests/test_issue_164_reviews_feed_404.py` | #164: the reviews feed of an unknown or unpublished destination is 404, as the destination itself is. | 4 | 4 skip |
 | [BE-ISSUE-170-SIGNOUT-SCOPE](#be-issue-170-signout-scope) | `backend/tests/test_issue_170_signout_scope.py` | #170: the normal sign-out ends this device only; "sign out on all devices" is a separate, named action. | 4 | 1 pass, 3 skip |
 | [BE-LEDGER-ENGINE](#be-ledger-engine) | `backend/tests/test_ledger_engine.py` | Cost Splitter engine: CST-U, CST-R, CST-N, CST-S, CST-B and CST-C (Features/Cost-Splitter-System-Design.md 18). | 23 | 23 pass |
-| [BE-LEDGER-ISSUES](#be-ledger-issues) | `backend/tests/test_ledger_issues.py` | Cost Splitter fixes for GitHub issues #119 to #123, each test following the issue's own steps. | 14 | 2 pass, 12 skip |
+| [BE-LEDGER-ISSUES](#be-ledger-issues) | `backend/tests/test_ledger_issues.py` | Cost Splitter fixes for GitHub issues #119 to #123, each test following the issue's own steps. | 18 | 2 pass, 16 skip |
+| [BE-LEDGER-NAMES](#be-ledger-names) | `backend/tests/test_ledger_names.py` | #184: participant names in one ledger must tell people apart. | 5 | 5 pass |
 | [BE-LEDGER-RECEIPTS](#be-ledger-receipts) | `backend/tests/test_ledger_receipts.py` | #185: no receipt can be attached until the receipt upload pipeline exists. | 2 | 2 pass |
 | [BE-LEDGERS-API](#be-ledgers-api) | `backend/tests/test_ledgers_api.py` | Cost Splitter API against real PostgreSQL (Features/Cost-Splitter-System-Design.md 18.9 to 18.11). | 25 | 25 skip |
 | [BE-LOG-REDACTION](#be-log-redaction) | `backend/tests/test_log_redaction.py` | The log filter keeps guest tags and receipts out of log output (Guest-Identity-and-Visits 6). | 2 | 2 pass |
@@ -852,6 +853,22 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | BE-LEDGER-ISSUES-012 | 123 keep is refused on a pending payment × 2 | `test_123_keep_is_refused_on_a_pending_payment` | integration | 20 Dec 2026 | skip |
 | BE-LEDGER-ISSUES-013 | 185 an expense with a receipt object is refused and nothing is stored × 4 | `test_185_an_expense_with_a_receipt_object_is_refused_and_nothing_is_stored` | integration | 22 Dec 2026 | skip |
 | BE-LEDGER-ISSUES-014 | 185 an edit cannot add a receipt object but null is still fine × 2 | `test_185_an_edit_cannot_add_a_receipt_object_but_null_is_still_fine` | integration | 22 Dec 2026 | skip |
+| BE-LEDGER-ISSUES-015 | 184 create refuses rafi and space padded rafi and writes nothing | `test_184_create_refuses_rafi_and_space_padded_rafi_and_writes_nothing` | integration | 22 Dec 2026 | skip |
+| BE-LEDGER-ISSUES-016 | 184 create refuses a placeholder with the owners name | `test_184_create_refuses_a_placeholder_with_the_owners_name` | integration | 22 Dec 2026 | skip |
+| BE-LEDGER-ISSUES-017 | 184 adding a placeholder with a members or placeholders name is refused | `test_184_adding_a_placeholder_with_a_members_or_placeholders_name_is_refused` | integration | 22 Dec 2026 | skip |
+| BE-LEDGER-ISSUES-018 | 184 renaming to someone elses name is refused but a new spelling of ones own is fine | `test_184_renaming_to_someone_elses_name_is_refused_but_a_new_spelling_of_ones_own_is_fine` | integration | 22 Dec 2026 | skip |
+
+#### BE-LEDGER-NAMES
+
+`backend/tests/test_ledger_names.py`: #184: participant names in one ledger must tell people apart.
+
+| ID | Test case | Test function | Type | Added | Last result |
+|---|---|---|---|---|---|
+| BE-LEDGER-NAMES-001 | Names that look the same have the same key × 5 | `test_names_that_look_the_same_have_the_same_key` | unit | 22 Dec 2026 | pass |
+| BE-LEDGER-NAMES-002 | Names that tell people apart have different keys × 3 | `test_names_that_tell_people_apart_have_different_keys` | unit | 22 Dec 2026 | pass |
+| BE-LEDGER-NAMES-003 | A name repeated within one request is refused on its own field | `test_a_name_repeated_within_one_request_is_refused_on_its_own_field` | unit | 22 Dec 2026 | pass |
+| BE-LEDGER-NAMES-004 | A name already in the ledger is refused | `test_a_name_already_in_the_ledger_is_refused` | unit | 22 Dec 2026 | pass |
+| BE-LEDGER-NAMES-005 | Distinct names pass | `test_distinct_names_pass` | unit | 22 Dec 2026 | pass |
 
 #### BE-LEDGER-RECEIPTS
 

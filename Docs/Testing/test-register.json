@@ -15906,7 +15906,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Cst n04 n05 pending never counts until the receiver confirms",
        "kind": "integration",
        "last": "skipped"
@@ -15916,7 +15916,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Cst n08 overpay needs acknowledgement",
        "kind": "integration",
        "last": "skipped"
@@ -15926,7 +15926,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Settlement note never holds an account number",
        "kind": "integration",
        "last": "skipped"
@@ -15936,7 +15936,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Received is the receivers own confirmation",
        "kind": "integration",
        "last": "skipped"
@@ -15946,7 +15946,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Cst z01 outsider and z14 staff get 404",
        "kind": "integration",
        "last": "skipped"
@@ -15956,7 +15956,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Cst z02 to z05 only the author edits and corrections need approval",
        "kind": "integration",
        "last": "skipped"
@@ -15966,7 +15966,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Cst z06 correction is superseded by a later author edit",
        "kind": "integration",
        "last": "skipped"
@@ -15976,7 +15976,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Stale author edit names the current version",
        "kind": "integration",
        "last": "skipped"
@@ -15986,7 +15986,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Cst z15 writes need the csrf token",
        "kind": "integration",
        "last": "skipped"
@@ -15996,7 +15996,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Unknown fields and float amounts are refused",
        "kind": "integration",
        "last": "skipped"
@@ -16006,7 +16006,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Cst z13 another members brief is 404",
        "kind": "integration",
        "last": "skipped"
@@ -16016,7 +16016,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Manual plan and comparison",
        "kind": "integration",
        "last": "skipped"
@@ -16026,7 +16026,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Cst z10 z11 invitations",
        "kind": "integration",
        "last": "skipped"
@@ -16036,7 +16036,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Cst z12 tour ledgers use tour membership",
        "kind": "integration",
        "last": "skipped"
@@ -16046,7 +16046,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Standalone close with debts needs confirmation",
        "kind": "integration",
        "last": "skipped"
@@ -16056,7 +16056,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Cst x02 x03 retries never duplicate",
        "kind": "integration",
        "last": "skipped"
@@ -16066,7 +16066,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Changes feed and csv reconcile",
        "kind": "integration",
        "last": "skipped"
@@ -16076,7 +16076,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Participant balance equation",
        "kind": "integration",
        "last": "skipped"
@@ -16086,7 +16086,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Cst k01 parallel creates keep seq and balances",
        "kind": "integration",
        "last": "skipped"
@@ -16096,7 +16096,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Cst k02 parallel edits one wins",
        "kind": "integration",
        "last": "skipped"
@@ -16106,7 +16106,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Cst k05 confirm and void race has one outcome",
        "kind": "integration",
        "last": "skipped"
@@ -16116,7 +16116,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Cst m01 m02 migration keeps every balance",
        "kind": "integration",
        "last": "skipped"
@@ -16126,7 +16126,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Cst m03 corrupt data aborts with the tour id",
        "kind": "integration",
        "last": "skipped"
@@ -16136,7 +16136,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "13.8: both people agree; a payment the receiver recorded for someone without an account needs only the receiver.",
        "kind": "integration",
        "last": "skipped"
@@ -16146,7 +16146,7 @@
        "added": "2026-12-17",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "The form must be able to show who gets the extra paisa: deleted expenses count, and an edit keeps its own rotation.",
        "kind": "integration",
        "last": "skipped"
@@ -16174,7 +16174,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "One row in every table that must forget them, then the whole database is searched.",
        "kind": "integration",
        "last": "skipped"
@@ -16184,7 +16184,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "What the request needs",
        "kind": "integration",
        "last": "skipped"
@@ -16194,7 +16194,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "A closed account stays closed",
        "kind": "integration",
        "last": "skipped"
@@ -16204,7 +16204,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Reviews keep their text and stop counting",
        "kind": "integration",
        "last": "skipped"
@@ -16214,7 +16214,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "AC 11.",
        "kind": "integration",
        "last": "skipped"
@@ -16224,7 +16224,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "A running tour blocks and an upcoming one is left",
        "kind": "integration",
        "last": "skipped"
@@ -16234,7 +16234,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Ledger balances do not change",
        "kind": "integration",
        "last": "skipped"
@@ -16244,7 +16244,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Identity documents go but a restriction does not",
        "kind": "integration",
        "last": "skipped"
@@ -16254,7 +16254,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Open appeals end with the account",
        "kind": "integration",
        "last": "skipped"
@@ -16264,7 +16264,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "A failure halfway changes nothing",
        "kind": "integration",
        "last": "skipped"
@@ -16274,7 +16274,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "The sign in account is deleted even when it takes several tries",
        "kind": "integration",
        "last": "skipped"
@@ -16294,7 +16294,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Pressing delete twice",
        "kind": "integration",
        "last": "skipped"
@@ -16304,7 +16304,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "The community always ends with one owner, or archived: never with an owner who does not exist.",
        "kind": "integration",
        "last": "skipped"
@@ -16314,7 +16314,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "Up, down and up again, with rows in the database; undoing a real deletion is refused.",
        "kind": "integration",
        "last": "skipped"
@@ -16324,7 +16324,7 @@
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "A restore cannot bring a deleted account back",
        "kind": "integration",
        "last": "skipped"
@@ -17324,7 +17324,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "119 the api refuses 12 34",
        "kind": "integration",
        "last": "skipped"
@@ -17334,7 +17334,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "120 receiver cancels a placeholder payment an organiser recorded",
        "kind": "integration",
        "last": "skipped"
@@ -17344,7 +17344,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "120 a member whose account is gone counts as no account",
        "kind": "integration",
        "last": "skipped"
@@ -17354,7 +17354,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "120 two members still both agree",
        "kind": "integration",
        "last": "skipped"
@@ -17364,7 +17364,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "121 the receiver can reject a pending claim after closing",
        "kind": "integration",
        "last": "skipped"
@@ -17374,7 +17374,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 6,
-       "since": "R0074",
+       "since": "R0080",
        "title": "122 a participant cannot change their own inclusion or weight",
        "kind": "integration",
        "last": "skipped"
@@ -17384,7 +17384,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "122 organisers can and participants can still leave",
        "kind": "integration",
        "last": "skipped"
@@ -17394,7 +17394,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0080",
        "title": "123 only the other side is asked to agree",
        "kind": "integration",
        "last": "skipped"
@@ -17404,7 +17404,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "123 the asker can withdraw and the other side can decline",
        "kind": "integration",
        "last": "skipped"
@@ -17414,7 +17414,7 @@
        "added": "2026-12-20",
        "removed": null,
        "params": 2,
-       "since": "R0074",
+       "since": "R0080",
        "title": "123 keep is refused on a pending payment",
        "kind": "integration",
        "last": "skipped"
@@ -17424,7 +17424,7 @@
        "added": "2026-12-22",
        "removed": null,
        "params": 4,
-       "since": "R0075",
+       "since": "R0080",
        "title": "185 an expense with a receipt object is refused and nothing is stored",
        "kind": "integration",
        "last": "skipped"
@@ -17434,8 +17434,48 @@
        "added": "2026-12-22",
        "removed": null,
        "params": 2,
-       "since": "R0075",
+       "since": "R0080",
        "title": "185 an edit cannot add a receipt object but null is still fine",
+       "kind": "integration",
+       "last": "skipped"
+      },
+      "test_184_create_refuses_rafi_and_space_padded_rafi_and_writes_nothing": {
+       "id": "BE-LEDGER-ISSUES-015",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0080",
+       "title": "184 create refuses rafi and space padded rafi and writes nothing",
+       "kind": "integration",
+       "last": "skipped"
+      },
+      "test_184_create_refuses_a_placeholder_with_the_owners_name": {
+       "id": "BE-LEDGER-ISSUES-016",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0080",
+       "title": "184 create refuses a placeholder with the owners name",
+       "kind": "integration",
+       "last": "skipped"
+      },
+      "test_184_adding_a_placeholder_with_a_members_or_placeholders_name_is_refused": {
+       "id": "BE-LEDGER-ISSUES-017",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0080",
+       "title": "184 adding a placeholder with a members or placeholders name is refused",
+       "kind": "integration",
+       "last": "skipped"
+      },
+      "test_184_renaming_to_someone_elses_name_is_refused_but_a_new_spelling_of_ones_own_is_fine": {
+       "id": "BE-LEDGER-ISSUES-018",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0080",
+       "title": "184 renaming to someone elses name is refused but a new spelling of ones own is fine",
        "kind": "integration",
        "last": "skipped"
       }
@@ -18490,6 +18530,64 @@
        "params": 0,
        "since": "R0075",
        "title": "An edit that sets a receipt object is refused",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "tests/test_ledger_names.py": {
+     "code": "LEDGER-NAMES",
+     "about": "#184: participant names in one ledger must tell people apart.",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "test_names_that_look_the_same_have_the_same_key": {
+       "id": "BE-LEDGER-NAMES-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 5,
+       "since": "R0077",
+       "title": "Names that look the same have the same key",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_names_that_tell_people_apart_have_different_keys": {
+       "id": "BE-LEDGER-NAMES-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 3,
+       "since": "R0077",
+       "title": "Names that tell people apart have different keys",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_a_name_repeated_within_one_request_is_refused_on_its_own_field": {
+       "id": "BE-LEDGER-NAMES-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0077",
+       "title": "A name repeated within one request is refused on its own field",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_a_name_already_in_the_ledger_is_refused": {
+       "id": "BE-LEDGER-NAMES-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0077",
+       "title": "A name already in the ledger is refused",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "test_distinct_names_pass": {
+       "id": "BE-LEDGER-NAMES-005",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0077",
+       "title": "Distinct names pass",
        "kind": "unit",
        "last": "passed"
       }
@@ -22190,6 +22288,116 @@
     "error": 0
    },
    "duration": 22.34400000000096,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0077",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-22 18:51",
+   "branch": "abd",
+   "commit": "37a6fae",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_ledger_names.py tests/test_ledger_issues.py tests/test_errors.py -q",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 43,
+    "failed": 0,
+    "skipped": 29,
+    "error": 0
+   },
+   "duration": 1.4070000000028813,
+   "first_run": false,
+   "new": [
+    "BE-LEDGER-NAMES-001",
+    "BE-LEDGER-NAMES-002",
+    "BE-LEDGER-NAMES-003",
+    "BE-LEDGER-NAMES-004",
+    "BE-LEDGER-NAMES-005",
+    "BE-LEDGER-ISSUES-015",
+    "BE-LEDGER-ISSUES-016",
+    "BE-LEDGER-ISSUES-017",
+    "BE-LEDGER-ISSUES-018"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0078",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-22 18:55",
+   "branch": "abd",
+   "commit": "37a6fae",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_ledger_issues.py tests/test_ledgers_api.py -q -p no:cacheprovider",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 85,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 205.5779999999977,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0079",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-22 18:57",
+   "branch": "abd",
+   "commit": "37a6fae",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_account_deletion.py -q -p no:cacheprovider",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 18,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 118.98400000000038,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0080",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-22 18:58",
+   "branch": "abd",
+   "commit": "37a6fae",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest -q -p no:cacheprovider",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 750,
+    "failed": 0,
+    "skipped": 839,
+    "error": 0
+   },
+   "duration": 20.84400000000096,
    "first_run": false,
    "new": [],
    "removed": [],

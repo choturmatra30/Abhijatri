@@ -224,6 +224,30 @@ class State:
         return engine.minimise_transfers(self.net, self.order)
 
 
+def name_key(label: str) -> str:
+    """How two participant names are compared (#184): NFC, trimmed, inner spaces collapsed, case-folded.
+    The member app's `nameKey` (frontend/src/features/ledgers/names.ts) uses the same rule."""
+    return " ".join(unicodedata.normalize("NFC", label).split()).casefold()
+
+
+def _names_in_ledger(session: Session, ledger: Ledger, *, ignore: uuid.UUID | None = None) -> list[str]:
+    """Names of everyone still in the ledger as people see them: a member's current first name, everyone
+    else's stored label. `ignore` leaves out the participant being renamed."""
+    current = session.scalars(select(LedgerParticipant).where(LedgerParticipant.ledger_id == ledger.id, LedgerParticipant.left_at.is_(None)))
+    return list(names_for(session, [p for p in current if p.id != ignore]).values())
+
+
+def refuse_repeated_names(labels: list[tuple[str, str]], existing: list[str]) -> None:
+    """409 DUPLICATE_NAME when a new or changed name matches an existing one or another name in the same
+    request (#184). `labels` holds (field, name) pairs; the first clash is reported on its field."""
+    taken = {name_key(name) for name in existing}
+    for field_name, label in labels:
+        key = name_key(label)
+        if key in taken:
+            raise ApiError("DUPLICATE_NAME", field_errors=[{"field": field_name, "code": "DUPLICATE_NAME"}])
+        taken.add(key)
+
+
 def names_for(session: Session, participants: list[LedgerParticipant]) -> dict[uuid.UUID, str]:
     """First names of members as they are now; the stored label for placeholders, companions and anyone
     whose account is gone ("Former participant", CS-A7)."""
@@ -457,10 +481,13 @@ def create_ledger(session: Session, user: User, body: Any) -> dict[str, Any]:
     if _open_count(session, user.id) >= policy.OPEN_LEDGER_LIMIT:
         raise ApiError("LEDGER_LIMIT")
     labels = [clean_text(p.label, f"placeholders[{i}].label", minimum=1, maximum=60) for i, p in enumerate(body.placeholders)]
+    owner_label = (user.display_name or "").strip().split(" ")[0][:60] or "Traveller"
+    # #184: no placeholder may repeat the owner's first name or another placeholder; checked before anything is written.
+    refuse_repeated_names([(f"placeholders[{i}].label", label) for i, label in enumerate(labels) if label], [owner_label])
     ledger = Ledger(kind="STANDALONE", title=title, start_date=body.start_date, end_date=body.end_date, state="OPEN")
     session.add(ledger)
     session.flush()
-    owner = _new_participant(session, ledger, kind="MEMBER", user_id=user.id, role="OWNER", label=(user.display_name or "").strip().split(" ")[0][:60] or "Traveller")
+    owner = _new_participant(session, ledger, kind="MEMBER", user_id=user.id, role="OWNER", label=owner_label)
     ledger.owner_participant_id = owner.id
     feed.bump(session, ledger, "ledger.created", actor=owner.id, subject=ledger.id)
     for label in labels:
@@ -599,6 +626,7 @@ def add_participant(session: Session, actor: Actor, body: Any) -> dict[str, Any]
     policy.require(actor.role, "ledger.participants")
     _writable(actor)
     label = clean_text(body.label, "label", minimum=1, maximum=60)
+    refuse_repeated_names([("label", label or "")], _names_in_ledger(session, ledger))
     if body.kind == "PLACEHOLDER":
         if ledger.kind == "TOUR":
             raise ApiError("TOUR_LEDGER_USES_TOUR_MEMBERSHIP")  # tours have no placeholders (7.1.3)
@@ -640,7 +668,9 @@ def patch_participant(session: Session, actor: Actor, participant_id: uuid.UUID,
         if body.label is not None:
             if target.kind == "MEMBER":
                 raise invalid("label")  # members are named by their account
-            target.label = clean_text(body.label, "label", minimum=1, maximum=60) or target.label
+            label = clean_text(body.label, "label", minimum=1, maximum=60) or target.label
+            refuse_repeated_names([("label", label)], _names_in_ledger(session, ledger, ignore=target.id))
+            target.label = label
     if body.remove:
         if ledger.kind == "TOUR":
             raise ApiError("TOUR_LEDGER_USES_TOUR_MEMBERSHIP")  # leaving happens in the tour

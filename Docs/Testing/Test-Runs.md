@@ -6,11 +6,44 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | [R0076](#r0076) | 22 Dec 2026 18:47 | `abd` @ `227293d` (with uncommitted changes) | full suite | **PASSED**: 739 passed · 0 failed · 835 skipped · 0 errors |
+| Backend API (pytest) | [R0080](#r0080) | 22 Dec 2026 18:58 | `abd` @ `37a6fae` (with uncommitted changes) | full suite | **PASSED**: 750 passed · 0 failed · 839 skipped · 0 errors |
 | Member app (Vitest) | [R0072](#r0072) | 22 Dec 2026 18:39 | `abd` @ `36d4473` (with uncommitted changes) | full suite | **PASSED**: 684 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0080
+
+**Backend API (pytest)** · 22 Dec 2026 18:58 (Dhaka) · **PASSED**
+
+- **Result:** 750 passed · 0 failed · 839 skipped · 0 errors · 21 s
+- **Code:** `abd` @ `37a6fae` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`pytest -q -p no:cacheprovider`)
+
+### R0079
+
+**Backend API (pytest)** · 22 Dec 2026 18:57 (Dhaka) · **PASSED**
+
+- **Result:** 18 passed · 0 failed · 0 skipped · 0 errors · 1 min 59 s
+- **Code:** `abd` @ `37a6fae` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_account_deletion.py -q -p no:cacheprovider`)
+
+### R0078
+
+**Backend API (pytest)** · 22 Dec 2026 18:55 (Dhaka) · **PASSED**
+
+- **Result:** 85 passed · 0 failed · 0 skipped · 0 errors · 3 min 26 s
+- **Code:** `abd` @ `37a6fae` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_ledger_issues.py tests/test_ledgers_api.py -q -p no:cacheprovider`)
+
+### R0077
+
+**Backend API (pytest)** · 22 Dec 2026 18:51 (Dhaka) · **PASSED**
+
+- **Result:** 43 passed · 0 failed · 29 skipped · 0 errors · 1 s
+- **Code:** `abd` @ `37a6fae` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_ledger_names.py tests/test_ledger_issues.py tests/test_errors.py -q`)
+- **New test cases (9):** BE-LEDGER-NAMES-001, BE-LEDGER-NAMES-002, BE-LEDGER-NAMES-003, BE-LEDGER-NAMES-004, BE-LEDGER-NAMES-005, BE-LEDGER-ISSUES-015, BE-LEDGER-ISSUES-016, BE-LEDGER-ISSUES-017, BE-LEDGER-ISSUES-018
 
 ### R0076
 

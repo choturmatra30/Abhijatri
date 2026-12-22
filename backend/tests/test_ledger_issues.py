@@ -224,3 +224,50 @@ def test_185_an_edit_cannot_add_a_receipt_object_but_null_is_still_fine(group: L
     assert refused.json()["error"]["field_errors"][0]["code"] == "NOT_SUPPORTED"
     cleared = group.browsers["owner"].patch(url, json={"expected_version": expense["version"], "receipt_object": None})
     assert cleared.status_code == 200, cleared.text
+
+
+# ---------------------------------------------------------------- #184 two participants with the same name
+
+
+def shown_name(g: L.Group, who: str) -> str:
+    return next(p["label"] for p in g.summary()["participants"] if p["id"] == g.pid[who])
+
+
+def refused_as_duplicate(answer: Any, field: str) -> None:
+    assert answer.status_code == 409, answer.text
+    error = answer.json()["error"]
+    assert error["code"] == "DUPLICATE_NAME"
+    assert error["field_errors"] == [{"field": field, "code": "DUPLICATE_NAME"}]
+
+
+def test_184_create_refuses_rafi_and_space_padded_rafi_and_writes_nothing(client: TestClient, postgres_session: Session, fake: support.FakeGoTrue) -> None:
+    g = standalone(client, postgres_session, fake)
+    before = len(g.browsers["owner"].get("/api/v1/ledgers").json()["items"])
+    made = g.browsers["owner"].post("/api/v1/ledgers", json={"title": "Bandarban trip", "placeholders": [{"label": "Rafi"}, {"label": "Tania"}, {"label": " rafi "}]})
+    refused_as_duplicate(made, "placeholders[2].label")
+    assert len(g.browsers["owner"].get("/api/v1/ledgers").json()["items"]) == before
+
+
+def test_184_create_refuses_a_placeholder_with_the_owners_name(client: TestClient, postgres_session: Session, fake: support.FakeGoTrue) -> None:
+    g = standalone(client, postgres_session, fake)
+    made = g.browsers["owner"].post("/api/v1/ledgers", json={"title": "Bandarban trip", "placeholders": [{"label": shown_name(g, "owner").upper()}]})
+    refused_as_duplicate(made, "placeholders[0].label")
+
+
+def test_184_adding_a_placeholder_with_a_members_or_placeholders_name_is_refused(client: TestClient, postgres_session: Session, fake: support.FakeGoTrue) -> None:
+    g = standalone(client, postgres_session, fake)
+    add = lambda label: g.browsers["owner"].post(g.url("/participants"), json={"label": label, "kind": "PLACEHOLDER"})  # noqa: E731
+    refused_as_duplicate(add(shown_name(g, "nila")), "label")  # the local probe's placeholder "Nila" beside member Nila
+    assert add("Rafi").status_code in (200, 201)
+    refused_as_duplicate(add("  RAFI  "), "label")
+    assert add("Rafi Ahmed").status_code in (200, 201)  # a name that tells them apart is fine
+
+
+def test_184_renaming_to_someone_elses_name_is_refused_but_a_new_spelling_of_ones_own_is_fine(client: TestClient, postgres_session: Session, fake: support.FakeGoTrue) -> None:
+    g = standalone(client, postgres_session, fake)
+    babu = placeholder(g, "Babu")
+    placeholder(g, "Rafi")
+    rename = lambda label: g.browsers["owner"].patch(g.url(f"/participants/{babu}"), json={"label": label})  # noqa: E731
+    refused_as_duplicate(rename("rafi"), "label")
+    refused_as_duplicate(rename(shown_name(g, "mitu")), "label")
+    assert rename("BABU").status_code == 200
