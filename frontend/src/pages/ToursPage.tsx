@@ -24,6 +24,7 @@ import { RULE, rulesBody, STANDARD_RULES, tourRules } from '../features/tours/ru
 import { openTab, tourTabPath } from '../features/tours/tabs';
 import { useTourAction } from '../features/tours/actions';
 import { keyChangeLines, tourLabel } from '../features/tours/changes';
+import { startPolling } from '../features/tours/polling';
 import { dayDate, draftFrom, ITEM_KINDS, listBody, moveWithinDay, NOTES_MAX, ordered, proposalItem, readDraft, TITLE_MAX, TITLE_MIN, type ItineraryDraft, type ItineraryItem, type ItineraryItemInput } from '../features/tours/itinerary';
 import { usePageTitle } from '../utils/pageTitle';
 import { cacheChat, cachedChat, chatEpoch, flushChatOutbox, pendingChat, queueChat } from '../offline/tourChat';
@@ -217,14 +218,9 @@ function TourDetail() {
   const navigate = useNavigate(); const tabNav = useRef<HTMLElement>(null);
   // Depends on the code, not on the search object: a new tab is a new address but the same tour (#159).
   const load = useCallback(async () => { try { const summary = code ? await getTourByCode(code) : await getTourSummary(publicId); setTour(summary.is_member ? await getTourWorkspace(publicId) : summary); } catch (reason) { setError(accountErrorMessage(reason, t)); } }, [publicId, code, t]);
-  useEffect(() => {
-    void load();
-    // Staff actions (suspend, restore, cancel) and members joining change the tour: refresh while it is open.
-    const timer = window.setInterval(() => void load(), 15_000);
-    const focus = () => void load();
-    window.addEventListener('focus', focus);
-    return () => { window.clearInterval(timer); window.removeEventListener('focus', focus); };
-  }, [load]);
+  // Staff actions (suspend, restore, cancel) and members joining change the tour: refresh while it is open and
+  // shown; a hidden page asks nothing and catches up when shown (FE-05).
+  useEffect(() => startPolling(() => void load(), 15_000), [load]);
   const hasTour = tour !== null;
   // An address for a tab this tour does not have (a typo, a module switched off) becomes the tour's own address.
   useEffect(() => {
@@ -597,7 +593,8 @@ function ChatTab({ tour }: { tour: TourWorkspace }) {
     }
     setQueued((await pendingChat(tour.public_id, userId)).length);
   }, [tour.public_id, userId, t]);
-  useEffect(() => { void load(); const timer = window.setInterval(() => void load(), 5000); const online = () => void load(); window.addEventListener('online', online); return () => { clearInterval(timer); window.removeEventListener('online', online); }; }, [load]);
+  // Every 5 seconds while the discussion is shown; nothing while hidden (FE-05; the socket waits on backend B-08).
+  useEffect(() => startPolling(() => void load(), 5000), [load]);
   const send = async (text: string) => {
     if (!userId) return;
     const row = await queueChat(tour.public_id, userId, text);

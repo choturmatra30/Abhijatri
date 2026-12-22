@@ -7598,6 +7598,54 @@
        "last": "passed"
       }
      }
+    },
+    "src/features/tours/polling.test.ts": {
+     "code": "FEATURES-TOURS-POLLING",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "polling (FE-05) > asks now and then on every interval while visible": {
+       "id": "FE-FEATURES-TOURS-POLLING-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0063",
+       "title": "polling (FE-05) > asks now and then on every interval while visible",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "polling (FE-05) > sends nothing while hidden and asks once when shown again": {
+       "id": "FE-FEATURES-TOURS-POLLING-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0063",
+       "title": "polling (FE-05) > sends nothing while hidden and asks once when shown again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "polling (FE-05) > asks at once when the connection returns, but not while hidden": {
+       "id": "FE-FEATURES-TOURS-POLLING-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0063",
+       "title": "polling (FE-05) > asks at once when the connection returns, but not while hidden",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "polling (FE-05) > a page opened in the background waits until it is shown": {
+       "id": "FE-FEATURES-TOURS-POLLING-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0063",
+       "title": "polling (FE-05) > a page opened in the background waits until it is shown",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -20294,6 +20342,36 @@
     "FE-PAGES-TOURS-PAGE-010",
     "FE-PAGES-TOURS-PAGE-011",
     "FE-PAGES-TOURS-PAGE-012"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0063",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-22 16:12",
+   "branch": "abd",
+   "commit": "cec5a79",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 663,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 2.657,
+   "first_run": false,
+   "new": [
+    "FE-FEATURES-TOURS-POLLING-001",
+    "FE-FEATURES-TOURS-POLLING-002",
+    "FE-FEATURES-TOURS-POLLING-003",
+    "FE-FEATURES-TOURS-POLLING-004"
    ],
    "removed": [],
    "failures": [],

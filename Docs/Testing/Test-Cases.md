@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 16:09 (Dhaka), run R0062.
+**Last updated:** 22 Dec 2026 16:12 (Dhaka), run R0063.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 71 | 653 | R0062, 22 Dec 2026 16:09 | PASSED: 659 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 72 | 657 | R0063, 22 Dec 2026 16:12 | PASSED: 663 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1479,6 +1479,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-TOURS-FIELD-LABELS](#fe-features-tours-field-labels) | `frontend/src/features/tours/fieldLabels.test.ts` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ITINERARY](#fe-features-tours-itinerary) | `frontend/src/features/tours/itinerary.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-LABELS](#fe-features-tours-labels) | `frontend/src/features/tours/labels.test.ts` |  | 32 | 32 pass |
+| [FE-FEATURES-TOURS-POLLING](#fe-features-tours-polling) | `frontend/src/features/tours/polling.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-RULES](#fe-features-tours-rules) | `frontend/src/features/tours/rules.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-TABS](#fe-features-tours-tabs) | `frontend/src/features/tours/tabs.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-TEXT](#fe-features-tours-text) | `frontend/src/features/tours/text.test.ts` |  | 10 | 10 pass |
@@ -2075,6 +2076,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-LABELS-030 | reason lists match the server (FE-04, FE-08) > decline and remove reasons are exactly the server Literal values | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-LABELS-031 | companion age bands match the server (FE-08) > are exactly service.py AGE_BANDS | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-LABELS-032 | recruitment states match the server (FE-13) > are exactly models.py RECRUITMENTS | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-TOURS-POLLING
+
+`frontend/src/features/tours/polling.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-POLLING-001 | polling (FE-05) > asks now and then on every interval while visible | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-POLLING-002 | polling (FE-05) > sends nothing while hidden and asks once when shown again | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-POLLING-003 | polling (FE-05) > asks at once when the connection returns, but not while hidden | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-POLLING-004 | polling (FE-05) > a page opened in the background waits until it is shown | 22 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-RULES
 
