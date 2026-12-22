@@ -77,7 +77,9 @@ jobs:
         working-directory: backend
         run: |
           uv export --frozen --no-emit-project -o requirements.txt
-          uvx pip-audit -r requirements.txt --disable-pip
+          # CVE-2026-137940 (pillow 13.0.0) has no fixed release yet (22 Dec 2026). Remove this ignore and
+          # run `uv lock --upgrade-package pillow` as soon as Pillow publishes a fix.
+          uvx pip-audit -r requirements.txt --disable-pip --ignore-vuln CVE-2026-137940
       - name: No credentials in tracked files or binary documents (audit F-01)
         run: python3 .github/scripts/check_committed_secrets.py
       - name: Secret scan
