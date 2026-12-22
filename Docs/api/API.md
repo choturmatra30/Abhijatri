@@ -525,7 +525,9 @@ session and CSRF instead.
 
 ### 5.8 `GET /destinations/{destination_id}/reviews`
 
-Query: `after` (optional cursor, at most 200 characters), `limit` (1 to 50, default 20).
+Query: `after` (optional cursor, at most 200 characters), `limit` (1 to 50, default 20). An unknown or unpublished
+destination returns `404 NOT_FOUND`, as `GET /destinations/{destination_id}` does; a published one without reviews
+returns `200` with an empty list (#164).
 
 ```json
 {
