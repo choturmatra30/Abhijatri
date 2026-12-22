@@ -1,6 +1,7 @@
 import React, { lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { LanguageProvider } from './context/LanguageContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
+import { routeTitle, usePageTitle } from './utils/pageTitle';
 import { ThemeProvider } from './context/ThemeContext';
 import { SessionProvider } from './context/SessionContext';
 import { UpdatePrompt } from './components/common/UpdatePrompt';
@@ -88,6 +89,14 @@ const ReviewsRedirect: React.FC = () => {
   return <Navigate to={`/reviews/write${search}`} replace />;
 };
 
+/** The browser title of the current address, in the reader's language (#167). */
+const RouteTitle: React.FC = () => {
+  const { pathname } = useLocation();
+  const { t } = useLanguage();
+  usePageTitle(routeTitle(pathname, t), t);
+  return null;
+};
+
 export const App: React.FC = () => {
   return (
     <ThemeProvider>
@@ -96,6 +105,8 @@ export const App: React.FC = () => {
           <UpdatePrompt />
           <PackReconnect />
           <BrowserRouter>
+            {/* Before the routes, so a page that names itself (a guide, a tour) sets the title after it (#167). */}
+            <RouteTitle />
             <Routes>
               {/* Public entry: choose guest or sign in. It is an entry point, never a gate:
                   every app route below opens directly for guests (Execution.md rule 1). */}

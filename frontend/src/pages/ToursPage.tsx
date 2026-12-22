@@ -21,6 +21,7 @@ import { useSession } from '../context/SessionContext';
 import { ALERT, blockerText, label, LIFECYCLE, PACE, POLICY, REQUEST_STATE, ROLE, SORT, STYLE } from '../features/tours/text';
 import { RULE, rulesBody, STANDARD_RULES, tourRules } from '../features/tours/rules';
 import { openTab, tourTabPath } from '../features/tours/tabs';
+import { usePageTitle } from '../utils/pageTitle';
 import { cacheChat, cachedChat, flushChatOutbox, pendingChat, queueChat } from '../offline/tourChat';
 import type { DestinationSummary } from '../types';
 import { formatCalendarDate, formatDateTime, formatNumber, localDigits } from '../utils/format';
@@ -148,6 +149,7 @@ function TourDetail() {
     window.addEventListener('focus', focus);
     return () => { window.clearInterval(timer); window.removeEventListener('focus', focus); };
   }, [load]);
+  usePageTitle(tour ? tour.title : t('ট্যুর', 'Tour'), t);
   if (!tour && !error) return <LoadingState />;
   if (!tour) return <div className="max-w-xl py-6"><Notice tone="error">{error}</Notice></div>;
   const tabs = ['overview', 'tourmates', ...(tour.modules?.itinerary ? ['itinerary'] : []), ...(tour.modules?.discussion ? ['discussion'] : []), ...(tour.modules?.budget ? ['budget'] : []), ...(tour.modules?.safety ? ['safety'] : [])];

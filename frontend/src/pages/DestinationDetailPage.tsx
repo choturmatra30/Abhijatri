@@ -24,6 +24,7 @@ import { backToDestinations, isPlainClick } from '../utils/pageMorph';
 import { formatCalendarDate, formatNumber, pick, pickLang } from '../utils/format';
 import { PlanCostCard } from '../components/planner/PlanCostCard';
 import { RatingExplainer } from '../components/destination/RatingExplainer';
+import { usePageTitle } from '../utils/pageTitle';
 
 /** One-touch links at the top of a guide: safety first (#150). */
 const SECTION_LINKS: [id: string, bn: string, en: string][] = [
@@ -62,6 +63,8 @@ export const DestinationDetailPage: React.FC = () => {
     [id],
   );
   const destination = loaded?.profile ?? null;
+  // The tab and a screen reader name the guide (#167).
+  usePageTitle(destination ? pick(language, destination.name_bn, destination.name_en) : t('গন্তব্য', 'Destination'), t);
   // The heading card can show before the details arrive: the shared list already has this destination.
   const listed = peekDestinationList()?.find((d) => d.id === id) ?? null;
   const banner = destination ?? listed;
