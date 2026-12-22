@@ -267,7 +267,8 @@ export const EntryLayout: React.FC = () => {
                   height={s.height}
                   alt={i === index ? s.alt[language] : ''}
                   aria-hidden={i === index ? undefined : true}
-                  fetchPriority={i === index ? 'high' : 'low'}
+                  // React 18 passes only the lowercase attribute through without a warning; React 19 takes fetchPriority.
+                  {...{ fetchpriority: i === index ? 'high' : 'low' }}
                   className={`absolute inset-0 -z-20 h-full w-full object-cover motion-safe:transition-opacity motion-safe:duration-1000 ${i === index ? 'opacity-100' : 'opacity-0'}`}
                 />
               );
