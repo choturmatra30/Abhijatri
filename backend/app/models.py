@@ -12,6 +12,7 @@ from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    ColumnElement,
     Date,
     DateTime,
     Enum,
@@ -25,11 +26,13 @@ from sqlalchemy import (
     Text,
     Time,
     UniqueConstraint,
+    and_,
     event,
     func,
     text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
+from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -133,6 +136,7 @@ class SourceType(str, enum.Enum):
     OPEN_LICENCE = "OPEN_LICENCE"
     VENDOR_LICENSED = "VENDOR_LICENSED"
     OTHER = "OTHER"
+    COMMUNITY_REPORT = "COMMUNITY_REPORT"  # a verified field report from the Community (D-08)
 
 
 class GuideCategory(str, enum.Enum):
@@ -336,11 +340,12 @@ class User(Base):
     # Member visit days (Guest-Identity-and-Visits 4.3): set by GET /auth/session once R04 exists.
     first_visit_on: Mapped[date | None] = mapped_column(Date)
     last_visit_on: Mapped[date | None] = mapped_column(Date)
-    # Account state (Moderation spec 4.2): a disabled account fails closed even with a valid token.
+    # Account state (Moderation spec 4.2): a disabled account fails closed even with a valid token. ``deleted`` is final:
+    # the row stays so that other people's records keep their shape, but nothing in it leads to the person (CD-5).
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="active", server_default="active")
     disabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
-    __table_args__ = (CheckConstraint("status IN ('active', 'disabled')", name="ck_users_status"),)
+    __table_args__ = (CheckConstraint("status IN ('active', 'disabled', 'deleted')", name="ck_users_status"),)
 
 
 class UserRole(Base):
@@ -424,8 +429,9 @@ class Review(Base):
             name="ck_review_counted_rating_range",
         ),
         CheckConstraint(
-            "(author_user_id IS NOT NULL AND guest_display_name IS NULL AND guest_scope_hash IS NULL) OR "
-            "(author_user_id IS NULL AND guest_display_name IS NOT NULL AND guest_scope_hash IS NOT NULL)",
+            "(author_user_id IS NOT NULL AND author_deleted_at IS NULL AND guest_display_name IS NULL AND guest_scope_hash IS NULL) OR "
+            "(author_user_id IS NULL AND author_deleted_at IS NULL AND guest_display_name IS NOT NULL AND guest_scope_hash IS NOT NULL) OR "
+            "(author_user_id IS NULL AND author_deleted_at IS NOT NULL AND guest_display_name IS NULL AND guest_scope_hash IS NULL)",
             name="ck_review_author_shape",
         ),
         CheckConstraint(
@@ -487,6 +493,7 @@ class Review(Base):
         ForeignKey("destinations.id", ondelete="RESTRICT"), nullable=False
     )
     author_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    author_deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # a member wrote it, then deleted the account
     guest_display_name: Mapped[str | None] = mapped_column(String(80))
     guest_scope_hash: Mapped[bytes | None] = mapped_column(LargeBinary(32))
     guest_scope_key_id: Mapped[str | None] = mapped_column(String(16))
@@ -528,6 +535,16 @@ class Review(Base):
         foreign_keys=[current_revision_id],
         post_update=True,
     )
+
+    @hybrid_property
+    def is_guest(self) -> bool:
+        """Written without an account. No author alone does not mean a Guest: a deleted member's review has none either."""
+        return self.author_user_id is None and self.author_deleted_at is None
+
+    @is_guest.inplace.expression
+    @classmethod
+    def _is_guest_expression(cls) -> ColumnElement[bool]:
+        return and_(cls.author_user_id.is_(None), cls.author_deleted_at.is_(None))
 
 
 class ReviewRevision(Base):
@@ -810,7 +827,7 @@ class ModerationTask(Base):
         CheckConstraint("status IN ('open', 'done', 'cancelled')", name="ck_moderation_tasks_status"),
         CheckConstraint("required_role IN ('moderator', 'superadmin')", name="ck_moderation_tasks_role"),
         CheckConstraint(
-            "task_type IN ('review_moderation', 'report', 'verification', 'appeal', 'enforcement', 'tour_report', 'chat_report', 'tour_safety')",
+            "task_type IN ('review_moderation', 'report', 'verification', 'appeal', 'enforcement', 'tour_report', 'chat_report', 'tour_safety', 'community_content', 'community_report')",
             name="ck_moderation_tasks_type",
         ),
         Index(
@@ -1183,7 +1200,7 @@ class Appeal(Base):
     __table_args__ = (
         CheckConstraint("state IN ('received', 'in_review', 'upheld', 'overturned', 'withdrawn')", name="ck_appeals_state"),
         CheckConstraint(
-            "num_nonnulls(moderation_action_id, enforcement_case_id, verification_case_id) = 1", name="ck_appeals_one_target"
+            "num_nonnulls(moderation_action_id, enforcement_case_id, verification_case_id, community_action_id) = 1", name="ck_appeals_one_target"
         ),
         # a guest appeal (no account) is always against a moderation action, reached through the receipt
         CheckConstraint("appellant_user_id IS NOT NULL OR moderation_action_id IS NOT NULL", name="ck_appeals_guest_target"),
@@ -1191,6 +1208,7 @@ class Appeal(Base):
         Index("uq_appeals_moderation", "moderation_action_id", unique=True, postgresql_where=text("moderation_action_id IS NOT NULL AND state <> 'withdrawn'")),
         Index("uq_appeals_enforcement", "enforcement_case_id", unique=True, postgresql_where=text("enforcement_case_id IS NOT NULL AND state <> 'withdrawn'")),
         Index("uq_appeals_verification", "verification_case_id", unique=True, postgresql_where=text("verification_case_id IS NOT NULL AND state <> 'withdrawn'")),
+        Index("uq_appeals_community", "community_action_id", unique=True, postgresql_where=text("community_action_id IS NOT NULL AND state <> 'withdrawn'")),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -1199,6 +1217,8 @@ class Appeal(Base):
     moderation_action_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("moderation_actions.id", ondelete="CASCADE"))
     enforcement_case_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("enforcement_cases.id", ondelete="CASCADE"))
     verification_case_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("verification_cases.id", ondelete="CASCADE"))
+    # A decision on a community post or reply (Decisions CD-3). The action rows are append-only, so they never go away.
+    community_action_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("community_moderation_actions.id", ondelete="RESTRICT"))
     state: Mapped[str] = mapped_column(String(12), nullable=False, default="received", server_default="received")
     reason: Mapped[str] = mapped_column(String(2000), nullable=False)
     original_decider_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
@@ -1331,6 +1351,51 @@ class NotificationDeliveryAttempt(Base):
     error_class: Mapped[str | None] = mapped_column(String(40))
     error_code: Mapped[str | None] = mapped_column(String(60))
     redacted_error_summary: Mapped[str | None] = mapped_column(String(300))
+
+
+class PushSubscription(Base):
+    """One browser's Web Push subscription (TM-F27).
+
+    The endpoint is a capability URL, so it and the browser keys are sealed together (``app.fieldcrypt``);
+    ``endpoint_hash`` (keyed HMAC) finds a subscription again and keeps one row per endpoint. ``origin`` is the
+    push service, kept to sign the VAPID token and for support, never a full URL.
+    """
+
+    __tablename__ = "push_subscriptions"
+    __table_args__ = (
+        UniqueConstraint("endpoint_hash", name="uq_push_subscriptions_endpoint"),
+        Index("ix_push_subscriptions_user", "user_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    endpoint_hash: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    sealed: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    origin: Mapped[str] = mapped_column(String(120), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    last_ok_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    failures: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=0, server_default="0")
+
+
+class PushDelivery(Base):
+    """One push of one notification to one subscription; sent outside any transaction like email (spec 7.3)."""
+
+    __tablename__ = "push_deliveries"
+    __table_args__ = (
+        UniqueConstraint("notification_id", "subscription_id", name="uq_push_deliveries_identity"),
+        CheckConstraint("status IN ('queued', 'sending', 'sent', 'failed', 'gone')", name="ck_push_deliveries_status"),
+        Index("ix_push_deliveries_due", "next_attempt_at", postgresql_where=text("status = 'queued'")),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    notification_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("notifications.id", ondelete="CASCADE"), nullable=False)
+    subscription_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("push_subscriptions.id", ondelete="CASCADE"), nullable=False)
+    status: Mapped[str] = mapped_column(String(10), nullable=False, default="queued", server_default="queued")
+    attempts: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=0, server_default="0")
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_status: Mapped[int | None] = mapped_column(SmallInteger)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class NotificationProviderEvent(Base):
@@ -1496,7 +1561,8 @@ class ReviewMedia(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     review_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("reviews.id", ondelete="CASCADE"), nullable=False)
-    uploader_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    # null once the uploader's account is deleted
+    uploader_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     kind: Mapped[str] = mapped_column(String(8), nullable=False)
     state: Mapped[str] = mapped_column(String(16), nullable=False, default="awaiting_upload", server_default="awaiting_upload")
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
@@ -1519,6 +1585,10 @@ class ReviewMedia(Base):
 # Tours and TourMates, and the cost planner catalogue, season calendar and saved trip briefs (E06, E09,
 # E10): registered here so Alembic and the tests see every table.
 # Cost Splitter ledgers (Features/Cost-Splitter-System-Design.md 11), after tours: ``ledgers.tour_id`` points at tours.
+# Community (Docs/Backend/Community-Backend.md 4): ``appeals.community_action_id`` points at its decisions.
+# Deleted accounts (Decisions CD-5): the deletion record.
+from app.accounts import models as _account_models  # noqa: E402, F401
+from app.community import models as _community_models  # noqa: E402, F401
 from app.ledgers import models as _ledger_models  # noqa: E402, F401
 from app.planner import models as _planner_models  # noqa: E402, F401
 from app.tours import models as _tour_models  # noqa: E402, F401

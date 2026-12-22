@@ -982,10 +982,22 @@ def _open(case: VerificationCase, name: str) -> str | None:
 
 
 def institutions(session: Session, query: str | None) -> list[dict[str, Any]]:
-    statement = select(Institution).where(Institution.active.is_(True)).order_by(Institution.name_en).limit(30)
-    if query:
-        like = f"%{query.strip()}%"
-        statement = statement.where(or_(Institution.name_en.ilike(like), Institution.name_bn.ilike(like)))
+    """Every active institution, or those matching every word of ``query`` in any order.
+
+    The full list is about 220 rows (every university in Bangladesh plus starter colleges) and the form shows
+    all of them, so there is no cap without a query: a cap of 30 once hid everything after "R" in the
+    alphabet, University of Dhaka included. Word matching lets "Dhaka University" find "University of Dhaka",
+    and a word also matches the email domain, so "buet" or "du.ac" find their university.
+    """
+    statement = select(Institution).where(Institution.active.is_(True)).order_by(Institution.name_en)
+    words = [word for word in re.split(r"[\s,]+", (query or "").strip()) if word][:6]
+    for word in words:
+        like = f"%{word.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')}%"
+        statement = statement.where(
+            or_(Institution.name_en.ilike(like, escape="\\"), Institution.name_bn.ilike(like, escape="\\"), Institution.email_domain.ilike(like, escape="\\"))
+        )
+    if words:
+        statement = statement.limit(50)
     return [{"id": str(i.id), "name_en": i.name_en, "name_bn": i.name_bn, "kind": i.kind} for i in session.scalars(statement)]
 
 

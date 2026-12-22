@@ -3,11 +3,13 @@ import { ApiError } from '../api/client';
 import { postMessage, type ChatMessage } from '../api/tours';
 import { withDb, type ChatOutboxRecord } from './db';
 
-export async function cacheChat(tourId: string, messages: ChatMessage[]): Promise<void> {
+/** Keeps `userId`'s copy of a tour's messages for offline reading. */
+export async function cacheChat(tourId: string, userId: string, messages: ChatMessage[]): Promise<void> {
   await withDb(async (db) => {
     const transaction = db.transaction('chat_messages', 'readwrite');
     await Promise.all(messages.map((message) => transaction.store.put({
       tour_id: tourId,
+      user_id: userId,
       seq: message.seq,
       message: message as unknown as Record<string, unknown>,
       cached_at: new Date().toISOString(),
@@ -16,32 +18,45 @@ export async function cacheChat(tourId: string, messages: ChatMessage[]): Promis
   });
 }
 
-export async function cachedChat(tourId: string): Promise<ChatMessage[]> {
+/** `userId`'s saved copy of a tour's messages; never another member's (#147). */
+export async function cachedChat(tourId: string, userId: string): Promise<ChatMessage[]> {
   const result = await withDb((db) => db.getAllFromIndex('chat_messages', 'by_tour', tourId));
   if (!result.ok) return [];
-  return result.value.sort((a, b) => a.seq - b.seq).map((row) => row.message as unknown as ChatMessage);
+  return result.value.filter((row) => row.user_id === userId).sort((a, b) => a.seq - b.seq).map((row) => row.message as unknown as ChatMessage);
 }
 
-export async function queueChat(tourId: string, body: string, clientMsgId = crypto.randomUUID()): Promise<ChatOutboxRecord> {
-  const row: ChatOutboxRecord = { client_msg_id: clientMsgId, tour_id: tourId, body, created_at: new Date().toISOString(), state: 'PENDING' };
+/** Queues a message written by `userId`. It is sent only while that member is signed in (#146). */
+export async function queueChat(tourId: string, userId: string, body: string, clientMsgId = crypto.randomUUID()): Promise<ChatOutboxRecord> {
+  const row: ChatOutboxRecord = { client_msg_id: clientMsgId, tour_id: tourId, user_id: userId, body, created_at: new Date().toISOString(), state: 'PENDING' };
   await withDb((db) => db.put('chat_outbox', row));
   return row;
 }
 
-export async function pendingChat(tourId: string): Promise<ChatOutboxRecord[]> {
+/** The signed-in member's own waiting messages for a tour; another member's rows are never returned (#146). */
+export async function pendingChat(tourId: string, userId: string): Promise<ChatOutboxRecord[]> {
   const result = await withDb((db) => db.getAllFromIndex('chat_outbox', 'by_tour', tourId));
-  return result.ok ? result.value.sort((a, b) => a.created_at.localeCompare(b.created_at)) : [];
+  return result.ok ? result.value.filter((row) => row.user_id === userId).sort((a, b) => a.created_at.localeCompare(b.created_at)) : [];
 }
 
-/** Reuses each stable client message id. A lost response therefore cannot create a duplicate. */
-export async function flushChatOutbox(tourId: string): Promise<number> {
-  const rows = await pendingChat(tourId);
+/** How many messages `userId` wrote that are still waiting, in every tour: the sign-out warning counts them (#146). */
+export async function waitingChatCount(userId: string): Promise<number> {
+  const result = await withDb((db) => db.getAll('chat_outbox'));
+  return result.ok ? result.value.filter((row) => row.user_id === userId).length : 0;
+}
+
+/**
+ * Sends `userId`'s waiting messages, oldest first. Rows written by anyone else stay untouched, so a message is never
+ * posted under the next person's name on a shared phone (#146). Reuses each stable client message id, so a lost
+ * response cannot create a duplicate.
+ */
+export async function flushChatOutbox(tourId: string, userId: string): Promise<number> {
+  const rows = await pendingChat(tourId, userId);
   let sent = 0;
   for (const row of rows) {
     await withDb((db) => db.put('chat_outbox', { ...row, state: 'SENDING' }));
     try {
       const result = await postMessage(tourId, row.body, row.client_msg_id);
-      await cacheChat(tourId, [result.message]);
+      await cacheChat(tourId, userId, [result.message]);
       await withDb((db) => db.delete('chat_outbox', row.client_msg_id));
       sent += 1;
     } catch (error) {
@@ -56,4 +71,20 @@ export async function flushChatOutbox(tourId: string): Promise<number> {
     }
   }
   return sent;
+}
+
+/** Sign-out: tour conversations are private, so no message and no waiting message stays on the device (#147). */
+export async function clearChatStores(): Promise<void> {
+  await withDb(async (db) => {
+    await db.clear('chat_messages');
+    await db.clear('chat_outbox');
+  });
+}
+
+/** A member signed in: copies and waiting messages of anyone else on this device are removed (#147). */
+export async function claimChat(userId: string): Promise<void> {
+  await withDb(async (db) => {
+    for (const row of await db.getAll('chat_messages')) if (row.user_id !== userId) await db.delete('chat_messages', [row.tour_id, row.seq]);
+    for (const row of await db.getAll('chat_outbox')) if (row.user_id !== userId) await db.delete('chat_outbox', row.client_msg_id);
+  });
 }

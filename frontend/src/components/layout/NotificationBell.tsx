@@ -139,7 +139,7 @@ export const NotificationBell: React.FC = () => {
               const content = (
                 <>
                   <span className="flex items-center gap-2">
-                    {!item.read && <span className="w-2 h-2 rounded-full bg-forest-primary dark:bg-neon-lime shrink-0" aria-label={t('অপঠিত', 'unread')} />}
+                    {!item.read && <span role="img" className="w-2 h-2 rounded-full bg-forest-primary dark:bg-neon-lime shrink-0" aria-label={t('অপঠিত', 'unread')} />}
                     <span className="font-bold text-on-surface dark:text-on-dark">{item.title[lang]}</span>
                   </span>
                   <span className="block text-on-surface-variant dark:text-on-dark-muted">{item.body[lang]}</span>

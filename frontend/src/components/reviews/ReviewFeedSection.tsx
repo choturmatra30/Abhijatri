@@ -134,7 +134,10 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
           {/* The Guest Feedback summary and its categories are in the ratings card at the top of the page
               (owner, 1 Dec 2026: not repeated here). */}
           <p className="text-xs text-on-surface-variant dark:text-on-dark-muted">
-            {t('মডারেশনের পর প্রকাশিত রিভিউ এখানে দেখা যাবে।', 'Reviews appear here after moderation.')}
+            {t(
+              'প্রতিটি রিভিউ প্রকাশের আগে একজন মডারেটর পড়েন। অতিথির রিভিউ শুধু অতিথি মতামতে গোনা হয়; কমিউনিটি রেটিং শুধু যাচাইকৃত সদস্যদের রিভিউ থেকে।',
+              'A moderator reads every review before it appears. Guest reviews count only in Guest Feedback; the Community Rating uses Verified Member reviews only.',
+            )}
           </p>
           {snapshot && (
             <p role="status" className="mt-1 inline-flex items-start gap-1.5 text-xs text-amber-800 dark:text-amber-300">
@@ -213,7 +216,7 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
           {shown.map((review) => (
             <li key={review.id} className="tonal-card p-5 flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-on-surface-variant dark:text-on-dark-muted">
-                <span className="inline-flex items-center gap-0.5" aria-label={t(
+                <span role="img" className="inline-flex items-center gap-0.5" aria-label={t(
                     `৫-এর মধ্যে ${formatNumber(review.overall_rating, language)} তারকা`,
                     `${review.overall_rating} out of 5 stars`,
                   )}>
@@ -236,7 +239,16 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
                     </>
                   )}
                 </span>
-                <span className="ml-auto">{formatTimestamp(review.published_at, language)}</span>
+                {/* What kind of review this is and where its stars count (H02). The feed does not say whether a
+                    member is a Verified Member, so a member review makes no claim about the Community Rating. */}
+                <span className="px-1.5 py-0.5 rounded bg-muted text-[11px] font-semibold text-muted-foreground">
+                  {review.author_type === 'GUEST'
+                    ? t('অতিথির রিভিউ · কমিউনিটি রেটিংয়ে নয়', 'Guest review · not in the Community Rating')
+                    : t('সদস্যের রিভিউ', 'Member review')}
+                </span>
+                <span className="ml-auto">
+                  {t('প্রকাশ', 'Published')} {formatTimestamp(review.published_at, language)}
+                </span>
               </div>
               {/* Plain text only: React escapes it, and user HTML is never rendered (Review.md 10). */}
               {/* Each review keeps its own language, not the page's (UI-Architecture L6, U3). */}

@@ -1,8 +1,9 @@
 # Community Backend Specification
 
 **Feature:** Community (Execution step 11, XFR-02). **Source of truth:** `Features/Community.md` (called **CM** below;
-`CM 6` means its section 6). **Companion:** `Docs/Frontend/Community-Frontend.md` (called **CF**). **Status:** design,
-nothing is built. Written 20 December 2026 against `main` at commit `ab45ff4`.
+`CM 6` means its section 6). **Companion:** `Docs/Frontend/Community-Frontend.md` (called **CF**). **Status:** built on
+20 December 2026 (phases 1 to 8); section 0 lists where the code differs from the text below. Written against `main` at
+commit `ab45ff4`.
 
 This document says how to build the Community backend inside the existing FastAPI application without adding new
 infrastructure. Every claim about existing code names the file it comes from. Where CM and the code disagree, the
@@ -17,6 +18,63 @@ section 13. Owner decisions taken since are recorded in `Docs/Decisions.md` "202
 | **CM**       | Required by `Features/Community.md`.                                                          |
 | **Proposed** | Not in CM and not in the code. Needed to make CM implementable; the reason is given.          |
 | **Decision** | Needs the owner's confirmation before or during the build (section 13 lists every decision). |
+
+---
+
+## 0. What was built, and where it differs from this document
+
+Everything in phases 1 to 8 exists in `backend/app/community/`, `backend/app/accounts/` and migrations `0028` and `0029`.
+**Where this section and the rest disagree, this section is right.** Each row has a test. Rows marked (owner) were decided
+by the owner on 20 December 2026 (`Docs/Decisions.md`, CD-6 to CD-9); the open decisions D-02 to D-16 were built with the
+recommended default of section 13.
+
+**Conflicts with the existing code**
+
+| # | Section | Problem | Built |
+| --- | --- | --- | --- |
+| 1 | 4.6 | Migration `0027` was already used | `0028_community`, `0029_account_deletion` |
+| 2 | 5.3 | Storing the answer for an `Idempotency-Key` would store the share token | `share-link` is not replayed; a lost answer means rotating again |
+| 3 | 7.10 | `require_lease` locks the task first, this document locks it last: two staff and a moderator could wait for each other for ever | Staff decisions lock the content, then the task |
+| 4 | 7.13 | `cancel_open_tasks` closed every task of a post, also an open report | Optional `task_type`; existing callers are unchanged |
+| 5 | 7.8 | The staff queue answered `500` for a community appeal | `community_action` is handled in the queue, in `POST /appeals` and in the decision |
+
+**Holes in the rules**
+
+| # | Section | Problem | Built |
+| --- | --- | --- | --- |
+| 6 | 7.4 | Leaving and joining again ended a mute | `muted_until` stays on the row and applies again |
+| 7 (owner) | 7.6 | An owner could clear a serious report about a friend | They may restore the content at once, but the staff task stays open until staff decide |
+| 8 (owner) | 7.6 | The same restored post could be hidden again and again | After any `RESTORE` a report no longer hides it; a serious one still goes to the top of the staff queue |
+| 9 | 7.5 | A community moderator could undo a staff decision | What staff hid, only staff restore |
+| 10 | 7.9 | Nobody could see a photo before approving it | Author, the community's moderators and staff can open pending photos |
+| 11 | 7.1, 7.3 | Parallel creates, or a transfer, could give someone more than 3 communities | Both paths lock the person and count. A handover after an account deletion is exempt |
+| 12 | 5.3 | Invitations could be used to test account ids | Only someone the inviter shares a community with; every refusal is the same; blocks are checked again on accept |
+| 13 | 7.11 | Text could be erased before the appeal deadline | The appeal deadline is used, and an open appeal keeps the text |
+| 14 | 5.3 | Retrying a report that had hidden the post gave `404` | One's own open report is checked first: `409 DUPLICATE_OPEN_REPORT` |
+| 15 | 7.9 | An upload that was never finished stayed for ever | Removed with its files after 24 hours, or when the post is decided or withdrawn |
+| 16 (owner) | 6.10 | One network limit for everybody behind a mobile operator's address | 20 times the member limit, `COMMUNITY_NETWORK_LIMIT_FACTOR` |
+| 17 | 5.3 | Case and reserved words in slugs | Slugs are lower case. Staff slugs may not start with `p-` or be `new`, `invitations`, `join`, `blocked` or `posts` |
+| 18 | 7.5 | No decision closed a report on content that stays up, or is already gone | With an open report, `RESTORE` on published content keeps it and dismisses the report, and `HIDE` on hidden content confirms it. Staff may also `DELETE` withdrawn or deleted content to close the report as upheld. Queue items list their `decisions` and `flags` |
+| 19 | 5.3 | May an author withdraw when muted, no longer verified, gone, or in an archived community? | Yes, always |
+| 20 | 8 | When does an attempt count against a daily limit? | After it is valid |
+| 21 | 5.4 | Body of a staff decision | `task_id` and `lease_token`; `MEMBERSHIP` needs `community_id` and no lease; `COMMUNITY` takes `ARCHIVE` from a superadmin |
+| 22 | 7.8 | Only `REJECT` was appealable | `HIDE` and `DELETE` too. The author sees their own deleted post. An overturned appeal is the only way out of `REJECTED` and `DELETED` |
+| 23 | 5.3 | Replying to somebody who blocked you | `403 BLOCKED_BY_AUTHOR`; opening their post is `404`. A `client_id` retry returns the first item with `200` |
+| 24 | 7.2 | Two ways in at once | Joining closes the other one. Leaving without being a member is `COMMUNITY_MEMBERSHIP_REQUIRED` |
+| 25 | 5.2, 7.12 | Content of a deleted account | `user_id: null`, `display_name: "Deleted member"` |
+| 26 | 6.10 | Refused attempts used up the network's allowance, so one blocked person could lock out a mobile network | The member limit is checked first; only what it allows counts for the network |
+
+Also: the title of a rejected post is erased with its text; restoring content sends no notice.
+
+**Account deletion (7.12).** Author fields are emptied, as 7.12 allows; the `users` row stays, emptied, with status `deleted`.
+A hard delete would remove other people's tour expenses, lose bans and sanctions, and let a sign-in token that is still valid
+create the account again. A restriction that is still running is carried over to the verified document and phone as a
+verification ban with the same end date. See `Docs/api/API.md` 5.27.
+
+**Added after the build:** every post carries `community: { slug, name_bn, name_en }` (additive), because a post page
+opened from a notice has to link back to its community. The member and staff screens are built
+(`Docs/Frontend/Frontend-Implemented.md`, "Community"). `community` is in the production `FEATURE_FLAGS`
+since 20 December 2026.
 
 ---
 
@@ -730,7 +788,7 @@ Cursors encode a listing tag so a cursor from one list or sort order is refused 
 
 ### 4.6 Migration strategy
 
-1. One Alembic revision `0027_community.py` (next after `0026_ledgers.py`) creates every table, index, check, the
+1. One Alembic revision `0028_community.py` (next after `0027_settlement_void_answers.py`) creates every table, index, check, the
    append-only trigger and revokes, enables RLS on each new table, and applies the 4.5 changes. Downgrade drops them in
    reverse order and restores the old checks.
 2. Run CI's existing checks: `alembic upgrade head`, `alembic check` (models match), `alembic downgrade base`.
@@ -2008,7 +2066,7 @@ code today.
 | Phase | Work                                                                                                                                  | Depends on | Acceptance criteria                                                                                                      |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------ |
 | 0     | Remaining owner decisions that block a phase (section 13; CD-1 to CD-5 already decided)                                                                 | —          | Recorded in `Docs/Decisions.md`.                                                                                          |
-| 1     | Migration `0027` (all tables, 4.5 changes); `policy.py`; communities, membership, invitations, join requests, share link, blocks routes; settings; flag; errors; audit names | 0          | Migration up/down/check clean; AC 1, 2, 3; CB-01 to CB-05, CB-10 tests pass; Schema.md updated.                           |
+| 1     | Migration `0028` (all tables, 4.5 changes); `policy.py`; communities, membership, invitations, join requests, share link, blocks routes; settings; flag; errors; audit names | 0          | Migration up/down/check clean; AC 1, 2, 3; CB-01 to CB-05, CB-10 tests pass; Schema.md updated.                           |
 | 2     | Posts and replies (text), freshness, trusted publishing, accepted answer, reports with auto-hide, rate limits, my-posts, detail       | 1          | CB-06 to CB-09, CB-16 to CB-18 tests; AC 5, 6, 7, 9; feed performance test.                                              |
 | 3     | Community moderation routes, staff queue/decisions with tasks, staff community management, members list, archive, transfer, appeals link | 2      | CB-11 to CB-13, CB-19; AC 4, 10; staff dashboard screens can be built on it.                                             |
 | 4     | Promotions                                                                                                                            | 3          | CB-14; AC 8.                                                                                                              |

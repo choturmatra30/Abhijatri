@@ -210,7 +210,7 @@ export const sendOp: Sender = (op) => {
     case 'expense.flag': return api.flagExpense(op.ledger_id, String(op.target_id), (op.body.action as 'FLAG' | 'RESOLVE') ?? 'FLAG', String(op.body.reason ?? ''));
     case 'settlement.create': return api.recordSettlement(op.ledger_id, body, key);
     case 'settlement.answer': {
-      const b = op.body as { answer: 'CONFIRM' | 'REJECT' | 'VOID'; expected_version: number; reason?: string | null };
+      const b = op.body as { answer: 'CONFIRM' | 'REJECT' | 'VOID' | 'KEEP'; expected_version: number; reason?: string | null };
       return api.answerSettlement(op.ledger_id, String(op.target_id), b.answer, b.expected_version, b.reason ?? null, key);
     }
     default: return Promise.reject(new Error(`unknown op ${String(op.kind)}`));

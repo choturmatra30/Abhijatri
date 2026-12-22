@@ -196,8 +196,8 @@ reports 20 per day; invitations 30 per day per community; private community crea
   (Review.md 5.3).
 - Members see other members only by display name and badge. A private community's member list is visible to its members
   and moderators only.
-- **Account deletion.** Community authorship follows the account-deletion decision still open in `Docs/Decisions.md` and
-  Security.md 3.6. Decide it once for reviews and community content together. Either way, the deletion removes public
+- **Account deletion.** Decided and built on 20 December 2026 (Decisions CD-5, `Docs/api/API.md` 5.27). The rule it had to
+  meet: community authorship follows the account-deletion decision in `Docs/Decisions.md` and Security.md 3.6. Decide it once for reviews and community content together. Either way, the deletion removes public
   personal linkage from posts and replies, transfers or archives any private community the account owns, and records an
   audit event. Public launch of the Community is blocked until that decision is made and tested.
 

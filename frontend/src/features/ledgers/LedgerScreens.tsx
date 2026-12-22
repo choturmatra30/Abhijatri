@@ -504,7 +504,7 @@ export const BalanceScreen: React.FC = () => {
       <section className={panel}>
         <h2 className="text-lg font-bold">{data.participant.label}</h2>
         <p className="text-xl font-bold"><BalanceWords paisa={eq.net_paisa} you={data.participant.is_you} name={data.participant.label} /></p>
-        <p className="flex flex-col min-[400px]:flex-row flex-wrap gap-x-2 tabular-nums" aria-label={t('হিসাবের সমীকরণ', 'Balance equation')}>
+        <p role="group" className="flex flex-col min-[400px]:flex-row flex-wrap gap-x-2 tabular-nums" aria-label={t('হিসাবের সমীকরণ', 'Balance equation')}>
           <span>{t('দিয়েছেন', 'Paid')} {tk(eq.paid_paisa)}</span><span>− {t('ভাগ', 'Share')} {tk(eq.share_paisa)}</span>
           <span>+ {t('নিশ্চিত পাঠানো', 'Confirmed sent')} {tk(eq.sent_paisa)}</span><span>− {t('নিশ্চিত পাওয়া', 'Confirmed received')} {tk(eq.received_paisa)}</span>
           <strong>= {formatTaka(eq.net_paisa, language, { signed: true, alwaysPaisa: true })}</strong>
@@ -662,10 +662,12 @@ export const SettlementsScreen: React.FC = () => {
   const [filter, setFilter] = useState<'' | SettlementView['state']>('');
   const [rejecting, setRejecting] = useState<string | null>(null);
   const [why, setWhy] = useState('');
-  // Nobody else can agree when I recorded money from someone without an account (the server allows it alone).
-  const mineAlone = (s: SettlementView) => s.recorded_by === me && s.to === me && ctx.summary?.participants.find((p) => p.id === s.from)?.kind === 'PLACEHOLDER';
+  // When the other side of my payment has no account (placeholder, companion or deleted account), nobody could ever
+  // agree, so the server lets me cancel alone, whoever recorded it (#120). Same test as the server: no user id.
+  const noAccount = (id: string) => { const p = ctx.summary?.participants.find((x) => x.id === id); return Boolean(p && (p.kind !== 'MEMBER' || p.account_deleted)); };
+  const mineAlone = (s: SettlementView) => (s.from === me && noAccount(s.to)) || (s.to === me && noAccount(s.from));
   const waiting = new Set(ctx.ops.filter((op) => op.kind === 'settlement.answer').map((op) => String(op.target_id)));
-  const answer = async (s: SettlementView, kind: 'CONFIRM' | 'REJECT' | 'VOID', reason: string | null = null) => {
+  const answer = async (s: SettlementView, kind: 'CONFIRM' | 'REJECT' | 'VOID' | 'KEEP', reason: string | null = null) => {
     const key = crypto.randomUUID();
     setNotice(null);
     try {
@@ -719,6 +721,11 @@ export const SettlementsScreen: React.FC = () => {
             {s.state === 'CONFIRMED' && s.void_requested_by && !mineAlone(s) && <Waiting>{s.void_requested_by === me
               ? t(`${s.from === me ? s.to_name : s.from_name} রাজি হলে এটি বাতিল হবে। তার আগে এটি হিসাবে থাকবে।`, `Waiting for ${s.from === me ? s.to_name : s.from_name} to agree to cancel. Until then it still counts.`)
               : t(`${ctx.name(s.void_requested_by)} এটি বাতিল করতে চান`, `${ctx.name(s.void_requested_by)} asks to cancel this`)}</Waiting>}
+            {s.state === 'CONFIRMED' && s.void_requested_by && (s.from === me || s.to === me) && !mineAlone(s) && (
+              <button className="underline text-sm self-start min-h-11" onClick={() => void answer(s, 'KEEP')}>
+                {s.void_requested_by === me ? t('বাতিলের অনুরোধ তুলে নিন', 'Withdraw the cancel request') : t('বাতিল করবেন না, রেখে দিন', 'Keep it, do not cancel')}
+              </button>
+            )}
             {((s.state === 'PENDING' && s.recorded_by === me) || (s.state === 'CONFIRMED' && (s.from === me || s.to === me) && (s.void_requested_by !== me || mineAlone(s)))) && (
               <button className="underline text-sm self-start min-h-11" onClick={() => void answer(s, 'VOID')}>
                 {s.state === 'PENDING' || mineAlone(s) ? t('বাতিল করুন', 'Cancel it') : s.void_requested_by ? t('বাতিলে সম্মতি দিন', 'Agree to cancel') : t('বাতিলের অনুরোধ (দুজনেরই সম্মতি লাগবে)', 'Ask to cancel (both must agree)')}

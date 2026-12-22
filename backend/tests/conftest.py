@@ -94,7 +94,7 @@ def postgres_session() -> Generator[Session, None, None]:
     with engine.begin() as connection:  # drop_all leaves functions behind; the migration check needs a clean database
         connection.execute(text("DROP FUNCTION IF EXISTS audit_events_are_append_only()"))
         connection.execute(text("DROP FUNCTION IF EXISTS moderation_actions_are_append_only()"))
-        for function in ("ledger_expense_amounts_add_up", "ledger_rows_are_append_only", "ledger_participant_account_gone"):
+        for function in ("ledger_expense_amounts_add_up", "ledger_rows_are_append_only", "ledger_participant_account_gone", "community_moderation_actions_are_append_only"):
             connection.execute(text(f"DROP FUNCTION IF EXISTS {function}() CASCADE"))
     engine.dispose()
 

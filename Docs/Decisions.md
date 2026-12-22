@@ -377,6 +377,7 @@ permission to weaken the frozen security or correctness rules.
 | Step 7           | Moderator self-review and visit-month timezone.                                                                                | A moderator cannot moderate their own review; future visit months are evaluated in `Asia/Dhaka`.                                                                                                        | Decided and implemented in the service and validation layers. |
 | Step 8           | Maximum age and refresh behavior for offline review snapshots.                                                                 | The UI must display snapshot age, attempt refresh on reconnection, and stop presenting an over-age snapshot as current because removed reviews can remain on a device.                                  | Open until offline-pack testing.                              |
 | Account deletion | Choose anonymisation or deletion for eligible review content.                                                                  | Either choice must remove personal linkage as promised, subtract any `counted_rating` in the same locked transaction, emit an audit/outbox event, and preserve only the minimum lawful deletion ledger. | Open before account-deletion implementation.                  |
+| Account deletion | Choose anonymisation or deletion for eligible review content.                                                                  | Either choice must remove personal linkage as promised, subtract any `counted_rating` in the same locked transaction, emit an audit/outbox event, and preserve only the minimum lawful deletion ledger. | Decided 20 Dec 2026: anonymise (see "2026-12-20 (Community)" CD-5). Built the same day: authors are emptied and the `users` row stays, emptied, with status `deleted`. |
 
 ## First-week execution gates
 
@@ -758,6 +759,19 @@ keep a reading width, aligned to the left edge instead of centred; no page adds 
 ## 2026-12-16 (Cost Splitter: ledgers)
 
 Build-time decisions for `Features/Cost-Splitter-System-Design.md` (decisions CS-01 to CS-05 approved 13 Dec 2026).
+
+**Added 20 Dec 2026 (GitHub issues #119 to #123). The fixes follow the issues' suggestions; the owner can still
+change #121 to #123:**
+
+- **Commas in amounts (#119).** Only thousands (`1,234,567`) and lakh (`12,34,567`) grouping; the last group always has
+  three digits. `12,34` is refused, never guessed as ৳12.34 or ৳1,234.
+- **Other side without an account (#120).** The side with an account cancels a confirmed payment alone, whoever recorded
+  it, because nobody else could ever agree.
+- **Closed ledger (#121).** The receiver can still say "not received". It ends a pending claim and moves no balance.
+- **Default split (#122).** Only organisers change who is included by default, the weights and the labels, also for
+  themselves. Leaving stays open to everyone.
+- **Cancel requests (#123).** Only the other side of the payment is asked. The person who asked can withdraw, the other
+  side can decline (`KEEP`), and both can ask again later.
 
 | Decision                    | Choice                                                                                                                                                                                                                                                      | Why                                                                                                                                                                                                |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

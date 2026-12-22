@@ -30,6 +30,8 @@ OUTCOME = {
     "CONFIRMED": ("নিশ্চিত", "confirmed"),
     "VOID_REQUESTED": ("অন্যজন বাতিল করতে চান; রাজি হলে খাতায় জানান", "the other person asks to cancel it; agree in the ledger if you accept"),
     "VOIDED": ("বাতিল হয়েছে", "cancelled"),
+    "VOID_WITHDRAWN": ("বাতিলের অনুরোধ তুলে নেওয়া হয়েছে; পরিশোধটি হিসাবে থাকছে", "the cancel request was withdrawn; the payment still counts"),
+    "VOID_DECLINED": ("অন্যজন বাতিলে রাজি নন; পরিশোধটি হিসাবে থাকছে", "the other person did not agree to cancel; the payment still counts"),
 }
 ROLE_NAMES = {"moderator": ("মডারেটর", "moderator"), "superadmin": ("সুপারঅ্যাডমিন", "superadmin"), "none": ("কোনোটি নয়", "none")}
 
@@ -68,6 +70,7 @@ def _fact(value: Any) -> str:
 
 
 PUBLIC_ID = re.compile(r"T-\d{4}-[A-Z0-9]{5}")
+COMMUNITY_SLUG = re.compile(r"[a-z0-9][a-z0-9-]{2,59}")
 MONEY = re.compile(r"\d{1,9}\.\d{2}")
 
 
@@ -157,6 +160,12 @@ def _link(rule: Rule, payload: dict[str, Any]) -> str | None:
     if "{ledger_id}" in rule.route:
         ledger = _uuid(payload.get("ledger_id"))
         return rule.route.format(ledger_id=ledger) if ledger else "/ledgers"
+    if "{slug}" in rule.route:
+        slug = str(payload.get("slug") or "")
+        return rule.route.format(slug=slug) if COMMUNITY_SLUG.fullmatch(slug) else "/communities"
+    if "{post_id}" in rule.route:
+        post = _uuid(payload.get("post_id"))
+        return rule.route.format(post_id=post) if post else "/communities"
     if "{destination_id}" in rule.route:
         destination = _uuid(payload.get("destination_id"))
         return rule.route.format(destination_id=destination) if destination else "/account/notifications"

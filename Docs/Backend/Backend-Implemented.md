@@ -2475,3 +2475,137 @@ setting it. Before that, decide the open points in `Docs/Decisions.md` (7 Decemb
 `tests/test_planner_places.py` (PLN-LIVE-01 to 11, fake transport), `tests/test_planner_suggestions.py` (PLN-SUG-01
 to 09) and PLN-SEED-08 to 11 in `tests/test_planner_seed.py` (sources present and not Google, calendar, demo replaced in
 either order, two totals worked by hand). No migration and no new dependency.
+
+## 16. Cost Splitter: GitHub issues #119 to #123 (20 December 2026)
+
+Five issues found while testing PR #112. The fixes are in `main` (PR #126) and live. All five issues were closed on 20 December 2026.
+
+Abdullah fixed #119 and #120 on `abd` at the same time (`2b20f57`, `b7e0b81`), with the same rules. The merge keeps one
+copy of the code and the tests of both branches.
+
+| Issue | Problem | Fix | Where |
+| --- | --- | --- | --- |
+| #119 (P1) | `12,34` was saved as ৳1,234.00 | The last comma group must have three digits; `12,34`, `5,50` and `1,00` are `422 INVALID_VALUE`. `1,00,000` and `123,456` still work | `app/ledgers/engine.py`, `frontend/src/features/ledgers/money.ts` |
+| #120 (P2) | A confirmed payment from a placeholder could not be cancelled when an organiser had recorded it | When the other side has no account (placeholder or deleted account), the side with an account cancels alone, whoever recorded it | `answer_settlement` in `app/ledgers/service.py`, `LedgerScreens.tsx` |
+| #121 (P2) | The receiver could not reject a pending payment after the ledger was closed | `REJECT` works on a closed ledger. It changes no balance. New "I paid" claims are still refused | `answer_settlement` |
+| #122 (P2) | A participant could take themselves out of the default split, or change their own weight | `include_in_new`, `default_weight` and `label` need an organiser, also on one's own row. Leaving stays open to everyone. The app already showed these controls to organisers only | `patch_participant` in `app/ledgers/service.py` |
+| #123 (P3) | The recorder was asked to agree but could not, and a cancel request stayed open for good | Only the other side of the payment is notified. New answer `KEEP`: the person who asked withdraws, the other side declines | `answer_settlement`, `app/ledgers/schemas.py`, `app/notify/messages.py`, `LedgerScreens.tsx` |
+
+### 16.1 Contract and database
+
+- **API.** One new value, `KEEP`, for `POST /ledgers/{ledger_id}/settlements/{settlement_id}/answer`. Nothing was
+  removed. Details: `Docs/api/API.md` 5.25.
+- **Migration `0027_settlement_void_answers`.** Allows `VOID_WITHDRAWN` and `VOID_DECLINED` in
+  `ledger_settlement_events`. It changes no rows. **Run it before the new code serves requests**, otherwise `KEEP` fails.
+  The downgrade refuses to run once such rows exist, because they are append-only history.
+- **Existing data.** Amounts already saved from a text like `12,34` are not corrected: the database holds only the final
+  amount, so they cannot be found automatically. Edit them in the app.
+
+### 16.2 Tests
+
+`tests/test_ledger_issues.py` repeats the steps of each issue against PostgreSQL, for standalone and tour ledgers where
+both apply. The money cases are also in `tests/ledger_examples.json`, so the Python and TypeScript parsers are checked
+with the same values.
+
+Run on 20 December 2026:
+
+| Check | Result |
+| --- | --- |
+| Backend, full suite with PostgreSQL | 1,261 passed, 0 failed, 1 skipped |
+| `ruff check`, `mypy` | Clean |
+| Migration `0027`: upgrade, `alembic check`, downgrade, upgrade | Clean |
+| Frontend tests | 392 passed |
+| Frontend type check and production build | Pass on a copy merged with `main`. `backend-dev` alone still has 10 type errors in the planner files, which `main` has already fixed |
+
+### 16.3 Browser test (Chrome, 20 December 2026)
+
+The code of `main` was run locally (the production frontend build, the real API, a migrated throwaway PostgreSQL and a
+stand-in for Supabase Auth) with three signed-in users. Each scene of `Docs/Testing/evidence/cost-splitter/` was repeated:
+
+| Picture | Result now |
+| --- | --- |
+| `issue-119-amount-12-34.png` | "This number cannot be read", no split preview, Save disabled, nothing saved. `1,200` saves as ৳1,200.00 |
+| `issue-120-stuck-cancel.png` | Nila sees "Cancel it" on Babu's payment, and it is cancelled at once |
+| `issue-121-reject-closed.png` | On the closed ledger the claim becomes "Marked not received" |
+| `issue-122-self-excluded.png` | Nila's change is refused (`403`), and the default split covers all four people |
+| `issue-123-recorder-told-to-agree.png` | Mitu gets no request to agree. Nila can agree or keep the payment, and Owner can withdraw |
+
+### 16.4 Live site (20 December 2026)
+
+- **Deployed** `bb419f7` to Railway at 14:19, the first deploy since 15 December. Migrations `0026` and `0027` ran; the
+  live database had no tours or expenses, so no data moved.
+- **`FEATURE_FLAGS=ledgers`** is set in production. Production features are off until they are listed there, and the
+  Ledgers API answered `404` without it. Tours stay off.
+- **Tested on `abhijatri.vercel.app`:** creating a ledger, expenses, the invite link, #119 (form and API), #120 (the owner
+  recorded Babu to a member, who confirmed and cancelled it alone), and for #123 asking to cancel, withdrawing and asking
+  again.
+- **Not tested live, only locally (16.3):** #121, #122, and for #123 declining a request and not notifying the recorder.
+- **Open:** 2 of 45 test requests through the Vercel proxy got `502 ROUTER_EXTERNAL_TARGET_ERROR`; 45 of 45 sent directly
+  to Railway worked. The cause is not known yet.
+- The live planner still uses demo prices.
+
+## 17. Community and account deletion (20 December 2026)
+
+Built from `Docs/Backend/Community-Backend.md` (CB), phases 1 to 8, with the owner decisions of 20 December 2026
+(`Docs/Decisions.md` CD-6 to CD-9). Where the build differs from CB, CB section 0 lists it; each difference has a test.
+
+### 17.1 What was delivered
+
+| Part | Where |
+| --- | --- |
+| Communities (destination, topic, private), membership, invitations, join requests, share link, blocks | `app/community/communities.py`, `membership.py`, `invitations.py`, `join_requests.py`, `blocks.py`, `policy.py` |
+| Posts, replies, field reports with freshness, accepted answer, trusted publishing, feed, my posts | `posts.py`, `replies.py`, `freshness.py` |
+| Reports with auto-hide, community queue and decisions, staff queue with leases, appeals | `reports.py`, `moderation.py`, `admin_routes.py`, `appeals.py` |
+| Advisory and price candidates (nothing is written to advisories or prices) | `promotions.py` |
+| Photos on posts (at most 3, private links) | `media.py` |
+| In-app notices, invitation and mute expiry, erasing rejected text, unfinished uploads | `jobs.py`, `app/notify/` |
+| Daily and per-network limits | `limits.py`, settings `COMMUNITY_*` |
+| Operations panel `community` | `app/ops/providers/community.py` |
+| Account deletion for the whole app (CD-5) | `app/accounts/` |
+| Migrations | `0028_community`, `0029_account_deletion` |
+
+API: `Docs/api/API.md` 5.26 and 5.27 (46 new routes). Tables: `Docs/Backend/Schema.md`.
+
+### 17.2 Tests
+
+| File | What it proves |
+| --- | --- |
+| `tests/test_community_core.py` | Communities, joining, invitations, join requests, share link, limits, the 404 rule for private communities, races at 199 members, parallel creates, transfer against leave |
+| `tests/test_community_content.py` | Posts, replies, freshness on the Dhaka date, trusted publishing, feed paging, blocks, reports and auto-hide, duplicate reports in parallel, every bad field at once |
+| `tests/test_community_moderation.py` | Community and staff decisions, leases, decision 2 (serious reports stay with staff), decision 3 (no auto-hide after a restore), staff decisions only staff undo, appeals, promotions |
+| `tests/test_community_background.py` | Photos, notices, scheduled jobs, erasing text, the ops panel, a feed of 10,000 posts and 1,000 blocks (index used, same number of queries on every page), and every route called by a stranger, a member, a removed member and another community's moderator |
+| `tests/test_account_deletion.py` | Blockers, reviews and rating totals against a full recount, ledger balances unchanged, tours, private community handover, verification and bans, an old token refused, the sign-in deletion retried, every foreign key to `users` has a rule |
+
+Run on 20 December 2026 against PostgreSQL 16 (throwaway, local):
+
+| Check | Result |
+| --- | --- |
+| Backend, full suite | 1,429 passed, 0 failed (31 minutes; recorded as run R0031 in `Docs/Testing/Test-Runs.md`). Before this work: 1,270 passed |
+| `ruff check`, `mypy` (167 files) | Clean |
+| Migrations on an empty database: upgrade, `alembic check`, downgrade to base, upgrade, `alembic check` | Clean |
+| Downgrading `0029` after an account was deleted | Refused: "cannot be undone" |
+| Live HTTP run (real server and database; stand-ins for sign-in, Redis and Storage) | 13 of 13 steps: open community, field report published by staff, private community, invitation refused for a stranger, posts published from the queue, harassment report hides at once, owner restores, report stays with staff, staff hides, owner cannot undo, appeal, owner deleted and the community passes to the moderator, the deleted member's cookie is cleared, their still-valid token is refused (`403 ACCOUNT_DISABLED`) and their post shows "Deleted member", the deletion job retries while sign-in is unreachable and then finishes |
+
+### 17.3 Added the same day
+
+- **PostgreSQL 17.12** (the version Supabase and CI use), on a throwaway local server: migrations upgrade, `alembic check`,
+  downgrade to base and upgrade again clean; the full suite **1,431 passed, 0 failed** (the two extra tests are the restore
+  script's).
+- **Restoring a backup:** `scripts/account_deletions.py` saves the list of deleted accounts before a restore and deletes
+  them again afterwards, sign-in accounts included (`Docs/Testing/Security.md` 3.6). `service.reapply` shares one erase step
+  with the normal deletion. Tests: `test_a_restore_cannot_bring_a_deleted_account_back`, `test_the_restore_script_refuses_mistakes`.
+- **Posts carry their community** (`community: { slug, name_bn, name_en }`), so a post opened from a notice can link back.
+- **Screens:** the member screens and the staff screens are built (`Docs/Frontend/Frontend-Implemented.md`, "Community").
+
+### 17.4 Not proven here
+
+- Deleting a real Supabase sign-in account and real Storage files (only stand-ins were used).
+- A backup restore rehearsed on Supabase itself.
+
+### 17.5 Before it goes live
+
+1. Run migrations `0028` and `0029` on Supabase **before** the new code serves requests. The container runs
+   `alembic upgrade head` when it starts, so deploying `main` does this.
+2. ~~Add `community` to `FEATURE_FLAGS` in production.~~ Done 20 December 2026: the value is `ledgers,community`.
+3. Before a backup restore, run `scripts/account_deletions.py export` (`Docs/Testing/Security.md` 3.6).
+

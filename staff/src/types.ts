@@ -30,7 +30,25 @@ export interface Enrollment {
   qr_code: string;
 }
 
-export type TaskType = 'review_moderation' | 'report' | 'verification' | 'appeal' | 'enforcement' | 'tour_report' | 'chat_report' | 'tour_safety';
+/** A community task in the general queue: a summary only. It is decided in the Community section (`/admin/community`). */
+export interface CommunityTaskSubject {
+  kind: 'community_content' | 'community_report';
+  target_kind: 'POST' | 'REPLY';
+  id: string;
+  status: string;
+  version: number;
+  title: string | null;
+  body: string | null;
+  created_at: string;
+}
+
+export type TaskType = 'review_moderation' | 'report' | 'verification' | 'appeal' | 'enforcement' | 'tour_report' | 'chat_report' | 'tour_safety' | 'community_content' | 'community_report';
+
+export interface SubjectDestination {
+  id: string;
+  name_bn: string;
+  name_en: string;
+}
 
 export interface ReviewSubject {
   kind: 'review';
@@ -41,6 +59,8 @@ export interface ReviewSubject {
   title: string;
   body: string;
   author: 'member' | 'guest';
+  /** The place the review is about (#165). */
+  destination?: SubjectDestination | null;
   guest_display_name: string | null;
   guest_tag?: string | null;
   /** The category ratings the overall rating is calculated from (seven since 12 Nov 2026). */
@@ -80,6 +100,8 @@ export interface ReportSubject {
   review_status: string | null;
   review_version: number | null;
   review_title: string | null;
+  review_author?: 'member' | 'guest' | null;
+  destination?: SubjectDestination | null;
   review_body: string | null;
   created_at: string;
 }
@@ -130,7 +152,7 @@ export interface QueueItem {
   created_at: string;
   claimable: boolean;
   lease_active: boolean;
-  subject: ReviewSubject | ReportSubject | VerificationSubject | AppealSubject | EnforcementSubject | TourReportSubject | null;
+  subject: ReviewSubject | ReportSubject | VerificationSubject | AppealSubject | EnforcementSubject | TourReportSubject | CommunityTaskSubject | null;
 }
 
 export interface Task {
@@ -262,6 +284,12 @@ export interface AppealSubject {
   original_decider_is_you: boolean;
   deadline_at: string;
   submitted_at: string;
+  /** For an appeal against a community decision: what was decided (backend app/community/appeals.py summary). */
+  community?: {
+    target_kind: 'POST' | 'REPLY'; id: string; status: string; title: string | null; body: string | null;
+    decision: string; reason_code: string; decided_by: string;
+    community: { slug: string; name_bn: string | null; name_en: string | null } | null;
+  } | null;
 }
 
 export interface EnforcementCase {

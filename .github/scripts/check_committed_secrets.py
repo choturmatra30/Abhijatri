@@ -42,6 +42,10 @@ ALLOWED_DOCUMENTS = {
     # 2 December 2026 (no hit).
     "Docs/Proposal/Abhijatri Project Gantt — CSE 3102.pdf",
     "Docs/Proposal/Abhijatri_Project_Proposal_UseCase_Connected.pdf",
+    # Project audit workbook (openpyxl, 6 sheets, no images, macros or embedded objects). Every cell was scanned
+    # for connection strings, JWTs, keys, passwords, secrets and email addresses on 22 December 2026 (no hit);
+    # added with the project leader's approval.
+    "Docs/Project-Audit/REQUIREMENTS_TRACEABILITY_MATRIX.xlsx",
 }
 DOCUMENT_SUFFIXES = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods")
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "postgres", "redis", "h"}

@@ -1,3 +1,5 @@
+import type { PackCosts } from './planner';
+
 export type Language = 'bn' | 'en';
 export type Theme = 'light' | 'dark';
 
@@ -295,6 +297,8 @@ export interface ReceiptStatus {
   version: number;
   published_at: string | null;
   decision_reason: string | null;
+  /** The reason as the sentence staff chose, in both languages (#160). Older servers leave it out. */
+  decision_reason_label?: { code: string; bn: string; en: string } | null;
   appeal_deadline: string | null;
   /** null until an appeal is filed. */
   appeal_state?: ReviewAppealState | null;
@@ -357,6 +361,8 @@ export interface ReviewDetail {
   published_at: string | null;
   withdrawn_at: string | null;
   decision_reason: string | null;
+  /** The reason as the sentence staff chose, in both languages (#160). Older servers leave it out. */
+  decision_reason_label?: { code: string; bn: string; en: string } | null;
   appeal_deadline: string | null;
   appeal_state: ReviewAppealState | null;
   revisions: RevisionInfo[];
@@ -509,7 +515,7 @@ export interface AppealView {
 }
 
 export interface AppealableDecision {
-  target_type: 'moderation_action' | 'enforcement_case' | 'verification_case';
+  target_type: 'moderation_action' | 'enforcement_case' | 'verification_case' | 'community_action';
   target_id: string;
   label: string;
   decided_at: string;
@@ -607,6 +613,8 @@ export interface PackDocument {
   advisory_states: { id: string; state: AdvisoryState }[];
   contacts: Contact[];
   reviews: { limit: number; count: number; items: PackReview[] };
+  /** Published planner prices (#181); null without a price list, absent in packs built before 22 Dec 2026. */
+  costs?: PackCosts | null;
 }
 
 export type PackFreshnessStatus = 'AVAILABLE' | 'WITHDRAWN' | 'NOT_FOUND';

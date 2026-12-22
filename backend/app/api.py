@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
 from sqlalchemy import or_, select, text
 from sqlalchemy.orm import Session
 
-from app import abuse, media, visits
+from app import abuse, media, reasons, visits
 from app import idempotency as idem
 from app import review_parameters as rp
 from app.abuse import CounterSessions
@@ -18,7 +18,6 @@ from app.admin import cases
 from app.admin.cases import ensure_not_restricted
 from app.auth import csrf
 from app.auth.sessions import MemberPrincipal, OptionalPrincipal, Principal
-from app.auth.validation import public_author_name
 from app.client_address import network_digest, trusted_client_address
 from app.config import get_settings
 from app.db import get_session
@@ -27,7 +26,9 @@ from app.errors import ApiError
 from app.guest_tag import display_guest_tag
 from app.limits import guest_submit_limit, guest_visit_limit, limiter, receipt_limit
 from app.models import (
+    Destination,
     DestinationRatingStats,
+    DestinationStatus,
     ModerationDecision,
     PlatformRole,
     RatingAudience,
@@ -78,6 +79,7 @@ from app.services import (
     find_recoverable_draft,
     list_member_reviews,
     moderate_review,
+    public_review_author,
     rejection_details,
     review_appeal_state,
     review_detail,
@@ -421,9 +423,14 @@ def public_reviews(
     session: Session = Depends(get_session),
     storage: StorageClient = Depends(get_storage),
 ) -> ReviewFeed:
-    rows = published_review_rows(
-        session, destination_id, limit=limit + 1, after=_decode_cursor(after) if after else None
-    )
+    # An unknown or unpublished place is 404, as GET /destinations/{id} is, so "no reviews yet" and
+    # "no such place" can be told apart (#164).
+    cursor = _decode_cursor(after) if after else None
+    if session.scalar(
+        select(Destination.id).where(Destination.id == destination_id, Destination.status == DestinationStatus.PUBLISHED)
+    ) is None:
+        raise ApiError("NOT_FOUND")
+    rows = published_review_rows(session, destination_id, limit=limit + 1, after=cursor)
     has_more = len(rows) > limit
     rows = rows[:limit]
     categories = revision_category_ratings(session, [revision.id for _, revision in rows])
@@ -433,7 +440,7 @@ def public_reviews(
     items = [
         PublicReview(
             id=review.id,
-            author_type="MEMBER" if review.author_user_id else "GUEST",
+            author_type="GUEST" if review.is_guest else "MEMBER",
             guest_tag=display_guest_tag(review.guest_tag),
             status=review.status,
             overall_rating=review.overall_rating,
@@ -441,7 +448,7 @@ def public_reviews(
             title=revision.title,
             body=revision.body,
             category_ratings=categories[revision.id],
-            author_display_name=public_author_name(authors.get(review.author_user_id)) if review.author_user_id else None,
+            author_display_name=public_review_author(review, authors),
             media=attached.get(review.id, []),
         )
         for review, revision in rows
@@ -480,6 +487,7 @@ def _receipt_status(session: Session, review: Review) -> ReceiptStatus:
         version=review.version,
         published_at=review.published_at,
         decision_reason=details.decision_reason,
+        decision_reason_label=reasons.review_decision_label(details.decision_reason),
         appeal_deadline=details.appeal_deadline,
         appeal_state=review_appeal_state(session, review.id),
     )

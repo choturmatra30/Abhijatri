@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.admin import audit, tasks
 from app.auth.sessions import Principal
+from app.config import get_settings
 from app.errors import ApiError
 from app.models import (
     Appeal,
@@ -99,7 +100,7 @@ def is_verified_member(session: Session, user_id: uuid.UUID) -> bool:
     )
 
 
-def _in_force(moment: datetime) -> Any:
+def in_force(moment: datetime) -> Any:
     """A sanction is in force while it is active and has not reached its end time. One with only a review date
     (no end time) stays in force until a person reviews it."""
     return and_(Sanction.state == "active", or_(Sanction.ends_at.is_(None), Sanction.ends_at > moment))
@@ -130,7 +131,7 @@ def ensure_not_restricted(session: Session, user_id: uuid.UUID) -> None:
     restricted = session.scalar(
         select(Sanction.id).where(
             Sanction.user_id == user_id,
-            _in_force(_now()),
+            in_force(_now()),
             Sanction.kind.in_(("posting_restriction", "suspension")),
         )
     )
@@ -609,9 +610,9 @@ def _restore_review(session: Session, principal: Principal, review: Review, reas
 def _set_account_state(session: Session, user_id: uuid.UUID) -> None:
     """A user is disabled exactly while an active suspension exists."""
     user = session.get(User, user_id)
-    if user is None:
-        return
-    suspended = session.scalar(select(Sanction.id).where(Sanction.user_id == user_id, _in_force(_now()), Sanction.kind == "suspension"))
+    if user is None or user.status == "deleted":
+        return  # a deleted account never opens again (CD-5)
+    suspended = session.scalar(select(Sanction.id).where(Sanction.user_id == user_id, in_force(_now()), Sanction.kind == "suspension"))
     user.status = "disabled" if suspended is not None else "active"
     user.disabled_at = _now() if suspended is not None else None
 
@@ -788,9 +789,12 @@ def appealable_decisions(session: Session, user_id: uuid.UUID) -> list[dict[str,
     ).scalars()
     for ecase in enforcement:
         items.append({"target_type": "enforcement_case", "target_id": str(ecase.id), "label": f"enforcement {ecase.state}", "decided_at": ecase.created_at})
+    from app.community import appeals as community_appeals
+
+    items += community_appeals.appealable(session, user_id)
     result = []
     for item in items:
-        deadline = appeal_deadline(item["decided_at"])
+        deadline = item.pop("deadline", None) or appeal_deadline(item["decided_at"])
         existing = session.scalar(select(Appeal.state).where(getattr(Appeal, f"{item['target_type']}_id") == uuid.UUID(item["target_id"]), Appeal.state != "withdrawn"))
         result.append({**item, "decided_at": item["decided_at"].isoformat(), "deadline_at": deadline.isoformat(), "open": deadline > now and existing is None, "appeal_state": existing})
     return result
@@ -820,18 +824,22 @@ def _appeal_target(session: Session, user_id: uuid.UUID, target_type: str, targe
         if enforcement.state not in ("taken_down", "removed", "open"):
             raise ApiError("TRANSITION_NOT_ALLOWED")
         return enforcement.created_at, enforcement.opened_by
+    if target_type == "community_action":
+        from app.community import appeals as community_appeals
+
+        return community_appeals.target(session, user_id, target_id)
     raise ApiError("VALIDATION_FAILED", field_errors=[{"field": "target_type", "code": "INVALID_VALUE"}])
 
 
 def create_appeal(session: Session, appellant: Principal, *, target_type: str, target_id: uuid.UUID, reason: str) -> Appeal:
-    if target_type in ("moderation_action", "enforcement_case", "verification_case"):
+    if target_type in ("moderation_action", "enforcement_case", "verification_case", "community_action"):
         earlier = session.scalar(
             select(Appeal.id).where(getattr(Appeal, f"{target_type}_id") == target_id, Appeal.appellant_user_id == appellant.user.id, Appeal.state != "withdrawn")
         )
         if earlier is not None:  # one appeal per decision, decided or not (spec 6.5)
             raise ApiError("DUPLICATE_APPEAL")
     decided_at, decider = _appeal_target(session, appellant.user.id, target_type, target_id)
-    deadline = appeal_deadline(decided_at)
+    deadline = appeal_deadline(decided_at, get_settings().community_appeal_days) if target_type == "community_action" else appeal_deadline(decided_at)
     if _now() > deadline:
         raise ApiError("APPEAL_WINDOW_CLOSED")
     appeal = Appeal(appellant_user_id=appellant.user.id, reason=reason, original_decider_id=decider, deadline_at=deadline, **{f"{target_type}_id": target_id})
@@ -952,6 +960,10 @@ def _overturn(session: Session, principal: Principal, appeal: Appeal, request_id
                 )
             vcase.state, vcase.version, vcase.doc_number_enc = "approved", vcase.version + 1, None
             vcase.purge_after = now + timedelta(hours=APPROVED_EVIDENCE_HOURS)
+    elif appeal.community_action_id:
+        from app.community import appeals as community_appeals
+
+        community_appeals.overturn(session, principal, appeal.community_action_id, request_id)
     elif appeal.enforcement_case_id:
         ecase = session.scalar(select(EnforcementCase).where(EnforcementCase.id == appeal.enforcement_case_id).with_for_update())
         if ecase is None:

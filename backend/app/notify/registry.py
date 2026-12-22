@@ -36,6 +36,10 @@ ROUTES = (
     "/tours/{public_id}/discussion",
     "/ledgers",
     "/ledgers/{ledger_id}",
+    "/communities",
+    "/communities/invitations",
+    "/communities/{slug}",
+    "/communities/posts/{post_id}",
 )
 VARIABLES = ("reference", "deadline", "question", "count", "outcome", "role", "tour", "ledger", "amount", "name")
 
@@ -116,6 +120,7 @@ TEMPLATES: dict[str, Template] = {
     "tour.started": Template("ট্যুর শুরু হয়েছে", "Tour started", "{tour} এখন চলছে।", "{tour} is now ongoing.", ("tour",)),
     "tour.starts_tomorrow": Template("ট্যুর আগামীকাল", "Tour starts tomorrow", "{tour} আগামীকাল শুরু হবে। সেফটি তথ্য দেখুন।", "{tour} starts tomorrow. Check the Safety tab.", ("tour",)),
     "tour.completed": Template("ট্যুর সম্পন্ন", "Tour completed", "{tour} সম্পন্ন হয়েছে।", "{tour} is complete.", ("tour",)),
+    "tour.post_trip": Template("ট্রিপ কেমন হলো?", "How was the trip?", "{tour} শেষ। খরচ মিটিয়ে নিন, ছবি ও অভিজ্ঞতা শেয়ার করুন।", "{tour} is over. Settle up and share your photos and review.", ("tour",)),
     "tour.invitation_received": Template("ট্যুরে আমন্ত্রণ", "Tour invitation", "আপনাকে {tour}-এ আমন্ত্রণ জানানো হয়েছে।", "You were invited to {tour}.", ("tour",)),
     "tour.invitation_answered": Template("আমন্ত্রণের উত্তর", "Invitation answered", "{tour}-এর আমন্ত্রণ: {outcome}।", "Invitation to {tour}: {outcome}.", ("tour", "outcome")),
     "tour.checkin_requested": Template("সেফটি চেক-ইন", "Safety check-in", "{tour}-এর আয়োজক সবাইকে চেক-ইন করতে বলেছেন।", "An organiser asked everyone in {tour} to check in.", ("tour",)),
@@ -123,6 +128,15 @@ TEMPLATES: dict[str, Template] = {
     "tour.contact_missing": Template("জরুরি যোগাযোগ যোগ করুন", "Add an emergency contact", "{tour} শুরুর আগে সেফটি তথ্য পূরণ করুন।", "Complete your Safety details before {tour} starts.", ("tour",)),
     "tour.suspended": Template("ট্যুর সাময়িক স্থগিত", "Tour temporarily suspended", "{tour} নিরাপত্তা পর্যালোচনার জন্য স্থগিত।", "{tour} is suspended for a safety review.", ("tour",)),
     "tour.restored": Template("ট্যুর পুনরুদ্ধার", "Tour restored", "{tour} আবার চালু হয়েছে।", "{tour} is available again.", ("tour",)),
+    # Community (Docs/Backend/Community-Backend.md 7.9)
+    "community.invitation_received": Template("কমিউনিটিতে আমন্ত্রণ", "Community invitation", "আপনাকে একটি প্রাইভেট কমিউনিটিতে আমন্ত্রণ জানানো হয়েছে।", "You were invited to a private community."),
+    "community.join_request_approved": Template("যোগদানের অনুরোধ গৃহীত", "Join request approved", "আপনি এখন কমিউনিটির সদস্য।", "You are now a member of the community."),
+    "community.join_request_rejected": Template("যোগদানের অনুরোধ গৃহীত হয়নি", "Join request not approved", "একজন মডারেটর আপনার যোগদানের অনুরোধ গ্রহণ করেননি।", "A moderator did not approve your request to join a community."),
+    "community.content_published": Template("আপনার পোস্ট প্রকাশিত হয়েছে", "Your post is published", "একজন মডারেটর কমিউনিটিতে আপনার লেখা প্রকাশ করেছেন।", "A moderator published what you wrote in the community."),
+    "community.content_rejected": Template("আপনার পোস্ট প্রকাশ হয়নি", "Your post was not published", f"একজন মডারেটর কমিউনিটিতে আপনার লেখা প্রত্যাখ্যান করেছেন। {APPEAL_HINT[0]}", f"A moderator rejected what you wrote in the community. {APPEAL_HINT[1]}"),
+    "community.content_hidden": Template("আপনার লেখা লুকানো হয়েছে", "Your post was hidden", f"একজন মডারেটর কমিউনিটিতে আপনার লেখা লুকিয়েছেন। {APPEAL_HINT[0]}", f"A moderator hid what you wrote in the community. {APPEAL_HINT[1]}"),
+    "community.content_deleted": Template("আপনার লেখা সরানো হয়েছে", "Your post was removed", f"একজন মডারেটর কমিউনিটি থেকে আপনার লেখা সরিয়েছেন। {APPEAL_HINT[0]}", f"A moderator removed what you wrote from the community. {APPEAL_HINT[1]}"),
+    "community.removed": Template("কমিউনিটির সদস্যপদ শেষ", "Community membership ended", "আপনাকে একটি কমিউনিটি থেকে সরানো হয়েছে।", "You were removed from a community."),
     # Cost Splitter ledgers (Features/Cost-Splitter-System-Design.md 10.10). Amounts are BDT text, names first names.
     "ledger.invited": Template("খরচের খাতায় আমন্ত্রণ", "Ledger invitation", "{name} আপনাকে \"{ledger}\" খাতায় যোগ দিতে বলেছেন।", "{name} invited you to the ledger \"{ledger}\".", ("name", "ledger")),
     "ledger.expense_added": Template("নতুন খরচ", "New expenses", "\"{ledger}\" খাতায় নতুন খরচে আপনার অংশ আছে।", "You have a share in new expenses in \"{ledger}\".", ("ledger",)),
@@ -210,6 +224,7 @@ RULES: tuple[Rule, ...] = (
     Rule("tour.started", "tour.started", "payload_users", "member_ids", "high", route="/tours/{public_id}"),
     Rule("tour.starts_tomorrow", "tour.starts_tomorrow", "payload_users", "member_ids", "high", route="/tours/{public_id}/safety"),
     Rule("tour.completed", "tour.completed", "payload_users", "member_ids", "normal", route="/tours/{public_id}"),
+    Rule("tour.post_trip", "tour.post_trip", "payload_user", "user_id", "normal", email=False, route="/tours/{public_id}"),
     Rule("tour.invitation_received", "tour.invitation_received", "payload_user", "user_id", "high", route="/tours/invitations"),
     Rule("tour.invitation_answered", "tour.invitation_answered", "payload_user", "user_id", "normal", route="/tours/{public_id}"),
     Rule("tour.checkin_requested", "tour.checkin_requested", "payload_users", "member_ids", "critical", route="/tours/{public_id}/safety"),
@@ -217,6 +232,15 @@ RULES: tuple[Rule, ...] = (
     Rule("tour.contact_missing", "tour.contact_missing", "payload_users", "member_ids", "high", route="/tours/{public_id}/safety"),
     Rule("tour.suspended", "tour.suspended", "payload_users", "member_ids", "critical", route="/tours/{public_id}"),
     Rule("tour.restored", "tour.restored", "payload_users", "member_ids", "high", route="/tours/{public_id}"),
+    # Community (Decisions CD-4): in-app only; no post text and no private community name; never for new posts or replies
+    Rule("community.invitation_received", "community.invitation_received", "payload_user", "user_id", "normal", email=False, route="/communities/invitations"),
+    Rule("community.join_request_decided", "community.join_request_approved", "payload_user", "user_id", "normal", email=False, route="/communities/{slug}", when=_when(outcome="APPROVED")),
+    Rule("community.join_request_decided", "community.join_request_rejected", "payload_user", "user_id", "normal", email=False, route="/communities", when=_when(outcome="REJECTED")),
+    Rule("community.content_decided", "community.content_published", "payload_user", "user_id", "normal", email=False, route="/communities/posts/{post_id}", when=_when(outcome="PUBLISHED")),
+    Rule("community.content_decided", "community.content_rejected", "payload_user", "user_id", "normal", email=False, route="/communities/posts/{post_id}", when=_when(outcome="REJECTED")),
+    Rule("community.content_decided", "community.content_hidden", "payload_user", "user_id", "normal", email=False, route="/communities/posts/{post_id}", when=_when(outcome="HIDDEN")),
+    Rule("community.content_decided", "community.content_deleted", "payload_user", "user_id", "normal", email=False, route="/communities/posts/{post_id}", when=_when(outcome="DELETED")),
+    Rule("community.removed", "community.removed", "payload_user", "user_id", "normal", email=False, route="/communities"),
     Rule("ledger.invited", "ledger.invited", "payload_user", "user_id", "high", route="/ledgers"),
     Rule("ledger.expense_added", "ledger.expense_added", "payload_user", "user_id", "low", email=False, route="/ledgers/{ledger_id}"),
     Rule("ledger.expense_changed", "ledger.expense_changed", "payload_user", "user_id", "normal", email=False, route="/ledgers/{ledger_id}"),
@@ -236,7 +260,7 @@ RULES: tuple[Rule, ...] = (
     Rule("report.state_changed", "report.dismissed", "payload_user", "reporter_id", "normal", when=_when(state="dismissed")),
     # moderators
     Rule("task.assigned", "moderation.appeal_assigned", "payload_user", "assignee_id", "high", audience="staff", route="staff:/", when=_when(task_type="appeal")),
-    Rule("task.assigned", "moderation.task_assigned", "payload_user", "assignee_id", "high", audience="staff", route="staff:/", when=_when(task_type=("review_moderation", "report", "verification", "enforcement", "tour_report", "chat_report", "tour_safety"))),
+    Rule("task.assigned", "moderation.task_assigned", "payload_user", "assignee_id", "high", audience="staff", route="staff:/", when=_when(task_type=("review_moderation", "report", "verification", "enforcement", "tour_report", "chat_report", "tour_safety", "community_content", "community_report"))),
     Rule("task.assigned", "moderation.task_unassigned", "payload_user", "previous_id", "normal", audience="staff", route="staff:/"),
     Rule("task.lease_expiring", "moderation.task_lease_expiring", "payload_user", "holder_id", "high", audience="staff", email=False, route="staff:/"),
     Rule("moderation.queue_overdue", "moderation.queue_overdue", "captured_staff", "staff_recipients", "normal", audience="staff", route="staff:/"),

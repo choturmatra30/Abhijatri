@@ -2,7 +2,7 @@
 
 **Feature:** Community (Execution step 11, XFR-02). **Source of truth:** `Features/Community.md` (**CM**). **Backend
 contract:** `Docs/Backend/Community-Backend.md` (**CB**); every endpoint, field and error code used here is defined
-there, and section 5 of this document maps each one. **Status:** design, nothing is built. Written 20 December 2026
+there, and section 5 of this document maps each one. **Status:** built on 20 December 2026; section 0 lists the differences. Written 20 December 2026
 against `main` at commit `ab45ff4`.
 
 This covers the **member app** (`frontend/`). Staff screens for the platform queue, open-community creation and
@@ -14,6 +14,51 @@ reason given), **Decision** (needs the owner; CB section 13 numbers them CD-5 to
 `Docs/Decisions.md` "2026-12-20 (Community: owner decisions)" as **CD-1 to CD-5** and referenced where they apply.
 
 ---
+
+## 0. What the built backend changes for these screens (20 December 2026)
+
+The backend exists. CB section 0 lists every difference from the design; these are the ones a screen has to know:
+
+- **Queue items** carry `decisions` (show exactly these buttons) and `flags` (for example `PHONE_NUMBER`); the queue answer
+  carries `reason_codes` with Bangla and English labels, so no list is needed in the app.
+- On a published item with an open report, `RESTORE` means "keep it and dismiss the report"; on a hidden one `HIDE` means
+  "confirm". Word the buttons that way. After an owner keeps content with a serious report, staff still look at it: say so.
+- Photos of a **pending** post can be opened by its author, the community's moderators and staff.
+- Invite only from places where both people are in the same community; every refusal is the same `INVITATION_NOT_ALLOWED`.
+- `share_token` is shown once. After a lost answer, offer to make a new link.
+- The author may appeal `REJECT`, `HIDE` and `DELETE`, and can still open their own deleted post.
+- A repeated create with the same `client_id` is `200`, not `201`.
+- "Deleted member" comes with `user_id: null`: no block, invite or report-person action.
+- Private slugs are lower case. `new`, `invitations`, `join`, `blocked` and `posts` can never be a slug, so the routes of 3.1
+  are safe.
+- A new settings screen can offer **Delete my account** (`Docs/api/API.md` 5.27).
+
+**Built (20 December 2026)**, with these differences from the sections below:
+
+- **Leaving unsent text:** the app uses `BrowserRouter`, which has no navigation blocker, so `useBlocker` (3.5) is not used.
+  Closing or reloading the tab asks through the browser (`beforeunload`). Any in-app link (the composer's back link, the
+  sidebar, the navbar, a link in the page) asks first: `useLeaveGuard` holds a plain left click on a link to another page
+  of the app and the form asks "Discard this post?"; "Discard" then goes where the link pointed. A new-tab click, a
+  download or another site is left to the browser. The browser's own Back button is not caught (added 20 December 2026).
+- **Edit route:** editing a pending post is `/communities/posts/:postId/edit` (not listed in 3.1; `posts` is reserved).
+- **Post page:** links back through the new `post.community` field.
+- **Invite:** offered on every living member's post or reply; the dialog lists the private communities the viewer owns or
+  moderates, or says there is none.
+- **Scroll restoration (7.6, added 20 December 2026):** `useCursorList` with `keepFor` saves the loaded pages and the
+  scroll spot in the in-memory cache when the feed is left, under `savedListKey(key)` (`feed:<slug>:<kind>#saved`), so
+  every `cacheDrop('feed:')` or `cacheDrop('feed:<slug>')` clears it too. Posting, replying, accepting an answer,
+  withdrawing, reporting and blocking now drop `feed:` as well, so a changed feed is never shown from memory. Coming back
+  with the browser's Back within 5 minutes shows the saved pages without a request and puts the first post that was on
+  screen back at the same height (the page can lay out a little differently on the way back, so a raw `scrollY` is only
+  the fallback). Any other way in loads afresh from the top. Nothing is written to the device.
+- **New posts on return (6.4, 7.6, added 20 December 2026):** after more than 2 minutes hidden, the first page is fetched
+  quietly. Posts already on screen take the new details in place (reply count, accepted answer) without moving; newer posts
+  wait behind a sticky "{n} new posts" button under the navbar (`newAtTop` in `logic.ts`). Tapping it puts them at the top,
+  scrolls there, moves focus to the list and announces it. If the fresh page does not reach the posts on screen (more than
+  a page arrived), the button says "20+ new posts" and loads the list again. A failed check is silent; Refresh still works.
+- **Not built:** the 150 ms chunk prefetch
+  (7.2), an automatic "Show more" on good connections (7.2), and the Playwright journeys of 12.2 (the journeys were walked
+  by hand in Chrome instead, see `Docs/Frontend/Frontend-Implemented.md`).
 
 ## 1. Feature overview
 

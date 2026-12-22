@@ -187,10 +187,25 @@ form is live, demonstrations use controlled adult test accounts and synthetic ev
 | Lost access         | Auth recovery process.                                                                          | Public removal request with reasonable claim verification. |
 | Erasure             | Account-deletion workflow.                                                                      | Withdrawal followed by retention-controlled erasure.       |
 
-The exact account-deletion choice remains open in `Docs/Decisions.md`. Before implementation, choose deletion or
-defensible anonymisation. Either path must remove public personal linkage, subtract `counted_rating` under row locks,
-update affected aggregates exactly once, emit audit and outbox events, and prevent restoration from backups. Public
-launch is blocked until this decision and workflow are tested.
+Account deletion is anonymisation (Decisions CD-5, built 20 December 2026, `app/accounts/`). One transaction removes the
+personal linkage, subtracts every `counted_rating` under row locks, deletes private data and identity documents, and writes
+the audit event, the outbox event and a row in `account_deletions`. A scheduled job then deletes the Supabase sign-in account
+and the stored files, and repeats until both succeed. It needs a password check within 10 minutes and a typed confirmation.
+A valid access token of a deleted account is refused, because the emptied `users` row stays with status `deleted`. The audit
+log, sanctions and verification bans are kept; an active restriction is carried over to the document and phone.
+
+**Restoring a backup.** `account_deletions` lives in the same database, so a restore to an earlier time loses the newest
+rows and brings those accounts back, together with their Supabase sign-in accounts. `backend/scripts/account_deletions.py`
+handles it (added 20 December 2026, tested in `tests/test_account_deletion.py`):
+
+1. Before the restore, on the live database: `uv run python scripts/account_deletions.py export <file>`. The file holds
+   account ids and deletion times only. Keep it with the backup records, never in the repository.
+2. Restore, and keep the API stopped.
+3. On the restored database: `uv run python scripts/account_deletions.py reapply <file>` shows what will happen;
+   add `--commit` to do it. Accounts that came back are erased again with their original deletion date: a staff role
+   ends, tours they lead that have not started are cancelled. Every listed account is queued for the `account_deletion`
+   job, which deletes the sign-in account and stored files again. Running it twice is safe.
+4. Start the API.
 
 Rights requests are acknowledged and completed within the period required by current law and regulations. The internal
 target is 30 calendar days unless an applicable rule requires less time.
@@ -216,7 +231,7 @@ them and require legal confirmation before launch.
 | Staff audit metadata                   | Two years, then review; no review body or evidence content.                   |
 | Transactional-email delivery metadata  | 30 days; never store message bodies unnecessarily.                            |
 | Backup containing erased content       | Rotate out within 35 days.                                                    |
-| Non-content deletion ledger            | At least until every affected backup has expired.                             |
+| Non-content deletion ledger            | `account_deletions`; never deleted, at least until every affected backup has expired. |
 
 Retention jobs run under a dedicated identity, are idempotent, and create an audit event. A restoration procedure
 reapplies the deletion ledger before restored content can become public.
@@ -553,7 +568,7 @@ control are revoked and rotated; deleting the file alone is insufficient.
 - [ ] Current legal register and lawful-purpose mapping reviewed.
 - [ ] Child and student-verification decision implemented.
 - [ ] Bangla and English Privacy Policy, Terms, submission notice, cookie notice, and takedown process published.
-- [ ] Account deletion or anonymisation decision implemented and tested with aggregate subtraction.
+- [x] Account deletion or anonymisation decision implemented and tested with aggregate subtraction (20 Dec 2026).
 - [ ] Processor and cross-border transfer registers complete.
 - [ ] Production authentication replaces the development staff header.
 - [ ] Staff MFA, recent reauthentication, break-glass recovery, and access review enabled.
@@ -565,9 +580,10 @@ control are revoked and rotated; deleting the file alone is insufficient.
 - [ ] Offline snapshot maximum age and deletion refresh behavior implemented.
 - [ ] Smuggling and parser tests pass against the actual edge and origin chain.
 - [ ] DNSSEC, registrar protection, CAA, and certificate monitoring active.
-- [ ] Encrypted backup restoration and deletion-ledger reapplication tested.
+- [ ] Encrypted backup restoration and deletion-ledger reapplication tested. (Reapplication script built and tested locally, 20 Dec 2026; a real restore rehearsal is still open.)
 - [ ] Incident-response exercise completed and corrective actions closed.
 - [ ] Conditional media and CDN gates pass if those components are included.
+- [ ] Content seeded and checked after every deploy that changes content (H11, #176): `scripts/seed_destinations.py` and `scripts/seed_planner.py` run against production (never with demo data), then `scripts/check_live_advisories.py` and `scripts/check_live_planner.py` pass. The `Live content check` workflow repeats both checks daily.
 
 ### 10.3 Manual review
 

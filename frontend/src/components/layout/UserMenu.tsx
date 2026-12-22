@@ -26,6 +26,7 @@ export const UserMenu: React.FC = () => {
         ['/account/reports', 'আমার রিপোর্ট', 'My reports'],
         ['/account/appeals', 'আপিল', 'Appeals'],
         ['/account/notifications', 'বিজ্ঞপ্তি ও ইমেইল', 'Notifications and email'],
+        ['/account/delete', 'অ্যাকাউন্ট মুছুন', 'Delete my account'],
       ]
     : [];
   // Who this is, under the name (owner, 30 Nov 2026): Guest, Member, or Member with the verified badge.

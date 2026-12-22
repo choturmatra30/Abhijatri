@@ -7,7 +7,7 @@ import { getReview, withdrawMemberReview } from '../api/reviews';
 import { useIdempotencyKeys } from '../hooks/useIdempotencyKeys';
 import { Notice, linkClass } from '../components/auth/AccountUi';
 import { ErrorState, LoadingState, describeError, AccountNeedsConnection } from '../components/common/StatusViews';
-import { CATEGORY_LABEL, COMFORT_TIERS, REVIEW_LANGUAGES, TRAVELLER_TYPES, mediaStateLabel, reviewTextLang, revisionStatusLabel, serverOptions } from '../components/reviews/reviewLabels';
+import { CATEGORY_LABEL, COMFORT_TIERS, REVIEW_LANGUAGES, STATUS_HELP, TRAVELLER_TYPES, eligibilityText, mediaStateLabel, reviewTextLang, revisionStatusLabel, serverOptions } from '../components/reviews/reviewLabels';
 import { getReviewParameters } from '../api/reviewParameters';
 import { useApiResource } from '../hooks/useApiResource';
 import { StatusChip } from '../components/reviews/StatusChip';
@@ -128,25 +128,32 @@ export const ReviewDetailPage: React.FC = () => {
         <p className="text-sm text-on-surface-variant dark:text-on-dark-muted">
           {destinationName || detail.destination_id.slice(0, 8)} · <span>{formatCalendarDate(detail.visit_month, language)}</span> · {t(`সংস্করণ ${formatNumber(detail.version, 'bn')}`, `Version ${detail.version}`)}
         </p>
+        {/* What the state means and where the stars count (H02). */}
+        <p className="text-sm text-on-surface dark:text-on-dark">{t(...STATUS_HELP[detail.status])}</p>
+        {['PENDING', 'UNDER_REVIEW', 'CHANGES_REQUESTED', 'PUBLISHED', 'HIDDEN'].includes(detail.status) && (
+          <p className="text-xs text-on-surface-variant dark:text-on-dark-muted">
+            <span className="font-bold">{t('রেটিং', 'Rating')}:</span> {t(...eligibilityText(detail.rating_eligibility))}
+          </p>
+        )}
       </header>
 
       {detail.status === 'CHANGES_REQUESTED' && (
         <Notice tone="info">
           {t('মডারেটর আপনার রিভিউ ফেরত পাঠিয়েছেন। সম্পাদনা করে আবার জমা দিন।', 'A moderator sent your review back. Edit it to send it again.')}
-          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-semibold">{detail.decision_reason}</span></>}
+          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-semibold">{detail.decision_reason_label ? t(detail.decision_reason_label.bn, detail.decision_reason_label.en) : detail.decision_reason}</span></>}
         </Notice>
       )}
       {detail.status === 'REJECTED' && (
         <Notice tone="error">
           {t('রিভিউটি প্রকাশ করা হয়নি।', 'This review was not published.')}
-          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-semibold">{detail.decision_reason}</span>.</>}
+          {detail.decision_reason && <> {t('কারণ', 'Reason')}: <span className="font-semibold">{detail.decision_reason_label ? t(detail.decision_reason_label.bn, detail.decision_reason_label.en) : detail.decision_reason}</span>.</>}
           {detail.appeal_deadline && <> {t('আপিলের শেষ সময়', 'Appeal deadline')}: {formatTimestamp(detail.appeal_deadline, language)}. <Link to="/account/appeals" className={linkClass}>{t('আপিল করুন', 'Appeal')}</Link></>}
         </Notice>
       )}
       {detail.appeal_state && <Notice tone="info">{t(...APPEAL_TEXT[detail.appeal_state])}</Notice>}
 
       <section className="tonal-card p-5 flex flex-col gap-3" aria-label={t('রিভিউর বিষয়বস্তু', 'Review content')}>
-        <p className="text-sm font-semibold" aria-label={t(`${formatNumber(detail.overall_rating, 'bn')} তারকা`, `${detail.overall_rating} out of 5 stars`)}><span className="font-en">{'★'.repeat(detail.overall_rating)}{'☆'.repeat(5 - detail.overall_rating)}</span></p>
+        <p className="text-sm font-semibold"><span role="img" className="font-en" aria-label={t(`৫-এর মধ্যে ${formatNumber(detail.overall_rating, 'bn')} তারকা`, `${detail.overall_rating} out of 5 stars`)}>{'★'.repeat(detail.overall_rating)}{'☆'.repeat(5 - detail.overall_rating)}</span></p>
         <p lang={reviewTextLang(detail.language)} className="whitespace-pre-line font-body text-sm leading-relaxed">{detail.body}</p>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-on-surface-variant dark:text-on-dark-muted">
           <dt className="font-bold">{t('ভ্রমণকারীর ধরন', 'Traveller type')}</dt><dd>{label(serverOptions(parameters?.traveller_types, TRAVELLER_TYPES), detail.traveller_type)}</dd>

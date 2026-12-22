@@ -347,6 +347,13 @@ AUDITED: dict[str, tuple[str, ...] | str] = {
     "POST /api/v1/public/removal-requests": ("removal_request.create",),
     "POST /api/v1/public/review-reports": ("report.create_anonymous",),
     "POST /api/v1/reviews/{review_id}/reports": ("report.create",),
+    "POST /api/v1/admin/community/communities": ("community.created",),
+    "PUT /api/v1/admin/community/communities/{community_id}/moderators": ("community.moderators_changed",),
+    "POST /api/v1/admin/community/communities/{community_id}/owner-transfer": ("community.owner_transferred",),
+    "POST /api/v1/admin/community/communities/{community_id}/archive": ("community.archived",),
+    "POST /api/v1/admin/community/posts/{post_id}/promotions": ("community.promotion_created",),
+    "POST /api/v1/admin/community/promotions/{promotion_id}/decisions": ("community.promotion_decided",),
+    "POST /api/v1/admin/community/{target_kind}/{target_id}/decisions": ("community.decision", "community.archived"),
 }
 
 

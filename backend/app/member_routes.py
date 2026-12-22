@@ -66,7 +66,7 @@ class _Body(BaseModel):
 
 
 class AppealBody(_Body):
-    target_type: str = Field(pattern="^(moderation_action|enforcement_case|verification_case)$")
+    target_type: str = Field(pattern="^(moderation_action|enforcement_case|verification_case|community_action)$")
     target_id: uuid.UUID
     reason: str = Field(min_length=10, max_length=1000)
 
@@ -175,7 +175,7 @@ def media_remove(review_id: uuid.UUID, media_id: uuid.UUID, principal: Writer, s
 
 
 def _appeal_view(appeal: Appeal) -> dict[str, Any]:
-    target = next((t for t in ("moderation_action", "enforcement_case", "verification_case") if getattr(appeal, f"{t}_id")), None)
+    target = next((t for t in ("moderation_action", "enforcement_case", "verification_case", "community_action") if getattr(appeal, f"{t}_id")), None)
     return {
         "id": str(appeal.id),
         "reference": str(appeal.id)[:8],

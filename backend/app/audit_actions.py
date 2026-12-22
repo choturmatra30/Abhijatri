@@ -7,6 +7,7 @@ that is not here, and the test suite turns that into a failure, so a new write c
 # Names written as literals.
 FIXED = frozenset(
     {
+        "account.deleted", "account.deletion_finished", "account.deletion_reapplied",
         "appeal.received", "appeal.withdrawn",
         "audit.exported",
         "enforcement.opened",
@@ -35,6 +36,17 @@ FIXED = frozenset(
         "tour.report_created", "tour.sos_raised", "tour.safety_revealed", "tour.safety_purged",
         "tour.suspended", "tour.restored", "tour.staff_cancel_requested", "tour.staff_cancelled",
         "tour.message_hidden", "tour.user_restricted", "tour.breakglass_granted", "tour.breakglass_viewed", "tour.report_resolved",
+        "tour.converted",
+        # Community (Docs/Backend/Community-Backend.md 6.11)
+        "community.created", "community.archived", "community.joined", "community.left",
+        "community.moderators_changed", "community.owner_transferred", "community.share_link_rotated",
+        "community.invitation_sent", "community.invitation_accepted", "community.invitation_declined",
+        "community.invitation_revoked", "community.invitation_expired",
+        "community.join_requested", "community.join_withdrawn",
+        "community.post_created", "community.post_edited", "community.post_withdrawn",
+        "community.reply_created", "community.reply_withdrawn", "community.answer_accepted",
+        "community.report_created", "community.auto_hidden", "community.decision", "community.mute_expired",
+        "community.promotion_created", "community.promotion_decided", "retention.community_tombstoned",
         # Cost planner catalogue and destination advisories (Gantt E10)
         "planner_item.created", "planner_item.updated",
         "planner_record.created", "planner_record.updated", "planner_record.published", "planner_record.retired",

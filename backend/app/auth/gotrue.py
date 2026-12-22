@@ -117,8 +117,9 @@ class GoTrueClient:
             self._call("POST", "/token", params={"grant_type": "refresh_token"}, json={"refresh_token": refresh_token})
         )
 
-    def sign_out(self, access_token: str) -> None:
-        self._call("POST", "/logout", params={"scope": "global"}, bearer=access_token)
+    def sign_out(self, access_token: str, scope: str = "global") -> None:
+        """``local`` ends this session only; ``global`` ends every session of the user (#170)."""
+        self._call("POST", "/logout", params={"scope": scope}, bearer=access_token)
 
     def request_recovery(self, email: str) -> None:
         self._call("POST", "/recover", json={"email": email})
@@ -192,6 +193,11 @@ class GoTrueClient:
 
     def admin_delete_factor(self, user_id: str, factor_id: str) -> None:
         self._call("DELETE", f"/admin/users/{user_id}/factors/{factor_id}", service=True)
+
+    def admin_delete_user(self, user_id: str) -> None:
+        """Remove the sign-in account for good. Tokens already issued stay valid until they expire, so the application
+        row must refuse them (``users.status = 'deleted'``). Raises ``GoTrueError`` 404 when it is already gone."""
+        self._call("DELETE", f"/admin/users/{user_id}", service=True)
 
     def admin_ban_user(self, user_id: str, hours: int | None) -> None:
         duration = "none" if hours is None else f"{hours}h"

@@ -21,11 +21,18 @@ const DECISION_TEXT: Record<string, [string, string]> = {
   'enforcement taken_down': ['আপনার কনটেন্ট সরিয়ে নেওয়া হয়েছে', 'Your content was taken down'],
   'enforcement removed': ['আপনার কনটেন্ট মুছে ফেলা হয়েছে', 'Your content was removed'],
   'enforcement open': ['আপনার কনটেন্টের বিরুদ্ধে ব্যবস্থার মামলা খোলা হয়েছে', 'An enforcement case about your content is open'],
+  // Community decisions (backend app/community/appeals.py: "community {post|reply} {status}").
+  'community post rejected': ['কমিউনিটিতে আপনার পোস্ট প্রকাশ করা হয়নি', 'Your community post was not published'],
+  'community post hidden': ['কমিউনিটিতে আপনার পোস্ট লুকানো হয়েছে', 'Your community post was hidden'],
+  'community post deleted': ['কমিউনিটিতে আপনার পোস্ট সরানো হয়েছে', 'Your community post was removed'],
+  'community reply hidden': ['কমিউনিটিতে আপনার উত্তর লুকানো হয়েছে', 'Your community reply was hidden'],
+  'community reply deleted': ['কমিউনিটিতে আপনার উত্তর সরানো হয়েছে', 'Your community reply was removed'],
 };
 const TARGET_TEXT: Record<AppealableDecision['target_type'], [string, string]> = {
   moderation_action: ['মডারেশনের সিদ্ধান্ত', 'A moderation decision'],
   enforcement_case: ['ব্যবস্থা গ্রহণের সিদ্ধান্ত', 'An enforcement decision'],
   verification_case: ['যাচাইয়ের সিদ্ধান্ত', 'A verification decision'],
+  community_action: ['কমিউনিটির সিদ্ধান্ত', 'A community decision'],
 };
 const decisionText = (decision: AppealableDecision): [string, string] =>
   DECISION_TEXT[decision.label] ?? TARGET_TEXT[decision.target_type] ?? ['একটি সিদ্ধান্ত', 'A decision'];

@@ -4,10 +4,12 @@ import { Calculator, CalendarClock, FlaskConical, Loader2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useApiResource } from '../hooks/useApiResource';
 import { useOnlineStatus } from '../hooks/useNetworkState';
+import { keepEstimate } from '../offline/estimateStore';
 import { ApiError } from '../api/client';
 import { createEstimate, getPlannerOptions, listPlannerDestinations } from '../api/planner';
 import { EmptyState, ErrorState, LoadingState, SlowNetworkHint, describeError } from '../components/common/StatusViews';
 import { EstimateResult } from '../components/planner/EstimateResult';
+import { KeptEstimatePanel } from '../components/planner/KeptEstimatePanel';
 import { SaveBriefPanel } from '../components/planner/SaveBriefPanel';
 import { TripLinks } from '../components/planner/TripLinks';
 import { currentDisplayDate, formatCalendarDate, formatNumber, localDigits, pick, pickLang } from '../utils/format';
@@ -232,6 +234,8 @@ export const PlannerPage: React.FC = () => {
       setEstimate(result);
       setEstimateFor(key);
       setEstimateRequest(request);
+      // Kept on the device so it can be reopened offline, by guests too (#181). Storage problems are not shown here.
+      void keepEstimate(result, request);
       requestAnimationFrame(() => resultHeading.current?.focus());
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -290,11 +294,14 @@ export const PlannerPage: React.FC = () => {
       {destinations.loading ? (
         <LoadingState label={t('দামের তালিকা আনা হচ্ছে…', 'Loading the price list…')} />
       ) : destinations.error ? (
-        <ErrorState
-          error={destinations.error}
-          onRetry={destinations.reload}
-          offlineHint={t('খরচের হিসাব সার্ভারে হয়, তাই এর জন্য ইন্টারনেট লাগে।', 'Estimates are calculated by the server, so they need a connection.')}
-        />
+        <>
+          <ErrorState
+            error={destinations.error}
+            onRetry={destinations.reload}
+            offlineHint={t('খরচের হিসাব সার্ভারে হয়, তাই এর জন্য ইন্টারনেট লাগে।', 'Estimates are calculated by the server, so they need a connection.')}
+          />
+          <KeptEstimatePanel preferredDestinationId={form.destinationId || undefined} />
+        </>
       ) : !destinations.data || destinations.data.length === 0 ? (
         <EmptyState
           title={t('এখনো কোনো গন্তব্যের দামের তালিকা নেই', 'No destination has a price list yet')}

@@ -28,7 +28,9 @@ SPLIT_METHODS = ("EQUAL", "EXACT", "PERCENT", "SHARES")
 BASES = ("PER_PERSON_PER_DAY", "PER_PERSON_PER_TRIP", "GROUP_PER_TRIP")
 
 _BANGLA_DIGITS = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
-_NUMBER = re.compile(r"^(?P<int>\d{1,3}(?:,\d{2,3})*|\d+)(?:\.(?P<frac>\d+))?$")
+# Commas only as thousands (1,234,567) or lakh (12,34,567) separators: the last group always has three digits,
+# so "12,34" or "5,50" is refused instead of being read as whole taka (issue #119).
+_NUMBER = re.compile(r"^(?P<int>\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3}|\d+)(?:\.(?P<frac>\d+))?$")
 
 
 class LedgerInvariantError(Exception):

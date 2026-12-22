@@ -26,6 +26,7 @@ from sqlalchemy.orm import Session
 from app import idempotency, media
 from app.admin import audit
 from app.admin.cases import reverse_sanction
+from app.community import jobs as community_jobs
 from app.db import SessionLocal
 from app.models import (
     Appeal,
@@ -43,6 +44,7 @@ from app.models import (
     VerificationEvidence,
 )
 from app.storage import MEDIA_BUCKET, StorageClient, StorageUnavailable, get_storage
+from app.tours import chat_extras
 
 logger = logging.getLogger(__name__)
 
@@ -258,6 +260,9 @@ def run(sessions: Callable[[], Session] = SessionLocal, storage: StorageClient |
     result["sanctions_expired"] = expire_sanctions(sessions, moment)
     result["rejected_reviews"] = purge_rejected_reviews(sessions, store, moment)
     result["report_contacts"] = erase_report_contacts(sessions, moment)
+    result["community_tombstoned"] = community_jobs.tombstone_rejected(sessions, moment)
+    result["community_media"] = community_jobs.purge_media(sessions, store, moment)  # after the erasure above marked its photos
+    result["tour_chat_media"] = chat_extras.purge_files(sessions, store, moment)  # TM-F28: removed and abandoned files
     result["idempotency_keys"] = purge_idempotency(sessions, moment)
     return result
 

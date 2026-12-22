@@ -1,6 +1,8 @@
 import React, { lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { LanguageProvider } from './context/LanguageContext';
+import { LanguageProvider, useLanguage } from './context/LanguageContext';
+import { routeTitle, usePageTitle } from './utils/pageTitle';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { ThemeProvider } from './context/ThemeContext';
 import { SessionProvider } from './context/SessionContext';
 import { UpdatePrompt } from './components/common/UpdatePrompt';
@@ -54,6 +56,21 @@ const LedgerListPage = page(() => import('./features/ledgers/LedgerPages'), 'Led
 const CreateLedgerPage = page(() => import('./features/ledgers/LedgerPages'), 'CreateLedgerPage');
 const JoinLedgerPage = page(() => import('./features/ledgers/LedgerPages'), 'JoinLedgerPage');
 const LedgerPage = page(() => import('./features/ledgers/LedgerPages'), 'LedgerPage');
+// Community (Docs/Frontend/Community-Frontend.md 3.1): five chunks, so most members never download moderation or manage.
+const CommunityListPage = page(() => import('./features/community/CommunityPages'), 'CommunityListPage');
+const CreateCommunityPage = page(() => import('./features/community/CommunityPages'), 'CreateCommunityPage');
+const CommunityInvitationsPage = page(() => import('./features/community/CommunityPages'), 'CommunityInvitationsPage');
+const JoinCommunityPage = page(() => import('./features/community/CommunityPages'), 'JoinCommunityPage');
+const BlockedPeoplePage = page(() => import('./features/community/CommunityPages'), 'BlockedPeoplePage');
+const CommunityPage = page(() => import('./features/community/CommunityPages'), 'CommunityPage');
+const MyPostsPage = page(() => import('./features/community/CommunityPages'), 'MyPostsPage');
+const CommunityPostPage = page(() => import('./features/community/CommunityPost'), 'CommunityPostPage');
+const ComposerPage = page(() => import('./features/community/CommunityComposer'), 'ComposerPage');
+const EditPostPage = page(() => import('./features/community/CommunityComposer'), 'EditPostPage');
+const ModerationPage = page(() => import('./features/community/CommunityModeration'), 'ModerationPage');
+const MembersPage = page(() => import('./features/community/CommunityManage'), 'MembersPage');
+const ManagePage = page(() => import('./features/community/CommunityManage'), 'ManagePage');
+const AccountDeletionPage = page(() => import('./pages/AccountDeletionPage'), 'AccountDeletionPage');
 // The server check page is a development aid for staff only (owner, 30 Nov 2026): it is not part of a
 // production build (`/health` there falls through to the front page), and in development it opens only
 // for a signed-in moderator or superadmin (StaffOnly).
@@ -73,6 +90,14 @@ const ReviewsRedirect: React.FC = () => {
   return <Navigate to={`/reviews/write${search}`} replace />;
 };
 
+/** The browser title of the current address, in the reader's language (#167). */
+const RouteTitle: React.FC = () => {
+  const { pathname } = useLocation();
+  const { t } = useLanguage();
+  usePageTitle(routeTitle(pathname, t), t);
+  return null;
+};
+
 export const App: React.FC = () => {
   return (
     <ThemeProvider>
@@ -81,6 +106,8 @@ export const App: React.FC = () => {
           <UpdatePrompt />
           <PackReconnect />
           <BrowserRouter>
+            {/* Before the routes, so a page that names itself (a guide, a tour) sets the title after it (#167). */}
+            <RouteTitle />
             <Routes>
               {/* Public entry: choose guest or sign in. It is an entry point, never a gate:
                   every app route below opens directly for guests (Execution.md rule 1). */}
@@ -111,6 +138,20 @@ export const App: React.FC = () => {
                 <Route path="ledgers/new" element={<CreateLedgerPage />} />
                 <Route path="ledgers/join" element={<JoinLedgerPage />} />
                 <Route path="ledgers/:ledgerId/*" element={<LedgerPage />} />
+                {/* Static paths first; the backend never gives a community one of these slugs. */}
+                <Route path="communities" element={<CommunityListPage />} />
+                <Route path="communities/new" element={<CreateCommunityPage />} />
+                <Route path="communities/invitations" element={<CommunityInvitationsPage />} />
+                <Route path="communities/join" element={<JoinCommunityPage />} />
+                <Route path="communities/blocked" element={<BlockedPeoplePage />} />
+                <Route path="communities/posts/:postId" element={<CommunityPostPage />} />
+                <Route path="communities/posts/:postId/edit" element={<EditPostPage />} />
+                <Route path="communities/:slug" element={<CommunityPage />} />
+                <Route path="communities/:slug/new" element={<ComposerPage />} />
+                <Route path="communities/:slug/my-posts" element={<MyPostsPage />} />
+                <Route path="communities/:slug/members" element={<MembersPage />} />
+                <Route path="communities/:slug/moderation" element={<ModerationPage />} />
+                <Route path="communities/:slug/manage" element={<ManagePage />} />
                 <Route path="reviews" element={<ReviewsRedirect />} />
                 <Route path="reviews/write" element={<WriteReviewPage />} />
                 <Route path="reviews/receipt" element={<ReviewReceiptPage />} />
@@ -135,9 +176,10 @@ export const App: React.FC = () => {
                 <Route path="account/appeals" element={<AppealsPage />} />
                 <Route path="account/reports" element={<MyReportsPage />} />
                 <Route path="account/notifications" element={<NotificationsPage />} />
+                <Route path="account/delete" element={<AccountDeletionPage />} />
+                {/* An unknown address keeps the address and says so, with the menu around it (#171). */}
+                <Route path="*" element={<NotFoundPage />} />
               </Route>
-
-              <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             {/* "Loading… hang tight" between signing in (or a guest's Continue) and the dashboard. */}
             <HandoffCurtain />

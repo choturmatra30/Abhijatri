@@ -1456,6 +1456,53 @@ opens from the pack without the cost card → online, "Write a review after your
 chosen. M1 pages (overview, destinations, offline packs, my reviews, trip briefs) load; no horizontal overflow at 390
 px; Bangla labels shown; the only console message is the existing `fetchPriority` warning on the entry layout image.
 
+## 5z.29 Review transparency and rating explanation (H02) (20 December 2026)
+
+Gantt H02 (owner Abdullah): "Improve review transparency, filtering and rating explanation". Acceptance: "Counts, context and moderation state are clear"; risk note: "No sponsorship effect on rating". Scope decided by Abdullah: **frontend only** (no new feed fields), and filters stay on the device.
+
+- **How these ratings work** (`components/destination/RatingExplainer.tsx`, in the destination ratings card): what the Community Rating counts and leaves out (from `backend/app/eligibility.py`), the Bayesian formula in words with the prior 5 × 3.5, the five-review threshold and Seeded Destination Selection, this destination's own numbers ("Here: 6 reviews averaging 4.50, so the rating shown is 4.0"), Guest Feedback as a plain average kept separate, and moderation and fairness (every review read before publication; removed reviews leave the ratings at once; no one can pay to change a rating or an order).
+- **Review feed**: the intro says a moderator reads every review and which reviews feed which rating; each card is labelled "Member review" or "Guest review · not in the Community Rating", and the date reads "Published …".
+- **Destination list**: the "Best rated first" note adds that no one can pay to move up.
+- **Author's own review** (`ReviewDetailPage`): one line saying what the current state means (`STATUS_HELP`), and whether the review counts in a rating and why not, from the `rating_eligibility` the API already returned (`eligibilityText`: eligible, guest, not a Verified Member, duplicate month, conflict of interest, open report, not published, invalid). The guest receipt status shows the same state line, and for a published guest review that it can count only in Guest Feedback.
+
+**Not done, by the scope decision:** a public Verified Member badge on reviews (Review.md 1.1, 2.1), visit month, traveller type and comfort tier on public reviews, and filters by them. The public feed (`GET /destinations/{id}/reviews`, API.md 5.8) does not send these; it needs the backend fields first. Live data shows the gap: Cox's Bazar lists four member reviews, of which one counts.
+
+Files: `frontend/src/components/destination/RatingExplainer.tsx` (new), `components/destination/RatingSummary.tsx` (exports the prior), `components/reviews/reviewLabels.ts` (`STATUS_HELP`, `eligibilityText`), `components/reviews/ReviewFeedSection.tsx`, `components/reviews/ReceiptStatusPanel.tsx`, `pages/ReviewDetailPage.tsx`, `pages/DestinationDetailPage.tsx`, `pages/DestinationsPage.tsx`; test `components/reviews/reviewLabels.test.ts` (new: every `ReviewStatus` and `RatingEligibility` member in `backend/app/models.py` has its own text; the prior and score).
+
+Evidence (20 Dec 2026): `npm test` 42 files, 394 tests pass (3 new); `tsc -b` clean. Headless Chrome on the dev server reading the live API (public reads only): Cox's Bazar shows the explainer with "Here: 1 counted review of the 5 needed" and "Here: 1 review averaging 3.0", the feed intro, and the card labels (four member reviews, one guest review "not in the Community Rating"); Bangla shows Bangla numerals; no horizontal overflow at 390 px; no console errors. The author view (status and eligibility lines) is covered by the unit test, not by a browser run.
+
+## 5z.30 Offline reliability: packs from an older app version (H03) (20 December 2026)
+
+Gantt H03 (owner Abdullah, with Muhtasim and Irfan): "Harden cache versioning, invalidation and storage recovery".
+Acceptance: "Old packs refresh safely; refusal/eviction handled"; note: "Test on real Android". Scope chosen by Abdullah:
+the old-format pack fix, plus a written phone checklist. Not built, by that choice: a time limit on a database open
+that another tab blocks, re-saving pack photos after a cache-version change, and the persistence warning at save time.
+
+- **Before:** a stored pack was read as it was. When the pack format (`schema_version`) changes, a pack saved by the
+  older app stays on phones, and the new readers would get a shape they do not expect.
+- **Now:** one check (`offline/packFormat.ts`, `isReadablePack`) decides whether this app can read a pack: its format
+  version and every field the readers use. Downloads pass it before storing (as before, now the same check), and
+  every read passes it: `readPack` and `listPacks` return only readable packs, so destination pages, the review feed
+  and offline lists fall back to the network or saved pages instead of showing the old copy.
+- **Needs an update:** the rest are listed by `listStoredPacks` (`splitPacks`) and shown on `/offline-packs` and in the
+  destination's save box as "Needs an update", with the old saved date and size, Update when online, and Delete (with
+  the same confirmation). The reconnect check asks the server about them too: still published → downloaded again
+  whatever the versions (`planFreshness`, `why: 'format'`); withdrawn or not found → removed with a notice naming it;
+  a failed check or download → kept. Nothing is deleted on a failed check (guideline 2, rule 10).
+- **Phone tests:** `Docs/Frontend/Offline-Frontend-Guideline.md` 9.8 (H1 to H6, with a console snippet that turns a stored
+  pack into an old-format one); not yet run.
+
+Files: `frontend/src/offline/packFormat.ts` (new), `offline/packs.ts`, `offline/packStore.ts`, `offline/freshness.ts`,
+`offline/packManager.ts`, `pages/OfflinePacksPage.tsx` (`OutdatedRow`, shared `DeletePackButton`),
+`components/offline/PackDownloadButton.tsx`; tests `offline/packFormat.test.ts` (new), `offline/freshness.test.ts`.
+
+Evidence (20 Dec 2026): `npm test` 45 files, 442 tests pass (8 new); `tsc -b` clean; build passes. Chrome on the dev
+server with the API mocked and an old-format pack written into IndexedDB: online, `/offline-packs` showed "হালনাগাদ
+দরকার" with the name, saved date and size in Bangla digits, Update and Delete; offline, the Update button went and the
+text said it updates when back online; Delete asked for confirmation; on reconnect the pack was downloaded again
+(stored format 1, new content) and the row showed "প্রস্তুত". The destination page with an old-format pack was not
+opened in the browser; `readPack` returning nothing for it is covered by a test.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -1557,3 +1604,77 @@ Full record: [Testing-and-Implementation-Irfan.md](Testing-and-Implementation-Ir
 - Staff app: inline evidence viewer; report panel for tour, chat and SOS tasks (`TourReportForms.tsx`); Tour Operations
   uses an inline reason panel instead of `prompt()`.
 - Staff 46 tests and member 192 tests pass; both builds clean.
+
+## Community and account deletion screens (20 December 2026)
+
+Built from `Docs/Frontend/Community-Frontend.md` (CF); its section 0 lists where the build differs. Backend: `Docs/api/API.md`
+5.26 and 5.27.
+
+**Member app (`frontend/`)**
+
+| Part | Where |
+| --- | --- |
+| Client for every member route, types as the server sends them | `src/api/community.ts` |
+| List, create private community, invitations and join requests, share-link join, blocked people, community feed, my posts | `src/features/community/CommunityPages.tsx` |
+| Post page with replies, accepted answer, reply form | `CommunityPost.tsx` |
+| Composer for questions, tips and field reports (subject, Dhaka-date window), photos (CD-1), edit while pending | `CommunityComposer.tsx` |
+| Moderation queue (the server's decisions and flags, reason lists from the server), join requests | `CommunityModeration.tsx` |
+| Members (mute, unmute, remove), manage (share link shown once, invitations, moderators, transfer, archive) | `CommunityManage.tsx` |
+| Cards, freshness line, status banner, photos on request, dialogs, item menu | `components.tsx`, `dialogs.tsx`, `useItemMenu.tsx` |
+| Rules without React: limits as the server counts, freshness words, list updates, share links, in-memory cache | `composer.ts`, `logic.ts`, `text.ts` |
+| Delete my account (blockers, password, typed DELETE) | `src/pages/AccountDeletionPage.tsx`, account menu |
+| Routes, sidebar entry for members, cache cleared on sign-out, community decisions on the appeals page | `App.tsx`, `Sidebar.tsx`, `SessionContext.tsx`, `AppealsPage.tsx` |
+
+Nothing from the Community is stored on the device: no IndexedDB, Cache Storage or `localStorage`, and the service worker
+matches none of its paths (both checked by tests). The share-link token stays in the `#` fragment and leaves the address
+bar on load.
+
+**Staff app (`staff/`)**: a Community section (`src/screens/Community.tsx`) with the queue (claim, lease, the server's
+decisions, reporters' names, photos, field reports as advisory or price candidates), every community (create an open one,
+moderators, transfer, archive) and the candidates. The main queue shows a community task's text and points there; an
+appeal against a community decision shows the decided post.
+
+**Evidence (20 December 2026)**
+
+- Member app 428 tests and staff app 49 tests pass; `tsc` clean; both builds pass; the member bundle has no `/api/v1/admin`
+  path. The Community code is five chunks of about 25 kB gzip together.
+- Chrome, on the local stack (real API and PostgreSQL, stand-ins for sign-in, Redis and Storage), with a superadmin and three
+  members: staff created an open community; a member joined and wrote a field report, which waited for review and was
+  published from the staff queue; a private community, its share link, a join request and its approval; mute and unmute;
+  a question edited while pending, flagged for a phone number and published by the owner; a reply; a privacy report hid the
+  post at once; the owner restored it and the report stayed with staff, who hid it; the author saw the decision and
+  appealed; staff saw the appeal with the post and were told someone else must decide it; an account was deleted with its
+  password and typed DELETE, its post then showed "Deleted member" with only "Report" in its menu, its private community was
+  archived, and signing in with it was refused. No console errors from the app.
+- Fixed during that run: the share-link page lost its token in React's development double render (the reading is now pure);
+  the staff queue showed nothing for community tasks; an appeal did not show the post it was about; a hidden post said
+  "under review" after a moderator had decided.
+
+**Leaving the composer and coming back to the feed (20 December 2026)**
+
+- **Leaving unsent text (CF 3.5):** with unsent text in the composer, any in-app link (the sidebar, the navbar, the back
+  link) asks "Discard this post?" first; "Keep writing" keeps the text and "Discard" goes where the link pointed. The click
+  is held by `useLeaveGuard.ts` (a capture listener on the document; the decision is `leavingTo` in `logic.ts`, tested).
+  New-tab clicks, downloads and other sites are left to the browser; the browser's Back button is not caught.
+- **Back to the same place (CF 7.6):** the feed keeps its loaded pages and the post that was on screen in the in-memory
+  cache when it is left (`useCursorList` with `keepFor`, `readScrollSpot`, `scrollBackTo`). Back within 5 minutes shows
+  them without a request, at the same height; any other way in loads afresh. Posting, replying, accepting, withdrawing,
+  reporting and blocking clear the saved feed.
+- Evidence: `npm test` 44 files, 431 tests pass (3 new); `tsc -b` clean; build passes. Chrome on the dev server with the API mocked (a
+  member, 40 posts in two pages): after "Show more" and opening post 30, Back put post 30 at the same height at 1280 px
+  (191 px from the top before and after) and 390 px (239 and 239) with no new request; a link back into the feed fetched
+  again from the top. In the composer, a sidebar link with unsent text was held and the question took focus; "Keep writing"
+  kept the text, "Discard" opened the link's page, and a clean form left without asking.
+
+**New posts on return (20 December 2026)**
+
+- After more than 2 minutes away, the feed checks its first page quietly instead of reloading: loaded "Show more" pages
+  and the reading position stay, posts on screen update in place, and newer posts wait behind a "{n} new posts" button
+  (CF 6.4, 7.6; `newAtTop` in `logic.ts`, `CommunityFeed` in `CommunityPages.tsx`). More than a page of new posts shows
+  "20+ new posts" and reloads the list.
+- Evidence: `npm test` 44 files, 434 tests pass (3 new); `tsc -b` clean; build passes. Chrome on the dev server with the API
+  mocked (40 posts in two pages, then 3 newer ones): the post being read stayed at the same height when the button
+  appeared; the button sat under the navbar; tapping it gave 43 posts with the 3 new ones first, focus on the list and the
+  Bangla announcement; nothing new showed no button; 33 new posts showed "20+" and reloaded; a reply count changed in place.
+
+**Still open:** the items CF section 0 lists as not built; tests with a screen reader and on real phones.

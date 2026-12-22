@@ -177,6 +177,12 @@ class Settings(BaseSettings):
     resend_api_key: str | None = Field(default=None, repr=False)
     email_from: str = "Abhijatri <no-reply@abhijatri.test>"
     notify_worker_enabled: bool = True
+    # Web Push (TM-F27). Generate a pair with `python scripts/generate_vapid_keys.py`. Push is sent only when the
+    # `web_push` flag is on and both keys are set; the private key never leaves the server.
+    vapid_public_key: str | None = None
+    vapid_private_key: str | None = Field(default=None, repr=False)
+    vapid_subject: str = "mailto:security@abhijatri.app"
+    push_max_subscriptions: int = Field(default=10, ge=1, le=50)
     notify_poll_seconds: float = Field(default=2.0, gt=0, le=60)
     digest_hour: int = Field(default=8, ge=0, le=23)  # local hour of the daily digest
     # Notification spec v1.1 (Docs/Notification-Documentation.md).
@@ -223,6 +229,26 @@ class Settings(BaseSettings):
     tour_people_cards_per_day: int = Field(default=100, ge=1)
     tour_invitations_per_day: int = Field(default=10, ge=1)
     tour_chat_messages_per_minute: int = Field(default=30, ge=1)
+    # Community (Docs/Backend/Community-Backend.md 3.4). Configuration values.
+    community_private_owned_max: int = Field(default=3, ge=1)
+    community_private_members_max: int = Field(default=200, ge=2)
+    community_invitation_days: int = Field(default=14, ge=1)
+    community_trusted_after_posts: int = Field(default=3, ge=0)
+    community_field_report_max_age_days: int = Field(default=30, ge=0)
+    community_stale_days_weather: int = Field(default=3, ge=0)
+    community_stale_days_crowd: int = Field(default=3, ge=0)
+    community_stale_days_road: int = Field(default=3, ge=0)
+    community_stale_days_price: int = Field(default=30, ge=0)
+    community_stale_days_closure: int = Field(default=7, ge=0)
+    community_stale_days_safety: int = Field(default=7, ge=0)
+    community_posts_per_day: int = Field(default=10, ge=1)
+    community_replies_per_day: int = Field(default=60, ge=1)
+    community_reports_per_day: int = Field(default=20, ge=1)
+    community_invitations_per_day: int = Field(default=30, ge=1)
+    community_private_creates_per_day: int = Field(default=1, ge=1)
+    community_appeal_days: int = Field(default=30, ge=1)
+    # One network (a mobile operator's shared address, a campus) may do this many times one account's daily limit.
+    community_network_limit_factor: int = Field(default=20, ge=1)
     # In-process scheduler for time-based transitions (architecture 7). Off in tests; a test calls run_once.
     scheduler_enabled: bool = True
     scheduler_interval_seconds: int = Field(default=60, ge=5, le=3600)
@@ -236,7 +262,7 @@ class Settings(BaseSettings):
             return frozenset(f.strip() for f in self.feature_flags.split(",") if f.strip())
         if self.is_production:
             return frozenset()
-        return frozenset({"tours_core", "tours_chat", "tours_people", "tours_safety", "tours_budget", "ledgers"})
+        return frozenset({"tours_core", "tours_chat", "tours_people", "tours_safety", "tours_budget", "tours_private", "tours_planning", "web_push", "ledgers", "community"})
 
     @property
     def email_from_address(self) -> str:
@@ -337,6 +363,19 @@ class Settings(BaseSettings):
     def _current_key_exists(self) -> "Settings":
         if self.receipt_key_current not in self.hmac_keyring:
             raise ValueError("RECEIPT_KEY_CURRENT must name a key in the keyring")
+        return self
+
+    @model_validator(mode="after")
+    def _push_keys(self) -> "Settings":
+        if bool(self.vapid_public_key) != bool(self.vapid_private_key):
+            raise ValueError("VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY are set together or not at all")
+        if self.vapid_public_key and self.vapid_private_key:
+            from app.notify.webpush import PushKeyError, Vapid  # noqa: PLC0415 - avoid an import cycle at load
+
+            try:
+                Vapid.load(self.vapid_public_key, self.vapid_private_key, self.vapid_subject)
+            except PushKeyError as error:
+                raise ValueError(str(error)) from error
         return self
 
     @model_validator(mode="after")

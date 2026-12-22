@@ -1,8 +1,9 @@
 """Build, version and describe offline destination packs (R14, PF 18.4, Security 7.4).
 
 A pack is the public content of one published destination: bilingual profile, guide items,
-contacts, dated advisories and a bounded snapshot of published reviews. It never carries
-researcher or reviewer names, account, receipt or staff data, or signed media links.
+contacts, dated advisories, a bounded snapshot of published reviews and the published planner
+prices (``costs``, #181). It never carries researcher or reviewer names, account, receipt or staff
+data, or signed media links.
 
 Versions:
 
@@ -29,7 +30,6 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app import media
-from app.auth.validation import public_author_name
 from app.config import get_settings
 from app.destination_services import (
     _contact_rows,
@@ -51,6 +51,7 @@ from app.models import (
     DestinationStatus,
     User,
 )
+from app.planner.service import pack_costs
 from app.review_lists import published_review_rows
 from app.schemas import (
     PackAdvisory,
@@ -66,7 +67,7 @@ from app.schemas import (
     PackReviewCount,
     PackReviewSnapshot,
 )
-from app.services import category_averages, revision_category_ratings
+from app.services import category_averages, public_review_author, revision_category_ratings
 
 PACK_SCHEMA_VERSION = 1
 LANGUAGES: list[Literal["bn", "en"]] = ["bn", "en"]
@@ -152,7 +153,7 @@ def _review_snapshot(session: Session, destination_id: uuid.UUID, limit: int) ->
     categories = revision_category_ratings(session, [revision.id for _, revision in rows])
     attached = media.published_media_metadata(session, [review.id for review, _ in rows])
     author_ids = {review.author_user_id for review, _ in rows if review.author_user_id}
-    authors: dict[uuid.UUID, str | None] = (
+    authors: dict[uuid.UUID, str] = (
         {row.id: row.display_name for row in session.execute(select(User.id, User.display_name).where(User.id.in_(author_ids)))}
         if author_ids
         else {}
@@ -160,11 +161,9 @@ def _review_snapshot(session: Session, destination_id: uuid.UUID, limit: int) ->
     items = [
         PackReview(
             id=review.id,
-            author_type="MEMBER" if review.author_user_id else "GUEST",
+            author_type="GUEST" if review.is_guest else "MEMBER",
             guest_tag=display_guest_tag(review.guest_tag),
-            author_display_name=public_author_name(authors.get(review.author_user_id))
-            if review.author_user_id
-            else None,
+            author_display_name=public_review_author(review, authors),
             overall_rating=review.overall_rating,
             category_ratings=categories[revision.id],
             published_at=review.published_at,
@@ -238,6 +237,7 @@ def build_content(session: Session, destination: Destination, today: date) -> tu
         ],
         contacts=_contacts(_contact_rows(session, destination.id)),
         reviews=_review_snapshot(session, destination.id, settings.pack_review_snapshot_limit),
+        costs=pack_costs(session, destination.id, as_of=today),
     )
     return content, advisory_rows
 

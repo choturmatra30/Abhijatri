@@ -14,7 +14,7 @@ import { EmptyState, ErrorState, LoadingState } from '../../components/common/St
 import { useLanguage } from '../../context/LanguageContext';
 import { useSession } from '../../context/SessionContext';
 import { field } from './ExpenseForm';
-import { BalanceWords, LedgerView, Waiting, panel } from './LedgerView';
+import { BackToLedgers, BalanceWords, LedgerView, Waiting, panel } from './LedgerView';
 import { digits, formatTaka } from './money';
 import { readLedgers } from './offlineStore';
 import { NEVER_MOVES_MONEY, ledgerError, term } from './text';
@@ -124,6 +124,7 @@ const CreateLedger: React.FC = () => {
   };
   return (
     <div className="max-w-xl flex flex-col gap-4 pb-12">
+      <BackToLedgers />
       <h1 className="text-3xl font-bold">{t('নতুন খরচের খাতা', 'New ledger')}</h1>
       <p className="text-sm" aria-live="polite">{t(`ধাপ ${digits(step, 'bn')} / ৩`, `Step ${step} of 3`)}</p>
       <div className={panel}>
@@ -206,19 +207,22 @@ export const JoinLedgerPage: React.FC = () => {
     }
   };
   return (
-    <div className={`${panel} max-w-xl`}>
-      <h1 className="text-2xl font-bold">{t('খরচের খাতায় আমন্ত্রণ', 'Ledger invitation')}</h1>
-      {error && <Notice tone="error">{error}</Notice>}
-      {!preview && !error && <LoadingState />}
-      {preview && (
-        <>
-          <p>{t(`${preview.inviter_first_name} আপনাকে "${preview.ledger_title}" খাতায় যোগ দিতে বলেছেন।`, `${preview.inviter_first_name} invited you to "${preview.ledger_title}".`)}</p>
-          <button disabled={busy} className={`${primaryButtonClass} px-5 self-start`} onClick={() => void accept()}>
-            {preview.placeholder_label ? t(`এটি আমি: ${preview.placeholder_label}`, `This is me: ${preview.placeholder_label}`) : t('যোগ দিন', 'Join')}
-          </button>
-        </>
-      )}
-      <Notice tone="info">{t(NEVER_MOVES_MONEY[0], NEVER_MOVES_MONEY[1])}</Notice>
+    <div className="max-w-xl flex flex-col gap-4">
+      <BackToLedgers />
+      <div className={panel}>
+        <h1 className="text-2xl font-bold">{t('খরচের খাতায় আমন্ত্রণ', 'Ledger invitation')}</h1>
+        {error && <Notice tone="error">{error}</Notice>}
+        {!preview && !error && <LoadingState />}
+        {preview && (
+          <>
+            <p>{t(`${preview.inviter_first_name} আপনাকে "${preview.ledger_title}" খাতায় যোগ দিতে বলেছেন।`, `${preview.inviter_first_name} invited you to "${preview.ledger_title}".`)}</p>
+            <button disabled={busy} className={`${primaryButtonClass} px-5 self-start`} onClick={() => void accept()}>
+              {preview.placeholder_label ? t(`এটি আমি: ${preview.placeholder_label}`, `This is me: ${preview.placeholder_label}`) : t('যোগ দিন', 'Join')}
+            </button>
+          </>
+        )}
+        <Notice tone="info">{t(NEVER_MOVES_MONEY[0], NEVER_MOVES_MONEY[1])}</Notice>
+      </div>
     </div>
   );
 };

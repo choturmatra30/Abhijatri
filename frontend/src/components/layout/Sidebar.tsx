@@ -56,11 +56,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
     };
   }, [drawerOpen]);
 
-  const handleSignOut = () => {
+  const handleSignOut = (everywhere = false) => {
     void guardedSignOut.request(() => {
       onClose?.();
       navigate('/');
-    });
+    }, everywhere);
   };
 
   // Text-only menu: the icons beside every item were decoration (owner's UI checks, 30 Nov 2026).
@@ -98,6 +98,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
     },
     // Cost Splitter: signed-in Members only (design 8.2).
     ...(session.kind === 'member' ? [{ to: '/ledgers', labelBn: 'খরচের খাতা', labelEn: 'Ledgers' }] : []),
+    // Community: signed-in Members only; guests can read nothing there (Community-Frontend 4.2, CM 3).
+    ...(session.kind === 'member' ? [{ to: '/communities', labelBn: 'কমিউনিটি', labelEn: 'Community' }] : []),
     {
       to: '/reviews',
       labelBn: 'রিভিউ',
@@ -168,6 +170,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
                       <span className="font-title text-[15px]">{t(item.labelBn, item.labelEn)}</span>
                       {!reviewsOpen && unsentDrafts > 0 && (
                         <span
+                          role="img"
                           className="ml-auto min-w-6 px-1.5 py-0.5 rounded bg-foreground text-background text-[11px] font-bold text-center"
                           aria-label={t(`${formatNumber(unsentDrafts, 'bn')}টি না পাঠানো খসড়া`, `${unsentDrafts} unsent draft${unsentDrafts === 1 ? '' : 's'}`)}
                         >
@@ -204,6 +207,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
                                 <span className="font-title">{t(child.labelBn, child.labelEn)}</span>
                                 {Boolean(child.count) && (
                                   <span
+                                    role="img"
                                     className="ml-auto min-w-6 px-1.5 py-0.5 rounded bg-foreground text-background text-[11px] font-bold text-center"
                                     aria-label={t(`${formatNumber(child.count!, 'bn')}টি না পাঠানো খসড়া`, `${child.count} unsent draft${child.count === 1 ? '' : 's'}`)}
                                   >
@@ -264,10 +268,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
           {(session.kind === 'member' || session.displayName) && (
           <button
             type="button"
-            onClick={handleSignOut}
+            onClick={() => handleSignOut()}
             className={buttonVariants({ variant: 'outline', size: 'sm', className: 'w-full' })}
           >
             {session.kind === 'member' ? t('সাইন আউট', 'Sign out') : t('বের হোন', 'Exit')}
+          </button>
+          )}
+          {/* Sign out above ends this device only; this ends the member's sessions everywhere (#170). */}
+          {session.kind === 'member' && (
+          <button
+            type="button"
+            onClick={() => handleSignOut(true)}
+            className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'w-full' })}
+          >
+            {t('সব ডিভাইস থেকে সাইন আউট', 'Sign out on all devices')}
           </button>
           )}
         {/* Versioned legal pages linked inside the app shell (Security.md 3.4, 10.2). */}

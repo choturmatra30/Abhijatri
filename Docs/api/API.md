@@ -95,6 +95,14 @@ paths, or whether an account exists.
 | 403  | `ACCOUNT_DISABLED`                                        | The account has been disabled.                                                                                                           |
 | 403  | `MFA_REQUIRED`                                            | A staff action needs a session that passed TOTP (`aal2`).                                                                                |
 | 403  | `REAUTH_REQUIRED`                                         | A high-impact action needs a password check within the last 10 minutes.                                                                  |
+| 403  | `COMMUNITY_MEMBERSHIP_REQUIRED` | The caller can read this open community but has not joined it. |
+| 403  | `COMMUNITY_MUTED` | Muted by a moderator of this community. |
+| 403  | `BLOCKED_BY_AUTHOR` | One of the two people has blocked the other. |
+| 409  | `COMMUNITY_FULL` | A private community already has 200 members. |
+| 409  | `PRIVATE_COMMUNITY_LIMIT` | The person already owns 3 private communities (create, or receive by transfer). |
+| 409  | `INVITATION_NOT_PENDING` | Already answered, revoked or expired. |
+| 409  | `ACCOUNT_DELETION_BLOCKED` | Section 5.27; `details.blockers` says why. |
+| 422  | `FIELD_REPORT_DATE_INVALID` | `observed_on` is in the future or more than 30 days ago (Asia/Dhaka date). |
 | 403  | `FORBIDDEN`                                               | Authenticated but not permitted.                                                                                                         |
 | 403  | `SELF_MODERATION_FORBIDDEN`                               | A moderator acts on their own review.                                                                                                    |
 | 403  | `CSRF_INVALID`                                            | Missing or wrong `X-CSRF-Token`.                                                                                                         |
@@ -118,6 +126,7 @@ paths, or whether an account exists.
 | 409  | `MODULE_LOCKED`                                           | A tour's ledger (Budget tab) before the tour is confirmed (5.25).                                                                        |
 | 409  | `LEDGER_CLOSED`, `LEDGER_LIMIT`, `LEDGER_FULL`            | Write to a closed ledger; 20 open ledgers per member; 30 participants (or 5,000 expenses, 2,000 settlements) per ledger.                 |
 | 409  | `DUPLICATE_CLIENT_ID`                                     | An offline `client_id` reused with a different body.                                                                                     |
+| 409  | `DUPLICATE_NAME`                                          | A participant name already in the ledger (NFC, trimmed, spaces collapsed, case ignored); `field_errors` names the field (#184).          |
 | 403  | `NOT_AUTHOR`                                              | A direct edit of someone else's expense; request a correction instead.                                                                   |
 | 409  | `CORRECTION_SUPERSEDED`, `OVERPAY_NOT_ACKNOWLEDGED`       | The expense changed after the correction was filed; a settlement above the confirmed debt without acknowledgement.                       |
 | 404  | `INVITATION_INVALID`                                      | Unknown, expired, revoked or used-up ledger invitation (one code for all).                                                               |
@@ -324,7 +333,10 @@ Idempotency-Key: 4a7e0b52-3f6d-4c1a-9a2e-6c1f0d7b8e21
 
 Field rules: `guest_display_name` 1 to 80 characters; `title` 3 to 160; `body` 1 to 6000, plain text (the 20-character
 minimum was removed on 12 Nov 2026, Decisions 2026-11-12); `overall_rating` optional, see below; `visit_month` is the
-first day of a month and not in the future in the display time zone. Unknown fields return 422.
+first day of a month, not in the future in the display time zone and at most 10 years back; `title` and `body` are
+trimmed before their length is counted, so text of only spaces is refused; `consent_version` must be a consent text the
+server has published (today `2026-10-01`). Each refused value returns 422 naming its field (#151). Unknown fields
+return 422.
 
 **Overall rating is calculated (12 Nov 2026, Review.md amendment A6, Decisions 2026-11-11 and 2026-11-12).**
 `category_ratings` is now **required with all seven keys**, each 1 to 5; "not applicable" no longer exists. The server
@@ -395,7 +407,8 @@ Response `200`:
 `appeal_state` is `null`, `received`, `in_review`, `upheld` or `overturned`.
 
 `decision_reason` is the public-safe reason code and `appeal_deadline` is 30 days after rejection. Both are `null`
-unless the review was rejected (RV 4.2). A wrong receipt returns `404 RECEIPT_NOT_FOUND`.
+unless the review was rejected (RV 4.2). `decision_reason_label` is the same reason as the sentence staff chose,
+`{ "code", "bn", "en" }`, for the author to read; `null` when there is no reason (#160). A wrong receipt returns `404 RECEIPT_NOT_FOUND`.
 
 ### 5.4 `POST /reviews/{review_id}/withdraw`
 
@@ -450,7 +463,7 @@ Both need a member session and answer `Cache-Control: no-store`.
 `GET /reviews/{review_id}` is for the review's author or a moderator; anyone else gets `404 NOT_FOUND`. It returns the
 current revision (`language`, `traveller_type`, `comfort_tier`, `title`, `body`, `overall_rating`, `category_ratings`,
 `consent_version`), `status`, `version`, `rating_eligibility`, `visit_month`, `created_at`, `published_at`,
-`withdrawn_at`, `decision_reason`, `appeal_deadline`, `appeal_state`, the `revisions` history (`sequence`, `status`,
+`withdrawn_at`, `decision_reason`, `decision_reason_label` (`{ code, bn, en }`, #160), `appeal_deadline`, `appeal_state`, the `revisions` history (`sequence`, `status`,
 `created_at`) and the review's `media` (`id`, `kind`, `state`, `alt_text`, `caption`). Moderators also get
 `guest_display_name`, `author_user_id` and `conflict_declared`; authors get them as `null`.
 
@@ -513,7 +526,9 @@ session and CSRF instead.
 
 ### 5.8 `GET /destinations/{destination_id}/reviews`
 
-Query: `after` (optional cursor, at most 200 characters), `limit` (1 to 50, default 20).
+Query: `after` (optional cursor, at most 200 characters), `limit` (1 to 50, default 20). An unknown or unpublished
+destination returns `404 NOT_FOUND`, as `GET /destinations/{destination_id}` does; a published one without reviews
+returns `200` with an empty list (#164).
 
 ```json
 {
@@ -890,7 +905,7 @@ from a browser must carry an allowed `Origin`. Cookie-authenticated writes also 
 | `POST /auth/verify-email`           | `{ token_hash }` from the emailed link                                                                                                                                                                                                                                                                                                                                                                                           | `200 { "status": "verified" }`; no session is created. `422 TOKEN_INVALID_OR_EXPIRED`                                                   |
 | `POST /auth/resend-verification`    | `{ email }`                                                                                                                                                                                                                                                                                                                                                                                                                      | `202`, identical for any address                                                                                                        |
 | `POST /auth/login`                  | `{ email, password }`                                                                                                                                                                                                                                                                                                                                                                                                            | `200` session payload (below) and the two cookies. `401 INVALID_CREDENTIALS`, `403 EMAIL_NOT_VERIFIED`, `403 ACCOUNT_DISABLED`, `429`   |
-| `POST /auth/logout`                 | none; needs `X-CSRF-Token`                                                                                                                                                                                                                                                                                                                                                                                                       | `204`; cookies cleared and the Auth session revoked                                                                                     |
+| `POST /auth/logout?scope=local\|global` | none; needs `X-CSRF-Token`; `scope` defaults to `local` (this device only); `global` is the separate "sign out on all devices" action (#170)                                                                                                                                                                                                                                                                                                                                                                                                       | `204`; cookies cleared and the Auth session revoked                                                                                     |
 | `POST /auth/password-reset/request` | `{ email, turnstile_token? }`                                                                                                                                                                                                                                                                                                                                                                                                    | `202 { "status": "reset_sent" }`, identical for any address                                                                             |
 | `POST /auth/password-reset/confirm` | `{ token_hash, new_password }`                                                                                                                                                                                                                                                                                                                                                                                                   | `200 { "status": "password_changed" }`; every session of the account ends. The password is checked before the one-time link is spent    |
 | `GET /auth/csrf`                    | none                                                                                                                                                                                                                                                                                                                                                                                                                             | `{ "csrf_token": "..." }` bound to the session                                                                                          |
@@ -913,7 +928,7 @@ key and payload returns the first result, the same key with another payload is `
 
 | Route                                                                                   | Who                                              | Body and result                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | --------------------------------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /admin/queue?task_type=&limit=`                                                    | staff                                            | `{ items: [{ id, task_type, subject_id, status, required_role, escalated, claimed_by, lease_expires_at, version, claimable, lease_active, lease_token (holder only), subject }], generated_at }`, oldest and highest priority first. `subject` carries the review or report content.                                                                                                                                                         |
+| `GET /admin/queue?task_type=&limit=&after=`                                             | staff                                            | `{ items: [{ id, task_type, subject_id, status, required_role, escalated, claimed_by, lease_expires_at, version, claimable, lease_active, lease_token (holder only), subject }], next_cursor, total_open, generated_at }`, oldest and highest priority first. `next_cursor` (or `null`) is passed as `after` for the next page; `total_open` counts every open task under the same `task_type` filter (#152). `subject` carries the review or report content.                                                                                                                                                         |
 | `POST /admin/tasks/{task_id}/claim`                                                     | staff                                            | The task with `lease_token`. `409 TASK_NOT_AVAILABLE` while another live lease exists; `403` when escalated above the caller. A lease lasts 5 minutes; an expired one can be taken over.                                                                                                                                                                                                                                                     |
 | `POST /admin/tasks/{task_id}/heartbeat` and `POST /admin/tasks/{task_id}/release`       | holder                                           | `{ lease_token }`. `409 LEASE_LOST` when the lease expired or moved.                                                                                                                                                                                                                                                                                                                                                                         |
 | `POST /admin/tasks/{task_id}/escalate`                                                  | holder                                           | `{ lease_token, reason }`. The task now needs a superadmin and the holder's lease ends.                                                                                                                                                                                                                                                                                                                                                      |
@@ -1078,8 +1093,8 @@ text field) answers `422 VALIDATION_FAILED` instead of `503`. `POST /admin/enfor
 ### 5.23 Offline destination packs (R14, implemented 6 November 2026)
 
 A pack is the public content of one published destination for offline use (PF 18, Security 7.4, FR10, FR14, FR15). It
-holds the bilingual profile, published guide items and contacts, the advisories of the pack's lifetime, ratings, and the
-newest published reviews. It never holds researcher or reviewer names, account, receipt, staff or moderation data, or
+holds the bilingual profile, published guide items and contacts, the advisories of the pack's lifetime, ratings, the
+newest published reviews and the published planner prices (`costs`). It never holds researcher or reviewer names, account, receipt, staff or moderation data, or
 signed media links. The three routes are `GET`-only CORS simple requests with no credentials, and every success is
 `Cache-Control: public, max-age=60` with an `ETag` and a `304` on a matching `If-None-Match`. Errors are `no-store`. The
 body never varies with cookies, `Authorization` or `Accept-Language` (both languages are always present).
@@ -1133,6 +1148,7 @@ The stored bytes, `Content-Type: application/json`, a strong `ETag: "<sha256>"` 
 | `advisories`              | `id`, `severity`, `title_*`, `text_*`, `effective_on`, `valid_until`, `provenance`. Included when published, `valid_until` is today or later, and `effective_on` is no later than today plus `PACK_MAX_AGE_DAYS` (Dhaka dates). An advisory that starts during the pack's lifetime is therefore included. Expired advisories are not.                                         |
 | `advisory_states`         | `[{ id, state }]` in the order of `advisories`, evaluated on `generated_on`. Offline, the device recomputes the state from the dates with the 5.13 rules on the current Dhaka date.                                                                                                                                                                                           |
 | `reviews`                 | `{ limit, count, items }`: the newest `PACK_REVIEW_SNAPSHOT_LIMIT` (default 20) published reviews on `(published_at, id)` descending. Each item has `id`, `author_type`, `guest_tag`, `author_display_name`, `overall_rating`, `category_ratings`, `published_at`, `title`, `body`, `media: [{ id, kind, alt_text, caption }]`. Media has no link: it opens only when online. |
+| `costs`                   | Added 22 Dec 2026 (#181, FR10; `schema_version` stays `1`, older readers ignore it). The destination's published planner prices: `{ catalogue_version, rules_version, is_demo, tiers, groups, season_dates }`, the same values as `GET /planner/destinations/{id}/options` (5.24) evaluated on `generated_on`, without `destination`, `defaults` and `as_of`. `null` when the destination has no price list. A production server never includes demo prices. A price change changes `content_version`. |
 
 **`GET /packs/freshness?destination_id=<id>&destination_id=<id>`** (1 to 20 distinct ids, 30 a minute per network)
 
@@ -1352,7 +1368,8 @@ an `Idempotency-Key` that the client keeps across retries of one action, and cre
 settlement records a payment made elsewhere and counts only when the receiver confirms it.
 
 - **`POST /ledgers`** `{ client_id?, title, start_date?, end_date?, placeholders?: [{label}], plan? }` → `201` with the
-  summary and `Location`. `403 EMAIL_NOT_VERIFIED`, `409 LEDGER_LIMIT`.
+  summary and `Location`. `403 EMAIL_NOT_VERIFIED`, `409 LEDGER_LIMIT`, `409 DUPLICATE_NAME` (field
+  `placeholders[i].label`: two placeholders, or a placeholder and the owner, with the same name).
 - **`GET /ledgers?state=&after=&limit=`** →
   `{ items: [{ id, kind, title, state, tour_public_id, role, my_confirmed_balance_paisa, my_pending_incoming_paisa, my_pending_outgoing_paisa, total_paisa, needs_my_confirmation, ... }], next, open_count, open_limit }`.
 - **`GET /ledgers/{ledger_id}`** →
@@ -1368,7 +1385,12 @@ settlement records a payment made elsewhere and counts only when the receiver co
 - **`GET /ledgers/{ledger_id}/activity?before_seq=&limit=`**: the event feed as an activity list (no amounts or notes).
 - **`POST /ledgers/{ledger_id}/participants`** `{ kind: PLACEHOLDER|COMPANION, label, responsible_participant_id? }` and
   **`PATCH /ledgers/{ledger_id}/participants/{participant_id}`**
-  `{ role?, include_in_new?, default_weight?, label?, remove? }` (a participant may remove themselves; balances stay).
+  `{ role?, include_in_new?, default_weight?, label?, remove? }`. Owner for `role`, organisers for the rest, also on
+  their own row (`403 FORBIDDEN` otherwise); every participant may `remove` themselves (balances stay).
+  Names tell people apart (#184): adding or renaming to a name someone in the ledger has, or had, is
+  `409 DUPLICATE_NAME` (field `label`), compared after NFC, trimming, collapsing spaces and ignoring case. A member who
+  joins is never refused for their own name; every `label`, `from_name` and `to_name` in the summary, settlements and
+  `export.csv` is distinct, the later participant (by position) being shown as "Name (2)".
 - **`GET /ledgers/{ledger_id}/participants/{participant_id}/balance`** →
   `{ participant, equation: { paid_paisa, share_paisa, sent_paisa, received_paisa, net_paisa }, expenses[], settlements[], transfers[] }`
   (screen 7; the equation always reproduces the balance).
@@ -1389,7 +1411,9 @@ settlement records a payment made elsewhere and counts only when the receiver co
   Shares use the largest remainder with a rotating tie-break and always add up; `split.extra_paisa_to` names who got an
   extra paisa; `split.rotation` is the expense's tie-break offset (kept by edits) and the summary's
   `totals.next_rotation` the one the next expense gets, so a client can preview the same split. `original` (Phase 5) is
-  `{ amount, currency, exponent, rate, source }`, converted once, half up.
+  `{ amount, currency, exponent, rate, source }`, converted once, half up. `receipt_object` is refused until receipt
+  upload ships: a non-null value on create or edit is `422 VALIDATION_FAILED` (field `receipt_object`, code
+  `NOT_SUPPORTED`), and `has_receipt` is always `false` (#185).
 - **`PATCH /ledgers/{ledger_id}/expenses/{expense_id}`** (author only) `{ expected_version, ...fields }`,
   `{ expected_version, delete: true }` or `{ expected_version, restore: true }` →
   `{ expense, ledger, changed_balances }`. `403 NOT_AUTHOR`, `409 STALE_VERSION` with `details.current`.
@@ -1406,9 +1430,16 @@ settlement records a payment made elsewhere and counts only when the receiver co
   is the receiver's own confirmation and is `CONFIRMED`. `409 OVERPAY_NOT_ACKNOWLEDGED` with `details.owed_paisa`; `422`
   `note` `LOOKS_LIKE_ACCOUNT_NUMBER` (11 or more digits).
 - **`POST /ledgers/{ledger_id}/settlements/{settlement_id}/answer`**
-  `{ answer: CONFIRM|REJECT|VOID, expected_version, reason? }`: confirm or reject by the receiver from `PENDING`; void
-  by the recorder from `PENDING`, or by both people of a `CONFIRMED` payment (the receiver alone when they recorded it
-  for someone without an account). **`GET /ledgers/{ledger_id}/settlements?state=`** returns each settlement with its
+  `{ answer: CONFIRM|REJECT|VOID|KEEP, expected_version, reason? }`.
+  - `CONFIRM`, `REJECT`: the receiver, from `PENDING`, also on a closed ledger.
+  - `VOID`: the recorder from `PENDING`. From `CONFIRMED`, both people of the payment: the first sets
+    `void_requested_by`, the second voids it. When the other side has no account (a placeholder or a deleted account),
+    the side with an account voids it alone, whoever recorded it.
+  - `KEEP`: ends an open cancel request on a `CONFIRMED` payment and clears `void_requested_by`. From the person who
+    asked it is a withdrawal (`VOID_WITHDRAWN` in the history), from the other side a refusal (`VOID_DECLINED`).
+    `409 INVALID_TRANSITION` when there is no open request.
+
+  **`GET /ledgers/{ledger_id}/settlements?state=`** returns each settlement with its
   own history.
 - **`PUT /ledgers/{ledger_id}/plan`**
   `{ expected_version, source: MANUAL|TOUR_RANGE|TRIP_BRIEF|NONE, basis?, min?, max?, party_size?, brief_id? }` → the
@@ -1431,6 +1462,70 @@ settlement records a payment made elsewhere and counts only when the receiver co
   `PATCH /tours/{public_id}/expenses/{expense_id}` and `POST /tours/{public_id}/settlements` are deprecated aliases
   answered by the ledger service for one release; before confirmation they return `409 MODULE_LOCKED`, and a settlement
   recorded there is pending until the receiver confirms.
+
+### 5.26 Community (implemented 20 December 2026)
+
+Specification: `Docs/Backend/Community-Backend.md` (CB; fields, limits and rules in its section 5, differences found while
+building in its section 0). The whole feature answers `404` unless `FEATURE_FLAGS` contains `community`. Every route needs a
+session, is `Cache-Control: no-store`, and every write needs `X-CSRF-Token` and accepts an `Idempotency-Key`. Writing needs
+a Verified Member without a posting restriction. **A private community does not exist for anyone outside it:** every route
+answers `404` for a stranger, a removed member, a moderator of another community and staff. Lists use `after` and `limit`
+(at most 50) and return `{ items, next_cursor }`.
+
+| Method and path | Who | What |
+| --- | --- | --- |
+| `GET /communities` | member | Open communities and one's own. `kind`, `mine`, `q`, `destination_id` |
+| `POST /communities` | verified | Creates a private community; `409 PRIVATE_COMMUNITY_LIMIT` above 3 owned |
+| `GET /communities/{slug}` | reader | Detail with `my_membership`, `permissions`, `moderators` and, for its moderators, `pending_counts` |
+| `POST /communities/{slug}/membership`, `POST /communities/{slug}/membership/leave` | member | Join an open community; leave. An owner must hand over first (`409 OWNER_MUST_TRANSFER`) |
+| `GET /communities/{slug}/members` | members (open: moderators only) | `status` filter |
+| `PUT /communities/{slug}/moderators`, `POST /communities/{slug}/owner-transfer`, `POST /communities/{slug}/archive` | owner | All take `expected_version` |
+| `POST /communities/{slug}/share-link` | owner | `201 { share_token, rotated_at }`, shown **once**. A retry with the same key does not return it again; rotate instead |
+| `GET`/`POST /communities/{slug}/invitations` | owner, moderators | Only for someone the inviter already shares a community with; every refusal is the same `409 INVITATION_NOT_ALLOWED` |
+| `GET /community-invitations`, `POST /community-invitations/{invitation_id}/accept`, `/community-invitations/{invitation_id}/decline`, `/community-invitations/{invitation_id}/revoke` | invitee; sender's side for revoke | Expire after 14 days |
+| `POST`/`GET /communities/{slug}/join-requests`, `GET /community-join-requests/mine`, `POST /community-join-requests/{request_id}/withdraw`, `POST /community-join-requests/{request_id}/decisions` | share-link holder; owner and moderators decide | `APPROVE_JOIN`, `REJECT_JOIN` |
+| `GET`/`POST /communities/{slug}/posts`, `GET /communities/{slug}/my-posts` | reader; member | First 3 posts, and every post with photos, start `PENDING`. `client_id` retry: `200` with the earlier post |
+| `GET /community-posts/{post_id}`, `PATCH /community-posts/{post_id}/pending`, `POST /community-posts/{post_id}/withdraw`, `PUT /community-posts/{post_id}/accepted-reply` | reader; author | `freshness` is set on field reports only. Every post carries `community: { slug, name_bn, name_en }` |
+| `GET`/`POST /community-posts/{post_id}/replies`, `POST /community-replies/{reply_id}/withdraw` | reader; member; author | `403 BLOCKED_BY_AUTHOR` between blocked people |
+| `POST /community-posts/{post_id}/media-intents`, `POST /community-posts/{post_id}/media/{media_id}/complete`, `POST /community-posts/{post_id}/media/{media_id}/remove`, `GET /community-posts/{post_id}/media/{media_id}` | author; readers for the last | At most 3 photos; the link is private and lasts 10 minutes |
+| `POST /community-reports` | reader | `privacy`, `harassment` and `safety_misinformation` hide the item at once, unless a moderator restored it before |
+| `GET`/`POST /community-blocks`, `POST /community-blocks/{user_id}/remove` | member | The same blocks as `/me/blocks` |
+| `GET /communities/{slug}/moderation/queue`, `POST /communities/{slug}/moderation/{target_kind}/{target_id}/decisions` | owner, moderators | `target_kind`: `POST`, `REPLY`, `MEMBERSHIP`. Each item lists its allowed `decisions` and `flags`; `reason_codes` holds the labels |
+
+Staff (moderator or superadmin, `404` for everybody else):
+
+| Method and path | What |
+| --- | --- |
+| `GET /admin/community/queue` | Posts, replies and serious reports, urgent first, each with its `task` |
+| `POST /admin/community/{target_kind}/{target_id}/decisions` | Posts and replies need `task_id` and `lease_token` from `POST /admin/tasks/{task_id}/claim`; `MEMBERSHIP` needs `community_id`; `COMMUNITY` with `ARCHIVE` needs a superadmin |
+| `GET /admin/community/posts/{post_id}/media/{media_id}` | Private link to a photo under review |
+| `GET`/`POST /admin/community/communities` | List every community; create an open one (superadmin) |
+| `PUT /admin/community/communities/{community_id}/moderators`, `POST /admin/community/communities/{community_id}/owner-transfer`, `POST /admin/community/communities/{community_id}/archive` | Superadmin |
+| `GET /admin/community/promotions`, `POST /admin/community/posts/{post_id}/promotions`, `POST /admin/community/promotions/{promotion_id}/decisions` | Mark a field report as a candidate for an advisory or a price. Nothing is written there: `ACCEPTED` needs `result_ref`, the id of the record staff made by hand |
+
+**Moderation states.** `PENDING` → `PUBLISHED` or `REJECTED`; `PUBLISHED` → `HIDDEN` or `DELETED`; `HIDDEN` → `PUBLISHED` or
+`DELETED`; the author may withdraw from `PENDING` and `PUBLISHED`. With an open report, `RESTORE` on published content means
+"keep it and dismiss the report". Dismissing a **serious** report in the community does not close it: staff still decide.
+
+**Changed for existing clients (additive).** `POST /appeals` accepts `target_type: "community_action"` (the id is in
+`GET /appeals/mine`); `SourceType` gains `COMMUNITY_REPORT`; `GET /admin/queue` accepts `community_content` and
+`community_report`. English and Bangla messages of `ALREADY_MEMBER`, `DUPLICATE_OPEN_REPORT`, `OWNER_MUST_TRANSFER`,
+`INVITATION_NOT_ALLOWED` and `SELF_MODERATION_FORBIDDEN` were reworded; their codes were not.
+
+### 5.27 Deleting an account: `/me/deletion` (implemented 20 December 2026)
+
+Decision CD-5: content stays and shows "Deleted member"; nothing leads back to the person.
+
+- **`GET /me/deletion`** → `{ can_delete, blockers: [{ code, tours: [{ public_id, title }] }] }`. Codes: `STAFF_ROLE` (give up
+  the role first), `TOUR_CREATOR` (a tour that is recruiting, confirmed or running), `ONGOING_TOUR` (travelling right now).
+- **`POST /me/deletion`** `{ "confirmation": "DELETE" }` → `200 { "status": "deleted" }`, and the session cookies are cleared.
+  Needs a password check within the last 10 minutes (`403 REAUTH_REQUIRED`, then `POST /auth/reauth`). With a blocker:
+  `409 ACCOUNT_DELETION_BLOCKED`, `details.blockers` as above. **It happens at once and cannot be undone.** A retry after a
+  lost answer gets `403 ACCOUNT_DISABLED`, which means it worked.
+
+Published reviews, posts and replies stay without an author (`author_type: "MEMBER"`,
+`author_display_name: "Deleted member"`; in the Community `user_id: null`). The rating of a deleted member's review stops
+counting. The email address is free again once the sign-in account is gone, normally within a minute.
 
 ## 6. Changes required in the current code
 
@@ -1478,6 +1573,9 @@ Limits are configuration values. Starting values (PF 14.3):
 | Ledger writes                              | 60 per minute and 1,000 per day per member | n/a                                            | Durable counters; ledger creation 10 per day; invitations 20 per day per ledger                 |
 | Ledger reads                               | n/a                                        | 120 per minute                                 | `changes` 30 per minute per member                                                              |
 | Ledger invitation preview and accept       | 10 per hour per member                     | 30 per minute                                  | One error code for every invalid token                                                          |
+| Community posts, replies, reports | 10, 60 and 20 per 24 h per member (`COMMUNITY_*_PER_DAY`) | 20 times the member limit (`COMMUNITY_NETWORK_LIMIT_FACTOR`) | Durable counters, counted once the request is valid. Only attempts the member may still make count against the network, so one person cannot lock out a shared mobile network |
+| Community writes; invitations; new private communities; share-link guesses | 30 per minute for every write; 30 invitations per 24 h per sender and community; 1 private community per 24 h; 10 wrong share links per hour | n/a | Reads: 120 per minute |
+| Deleting an account | n/a | 10 per hour | Password check within 10 minutes |
 
 The client address is the provider-appended entry only (PF 14.2). IPv6 is truncated to /64 and stored only as a keyed
 digest. Public reads and staff routes have independent limits. Hitting a pending ceiling returns
@@ -1497,7 +1595,7 @@ digest. Public reads and staff routes have independent limits. Hitting a pending
 | `AdvisorySeverity`                   | `INFO`, `CAUTION`, `WARNING`, `CRITICAL`                                                                                                                                |
 | `AdvisoryState`                      | `CURRENT`, `STALE`, `EXPIRED`, `NOT_YET_EFFECTIVE` (Section 5.13)                                                                                                       |
 | `ContactKind`                        | `POLICE`, `TOURIST_POLICE`, `AMBULANCE`, `FIRE`, `HOSPITAL`, `COAST_GUARD`, `FOREST_OFFICE`, `LOCAL_GUIDE`, `OTHER`                                                     |
-| `SourceType`                         | `OFFICIAL`, `TEAM_RESEARCH`, `OPEN_LICENCE`, `VENDOR_LICENSED`, `OTHER`                                                                                                 |
+| `SourceType`                         | `OFFICIAL`, `TEAM_RESEARCH`, `OPEN_LICENCE`, `VENDOR_LICENSED`, `OTHER`, `COMMUNITY_REPORT`                                                                                                 |
 | Pack freshness `status`              | `AVAILABLE`, `WITHDRAWN`, `NOT_FOUND` (Section 5.23)                                                                                                                    |
 | Suggestion `availability`            | `open`, `check_first`, `avoid` (5.24.6)                                                                                                                                 |
 | Suggestion `budget_fit`              | `within`, `tight`, `unknown`, `over` (5.24.6)                                                                                                                           |
@@ -1572,6 +1670,83 @@ Tour Operations paths:
 `/admin/tours/{public_id}/members/{member_id}/remove`, `/admin/tours/{public_id}/messages/{message_id}/hide`,
 `/admin/tours/users/{user_id}/restrict`, `/admin/tours/{public_id}/breakglass`, and
 `/admin/tours/{public_id}/private/{scope}`.
+
+TourMate completion (migration 0030, Docs/Backend/Tourmate-Backend.md):
+
+- **Typed bodies (C-01).** Every tour and Tour Operations write has a request model in OpenAPI. A missing or
+  malformed field is `422 VALIDATION_FAILED` with `field_errors`, never a 500, and `"false"` is false. Bodies of
+  routes that existed before ignore unknown fields; bodies of the new routes below refuse them (`UNKNOWN_FIELD`).
+- **Versions (C-02, TM-D14).** `PATCH /tours/{public_id}` takes `expected_version` in the body; `If-Match` is still
+  read for one release and must agree with it. A stale version is `409 STALE_VERSION` with
+  `details.current_version`. The tour row is locked, so two edits from one version cannot both win.
+- **Retries (AC-TM-04).** Tour writes accept `Idempotency-Key`: a retry with the same key and body replays the
+  first response. A refused request is never stored, so a retry after a refusal runs again.
+- **Flags (C-04).** Every `tours_*` flag needs `tours_core` as well. Invitations need only `tours_core`; Find People
+  keeps `tours_people`. New flags: `tours_private` (private trips) and `tours_planning` (estimate, polls, bookings,
+  checklist).
+- **Find Tours (B-01).** `GET /tours/search` accepts `destination`, `region`, `date_from`, `date_to`, `budget_min`,
+  `budget_max` (taka per person per day, whatever basis a tour uses), `size` (`SMALL`, `MEDIUM`, `LARGE`),
+  `policy`, `style`, `pace`, repeatable `activity` (or a comma list in `activities`), `status`, `starts_within`
+  (7, 14, 30, 60), `seats_left` (1, 2, 4), `departure_city`, `q` (matched literally, at most 80 characters), `sort`
+  (`BEST`, `SOONEST`, `SEATS`, `NEWEST`), `limit` and `offset`.
+- **Budget basis (B-04).** Tour bodies and cards carry `budget_basis`: `PER_PERSON_PER_DAY` (default),
+  `PER_PERSON_TRIP` or `GROUP_TRIP`.
+- **Legacy expense routes (L-01).** `/tours/{public_id}/expenses` and `/tours/{public_id}/settlements` answer with
+  `Deprecation: true` and a `Link` to `/ledgers`; every call is counted and logged.
+
+Private trip paths (TM-F20, TM-D1): `/trips`, `/trips/join`, `/trips/{public_id}/invite-links`,
+`/trips/{public_id}/invite-links/{link_id}`, `/trips/{public_id}/confirm`, and `/trips/{public_id}/convert`.
+
+- A private trip is a tour with `mode: PRIVATE_TRIP`: invite-only, never in Find Tours or code lookup. It is open to
+  members with a verified email address. Its creator declares `confirm_adult: true`; a verified identity under 18 is
+  `403 ADULT_REQUIRED`. Discussion, budget and safety open at creation. There is no minimum, deadline or At Risk rule;
+  the creator confirms it, and on its start date an unconfirmed trip is confirmed and starts.
+- `POST /trips/{public_id}/invite-links` returns the token once, with a share `url` that carries it in the fragment.
+  `POST /trips/join` takes `{token}` in the body, so the token reaches no server log. Every unusable token is
+  `404 TRIP_LINK_INVALID`; failed attempts are rate-limited. Opening a link again as a member changes nothing.
+- `POST /trips/{public_id}/convert` (`accept_rules`) makes an unconfirmed trip an open, recruiting tour only when every
+  member is a Verified Member aged 18+; otherwise `409 TRIP_NOT_CONVERTIBLE` with `details.members_not_eligible`.
+
+Web Push paths (TM-F27): `/me/push-subscriptions` (`GET` status and VAPID public key, `POST` the browser's
+`PushSubscription.toJSON()`, `DELETE` with `{endpoint}`).
+
+- Pushed kinds: `tour.sos`, `tour.checkin_requested` (urgency high, TTL 1 hour), `tour.confirmed` and
+  `tour.cancelled` (TTL 1 day). The payload carries titles, bodies in both languages, the in-app link and the
+  notification id as `tag`; never the SOS message text.
+- Only HTTPS endpoints of known browser push services are accepted (`NOT_A_PUSH_SERVICE`), so the server cannot be
+  aimed at another address. Endpoints and keys are sealed; at most 10 browsers per member.
+- Needs the `web_push` flag and `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`; otherwise `POST` and `DELETE`
+  answer 404 and `GET` says `enabled: false`.
+
+Chat media and poll paths (TM-F28): `/tours/{public_id}/messages/uploads`,
+`/tours/{public_id}/messages/uploads/{attachment_id}/complete`, `/tours/{public_id}/media/{attachment_id}`,
+`/tours/{public_id}/messages/polls`, `/tours/{public_id}/messages/polls/{poll_id}/vote`, and
+`/tours/{public_id}/messages/polls/{poll_id}/close`.
+
+- Photos: JPEG, PNG or WebP up to 10 MB, re-encoded as WebP at 1080 px plus a 320 px preview, with EXIF and GPS
+  removed. Videos: H.264/AAC MP4 up to 50 MB and 60 s, metadata boxes stripped (not transcoded). 30 uploads per
+  member per day, 500 files per tour.
+- The `MEDIA` message is posted only after the server has checked the file. Messages carry file metadata; `GET
+  /media/{attachment_id}` returns a 10-minute signed link (`preview=true` for the 320 px image).
+- Polls: 2 to 6 options, one changeable vote per member (`{"option": null}` withdraws it), counts only, optional
+  `closes_in_hours` (1 to 168). The author or an organiser closes it; poll questions cannot be edited.
+- Deleting a message removes its file; archiving removes the chat's files and polls. The daily retention job
+  deletes stored files.
+
+Planning paths (TM-F21 to TM-F24, TM-F32): `/tours/{public_id}/estimate`, `/tours/{public_id}/estimate/recalculate`,
+`/tours/{public_id}/polls`, `/tours/{public_id}/polls/{poll_id}/votes`, `/tours/{public_id}/polls/{poll_id}/close`,
+`/tours/{public_id}/bookings`, `/tours/{public_id}/bookings/{booking_id}`, `/tours/{public_id}/checklist`,
+`/tours/{public_id}/checklist/{item_id}`, and `/tours/{public_id}/calendar.ics`.
+
+- The estimate is a planner snapshot (`PUT` with `{trip}`, the planner inputs; dates, days and party default to the
+  tour's). It never changes by itself; itinerary and key-detail changes set `stale: true` until `recalculate`.
+- One open date poll per tour (`409 POLL_ALREADY_OPEN`). Voting again replaces the vote. Closing with `apply` moves the
+  tour's dates through `PATCH /tours/{public_id}` rules: creator only, notice and the 72-hour leave window.
+- Bookings and checklist items hold no prices, payment data or files. Titles and references that look like a card,
+  bank or mobile-wallet number are `422` with `LOOKS_LIKE_ACCOUNT_NUMBER`. A member's own checklist items are
+  visible to that member only. Edits take `expected_version`.
+- `calendar.ics` is an RFC 5545 file: the trip as an all-day event (exclusive `DTEND`), timed itinerary items in
+  `Asia/Dhaka`, and meeting points.
 
 1. Change the code, run the export script and commit the new `Docs/api/openapi-v1.json`.
 2. Update this document in the same pull request. CI fails if an implemented path is missing here.
