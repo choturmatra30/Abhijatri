@@ -3585,6 +3585,7 @@
                 "type": "null"
               }
             ],
+            "description": "Refused (422 NOT_SUPPORTED) until receipt upload ships (#185).",
             "title": "Receipt Object"
           },
           "split": {
@@ -3723,6 +3724,7 @@
                 "type": "null"
               }
             ],
+            "description": "Refused (422 NOT_SUPPORTED) until receipt upload ships (#185).",
             "title": "Receipt Object"
           },
           "restore": {
