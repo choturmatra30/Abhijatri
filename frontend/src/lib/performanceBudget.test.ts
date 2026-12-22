@@ -19,6 +19,10 @@ describe('prerendered guide (#156)', () => {
     expect(html).toContain('<div id="boot-curtain" role="status">');
     expect(html).toContain('<title>Sajek | সাজেক · Abhijatri</title>');
   });
+  it('shows one loading line, not the plain boot screen\'s as well', () => {
+    expect(html.match(/লোড/g)).toHaveLength(1);
+    expect(html).toContain('</article></div><div id="root">');
+  });
   it('escapes guide text and refuses ids that are paths', () => {
     expect(escapeHtml('<img onerror="x">')).toBe('&lt;img onerror=&quot;x&quot;&gt;');
     expect(guidePageHtml(INDEX, { id: 'x', name_bn: '<b>', name_en: '<b>', summary_bn: null, summary_en: null })).not.toContain('<b>');

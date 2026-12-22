@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 14:39 (Dhaka), run R0044.
+**Last updated:** 22 Dec 2026 14:44 (Dhaka), run R0045.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 64 | 602 | R0044, 22 Dec 2026 14:39 | PASSED: 608 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 64 | 603 | R0045, 22 Dec 2026 14:44 | PASSED: 609 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1477,7 +1477,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-TOURS-TABS](#fe-features-tours-tabs) | `frontend/src/features/tours/tabs.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-TEXT](#fe-features-tours-text) | `frontend/src/features/tours/text.test.ts` |  | 10 | 10 pass |
 | [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 8 | 8 pass |
-| [FE-LIB-PERFORMANCE-BUDGET](#fe-lib-performance-budget) | `frontend/src/lib/performanceBudget.test.ts` |  | 8 | 8 pass |
+| [FE-LIB-PERFORMANCE-BUDGET](#fe-lib-performance-budget) | `frontend/src/lib/performanceBudget.test.ts` |  | 9 | 9 pass |
 | [FE-LIB-THEME-CONTRAST](#fe-lib-theme-contrast) | `frontend/src/lib/themeContrast.test.ts` |  | 2 | 2 pass |
 | [FE-OFFLINE-ADVISORY-STATE](#fe-offline-advisory-state) | `frontend/src/offline/advisoryState.test.ts` |  | 12 | 12 pass |
 | [FE-OFFLINE-BRIEF-STORE](#fe-offline-brief-store) | `frontend/src/offline/briefStore.test.ts` |  | 6 | 6 pass |
@@ -2059,6 +2059,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-LIB-PERFORMANCE-BUDGET-006 | performance budget (#156) > reads the shell globs like Workbox | 22 Dec 2026 | pass |
 | FE-LIB-PERFORMANCE-BUDGET-007 | performance budget (#156) > finds static imports, not dynamic ones | 22 Dec 2026 | pass |
 | FE-LIB-PERFORMANCE-BUDGET-008 | performance budget (#156) > never leaves the core offline pages out of the shell | 22 Dec 2026 | pass |
+| FE-LIB-PERFORMANCE-BUDGET-009 | prerendered guide (#156) > shows one loading line, not the plain boot screen's as well | 22 Dec 2026 | pass |
 
 #### FE-LIB-THEME-CONTRAST
 

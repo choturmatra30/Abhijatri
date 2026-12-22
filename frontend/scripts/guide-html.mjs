@@ -30,11 +30,13 @@ export function guidePageHtml(indexHtml, guide) {
       : '') +
     `<small><span lang="bn">লোড হচ্ছে… একটু অপেক্ষা করুন</span><span lang="en">Loading… Hang tight</span></small>` +
     `</article>`;
-  const opening = '<div id="boot-curtain" role="status">';
-  if (!indexHtml.includes(opening)) throw new Error('index.html has no boot curtain to prerender into');
+  // The whole curtain is replaced: its own "Loading…" line would otherwise stand next to the guide as a
+  // second column (the guide block has its own loading line).
+  const curtain = /<div id="boot-curtain" role="status">[\s\S]*?<\/div>/;
+  if (!curtain.test(indexHtml)) throw new Error('index.html has no boot curtain to prerender into');
   return indexHtml
     .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(nameEn)} | ${escapeHtml(nameBn)} · Abhijatri</title>`)
-    .replace(opening, block);
+    .replace(curtain, () => `${block}</div>`);
 }
 
 /** Every published guide from the API, page by page. */
