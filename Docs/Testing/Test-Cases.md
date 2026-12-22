@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 18:04 (Dhaka), run R0065.
+**Last updated:** 22 Dec 2026 18:12 (Dhaka), run R0066.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 73 | 662 | R0065, 22 Dec 2026 18:04 | PASSED: 668 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 74 | 664 | R0066, 22 Dec 2026 18:12 | PASSED: 670 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1475,6 +1475,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-LEDGERS-CHANGES](#fe-features-ledgers-changes) | `frontend/src/features/ledgers/changes.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 58 | 58 pass |
 | [FE-FEATURES-LEDGERS-OFFLINE-STORE](#fe-features-ledgers-offline-store) | `frontend/src/features/ledgers/offlineStore.test.ts` |  | 9 | 9 pass |
+| [FE-FEATURES-LEDGERS-TEXT](#fe-features-ledgers-text) | `frontend/src/features/ledgers/text.test.ts` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ACTIONS](#fe-features-tours-actions) | `frontend/src/features/tours/actions.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-CHANGES](#fe-features-tours-changes) | `frontend/src/features/tours/changes.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-FIELD-LABELS](#fe-features-tours-field-labels) | `frontend/src/features/tours/fieldLabels.test.ts` |  | 2 | 2 pass |
@@ -2007,6 +2008,15 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-LEDGERS-OFFLINE-STORE-007 | queue (15.3, 15.4) > CST-X07: sign-out clears copies and the queue; another member never sees them | 17 Dec 2026 | pass |
 | FE-FEATURES-LEDGERS-OFFLINE-STORE-008 | provisional view (15.3 display) > counts queued expenses with the shared engine and labels them provisional | 17 Dec 2026 | pass |
 | FE-FEATURES-LEDGERS-OFFLINE-STORE-009 | provisional view (15.3 display) > CST-X06: a queued confirmation is "will be sent", never confirmed | 17 Dec 2026 | pass |
+
+#### FE-FEATURES-LEDGERS-TEXT
+
+`frontend/src/features/ledgers/text.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-LEDGERS-TEXT-001 | open-ledger counter (#187) > the server counts only open standalone ledgers | 22 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-TEXT-002 | open-ledger counter (#187) > names standalone ledgers and says tour ledgers are not counted | 22 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-ACTIONS
 

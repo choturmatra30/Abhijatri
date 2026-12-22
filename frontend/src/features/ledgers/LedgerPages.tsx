@@ -18,7 +18,7 @@ import { field } from './ExpenseForm';
 import { BackToLedgers, BalanceWords, LedgerView, Waiting, panel } from './LedgerView';
 import { digits, formatTaka } from './money';
 import { readLedgers } from './offlineStore';
-import { NEVER_MOVES_MONEY, fieldMessage, ledgerError, term } from './text';
+import { NEVER_MOVES_MONEY, fieldMessage, ledgerError, openLimitText, term } from './text';
 
 const MemberOnly: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { session, status } = useSession();
@@ -84,7 +84,7 @@ const LedgerList: React.FC = () => {
           </li>
         ))}
       </ul>
-      {data && data.open_limit > 0 && !error && <p className="text-sm text-muted-foreground">{t(`খোলা খাতা: ${digits(data.open_count, language)} / ${digits(data.open_limit, language)}`, `Open ledgers: ${data.open_count} of ${data.open_limit}`)}</p>}
+      {data && data.open_limit > 0 && !error && <p className="text-sm text-muted-foreground">{openLimitText(t, data.open_count, data.open_limit, language)}</p>}
     </div>
   );
 };

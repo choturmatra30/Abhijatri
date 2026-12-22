@@ -4,7 +4,7 @@
  */
 
 import { ApiError } from '../../api/client';
-import { InputError } from './money';
+import { InputError, digits } from './money';
 
 type T = (bn: string, en: string) => string;
 
@@ -78,7 +78,7 @@ const ERROR_CODES: Record<string, readonly [string, string]> = {
   CORRECTION_SUPERSEDED: ['খরচটি এর মধ্যে বদলেছে; আবার অনুরোধ করুন।', 'The expense changed; ask again.'],
   OVERPAY_NOT_ACKNOWLEDGED: ['এটি আপনার দেনার চেয়ে বেশি। নিশ্চিত হলে টিক দিন।', 'This is more than you owe. Tick the box if you are sure.'],
   LEDGER_CLOSED: ['খাতাটি বন্ধ।', 'This ledger is closed.'],
-  LEDGER_LIMIT: ['একসাথে সর্বোচ্চ ২০টি খোলা খাতা রাখা যায়। একটি বন্ধ করে আবার চেষ্টা করুন।', 'You can have at most 20 open ledgers. Close one and try again.'],
+  LEDGER_LIMIT: ['একসাথে সর্বোচ্চ ২০টি নিজস্ব খাতা খোলা রাখা যায় (ট্যুরের খাতা এতে গোনা হয় না)। একটি বন্ধ করে আবার চেষ্টা করুন।', 'You can have at most 20 standalone ledgers open (tour ledgers do not count). Close one and try again.'],
   LEDGER_FULL: ['খাতায় ৩০ জনের বেশি রাখা যায় না।', 'A ledger holds at most 30 people.'],
   INVITATION_INVALID: ['এই আমন্ত্রণ আর কাজ করে না। যিনি পাঠিয়েছেন তাঁর কাছে নতুন লিংক চান।', 'This invitation no longer works. Ask the sender for a new link.'],
   ALREADY_PARTICIPANT: ['আপনি এই খাতায় আগেই আছেন।', 'You are already in this ledger.'],
@@ -172,3 +172,11 @@ const CODE_LABELS: Record<string, readonly [string, string]> = {
 
 /** Correction and invitation states, and queued operations, as people read them. */
 export const codeLabel = (t: T, code: string) => (CODE_LABELS[code] ? t(CODE_LABELS[code][0], CODE_LABELS[code][1]) : code);
+
+/**
+ * The open-ledger counter under the list (#187). The server counts only open standalone ledgers you are in
+ * (app/ledgers/service.py `_open_count`, CS-A9), so the text says so; a tour ledger in the list is not counted.
+ */
+export function openLimitText(t: T, count: number, limit: number, language: 'bn' | 'en'): string {
+  return t(`নিজস্ব খাতা খোলা: ${digits(count, language)} / ${digits(limit, language)} (ট্যুরের খাতা এই সীমায় গোনা হয় না)`, `Standalone ledgers open: ${count} of ${limit} (tour ledgers don't count towards this limit)`);
+}
