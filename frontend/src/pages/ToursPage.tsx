@@ -5,10 +5,10 @@ import { sharedDestinationList } from '../hooks/useDestinationCatalog';
 import {
   acceptInvitation, addMeetingPoint, answerCheckin, approveJoinRequest, blockPerson, cancelTour, deleteMeetingPoint, createTour, declineInvitation,
   declineJoinRequest, editTour, findPeople, findTours, getItinerary, getMessages, getSafety, getTourAccess,
-  getBlocks, getTourByCode, getTourDashboard, getTourSummary, getTourWorkspace, getTravelPreferences, invitePerson,
+  getBlocks, getMyInvitations, getTourByCode, getTourDashboard, getTourSummary, getTourWorkspace, getTravelPreferences, invitePerson,
   leaveTour, lowerMinimum, markMessagesRead, publishTour, raiseSos, regenerateTourCode, removeTourMember,
-  reportTour, requestCheckin, requestToJoin, saveDiscovery, saveSafety, saveTravelPreferences, setMemberRole, setRecruitment, transferOwnership, unblockPerson,
-  type BlockedPerson,
+  reportTour, requestCheckin, requestToJoin, saveDiscovery, saveSafety, saveTravelPreferences, setMemberRole, setRecruitment, transferOwnership, unblockPerson, withdrawJoinRequest,
+  type BlockedPerson, type TourInvitation,
   type ChatView, type ItineraryView, type SafetyView, type TourAccess, type TourCard,
   type TourDashboard, type TourWorkspace,
 } from '../api/tours';
@@ -560,5 +560,69 @@ export const FindPeoplePage: React.FC = () => {
   return <AccessBoundary><div className="pb-12"><h1 className="text-3xl font-bold">{t('সঙ্গী খুঁজুন', 'Find people')}</h1><p className="mb-4">{t('শুধু যাচাইকৃত এবং রাজি হওয়া সদস্যরা এখানে আসেন। সঠিক বয়স, তারিখ ও যোগাযোগের তথ্য কখনো দেখানো হয় না।', 'Only verified members who opted in appear here. Exact age, dates and contact details are never shown.')}</p><div className="flex gap-2 mb-5"><label className="flex flex-col gap-1 text-sm font-semibold">{t('যে ট্যুরে আমন্ত্রণ জানাবেন', 'Tour to invite to')}<input className={field} placeholder={t('আপনার ট্যুরের আইডি (ঐচ্ছিক)', 'Your tour public ID (optional)')} value={tourId} onChange={(e) => setTourId(e.target.value)} /></label><button className={`${primaryButtonClass} px-5`} onClick={() => void run()}>{t('খুঁজুন', 'Search')}</button></div>{note && <Notice tone="success">{note}</Notice>}<div className="grid md:grid-cols-2 gap-4">{items.map((person) => <article className={panel} key={person.user_id}><strong>{person.first_name} ✓ · {localDigits(person.age_band, language)}</strong><p>{person.division ? label(DIVISION, person.division, t) : ''} · {person.style ? label(STYLE, person.style, t) : t('যেকোনো মান', 'Any style')} · {person.pace ? label(PACE, person.pace, t) : t('যেকোনো গতি', 'Any pace')}</p><p>{person.destinations.join(' · ')}</p>{tourId && <button className={`${primaryButtonClass} px-4 self-start`} disabled={action.busy(`invite-${person.user_id}`)} onClick={() => void action.run(`invite-${person.user_id}`, () => invitePerson(tourId, person.user_id), undefined, t('আমন্ত্রণ পাঠানো হয়েছে।', 'Invitation sent.'))}>{t('আমন্ত্রণ জানান', 'Invite')}</button>}{action.message(`invite-${person.user_id}`)}<button type="button" className="underline min-h-11 px-2 self-start text-sm" disabled={action.busy(`block-${person.user_id}`)} onClick={() => void action.run(`block-${person.user_id}`, () => blockPerson(person.user_id), () => { setItems((list) => list.filter((item) => item.user_id !== person.user_id)); setNote(t(`${person.first_name}-কে ব্লক করা হয়েছে। ভ্রমণের পছন্দ পাতা থেকে আনব্লক করা যায়।`, `${person.first_name} is blocked. You can unblock them on the Travel preferences page.`)); })}>{t(`${person.first_name}-কে ব্লক করুন`, `Block ${person.first_name}`)}</button>{action.message(`block-${person.user_id}`)}</article>)}</div></div></AccessBoundary>;
 };
 
-export const TourRequestsPage: React.FC = () => <ToursPage />;
-export const TourInvitationsPage: React.FC = () => <ToursPage />;
+/**
+ * Join requests on their own page (FE-09), so a notification link lands on them: what you sent, with Withdraw and the
+ * organisers' reason once declined, and what waits for you as an organiser. `?tab=review` opens the second tab.
+ */
+function TourRequests() {
+  const { t, language } = useLanguage();
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') === 'review' ? 'review' : 'sent';
+  const [data, setData] = useState<TourDashboard | null>(null); const [error, setError] = useState('');
+  const load = useCallback(() => getTourDashboard().then((value) => { setData(value); setError(''); }).catch((reason) => setError(accountErrorMessage(reason, t))), [t]);
+  useEffect(() => { void load(); }, [load]);
+  const action = useTourAction();
+  const sent = data?.requests.sent ?? []; const review = data?.requests.to_review ?? [];
+  const tabs: ['sent' | 'review', string][] = [['sent', t(`আমার পাঠানো (${formatNumber(sent.length, language)})`, `Sent (${sent.length})`)], ['review', t(`আমার দেখার (${formatNumber(review.length, language)})`, `To review (${review.length})`)]];
+  return <div className="flex flex-col gap-5 pb-12 max-w-3xl">
+    <h1 className="text-3xl font-bold">{t('যোগ দেওয়ার অনুরোধ', 'Join requests')}</h1>
+    <div role="tablist" aria-label={t('অনুরোধ', 'Requests')} className="flex gap-2">{tabs.map(([id, text]) => <button key={id} role="tab" aria-selected={tab === id} className={`min-h-11 px-4 rounded-full text-sm font-bold ${tab === id ? 'bg-primary text-primary-foreground' : 'bg-muted'}`} onClick={() => setParams(id === 'review' ? { tab: 'review' } : {}, { replace: true })}>{text}</button>)}</div>
+    {error && <ErrorState error={error} onRetry={() => void load()} />}
+    {!data && !error && <LoadingState />}
+    {data && tab === 'sent' && (sent.length ? <ul className="flex flex-col gap-3">{sent.map((request) => <li key={request.id} className={`${panel} flex flex-col gap-1`}>
+      <Link to={`/tours/${request.public_id}`} className="font-bold underline underline-offset-2">{request.title}</Link>
+      <p className="text-sm">{label(REQUEST_STATE, request.state, t)} · {t('পাঠানো', 'Sent')} {formatDateTime(request.created_at, language)}</p>
+      {request.decline_reason && <p className="text-sm">{t('আয়োজকদের কারণ', "The organisers' reason")}: {t(request.decline_reason.bn, request.decline_reason.en)}</p>}
+      {request.state === 'PENDING' && <button type="button" className="underline min-h-11 self-start" disabled={action.busy(`withdraw-${request.id}`)} onClick={() => void action.run(`withdraw-${request.id}`, () => withdrawJoinRequest(request.id), load)}>{t('অনুরোধ ফিরিয়ে নিন', 'Withdraw request')}</button>}
+      {action.message(`withdraw-${request.id}`)}
+    </li>)}</ul> : <p>{t('আপনি এখনো কোনো ট্যুরে যোগ দেওয়ার অনুরোধ পাঠাননি।', "You haven't asked to join any tour yet.")} <Link to="/tours/find" className="underline font-semibold">{t('ট্যুর খুঁজুন', 'Find tours')}</Link></p>)}
+    {data && tab === 'review' && (review.length ? <ul className="flex flex-col gap-3">{review.map((request) => <li key={request.id} className={`${panel} flex flex-col gap-2`}>
+      <strong>{request.first_name} → <Link to={`/tours/${request.public_id}/tourmates`} className="underline underline-offset-2">{request.title}</Link></strong>
+      {request.answer && <p className="text-sm">{t('প্রশ্নের উত্তর', 'Answer')}: {request.answer}</p>}
+      {request.message && <p className="text-sm">{request.message}</p>}
+      <p className="text-sm">{t(`${formatNumber(request.seats, language)}টি আসন`, `${request.seats} seat${request.seats === 1 ? '' : 's'}`)}{request.match.score != null ? ` · ${t(`মিল ${formatNumber(request.match.score, language)}%`, `Match ${request.match.score}%`)}` : ''}</p>
+      {!request.can_be_approved && <p className="text-sm">{t('এই অনুরোধ এখন গ্রহণ করা যাবে না।', "This request can't be approved right now.")}</p>}
+      <div className="flex flex-wrap gap-2"><button className={`${primaryButtonClass} px-4`} disabled={!request.can_be_approved || action.busy(`req-${request.id}`)} onClick={() => void action.run(`req-${request.id}`, () => approveJoinRequest(request.public_id!, request.id), load)}>{t('গ্রহণ করুন', 'Approve')}</button><DeclineRequest tourId={request.public_id!} requestId={request.id} after={load} /></div>
+      {action.message(`req-${request.id}`)}
+    </li>)}</ul> : <p>{t('আপনার কোনো ট্যুরে দেখার মতো অনুরোধ নেই।', 'No requests are waiting on your tours.')}</p>)}
+  </div>;
+}
+
+/** Invitations on their own page (FE-09): accept, decline, or decline and stop that person inviting you (an opt-out per inviter). */
+function TourInvitations() {
+  const { t, language } = useLanguage();
+  const [items, setItems] = useState<TourInvitation[] | null>(null); const [error, setError] = useState('');
+  const load = useCallback(() => getMyInvitations().then((value) => { setItems(value.items); setError(''); }).catch((reason) => setError(accountErrorMessage(reason, t))), [t]);
+  useEffect(() => { void load(); }, [load]);
+  const action = useTourAction();
+  const navigate = useNavigate();
+  return <div className="flex flex-col gap-5 pb-12 max-w-3xl">
+    <h1 className="text-3xl font-bold">{t('ট্যুরের আমন্ত্রণ', 'Tour invitations')}</h1>
+    {error && <ErrorState error={error} onRetry={() => void load()} />}
+    {items === null && !error && <LoadingState />}
+    {items?.length === 0 && <p>{t('এখন কোনো আমন্ত্রণ নেই।', 'No invitations right now.')}</p>}
+    {!!items?.length && <ul className="flex flex-col gap-4">{items.map((invitation) => <li key={invitation.id} className="flex flex-col gap-2">
+      <p className="font-semibold">{t(`${invitation.from} আপনাকে আমন্ত্রণ জানিয়েছেন · ${formatDateTime(invitation.expires_at, language)} পর্যন্ত`, `${invitation.from} invited you · until ${formatDateTime(invitation.expires_at, language)}`)}</p>
+      <TourCardView tour={invitation.tour} />
+      <div className="flex flex-wrap gap-3">
+        <button className={`${primaryButtonClass} px-4`} disabled={action.busy(`inv-${invitation.id}`)} onClick={() => void action.run(`inv-${invitation.id}`, () => acceptInvitation(invitation.id), () => navigate(`/tours/${invitation.tour.public_id}`))}>{t('গ্রহণ করুন', 'Accept')}</button>
+        <button className="underline min-h-11 px-2" disabled={action.busy(`inv-${invitation.id}`)} onClick={() => void action.run(`inv-${invitation.id}`, () => declineInvitation(invitation.id), load)}>{t('ফিরিয়ে দিন', 'Decline')}</button>
+        <button className="underline min-h-11 px-2" disabled={action.busy(`inv-${invitation.id}`)} onClick={() => void action.run(`inv-${invitation.id}`, () => declineInvitation(invitation.id, true), load)}>{t(`ফিরিয়ে দিন, ${invitation.from} যেন আর আমন্ত্রণ না পাঠান`, `Decline, and stop ${invitation.from} inviting me`)}</button>
+      </div>
+      {action.message(`inv-${invitation.id}`)}
+    </li>)}</ul>}
+  </div>;
+}
+
+export const TourRequestsPage: React.FC = () => <AccessBoundary><TourRequests /></AccessBoundary>;
+export const TourInvitationsPage: React.FC = () => <AccessBoundary><TourInvitations /></AccessBoundary>;

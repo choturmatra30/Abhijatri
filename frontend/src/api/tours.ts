@@ -25,9 +25,11 @@ export interface TourWorkspace extends TourCard {
 }
 export interface TourDashboard {
   alerts: { kind: string; public_id: string; title: string; count?: number }[]; my_tours: TourCard[]; drafts: TourCard[];
-  requests: { sent: { id: string; state: string; public_id: string; title: string; created_at: string }[]; to_review: JoinRequestView[] };
+  requests: { sent: SentRequest[]; to_review: JoinRequestView[] };
   invitations: TourInvitation[]; suggested: TourCard[]; preferences_completion: number; discoverable: boolean;
 }
+/** A join request you sent; `decline_reason` is the organisers' reason in both languages once declined. */
+export interface SentRequest { id: string; state: string; public_id: string; title: string; created_at: string; decline_reason?: { bn: string; en: string } | null }
 export interface TourInvitation { id: string; expires_at: string; from: string; tour: TourCard }
 export interface ChatMessage { seq: number; id: string; client_msg_id: string | null; kind: string; sender: string | null; is_you: boolean; body: string | null; status: string; edited: boolean; pinned: boolean; collapsed: boolean; seen_by: number; created_at: string }
 export interface ChatView { items: ChatMessage[]; last_seq: number; writable: boolean; muted: boolean; last_read_seq: number }
@@ -97,6 +99,7 @@ export const getTravelPreferences = () => call<Record<string, unknown>>('/api/v1
 export const saveTravelPreferences = (body: Record<string, unknown>) => call<Record<string, unknown>>('/api/v1/me/travel-preferences', { method: 'PUT', body, session: true });
 export const saveDiscovery = (discoverable: boolean, audience: string) => call('/api/v1/me/discovery', { method: 'PUT', body: { discoverable, audience }, session: true });
 export const invitePerson = (tour: string, invitee_id: string) => write(`/api/v1/tours/${tour}/invitations`, { invitee_id });
+export const getMyInvitations = () => call<{ items: TourInvitation[] }>('/api/v1/me/invitations', { method: 'GET' });
 export const acceptInvitation = (id: string) => write(`/api/v1/me/invitations/${id}/accept`);
 export const declineInvitation = (id: string, dont_invite_again = false) => write(`/api/v1/me/invitations/${id}/decline`, { dont_invite_again });
 
