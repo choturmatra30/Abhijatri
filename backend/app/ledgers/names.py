@@ -46,6 +46,12 @@ def display_names(session: Session, participants: list[LedgerParticipant]) -> di
     out: dict[uuid.UUID, str] = {}
     seen: set[str] = set()
     for p in sorted(participants, key=lambda row: (row.position, str(row.id))):
+        if p.kind == "MEMBER" and p.user_id is None:
+            # A deleted account is anonymised as "Former participant" (CS-A7); every such row keeps exactly that
+            # label, so no suffix hints at which person it was. The name stays taken for everyone else.
+            out[p.id] = p.label
+            seen.add(name_key(p.label))
+            continue
         base = p.label
         if p.user_id and current.get(p.user_id):
             base = (current[p.user_id].strip().split(" ")[0] or p.label)[:MAX_LABEL]
