@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0061](#r0061) | 22 Dec 2026 16:08 | `abd` @ `d95c24d` (with uncommitted changes) | full suite | **PASSED**: 647 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0062](#r0062) | 22 Dec 2026 16:09 | `abd` @ `c8be942` (with uncommitted changes) | full suite | **PASSED**: 659 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0062
+
+**Member app (Vitest)** · 22 Dec 2026 16:09 (Dhaka) · **PASSED**
+
+- **Result:** 659 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `c8be942` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (12):** FE-PAGES-TOURS-PAGE-001, FE-PAGES-TOURS-PAGE-002, FE-PAGES-TOURS-PAGE-003, FE-PAGES-TOURS-PAGE-004, FE-PAGES-TOURS-PAGE-005, FE-PAGES-TOURS-PAGE-006, FE-PAGES-TOURS-PAGE-007, FE-PAGES-TOURS-PAGE-008, FE-PAGES-TOURS-PAGE-009, FE-PAGES-TOURS-PAGE-010, FE-PAGES-TOURS-PAGE-011, FE-PAGES-TOURS-PAGE-012
 
 ### R0061
 

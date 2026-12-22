@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 16:08 (Dhaka), run R0061.
+**Last updated:** 22 Dec 2026 16:09 (Dhaka), run R0062.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 70 | 641 | R0061, 22 Dec 2026 16:08 | PASSED: 647 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 71 | 653 | R0062, 22 Dec 2026 16:09 | PASSED: 659 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1498,6 +1498,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-OFFLINE-SUBMIT-DRAFT](#fe-offline-submit-draft) | `frontend/src/offline/submitDraft.test.ts` |  | 34 | 34 pass |
 | [FE-OFFLINE-TOUR-CHAT](#fe-offline-tour-chat) | `frontend/src/offline/tourChat.test.ts` |  | 3 | 3 pass |
 | [FE-OFFLINE-TOUR-CHAT-PRIVACY](#fe-offline-tour-chat-privacy) | `frontend/src/offline/tourChatPrivacy.test.ts` |  | 6 | 6 pass |
+| [FE-PAGES-TOURS-PAGE](#fe-pages-tours-page) | `frontend/src/pages/ToursPage.test.tsx` |  | 12 | 12 pass |
 | [FE-PAGES-MATCH-INSTITUTIONS](#fe-pages-match-institutions) | `frontend/src/pages/matchInstitutions.test.ts` |  | 4 | 4 pass |
 | [FE-PAGES-NOT-FOUND](#fe-pages-not-found) | `frontend/src/pages/notFound.test.ts` |  | 2 | 2 pass |
 | [FE-SECURITY-CSP-AND-FONTS](#fe-security-csp-and-fonts) | `frontend/src/security/cspAndFonts.test.ts` |  | 4 | 4 pass |
@@ -2371,6 +2372,25 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-TOUR-CHAT-PRIVACY-004 | tour chat on the device (#147) > a send interrupted by sign-out writes nothing back | 22 Dec 2026 | pass |
 | FE-OFFLINE-TOUR-CHAT-PRIVACY-005 | tour chat on the device (#147) > saves normally when no sign-out came in between | 22 Dec 2026 | pass |
 | FE-OFFLINE-TOUR-CHAT-PRIVACY-006 | tour chat on the device (#147) > keeps the signed-in member's own copy | 22 Dec 2026 | pass |
+
+#### FE-PAGES-TOURS-PAGE
+
+`frontend/src/pages/ToursPage.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-PAGES-TOURS-PAGE-001 | tour screens (FE-15) > labels read as words and the at-risk code is not shown as a chip | 22 Dec 2026 | pass |
+| FE-PAGES-TOURS-PAGE-002 | tour screens (FE-15) > a member sees the key changes and until when they may leave without a mark | 22 Dec 2026 | pass |
+| FE-PAGES-TOURS-PAGE-003 | tour screens (FE-15) > the creator is not told to leave, and nothing shows without changes | 22 Dec 2026 | pass |
+| FE-PAGES-TOURS-PAGE-004 | tour screens (FE-15) > the itinerary form offers every tour day with its date, the four kinds and the tour destinations | 22 Dec 2026 | pass |
+| FE-PAGES-TOURS-PAGE-005 | tour screens (FE-15) > the dashboard page renders while it waits for the server | 22 Dec 2026 | pass |
+| FE-PAGES-TOURS-PAGE-006 | tour screens (FE-15) > the find tours page renders while it waits for the server | 22 Dec 2026 | pass |
+| FE-PAGES-TOURS-PAGE-007 | tour screens (FE-15) > the create page renders while it waits for the server | 22 Dec 2026 | pass |
+| FE-PAGES-TOURS-PAGE-008 | tour screens (FE-15) > the tour page renders while it waits for the server | 22 Dec 2026 | pass |
+| FE-PAGES-TOURS-PAGE-009 | tour screens (FE-15) > the preferences page renders while it waits for the server | 22 Dec 2026 | pass |
+| FE-PAGES-TOURS-PAGE-010 | tour screens (FE-15) > the find people page renders while it waits for the server | 22 Dec 2026 | pass |
+| FE-PAGES-TOURS-PAGE-011 | tour screens (FE-15) > the requests page renders while it waits for the server | 22 Dec 2026 | pass |
+| FE-PAGES-TOURS-PAGE-012 | tour screens (FE-15) > the invitations page renders while it waits for the server | 22 Dec 2026 | pass |
 
 #### FE-PAGES-MATCH-INSTITUTIONS
 

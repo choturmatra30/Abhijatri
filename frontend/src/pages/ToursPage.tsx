@@ -74,7 +74,7 @@ function dateRange(start: string, end: string, language: 'bn' | 'en'): string {
 }
 
 /** "Starts in 5 days" and similar labels as small chips (FE-14). */
-function TourLabels({ labels }: { labels: string[] }) {
+export function TourLabels({ labels }: { labels: string[] }) {
   const { t, language } = useLanguage();
   const words = labels.map((code) => tourLabel(code, t, language)).filter((text): text is string => !!text);
   if (!words.length) return null;
@@ -407,7 +407,7 @@ function TransferOwnership({ tour, memberId, name, reload }: { tour: TourWorkspa
  * After the organisers change a key detail, members see what changed and, while the 72-hour window is open, that they
  * can leave without a mark (spec 7.6, FE-14).
  */
-function KeyChanges({ tour }: { tour: TourWorkspace }) {
+export function KeyChanges({ tour }: { tour: TourWorkspace }) {
   const { t, language } = useLanguage();
   const [places, setPlaces] = useState<Record<string, readonly [string, string]>>({});
   const lines = keyChangeLines(tour.changes ?? [], t, language, places).slice(0, 8);
@@ -539,7 +539,7 @@ function ItineraryTab({ tour }: { tour: TourWorkspace }) {
   </section>;
 }
 
-function ItineraryItemForm({ days, dayName, destinations, initial, submit, busy, onSubmit, onCancel }: {
+export function ItineraryItemForm({ days, dayName, destinations, initial, submit, busy, onSubmit, onCancel }: {
   days: number; dayName: (day: number) => string; destinations: TourWorkspace['destinations']; initial: ItineraryDraft; submit: string; busy: boolean; onSubmit: (item: ItineraryItemInput) => void; onCancel: () => void;
 }) {
   const { t } = useLanguage();
