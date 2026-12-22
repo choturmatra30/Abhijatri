@@ -1,0 +1,5 @@
+#!/bin/sh
+# Installed by `make hooks`. Runs the CI security job's credential check before a push, so a new PDF or
+# Office file (or a connection URL with a password) is caught locally instead of failing CI.
+# Bypass only after reading the message: git push --no-verify
+exec python3 .github/scripts/check_committed_secrets.py
