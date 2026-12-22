@@ -65,6 +65,7 @@ const FIELD_CODES: Record<string, readonly [string, string]> = {
   TOO_LONG: ['লেখাটি বেশি লম্বা।', 'This is too long.'],
   LOOKS_LIKE_ACCOUNT_NUMBER: ['এখানে অ্যাকাউন্ট বা পিন নম্বর লিখবেন না।', "Don't write account or PIN numbers here."],
   DATES_REQUIRED: ['দৈনিক বাজেটের জন্য তারিখ দিন, অথবা পুরো ভ্রমণের হিসাব বেছে নিন।', 'Add dates to use a daily budget, or choose per trip.'],
+  BELOW_MINIMUM: ['সর্বোচ্চ অঙ্ক সর্বনিম্নের চেয়ে কম হতে পারে না।', 'The maximum cannot be below the minimum.'],
   BEFORE_START: ['শেষের তারিখ শুরুর আগে হতে পারে না।', 'The end date cannot be before the start.'],
   PARTICIPANT_INACTIVE: ['এই ব্যক্তি খাতা ছেড়ে গেছেন।', 'This person has left the ledger.'],
 };

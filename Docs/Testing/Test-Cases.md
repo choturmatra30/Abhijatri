@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 16:14 (Dhaka), run R0064.
+**Last updated:** 22 Dec 2026 18:04 (Dhaka), run R0065.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 72 | 657 | R0064, 22 Dec 2026 16:14 | PASSED: 663 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 73 | 662 | R0065, 22 Dec 2026 18:04 | PASSED: 668 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1471,6 +1471,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD](#fe-features-community-composer-upload) | `frontend/src/features/community/composer-upload.test.ts` |  | 7 | 7 pass |
 | [FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE](#fe-features-community-post-address-page) | `frontend/src/features/community/post-address-page.test.tsx` |  | 3 | 3 pass |
 | [FE-FEATURES-COMMUNITY-POST-ADDRESS](#fe-features-community-post-address) | `frontend/src/features/community/post-address.test.ts` |  | 7 | 7 pass |
+| [FE-FEATURES-LEDGERS-BUDGET](#fe-features-ledgers-budget) | `frontend/src/features/ledgers/budget.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-CHANGES](#fe-features-ledgers-changes) | `frontend/src/features/ledgers/changes.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 58 | 58 pass |
 | [FE-FEATURES-LEDGERS-OFFLINE-STORE](#fe-features-ledgers-offline-store) | `frontend/src/features/ledgers/offlineStore.test.ts` |  | 9 | 9 pass |
@@ -1901,6 +1902,18 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-COMMUNITY-POST-ADDRESS-005 | isUuid (#134) > refuses "3f2b8c1e-9d4a-4b7e-8f21-0c5d6e7a8b90x" | 22 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-POST-ADDRESS-006 | isUuid (#134) > refuses "3f2b8c1e9d4a4b7e8f210c5d6e7a8b90" | 22 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-POST-ADDRESS-007 | isUuid (#134) > refuses "../edit" | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-LEDGERS-BUDGET
+
+`frontend/src/features/ledgers/budget.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-LEDGERS-BUDGET-001 | budget while creating a ledger (#183) > no budget when both boxes are empty | 22 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-BUDGET-002 | budget while creating a ledger (#183) > refuses a maximum below the minimum, as the server does | 22 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-BUDGET-003 | budget while creating a ledger (#183) > needs both amounts, each a usable amount | 22 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-BUDGET-004 | budget while creating a ledger (#183) > a daily budget needs dates | 22 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-BUDGET-005 | budget while creating a ledger (#183) > reads Bangla digits and equal amounts | 22 Dec 2026 | pass |
 
 #### FE-FEATURES-LEDGERS-CHANGES
 
