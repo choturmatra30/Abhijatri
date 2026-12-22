@@ -20,6 +20,12 @@ moderation, publication, stable feed pagination, Guest Feedback aggregation, rec
 See [`backend/README.md`](backend/README.md) for local backend setup and [`frontend/`](frontend/) for client dev server
 commands.
 
+To catch the CI document check before pushing, run `sh .github/scripts/install-git-hooks.sh` once per clone.
+The pre-push hook checks each committed snapshot being pushed, so commit any allowlist updates first. When adding a
+PDF or Office document, review it for credentials and add its path to `ALLOWED_DOCUMENTS` in
+[`check_committed_secrets.py`](.github/scripts/check_committed_secrets.py). CI remains the final check; local hooks
+are per-clone and can be bypassed. If you already use custom Git hooks, the installer will explain how to keep them.
+
 - [`Docs/Frontend/Design.md`](Docs/Frontend/Design.md): UI/UX design tokens, ColorHunt botanical sage & neon slate palettes, and
   typography specifications.
 
