@@ -16730,6 +16730,7 @@
     },
     "/api/v1/admin/queue": {
       "get": {
+        "description": "Open tasks in queue order, one page at a time (#152). ``next_cursor`` reaches the tasks after this page\nand ``total_open`` counts every open task under the same filter, so nothing waits unseen past the first page.",
         "operationId": "queue_api_v1_admin_queue_get",
         "parameters": [
           {
@@ -16759,6 +16760,23 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
             }
           }
         ],
