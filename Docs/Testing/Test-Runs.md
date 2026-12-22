@@ -6,11 +6,29 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
+| Backend API (pytest) | [R0074](#r0074) | 22 Dec 2026 18:45 | `abd` @ `5be4439` (with uncommitted changes) | pytest -q -x | **PASSED**: 736 passed · 0 failed · 829 skipped · 0 errors |
 | Member app (Vitest) | [R0072](#r0072) | 22 Dec 2026 18:39 | `abd` @ `36d4473` (with uncommitted changes) | full suite | **PASSED**: 684 passed · 0 failed · 0 skipped · 0 errors |
-| Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0074
+
+**Backend API (pytest)** · 22 Dec 2026 18:45 (Dhaka) · **PASSED**
+
+- **Result:** 736 passed · 0 failed · 829 skipped · 0 errors · 24 s
+- **Code:** `abd` @ `5be4439` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest -q -x`)
+- **New test cases (96):** BE-ACCOUNT-DELETION-017, BE-ACCOUNT-DELETION-018, BE-CHAT-MEDIA-POLLS-001, BE-CHAT-MEDIA-POLLS-002, BE-CHAT-MEDIA-POLLS-003, BE-CHAT-MEDIA-POLLS-004, BE-CHAT-MEDIA-POLLS-005, BE-CHAT-MEDIA-POLLS-006, BE-CHAT-MEDIA-POLLS-007, BE-CHAT-MEDIA-POLLS-008, BE-CHAT-MEDIA-POLLS-009, BE-ERRORS-013, BE-INSTITUTIONS-LIST-001, BE-INSTITUTIONS-LIST-002, BE-INSTITUTIONS-LIST-003, BE-INSTITUTIONS-LIST-004, BE-INSTITUTIONS-LIST-005, BE-INSTITUTIONS-LIST-006, BE-INSTITUTIONS-LIST-007, BE-ISSUE-151-REVIEW-VALIDATION-001, BE-ISSUE-151-REVIEW-VALIDATION-002, BE-ISSUE-151-REVIEW-VALIDATION-003, BE-ISSUE-151-REVIEW-VALIDATION-004, BE-ISSUE-151-REVIEW-VALIDATION-005, BE-ISSUE-151-REVIEW-VALIDATION-006, and 71 more
+
+### R0073
+
+**Backend API (pytest)** · 22 Dec 2026 18:44 (Dhaka) · **PASSED**
+
+- **Result:** 1 passed · 0 failed · 0 skipped · 0 errors · 0 s
+- **Code:** `abd` @ `5be4439` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_e2e_smoke_payload.py -q`)
+- **New test cases (1):** BE-E2E-SMOKE-PAYLOAD-001
 
 ### R0072
 
