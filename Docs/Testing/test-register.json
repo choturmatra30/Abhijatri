@@ -7120,6 +7120,64 @@
        "last": "passed"
       }
      }
+    },
+    "src/api/tours.test.ts": {
+     "code": "API-TOURS",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "tour writes keep one idempotency key per action (FE-02) > a retry after a lost answer sends the same key, so the server replays instead of acting twice": {
+       "id": "FE-API-TOURS-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0051",
+       "title": "tour writes keep one idempotency key per action (FE-02) > a retry after a lost answer sends the same key, so the server replays instead of acting twice",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour writes keep one idempotency key per action (FE-02) > a double tap while the first is still running shares the key": {
+       "id": "FE-API-TOURS-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0051",
+       "title": "tour writes keep one idempotency key per action (FE-02) > a double tap while the first is still running shares the key",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour writes keep one idempotency key per action (FE-02) > after success the same action again is a new action with a new key": {
+       "id": "FE-API-TOURS-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0051",
+       "title": "tour writes keep one idempotency key per action (FE-02) > after success the same action again is a new action with a new key",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour writes keep one idempotency key per action (FE-02) > a different body or tour is a different action": {
+       "id": "FE-API-TOURS-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0051",
+       "title": "tour writes keep one idempotency key per action (FE-02) > a different body or tour is a different action",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tour writes keep one idempotency key per action (FE-02) > a server refusal keeps the key too: only 2xx answers are stored, so the retry runs again": {
+       "id": "FE-API-TOURS-005",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0051",
+       "title": "tour writes keep one idempotency key per action (FE-02) > a server refusal keeps the key too: only 2xx answers are stored, so the retry runs again",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -19465,6 +19523,37 @@
    "first_run": false,
    "new": [
     "FE-COMPONENTS-A11Y-LABELS-003"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0051",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-22 15:36",
+   "branch": "abd",
+   "commit": "2e4daca",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 621,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 2.619,
+   "first_run": false,
+   "new": [
+    "FE-API-TOURS-001",
+    "FE-API-TOURS-002",
+    "FE-API-TOURS-003",
+    "FE-API-TOURS-004",
+    "FE-API-TOURS-005"
    ],
    "removed": [],
    "failures": [],

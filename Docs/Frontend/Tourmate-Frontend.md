@@ -79,7 +79,7 @@ and the chat outbox `src/offline/tourChat.ts`. Routes in `App.tsx` lines 121 to 
 | ID    | Finding (file and line on `main`)                                                                                                         | Effect                                                         | Fix in |
 | ----- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------ |
 | FE-01 | `CreateTourPage` (line 86 onwards) has no recruitment deadline, budget, style, pace, transport, activities, join question, custom rules or multiple destinations; it always sends `rules: ['NO_SMOKING', 'NO_ALCOHOL']`. **Rules fixed (GitHub #155, 22 Dec 2026):** the creator ticks the standard rules (none by default) and writes their own; a draft's rules can be changed before publishing, and a change asks for the publish tick again; a member sees the rules and ticks them before asking to join. The other fields are still missing | Every tour gets the server default deadline and two rules the creator never chose | R0 |
-| FE-02 | `api/tours.ts` `write()` calls `crypto.randomUUID()` on every call                                                                         | A retry after a lost response is a new action; violates FR-TM-16 | R0     |
+| FE-02 | `api/tours.ts` `write()` calls `crypto.randomUUID()` on every call. **Fixed (22 Dec 2026):** `write()` keeps one key per action (path and body) until it succeeds, so a retry, a double tap or a click after a lost answer reuses it; after success the next identical action gets a new key. The server stores only 2xx answers, so keeping the key after an error is safe. Tests in `api/tours.test.ts`. Left: a key lives in memory, so a retry after a page reload is a new action | A retry after a lost response is a new action; violates FR-TM-16 | R0     |
 | FE-03 | Most strings are English literals; only 19 `t(...)` calls in `ToursPage.tsx`. **Fixed (GitHub #153, 22 Dec 2026):** every text goes through `t(...)` and every code through the labels in `features/tours/text.ts`, which tests compare with the server's lists. Left: the English sentences the server writes into chat system messages (Tourmate-Backend B-06) | Bangla-default rule broken (FR-TM-15)                          | R0     |
 | FE-04 | Report and cancel use `window.prompt` (Overview tab)                                                                                       | Blocks the page; inaccessible; no reason codes                 | R0     |
 | FE-05 | Chat polls `GET /messages` every 5 s (line 164); the workspace polls every 15 s (line 111); the WebSocket gateway is unused                 | Battery and data cost; up to 5 s delay; load on the API        | R0     |
@@ -213,8 +213,9 @@ empty, error (message from the server's bilingual `message`, branch on `code`), 
 ### 5.1 Client rules
 
 1. All calls go through `call()` in `api/auth.ts` (credentials and CSRF). No direct `fetch`.
-2. **Idempotency.** Each user action gets one key from `useIdempotencyKeys` and reuses it for every retry of that
-   action. A new key only after success or a deliberate new action. Fixes FE-02.
+2. **Idempotency.** Each user action gets one key and reuses it for every retry of that action. A new key only
+   after success or a deliberate new action. `write()` in `api/tours.ts` does this for every tour write, keyed by
+   path and body, so screens need no key handling. Fixes FE-02.
 3. **Concurrency.** Tour edits send `If-Match: <version>` (TB 5.1). On `409 STALE_VERSION` the screen reloads the
    tour, shows "The tour changed. Check the latest details and try again." and keeps the user's unsaved input.
 4. **Errors.** Branch on `code`, show `message` (already localised by `Accept-Language`). `404` on a tour means "not

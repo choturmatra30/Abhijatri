@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 15:11 (Dhaka), run R0050.
+**Last updated:** 22 Dec 2026 15:36 (Dhaka), run R0051.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 65 | 610 | R0050, 22 Dec 2026 15:11 | PASSED: 616 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 66 | 615 | R0051, 22 Dec 2026 15:36 | PASSED: 621 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1455,6 +1455,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-REVIEW-AUTHOR](#fe-api-review-author) | `frontend/src/api/reviewAuthor.test.ts` |  | 12 | 12 pass |
 | [FE-API-REVIEWS](#fe-api-reviews) | `frontend/src/api/reviews.test.ts` |  | 20 | 20 pass |
 | [FE-API-STATUS-TEXT](#fe-api-status-text) | `frontend/src/api/statusText.test.ts` |  | 3 | 3 pass |
+| [FE-API-TOURS](#fe-api-tours) | `frontend/src/api/tours.test.ts` |  | 5 | 5 pass |
 | [FE-COMPONENTS-A11Y-LABELS](#fe-components-a11y-labels) | `frontend/src/components/a11yLabels.test.ts` |  | 3 | 3 pass |
 | [FE-COMPONENTS-AUTH-ACCOUNT-UI](#fe-components-auth-account-ui) | `frontend/src/components/auth/AccountUi.test.ts` |  | 1 | 1 pass |
 | [FE-COMPONENTS-COMMON-LEGAL-DOCUMENT](#fe-components-common-legal-document) | `frontend/src/components/common/LegalDocument.test.ts` |  | 2 | 2 pass |
@@ -1691,6 +1692,18 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-API-STATUS-TEXT-001 | no HTTP status text (#161) > a 500 page reads as a sentence in bn | 22 Dec 2026 | pass |
 | FE-API-STATUS-TEXT-002 | no HTTP status text (#161) > a 500 page reads as a sentence in en | 22 Dec 2026 | pass |
 | FE-API-STATUS-TEXT-003 | no HTTP status text (#161) > the review form says the server had a problem and the draft is kept | 22 Dec 2026 | pass |
+
+#### FE-API-TOURS
+
+`frontend/src/api/tours.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-TOURS-001 | tour writes keep one idempotency key per action (FE-02) > a retry after a lost answer sends the same key, so the server replays instead of acting twice | 22 Dec 2026 | pass |
+| FE-API-TOURS-002 | tour writes keep one idempotency key per action (FE-02) > a double tap while the first is still running shares the key | 22 Dec 2026 | pass |
+| FE-API-TOURS-003 | tour writes keep one idempotency key per action (FE-02) > after success the same action again is a new action with a new key | 22 Dec 2026 | pass |
+| FE-API-TOURS-004 | tour writes keep one idempotency key per action (FE-02) > a different body or tour is a different action | 22 Dec 2026 | pass |
+| FE-API-TOURS-005 | tour writes keep one idempotency key per action (FE-02) > a server refusal keeps the key too: only 2xx answers are stored, so the retry runs again | 22 Dec 2026 | pass |
 
 #### FE-COMPONENTS-A11Y-LABELS
 

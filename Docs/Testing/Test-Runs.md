@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0050](#r0050) | 22 Dec 2026 15:11 | `abd` @ `771f98f` (with uncommitted changes) | full suite | **PASSED**: 616 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0051](#r0051) | 22 Dec 2026 15:36 | `abd` @ `2e4daca` (with uncommitted changes) | full suite | **PASSED**: 621 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0051
+
+**Member app (Vitest)** · 22 Dec 2026 15:36 (Dhaka) · **PASSED**
+
+- **Result:** 621 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `2e4daca` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-API-TOURS-001, FE-API-TOURS-002, FE-API-TOURS-003, FE-API-TOURS-004, FE-API-TOURS-005
 
 ### R0050
 

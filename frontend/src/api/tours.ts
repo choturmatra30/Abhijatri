@@ -1,5 +1,7 @@
 /** Typed client for Verified Members' Tours and TourMates workspace. */
 import { call } from './auth';
+import { newIdempotencyKey } from './client';
+import { stableStringify } from './idempotency';
 
 export interface TourAccess { access: boolean; reason: string | null; restricted?: boolean; features?: string[] }
 export interface MatchScore { score: number | null; factors_used: number; factors_total: number; reasons: { part: string; bn: string; en: string }[] }
@@ -43,7 +45,30 @@ const query = (path: string, values: Record<string, string | number | null | und
   Object.entries(values).forEach(([key, value]) => { if (value !== null && value !== undefined && value !== '') params.set(key, String(value)); });
   return `${path}${params.size ? `?${params}` : ''}`;
 };
-const write = <T>(path: string, body: unknown = {}) => call<T>(path, { body, session: true, idempotencyKey: crypto.randomUUID() });
+/**
+ * One key per action until it succeeds (Tourmate-Frontend 5.1, FE-02). A retry, a double tap or a second
+ * click after a lost answer sends the same path and body, so it reuses the key and the server replays its
+ * stored answer instead of acting twice. Only 2xx answers are stored, so keeping the key after an error is
+ * safe: the retry simply runs again. After success the key is dropped and a deliberate repeat gets a new one.
+ */
+const pendingKeys = new Map<string, string>();
+const PENDING_LIMIT = 50;
+const keyFor = (action: string): string => {
+  let key = pendingKeys.get(action);
+  if (!key) {
+    if (pendingKeys.size >= PENDING_LIMIT) pendingKeys.delete(pendingKeys.keys().next().value as string);
+    key = newIdempotencyKey();
+    pendingKeys.set(action, key);
+  }
+  return key;
+};
+const write = async <T>(path: string, body: unknown = {}) => {
+  const action = stableStringify({ path, body });
+  const idempotencyKey = keyFor(action);
+  const answer = await call<T>(path, { body, session: true, idempotencyKey });
+  if (pendingKeys.get(action) === idempotencyKey) pendingKeys.delete(action);
+  return answer;
+};
 
 export const getTourAccess = () => call<TourAccess>('/api/v1/tours/access', { method: 'GET' });
 export const getTourDashboard = () => call<TourDashboard>('/api/v1/me/tours', { method: 'GET' });
