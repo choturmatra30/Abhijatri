@@ -185,9 +185,13 @@ export const EntryLayout: React.FC = () => {
   }, [pathname, shownPath, home]);
 
   // After the slide, put focus on the form side so keyboard and screen-reader users land on it.
+  // Not on a fresh load: there the first Tab should reach the skip link.
   const formPanel = useRef<HTMLDivElement>(null);
+  const firstPath = useRef(pathname);
+  const moved = useRef(false);
   useEffect(() => {
-    if (home) return;
+    if (pathname !== firstPath.current) moved.current = true;
+    if (home || !moved.current) return;
     const timer = window.setTimeout(() => formPanel.current?.focus({ preventScroll: true }), 450);
     return () => window.clearTimeout(timer);
   }, [home, pathname]);
