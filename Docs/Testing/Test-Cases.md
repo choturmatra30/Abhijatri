@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 18:19 (Dhaka), run R0068.
+**Last updated:** 22 Dec 2026 18:21 (Dhaka), run R0069.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 75 | 667 | R0068, 22 Dec 2026 18:19 | PASSED: 673 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 76 | 671 | R0069, 22 Dec 2026 18:21 | PASSED: 677 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1474,6 +1474,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-LEDGERS-BUDGET](#fe-features-ledgers-budget) | `frontend/src/features/ledgers/budget.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-CHANGES](#fe-features-ledgers-changes) | `frontend/src/features/ledgers/changes.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 58 | 58 pass |
+| [FE-FEATURES-LEDGERS-NAMES](#fe-features-ledgers-names) | `frontend/src/features/ledgers/names.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-LEDGERS-OFFLINE-STORE](#fe-features-ledgers-offline-store) | `frontend/src/features/ledgers/offlineStore.test.ts` |  | 9 | 9 pass |
 | [FE-FEATURES-LEDGERS-TEXT](#fe-features-ledgers-text) | `frontend/src/features/ledgers/text.test.ts` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ACTIONS](#fe-features-tours-actions) | `frontend/src/features/tours/actions.test.ts` |  | 4 | 4 pass |
@@ -1993,6 +1994,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-LEDGERS-ENGINE-056 | parse money (CST-U01..U03) > CST-U01 1,00,000 | 20 Dec 2026 | pass |
 | FE-FEATURES-LEDGERS-ENGINE-057 | parse money (CST-U01..U03) > CST-U01 10,00,000 | 20 Dec 2026 | pass |
 | FE-FEATURES-LEDGERS-ENGINE-058 | parse money (CST-U01..U03) > CST-U01 ৫,০০০ | 20 Dec 2026 | pass |
+
+#### FE-FEATURES-LEDGERS-NAMES
+
+`frontend/src/features/ledgers/names.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-LEDGERS-NAMES-001 | participant names (#184) > compares names without case, outer or doubled spaces | 22 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-NAMES-002 | participant names (#184) > treats composed and decomposed Bangla the same | 22 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-NAMES-003 | participant names (#184) > flags the second of two typed names, and skips empty boxes | 22 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-NAMES-004 | participant names (#184) > flags a name already in the ledger, including a member who has joined | 22 Dec 2026 | pass |
 
 #### FE-FEATURES-LEDGERS-OFFLINE-STORE
 

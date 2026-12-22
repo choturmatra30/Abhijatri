@@ -7770,6 +7770,54 @@
        "last": "passed"
       }
      }
+    },
+    "src/features/ledgers/names.test.ts": {
+     "code": "FEATURES-LEDGERS-NAMES",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "participant names (#184) > compares names without case, outer or doubled spaces": {
+       "id": "FE-FEATURES-LEDGERS-NAMES-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0069",
+       "title": "participant names (#184) > compares names without case, outer or doubled spaces",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "participant names (#184) > treats composed and decomposed Bangla the same": {
+       "id": "FE-FEATURES-LEDGERS-NAMES-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0069",
+       "title": "participant names (#184) > treats composed and decomposed Bangla the same",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "participant names (#184) > flags the second of two typed names, and skips empty boxes": {
+       "id": "FE-FEATURES-LEDGERS-NAMES-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0069",
+       "title": "participant names (#184) > flags the second of two typed names, and skips empty boxes",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "participant names (#184) > flags a name already in the ledger, including a member who has joined": {
+       "id": "FE-FEATURES-LEDGERS-NAMES-004",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0069",
+       "title": "participant names (#184) > flags a name already in the ledger, including a member who has joined",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -20634,6 +20682,36 @@
     "FE-LIB-LINK-CONTRAST-001",
     "FE-LIB-LINK-CONTRAST-002",
     "FE-LIB-LINK-CONTRAST-003"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0069",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-22 18:21",
+   "branch": "abd",
+   "commit": "52a9f57",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 677,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.354,
+   "first_run": false,
+   "new": [
+    "FE-FEATURES-LEDGERS-NAMES-001",
+    "FE-FEATURES-LEDGERS-NAMES-002",
+    "FE-FEATURES-LEDGERS-NAMES-003",
+    "FE-FEATURES-LEDGERS-NAMES-004"
    ],
    "removed": [],
    "failures": [],

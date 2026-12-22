@@ -22,7 +22,8 @@ import { ExpenseForm, field } from './ExpenseForm';
 import { BalanceWords, Provisional, Waiting, panel, queuedAmount, useLedgerContext } from './LedgerView';
 import { digits, formatTaka, moneyProblem, parseMoney } from './money';
 import { askForPersistence, discardOp, exportOps, importOps, persistenceState, queueOp, resendOp, type PersistState } from './offlineStore';
-import { CATEGORIES, CATEGORY_LABELS, METHOD_LABELS, NEVER_MOVES_MONEY, SPLIT_LABELS, actionLabel, activityText, codeLabel, fieldMessage, ledgerError, term } from './text';
+import { CATEGORIES, CATEGORY_LABELS, METHOD_LABELS, NEVER_MOVES_MONEY, SPLIT_LABELS, actionLabel, activityText, codeLabel, fieldMessage, ledgerError, term } from './text';
+import { repeatedNames } from './names';
 
 const offline = (error: unknown) => error instanceof ApiError && error.status === 0;
 const pill = 'rounded-full border border-surface-muted/40 px-4 min-h-11 inline-flex items-center gap-2 text-sm';
@@ -347,6 +348,8 @@ export const PeopleScreen: React.FC = () => {
   const standalone = summary.ledger.kind === 'STANDALONE';
   const invites = useLoad(() => (standalone && ctx.can('ledger.invite') ? listInvitations(ctx.ledgerId) : Promise.resolve({ items: [] })), [ctx.ledgerId, standalone]);
   const [label, setLabel] = useState('');
+  // Everyone who has been in the ledger keeps their name in history, so a new name must differ from all (#184).
+  const nameTaken = repeatedNames([label], summary.participants.map((p) => p.label)).length > 0;
   const [kind, setKind] = useState<'PLACEHOLDER' | 'COMPANION'>('PLACEHOLDER');
   const [link, setLink] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: 'error' | 'success' | 'info'; text: string } | null>(null);
@@ -406,10 +409,11 @@ export const PeopleScreen: React.FC = () => {
           ))}
         </ul>
         {ctx.can('ledger.participants') && (
-          <form className="flex flex-wrap gap-2 items-end" onSubmit={(e) => { e.preventDefault(); void run(() => addParticipant(ctx.ledgerId, { kind, label: label.trim(), ...(kind === 'COMPANION' ? { responsible_participant_id: summary.you.participant_id } : {}) }), t('যোগ হয়েছে।', 'Added.')).then(() => setLabel('')); }}>
+          <form className="flex flex-wrap gap-2 items-end" onSubmit={(e) => { e.preventDefault(); if (nameTaken) return; void run(() => addParticipant(ctx.ledgerId, { kind, label: label.trim(), ...(kind === 'COMPANION' ? { responsible_participant_id: summary.you.participant_id } : {}) }), t('যোগ হয়েছে।', 'Added.')).then(() => setLabel('')); }}>
             {standalone && <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('কে', 'Who')}</span><select className={`${field} max-w-48`} value={kind} onChange={(e) => setKind(e.target.value as 'PLACEHOLDER' | 'COMPANION')}><option value="PLACEHOLDER">{t('নাম (পরে যোগ দেবেন)', 'Name (joins later)')}</option><option value="COMPANION">{t('আমার সঙ্গী (শিশু ইত্যাদি)', 'My companion (child etc.)')}</option></select></label>}
-            <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('নাম', 'Name')}</span><input className={`${field} max-w-xs`} value={label} minLength={1} maxLength={60} onChange={(e) => setLabel(e.target.value)} required /></label>
-            <button disabled={busy || !label.trim()} className={pill}>{t('যোগ করুন', 'Add')}</button>
+            <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('নাম', 'Name')}</span><input className={`${field} max-w-xs`} value={label} minLength={1} maxLength={60} onChange={(e) => setLabel(e.target.value)} required aria-invalid={nameTaken} aria-describedby={nameTaken ? 'name-taken' : undefined} /></label>
+            <button disabled={busy || !label.trim() || nameTaken} className={pill}>{t('যোগ করুন', 'Add')}</button>
+            {nameTaken && <p id="name-taken" role="alert" className="basis-full text-sm text-error-alert">{t(`"${label.trim()}" নামে এই খাতায় আগেই একজন আছেন। আলাদা করে চেনা যায় এমন নাম দিন, যেমন "${label.trim()} (ঢাকা)"।`, `Someone in this ledger is already called "${label.trim()}". Use a name that tells them apart, such as "${label.trim()} (Dhaka)".`)}</p>}
           </form>
         )}
       </section>

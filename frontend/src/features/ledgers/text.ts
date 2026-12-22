@@ -67,6 +67,7 @@ const FIELD_CODES: Record<string, readonly [string, string]> = {
   DATES_REQUIRED: ['দৈনিক বাজেটের জন্য তারিখ দিন, অথবা পুরো ভ্রমণের হিসাব বেছে নিন।', 'Add dates to use a daily budget, or choose per trip.'],
   BELOW_MINIMUM: ['সর্বোচ্চ অঙ্ক সর্বনিম্নের চেয়ে কম হতে পারে না।', 'The maximum cannot be below the minimum.'],
   BEFORE_START: ['শেষের তারিখ শুরুর আগে হতে পারে না।', 'The end date cannot be before the start.'],
+  DUPLICATE_NAME: ['এই নামে খাতায় আগেই একজন আছেন। আলাদা করে চেনা যায় এমন নাম দিন।', 'Someone in this ledger already has this name. Use a name that tells them apart.'],
   PARTICIPANT_INACTIVE: ['এই ব্যক্তি খাতা ছেড়ে গেছেন।', 'This person has left the ledger.'],
 };
 
@@ -88,6 +89,7 @@ const ERROR_CODES: Record<string, readonly [string, string]> = {
   INVALID_TRANSITION: ['এই অবস্থায় এটি আর করা যায় না।', 'This can no longer be done in its current state.'],
   EMAIL_NOT_VERIFIED: ['খাতা খুলতে আগে ইমেইল নিশ্চিত করুন।', 'Confirm your email address before creating a ledger.'],
   CSRF_INVALID: ['পাতাটি নতুন করে খুলে আবার চেষ্টা করুন।', 'Reload the page and try again.'],
+  DUPLICATE_NAME: ['এই নামে খাতায় আগেই একজন আছেন। আলাদা করে চেনা যায় এমন নাম দিন।', 'Someone in this ledger already has this name. Use a name that tells them apart.'],
   RATE_LIMITED: ['খুব দ্রুত চেষ্টা হচ্ছে; একটু পরে আবার করুন।', 'Too many tries; wait a moment and try again.'],
 };
 

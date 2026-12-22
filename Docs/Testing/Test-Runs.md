@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0068](#r0068) | 22 Dec 2026 18:19 | `abd` @ `8cead73` (with uncommitted changes) | full suite | **PASSED**: 673 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0069](#r0069) | 22 Dec 2026 18:21 | `abd` @ `52a9f57` (with uncommitted changes) | full suite | **PASSED**: 677 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0069
+
+**Member app (Vitest)** · 22 Dec 2026 18:21 (Dhaka) · **PASSED**
+
+- **Result:** 677 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `52a9f57` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (4):** FE-FEATURES-LEDGERS-NAMES-001, FE-FEATURES-LEDGERS-NAMES-002, FE-FEATURES-LEDGERS-NAMES-003, FE-FEATURES-LEDGERS-NAMES-004
 
 ### R0068
 

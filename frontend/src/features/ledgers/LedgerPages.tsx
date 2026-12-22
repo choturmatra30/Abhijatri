@@ -9,6 +9,7 @@ import { Plus } from 'lucide-react';
 import { ApiError } from '../../api/client';
 import { acceptInvitation, createLedger, listLedgers, previewInvitation, type LedgerListItem } from '../../api/ledgers';
 import { checkBudget, type BudgetBasis } from './budget';
+import { repeatedNames } from './names';
 import { Notice, primaryButtonClass } from '../../components/auth/AccountUi';
 import { SignInLink } from '../../components/common/SignInLink';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StatusViews';
@@ -114,6 +115,8 @@ const CreateLedger: React.FC = () => {
   const budget = checkBudget(min, max, basis, Boolean(start && end));
   const budgetWrong = 'field' in budget ? budget : null;
   const [triedCreate, setTriedCreate] = useState(false);
+  // Two people with one name make balances and payments ambiguous (#184).
+  const repeated = repeatedNames(names);
   const create = async () => {
     setTriedCreate(true);
     if ('field' in budget) return;
@@ -153,10 +156,13 @@ const CreateLedger: React.FC = () => {
           <>
             <p>{t('যাঁরা যাচ্ছেন তাঁদের নাম লিখুন। তাঁরা পরে আমন্ত্রণ লিংক দিয়ে নিজের নাম দাবি করবেন। চাইলে এই ধাপ বাদ দিন।', 'Add the names of the people going. They claim their name later from an invite link. You can skip this.')}</p>
             {names.map((n, i) => (
-              <input key={i} className={field} value={n} maxLength={60} aria-label={t(`নাম ${i + 1}`, `Name ${i + 1}`)} onChange={(e) => setNames(names.map((x, j) => (j === i ? e.target.value : x)))} />
+              <div key={i} className="flex flex-col gap-1">
+                <input className={field} value={n} maxLength={60} aria-label={t(`নাম ${i + 1}`, `Name ${i + 1}`)} aria-invalid={repeated.includes(i)} aria-describedby={repeated.includes(i) ? `name-${i}-repeated` : undefined} onChange={(e) => setNames(names.map((x, j) => (j === i ? e.target.value : x)))} />
+                {repeated.includes(i) && <p id={`name-${i}-repeated`} className="text-sm text-error-alert">{t(`"${n.trim()}" নামটি আগেই আছে। আলাদা করে চেনা যায় এমন নাম দিন, যেমন "${n.trim()} (ঢাকা)"।`, `"${n.trim()}" is already on the list. Use a name that tells them apart, such as "${n.trim()} (Dhaka)".`)}</p>}
+              </div>
             ))}
             {names.length < 29 && <button className="underline self-start min-h-11" onClick={() => setNames([...names, ''])}>{t('আরেকজন', 'Add another')}</button>}
-            <div className="flex gap-3"><button className="underline min-h-11" onClick={() => setStep(1)}>{t('পেছনে', 'Back')}</button><button className={`${primaryButtonClass} px-5`} onClick={() => setStep(3)}>{t('পরের ধাপ', 'Next')}</button></div>
+            <div className="flex gap-3"><button className="underline min-h-11" onClick={() => setStep(1)}>{t('পেছনে', 'Back')}</button><button className={`${primaryButtonClass} px-5`} disabled={repeated.length > 0} onClick={() => setStep(3)}>{t('পরের ধাপ', 'Next')}</button></div>
           </>
         )}
         {step === 3 && (
