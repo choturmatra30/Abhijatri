@@ -17,6 +17,7 @@ import { LedgerView } from '../features/ledgers/LedgerView';
 import { Notice, accountErrorMessage, primaryButtonClass } from '../components/auth/AccountUi';
 import { LoadingState } from '../components/common/StatusViews';
 import { useLanguage } from '../context/LanguageContext';
+import { useSession } from '../context/SessionContext';
 import { cacheChat, cachedChat, flushChatOutbox, pendingChat, queueChat } from '../offline/tourChat';
 import type { DestinationSummary } from '../types';
 import { formatNumber } from '../utils/format';
@@ -144,11 +145,14 @@ function ItineraryTab({ tour }: { tour: TourWorkspace }) {
 }
 
 function ChatTab({ tour }: { tour: TourWorkspace }) {
+  const { session } = useSession();
+  // Waiting messages belong to the member who wrote them (#146); the Tours pages are for members only.
+  const userId = session.kind === 'member' ? session.userId : '';
   const [data, setData] = useState<ChatView | null>(null); const [body, setBody] = useState(''); const [error, setError] = useState(''); const [queued, setQueued] = useState(0);
   const load = useCallback(async () => {
     let refused = '';
     if (navigator.onLine) {
-      try { await flushChatOutbox(tour.public_id); } catch (reason) { if (reason instanceof ApiError) refused = reason.message; }
+      try { await flushChatOutbox(tour.public_id, userId); } catch (reason) { if (reason instanceof ApiError) refused = reason.message; }
     }
     try {
       const result = await getMessages(tour.public_id);
@@ -160,15 +164,16 @@ function ChatTab({ tour }: { tour: TourWorkspace }) {
       setData((current) => ({ items: saved, last_seq: saved[saved.length - 1]?.seq || 0, writable: true, muted: current?.muted || false, last_read_seq: current?.last_read_seq || 0 }));
       setError('Offline: showing saved messages. New messages will send when the connection returns.');
     }
-    setQueued((await pendingChat(tour.public_id)).length);
-  }, [tour.public_id]);
+    setQueued((await pendingChat(tour.public_id, userId)).length);
+  }, [tour.public_id, userId]);
   useEffect(() => { void load(); const timer = window.setInterval(() => void load(), 5000); const online = () => void load(); window.addEventListener('online', online); return () => { clearInterval(timer); window.removeEventListener('online', online); }; }, [load]);
   const send = async (text: string) => {
-    const row = await queueChat(tour.public_id, text);
+    if (!userId) return;
+    const row = await queueChat(tour.public_id, userId, text);
     if (navigator.onLine) {
-      try { await flushChatOutbox(tour.public_id); } catch (reason) { if (reason instanceof ApiError) { setQueued((await pendingChat(tour.public_id)).length); setError(`Not sent: ${reason.message}`); return; } }
+      try { await flushChatOutbox(tour.public_id, userId); } catch (reason) { if (reason instanceof ApiError) { setQueued((await pendingChat(tour.public_id, userId)).length); setError(`Not sent: ${reason.message}`); return; } }
     }
-    setQueued((await pendingChat(tour.public_id)).length);
+    setQueued((await pendingChat(tour.public_id, userId)).length);
     if (navigator.onLine) await load();
     else setError(`Offline: “${row.body.slice(0, 30)}” is queued.`);
   };

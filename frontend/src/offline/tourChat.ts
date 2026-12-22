@@ -22,20 +22,32 @@ export async function cachedChat(tourId: string): Promise<ChatMessage[]> {
   return result.value.sort((a, b) => a.seq - b.seq).map((row) => row.message as unknown as ChatMessage);
 }
 
-export async function queueChat(tourId: string, body: string, clientMsgId = crypto.randomUUID()): Promise<ChatOutboxRecord> {
-  const row: ChatOutboxRecord = { client_msg_id: clientMsgId, tour_id: tourId, body, created_at: new Date().toISOString(), state: 'PENDING' };
+/** Queues a message written by `userId`. It is sent only while that member is signed in (#146). */
+export async function queueChat(tourId: string, userId: string, body: string, clientMsgId = crypto.randomUUID()): Promise<ChatOutboxRecord> {
+  const row: ChatOutboxRecord = { client_msg_id: clientMsgId, tour_id: tourId, user_id: userId, body, created_at: new Date().toISOString(), state: 'PENDING' };
   await withDb((db) => db.put('chat_outbox', row));
   return row;
 }
 
-export async function pendingChat(tourId: string): Promise<ChatOutboxRecord[]> {
+/** The signed-in member's own waiting messages for a tour; another member's rows are never returned (#146). */
+export async function pendingChat(tourId: string, userId: string): Promise<ChatOutboxRecord[]> {
   const result = await withDb((db) => db.getAllFromIndex('chat_outbox', 'by_tour', tourId));
-  return result.ok ? result.value.sort((a, b) => a.created_at.localeCompare(b.created_at)) : [];
+  return result.ok ? result.value.filter((row) => row.user_id === userId).sort((a, b) => a.created_at.localeCompare(b.created_at)) : [];
 }
 
-/** Reuses each stable client message id. A lost response therefore cannot create a duplicate. */
-export async function flushChatOutbox(tourId: string): Promise<number> {
-  const rows = await pendingChat(tourId);
+/** How many messages `userId` wrote that are still waiting, in every tour: the sign-out warning counts them (#146). */
+export async function waitingChatCount(userId: string): Promise<number> {
+  const result = await withDb((db) => db.getAll('chat_outbox'));
+  return result.ok ? result.value.filter((row) => row.user_id === userId).length : 0;
+}
+
+/**
+ * Sends `userId`'s waiting messages, oldest first. Rows written by anyone else stay untouched, so a message is never
+ * posted under the next person's name on a shared phone (#146). Reuses each stable client message id, so a lost
+ * response cannot create a duplicate.
+ */
+export async function flushChatOutbox(tourId: string, userId: string): Promise<number> {
+  const rows = await pendingChat(tourId, userId);
   let sent = 0;
   for (const row of rows) {
     await withDb((db) => db.put('chat_outbox', { ...row, state: 'SENDING' }));

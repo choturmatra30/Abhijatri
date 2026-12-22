@@ -46,6 +46,8 @@ export interface StoredChatMessage {
 export interface ChatOutboxRecord {
   client_msg_id: string;
   tour_id: string;
+  /** The member who wrote it: only they ever send it (#146). Rows from before this field belong to nobody. */
+  user_id?: string;
   body: string;
   created_at: string;
   state: 'PENDING' | 'SENDING' | 'FAILED';
