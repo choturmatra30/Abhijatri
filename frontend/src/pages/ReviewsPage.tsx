@@ -4,6 +4,7 @@ import { ArrowRight, CloudOff, MessageSquareText, ReceiptText } from 'lucide-rea
 import { useLanguage } from '../context/LanguageContext';
 import { useDestinationCatalog } from '../hooks/useDestinationCatalog';
 import { useOnlineStatus } from '../hooks/useNetworkState';
+import { useSession } from '../context/SessionContext';
 import { useDrafts } from '../hooks/useDrafts';
 import { EmptyState, ErrorState, LoadingState } from '../components/common/StatusViews';
 import { GuestReviewForm, type OpenDraftRequest, type SubmittedReview } from '../components/reviews/GuestReviewForm';
@@ -72,6 +73,7 @@ export const WriteReviewPage: React.FC = () => {
   const destinations = catalog?.items ?? null;
   const savedOnly = catalog?.saved ?? false;
   const online = useOnlineStatus();
+  const isMember = useSession().session.kind === 'member';
   // Once the form is on screen it stays there while the page is open, with every destination it has offered, even
   // when the connection drops and the list shrinks to the guides saved on this device (#149).
   const offered = useRef<DestinationSummary[]>([]);
@@ -93,10 +95,12 @@ export const WriteReviewPage: React.FC = () => {
         icon={MessageSquareText}
         eyebrow={['রিভিউ লিখুন', 'Write a review']}
         title={['আপনার ভ্রমণ অভিজ্ঞতা লিখুন', 'Share your travel experience']}
-        summary={[
-          'অ্যাকাউন্ট ছাড়াই রিভিউ দিন। মডারেশনের পর প্রকাশিত হবে; জমা দেওয়ার পর একটি রিসিপ্ট পাবেন।',
-          'No account needed. Reviews are published after moderation; you get a receipt when you submit.',
-        ]}
+        summary={
+          // Members post under their account and find the review in My reviews: no receipt (#162).
+          isMember
+            ? ['আপনার অ্যাকাউন্টের নামে রিভিউ দিন। মডারেশনের পর প্রকাশিত হবে; আমার রিভিউ-তে অবস্থা দেখতে পাবেন।', 'Review under your account name. Reviews are published after moderation; follow the status in My reviews.']
+            : ['অ্যাকাউন্ট ছাড়াই রিভিউ দিন। মডারেশনের পর প্রকাশিত হবে; জমা দেওয়ার পর একটি রিসিপ্ট পাবেন।', 'No account needed. Reviews are published after moderation; you get a receipt when you submit.']
+        }
       />
 
       {unconfirmed && (
