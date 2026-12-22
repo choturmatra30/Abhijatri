@@ -36,6 +36,25 @@ describe('uploadPhotos (#132)', () => {
     expect(retry.log.filter((entry) => entry.startsWith('intent'))).toEqual(['intent:b', 'intent:c']);
   });
 
+  it('takes off a photo whose upload failed, so it does not use up the limit of three', async () => {
+    const api = { ...calls(new Set(['b'])), remove: vi.fn(async () => undefined) };
+    await uploadPhotos(PHOTOS, [], api);
+    expect(api.remove).toHaveBeenCalledWith('m-b');
+    expect(api.remove).toHaveBeenCalledTimes(1);
+  });
+
+  it('a failed clean-up still reports the photo, not a new error', async () => {
+    const api = { ...calls(new Set(['a'])), remove: vi.fn(async () => { throw new TypeError('Failed to fetch'); }) };
+    expect(await uploadPhotos(PHOTOS, [], api)).toEqual({ sent: [], failed: 1 });
+  });
+
+  it('tells the intent call when it is a retry, so a new upload address is asked for', async () => {
+    const api = calls(new Set());
+    await uploadPhotos(PHOTOS.slice(0, 1), [], api);
+    await uploadPhotos(PHOTOS.slice(0, 2), ['a'], api, undefined, true);
+    expect(vi.mocked(api.intent).mock.calls.map(([p, retry]) => `${p.key}:${retry}`)).toEqual(['a:false', 'b:true']);
+  });
+
   it('a thrown network error counts as a failure of that photo, not of the post', async () => {
     const api = calls(new Set());
     api.intent = vi.fn(async () => { throw new TypeError('Failed to fetch'); });

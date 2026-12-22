@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 14:44 (Dhaka), run R0045.
+**Last updated:** 22 Dec 2026 14:49 (Dhaka), run R0046.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 64 | 603 | R0045, 22 Dec 2026 14:44 | PASSED: 609 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 64 | 606 | R0046, 22 Dec 2026 14:49 | PASSED: 612 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1466,7 +1466,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-COMPONENTS-REVIEWS-REVIEW-LABELS](#fe-components-reviews-review-labels) | `frontend/src/components/reviews/reviewLabels.test.ts` |  | 3 | 3 pass |
 | [FE-DATA-PLACE-IMAGES](#fe-data-place-images) | `frontend/src/data/placeImages.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-COMMUNITY-COMMUNITY](#fe-features-community-community) | `frontend/src/features/community/community.test.ts` |  | 25 | 25 pass |
-| [FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD](#fe-features-community-composer-upload) | `frontend/src/features/community/composer-upload.test.ts` |  | 4 | 4 pass |
+| [FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD](#fe-features-community-composer-upload) | `frontend/src/features/community/composer-upload.test.ts` |  | 7 | 7 pass |
 | [FE-FEATURES-COMMUNITY-POST-ADDRESS](#fe-features-community-post-address) | `frontend/src/features/community/post-address.test.ts` |  | 7 | 7 pass |
 | [FE-FEATURES-LEDGERS-CHANGES](#fe-features-ledgers-changes) | `frontend/src/features/ledgers/changes.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 58 | 58 pass |
@@ -1837,6 +1837,9 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-002 | uploadPhotos (#132) > stops at the failed photo and names it by its number | 22 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-003 | uploadPhotos (#132) > a retry sends only the photos not yet attached, to the same post | 22 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-004 | uploadPhotos (#132) > a thrown network error counts as a failure of that photo, not of the post | 22 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-005 | uploadPhotos (#132) > takes off a photo whose upload failed, so it does not use up the limit of three | 22 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-006 | uploadPhotos (#132) > a failed clean-up still reports the photo, not a new error | 22 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-007 | uploadPhotos (#132) > tells the intent call when it is a retry, so a new upload address is asked for | 22 Dec 2026 | pass |
 
 #### FE-FEATURES-COMMUNITY-POST-ADDRESS
 

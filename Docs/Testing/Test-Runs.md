@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0045](#r0045) | 22 Dec 2026 14:44 | `abd` @ `cbb3032` (with uncommitted changes) | full suite | **PASSED**: 609 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0046](#r0046) | 22 Dec 2026 14:49 | `abd` @ `5e5647c` (with uncommitted changes) | full suite | **PASSED**: 612 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0031](#r0031) | 20 Dec 2026 17:18 | `backend-dev` @ `10660fa` (with uncommitted changes) | full suite | **PASSED**: 1,429 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0046
+
+**Member app (Vitest)** · 22 Dec 2026 14:49 (Dhaka) · **PASSED**
+
+- **Result:** 612 passed · 0 failed · 0 skipped · 0 errors · 2 s
+- **Code:** `abd` @ `5e5647c` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-005, FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-006, FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-007
 
 ### R0045
 
