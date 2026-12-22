@@ -1,5 +1,6 @@
 /** Typed client for Verified Members' Tours and TourMates workspace. */
 import { call } from './auth';
+import type { TourChange } from '../features/tours/changes';
 import { newIdempotencyKey } from './client';
 import { stableStringify } from './idempotency';
 
@@ -22,6 +23,8 @@ export interface TourWorkspace extends TourCard {
   can_request: boolean; request_blocker: string | null; version: number; code: string | null; private_link: string | null;
   confirmed_at: string | null; modules: Record<'overview' | 'tourmates' | 'itinerary' | 'discussion' | 'budget' | 'safety', boolean>;
   permissions: string[]; pending_requests?: JoinRequestView[]; pending_invitations?: { id: string; name: string; expires_at: string }[];
+  /** Until when members may leave without a mark after a key change (spec 7.6); null when no window is open. */
+  change_window_until?: string | null; changes?: TourChange[]; pinned?: { seq: number; body: string | null; pinned_at: string | null }[];
 }
 export interface TourDashboard {
   alerts: { kind: string; public_id: string; title: string; count?: number }[]; my_tours: TourCard[]; drafts: TourCard[];

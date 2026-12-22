@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 15:57 (Dhaka), run R0058.
+**Last updated:** 22 Dec 2026 16:00 (Dhaka), run R0059.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 65 | 895 | R0031, 20 Dec 2026 17:18 | PASSED: 1,429 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 67 | 623 | R0058, 22 Dec 2026 15:57 | PASSED: 629 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 68 | 627 | R0059, 22 Dec 2026 16:00 | PASSED: 633 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1474,6 +1474,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 58 | 58 pass |
 | [FE-FEATURES-LEDGERS-OFFLINE-STORE](#fe-features-ledgers-offline-store) | `frontend/src/features/ledgers/offlineStore.test.ts` |  | 9 | 9 pass |
 | [FE-FEATURES-TOURS-ACTIONS](#fe-features-tours-actions) | `frontend/src/features/tours/actions.test.ts` |  | 4 | 4 pass |
+| [FE-FEATURES-TOURS-CHANGES](#fe-features-tours-changes) | `frontend/src/features/tours/changes.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-FIELD-LABELS](#fe-features-tours-field-labels) | `frontend/src/features/tours/fieldLabels.test.ts` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-LABELS](#fe-features-tours-labels) | `frontend/src/features/tours/labels.test.ts` |  | 32 | 32 pass |
 | [FE-FEATURES-TOURS-RULES](#fe-features-tours-rules) | `frontend/src/features/tours/rules.test.ts` |  | 5 | 5 pass |
@@ -1984,6 +1985,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-ACTIONS-002 | performAction > success reloads and shows the success text when there is one | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-ACTIONS-003 | performAction > a second tap while it runs sends nothing | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-ACTIONS-004 | performAction > a failed reload after a done action is not reported as the action failing | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-TOURS-CHANGES
+
+`frontend/src/features/tours/changes.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-CHANGES-001 | key changes (FE-14) > names every server KEY_FIELD and the join deadline | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CHANGES-002 | key changes (FE-14) > writes a date change in words, newest change first | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CHANGES-003 | key changes (FE-14) > names destinations from their ids, and never prints an id | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CHANGES-004 | key changes (FE-14) > labels read as words in both languages | 22 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-FIELD-LABELS
 

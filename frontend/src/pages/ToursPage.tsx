@@ -23,6 +23,7 @@ import { ALERT, blockerText, COMPANION_AGE, DECLINE_REASON, DIVISION, label, LIF
 import { RULE, rulesBody, STANDARD_RULES, tourRules } from '../features/tours/rules';
 import { openTab, tourTabPath } from '../features/tours/tabs';
 import { useTourAction } from '../features/tours/actions';
+import { keyChangeLines, tourLabel } from '../features/tours/changes';
 import { usePageTitle } from '../utils/pageTitle';
 import { cacheChat, cachedChat, chatEpoch, flushChatOutbox, pendingChat, queueChat } from '../offline/tourChat';
 import type { DestinationSummary } from '../types';
@@ -71,10 +72,19 @@ function dateRange(start: string, end: string, language: 'bn' | 'en'): string {
   return `${formatCalendarDate(start, language)} – ${formatCalendarDate(end, language)}`;
 }
 
+/** "Starts in 5 days" and similar labels as small chips (FE-14). */
+function TourLabels({ labels }: { labels: string[] }) {
+  const { t, language } = useLanguage();
+  const words = labels.map((code) => tourLabel(code, t, language)).filter((text): text is string => !!text);
+  if (!words.length) return null;
+  return <ul className="flex flex-wrap gap-2" aria-label={t('ট্যুরের অবস্থা', 'Tour status')}>{words.map((text) => <li key={text} className="rounded-full bg-muted px-3 py-1 text-xs font-bold">{text}</li>)}</ul>;
+}
+
 function TourCardView({ tour, action }: { tour: TourCard; action?: React.ReactNode }) {
   const { t, language } = useLanguage();
   return <article className={panel}>
     <div className="flex justify-between gap-3"><div><p className="text-xs font-bold text-forest-primary">{tour.public_id} · {label(LIFECYCLE, tour.lifecycle, t)}</p><h3 className="text-lg font-bold">{tour.title}</h3></div>{tour.match?.score != null && <span className="rounded-full bg-forest-primary text-primary-foreground px-3 py-1 h-fit text-sm font-bold">{formatNumber(tour.match.score, language)}%</span>}</div>
+    <TourLabels labels={tour.labels ?? []} />
     <p className="text-sm flex gap-2"><MapPin size={16} />{tour.destinations.map((item) => t(item.name_bn, item.name_en)).join(' · ')}</p>
     <p className="text-sm flex gap-2"><CalendarDays size={16} />{dateRange(tour.start_date, tour.end_date, language)}</p>
     <p className="text-sm flex gap-2"><Users size={16} />{formatNumber(tour.members.approved, language)}/{formatNumber(tour.members.maximum, language)} · {t(`ন্যূনতম ${formatNumber(tour.members.minimum, language)}`, `minimum ${tour.members.minimum}`)} · {label(POLICY, tour.policy, t)}</p>
@@ -233,7 +243,7 @@ function TourDetail() {
   // The open tab comes from the address (#159).
   const tab = openTab(routeTab, tabs);
   const search = params.get('code') ? `?code=${encodeURIComponent(params.get('code')!)}` : '';
-  return <div className="flex flex-col gap-5 pb-12"><div><p className="text-xs font-bold text-forest-primary">{tour.public_id} · {label(LIFECYCLE, tour.lifecycle, t)}</p><h1 className="text-3xl font-bold">{tour.title}</h1><p>{dateRange(tour.start_date, tour.end_date, language)} · {label(POLICY, tour.policy, t)} · {formatNumber(tour.members.approved, language)}/{formatNumber(tour.members.maximum, language)}</p></div>{tour.suspended && <Notice tone="error">{t('একটি অভিযোগ যাচাইয়ের সময় অভিযাত্রীর নিরাপত্তা দল এই ট্যুর সাময়িক বন্ধ রেখেছে। আলোচনা এখন শুধু পড়া যাবে এবং নতুন অনুরোধ বন্ধ। সদস্যদের জানানো হয়েছে।', 'This tour is suspended by Abhijatri safety staff while a report is reviewed. The discussion is read-only and new requests are paused. Members have been notified.')}</Notice>}{tour.is_at_risk && !tour.suspended && <Notice tone="info">{t('এই ট্যুরে ন্যূনতম সদস্য হয়নি। পূর্ণ না হলে বাতিল হতে পারে।', 'This tour is below its minimum size. It may be cancelled if it does not fill up.')}</Notice>}{error && <Notice tone="error">{error}</Notice>}<nav ref={tabNav} aria-label={t('ট্যুরের অংশ', 'Tour sections')} className="flex gap-2 overflow-x-auto">{tabs.map((name) => <Link key={name} to={tourTabPath(tour.public_id, name, search)} aria-current={tab === name ? 'page' : undefined} className={`rounded-full px-4 py-2 text-sm font-bold whitespace-nowrap ${tab === name ? 'bg-forest-primary text-primary-foreground' : 'bg-surface-container'}`}>{label(TAB, name, t)}</Link>)}</nav>
+  return <div className="flex flex-col gap-5 pb-12"><div><p className="text-xs font-bold text-forest-primary">{tour.public_id} · {label(LIFECYCLE, tour.lifecycle, t)}</p><h1 className="text-3xl font-bold">{tour.title}</h1><TourLabels labels={tour.labels ?? []} /><p>{dateRange(tour.start_date, tour.end_date, language)} · {label(POLICY, tour.policy, t)} · {formatNumber(tour.members.approved, language)}/{formatNumber(tour.members.maximum, language)}</p></div>{tour.suspended && <Notice tone="error">{t('একটি অভিযোগ যাচাইয়ের সময় অভিযাত্রীর নিরাপত্তা দল এই ট্যুর সাময়িক বন্ধ রেখেছে। আলোচনা এখন শুধু পড়া যাবে এবং নতুন অনুরোধ বন্ধ। সদস্যদের জানানো হয়েছে।', 'This tour is suspended by Abhijatri safety staff while a report is reviewed. The discussion is read-only and new requests are paused. Members have been notified.')}</Notice>}{tour.is_at_risk && !tour.suspended && <Notice tone="info">{t('এই ট্যুরে ন্যূনতম সদস্য হয়নি। পূর্ণ না হলে বাতিল হতে পারে।', 'This tour is below its minimum size. It may be cancelled if it does not fill up.')}</Notice>}{error && <Notice tone="error">{error}</Notice>}<nav ref={tabNav} aria-label={t('ট্যুরের অংশ', 'Tour sections')} className="flex gap-2 overflow-x-auto">{tabs.map((name) => <Link key={name} to={tourTabPath(tour.public_id, name, search)} aria-current={tab === name ? 'page' : undefined} className={`rounded-full px-4 py-2 text-sm font-bold whitespace-nowrap ${tab === name ? 'bg-forest-primary text-primary-foreground' : 'bg-surface-container'}`}>{label(TAB, name, t)}</Link>)}</nav>
     {tab === 'overview' && <OverviewTab tour={tour} code={params.get('code')} reload={load} setError={setError} />}{tab === 'tourmates' && <TourmatesTab tour={tour} reload={load} />}{tab === 'itinerary' && <ItineraryTab tour={tour} />}{tab === 'discussion' && <ChatTab tour={tour} />}{tab === 'budget' && <BudgetTab tour={tour} />}{tab === 'safety' && <SafetyTab tour={tour} />}
   </div>;
 }
@@ -254,7 +264,7 @@ function OverviewTab({ tour, code, reload, setError }: { tour: TourWorkspace; co
   // Leaving can't be undone (a member who left may not ask again, backend service.py 7.5): ask first (#148).
   const [leaving, setLeaving] = useState(false);
   const action = useTourAction();
-  return <section className={panel}><p>{tour.description || t('এখনো কোনো বিবরণ নেই।', 'No description yet.')}</p><p><MapPin size={16} className="inline" /> {tour.destinations.map((item) => t(item.name_bn, item.name_en)).join(' · ')}</p>{tour.match?.score != null && <p><BadgeCheck size={16} className="inline" /> {t(`${formatNumber(tour.match.factors_used, language)}টি বিষয়ে মিল ${formatNumber(tour.match.score, language)}%`, `Match ${tour.match.score}% using ${tour.match.factors_used} factors`)}</p>}{tour.request_blocker && <Notice tone="info">{blockerText(tour.request_blocker, t)}</Notice>}
+  return <section className={panel}><KeyChanges tour={tour} />{!!tour.pinned?.length && tour.modules.discussion && <section aria-labelledby="pinned-h" className="rounded-xl border border-border p-3 flex flex-col gap-1"><h3 id="pinned-h" className="font-bold">{t('পিন করা বার্তা', 'Pinned messages')}</h3><ul className="flex flex-col gap-1 text-sm">{tour.pinned.filter((item) => item.body).map((item) => <li key={item.seq}>{item.body}</li>)}</ul><Link to={tourTabPath(tour.public_id, 'discussion')} className="underline font-semibold min-h-11 inline-flex items-center self-start">{t('আলোচনায় যান', 'Go to the discussion')}</Link></section>}<p>{tour.description || t('এখনো কোনো বিবরণ নেই।', 'No description yet.')}</p><p><MapPin size={16} className="inline" /> {tour.destinations.map((item) => t(item.name_bn, item.name_en)).join(' · ')}</p>{tour.match?.score != null && <p><BadgeCheck size={16} className="inline" /> {t(`${formatNumber(tour.match.factors_used, language)}টি বিষয়ে মিল ${formatNumber(tour.match.score, language)}%`, `Match ${tour.match.score}% using ${tour.match.factors_used} factors`)}</p>}{tour.request_blocker && <Notice tone="info">{blockerText(tour.request_blocker, t)}</Notice>}
     {!tour.is_member && tour.can_request && <JoinRequestForm tour={tour} code={code} reload={reload} />}
     {tour.your_request && <Notice tone="info">{t(`আপনার অনুরোধ: ${label(REQUEST_STATE, tour.your_request.state, t)}।`, `Your request is ${label(REQUEST_STATE, tour.your_request.state, t)}.`)}</Notice>}
     {organiser && tour.lifecycle === 'DRAFT' && <section aria-labelledby="publish-rules" className="flex flex-col gap-2"><h3 id="publish-rules" className="font-bold">{t('ট্যুরের নিয়ম', 'Tour rules')}</h3>{shownRules.length > 0 ? <ul className="list-disc ps-5 text-sm">{shownRules.map((rule) => <li key={rule}>{rule}</li>)}</ul> : <p className="text-sm">{t('এই ট্যুরে আলাদা কোনো নিয়ম নেই।', 'This tour has no extra rules.')}</p>}{editingRules ? <form className="flex flex-col gap-2" onSubmit={(event) => { event.preventDefault(); saveRules(); }}><RulesFields rules={rules} setRules={setRules} customRules={customRules} setCustomRules={setCustomRules} hideLegend /><div className="flex flex-wrap gap-2"><button type="submit" disabled={savingRules} className={`${primaryButtonClass} px-5`}>{t('নিয়ম সংরক্ষণ করুন', 'Save rules')}</button><button type="button" className="underline min-h-11 px-2" onClick={() => setEditingRules(false)}>{t('বাতিল', 'Cancel')}</button></div></form> : <button type="button" className="underline min-h-11 px-2 self-start text-sm font-semibold" onClick={editRules}>{t('নিয়ম বদলান', 'Change rules')}</button>}<label className="flex items-center gap-2 min-h-11 text-sm font-semibold"><input type="checkbox" className="size-5" checked={publishAccepted} onChange={(e) => setPublishAccepted(e.target.checked)} />{t('আমি নিয়মগুলো দেখেছি এবং ট্যুরটি প্রকাশ করতে চাই', 'I have checked these rules and want to publish the tour')}</label><button className={`${primaryButtonClass} px-5 self-start`} disabled={!publishAccepted || editingRules || action.busy('publish')} onClick={() => void action.run('publish', () => publishTour(tour.public_id, publishAccepted), reload)}>{t('ট্যুর প্রকাশ করুন', 'Publish tour')}</button>{action.message('publish')}</section>}
@@ -390,6 +400,26 @@ function TransferOwnership({ tour, memberId, name, reload }: { tour: TourWorkspa
     {action.message('owner')}
     <div className="flex flex-wrap gap-3"><button type="button" className={`${primaryButtonClass} px-4`} disabled={action.busy('owner')} onClick={() => void action.run('owner', () => transferOwnership(tour.public_id, memberId), () => { setOpen(false); return reload(); })}>{t('হ্যাঁ, মালিকানা দিন', 'Yes, make them owner')}</button><button type="button" autoFocus className="underline min-h-11 px-2" onClick={() => setOpen(false)}>{t('বাতিল', 'Cancel')}</button></div>
   </div>;
+}
+
+/**
+ * After the organisers change a key detail, members see what changed and, while the 72-hour window is open, that they
+ * can leave without a mark (spec 7.6, FE-14).
+ */
+function KeyChanges({ tour }: { tour: TourWorkspace }) {
+  const { t, language } = useLanguage();
+  const [places, setPlaces] = useState<Record<string, readonly [string, string]>>({});
+  const lines = keyChangeLines(tour.changes ?? [], t, language, places).slice(0, 8);
+  useEffect(() => {
+    if (!(tour.changes ?? []).some((change) => change.key_change && 'destinations' in change.after)) return;
+    void sharedDestinationList().then((list) => setPlaces(Object.fromEntries(list.map((item) => [item.id, [item.name_bn, item.name_en] as const])))).catch(() => undefined);
+  }, [tour.changes]);
+  if (!lines.length && !tour.change_window_until) return null;
+  return <section aria-labelledby="changes-h" className="rounded-xl border-2 border-border p-3 flex flex-col gap-2">
+    <h3 id="changes-h" className="font-bold">{t('ট্যুরের মূল তথ্য বদলেছে', 'Key details of this tour changed')}</h3>
+    {tour.change_window_until && tour.is_member && tour.your_role !== 'CREATOR' && <p className="text-sm">{t(`পরিবর্তন পছন্দ না হলে ${formatDateTime(tour.change_window_until, language)} পর্যন্ত কোনো দাগ ছাড়াই ট্যুর ছেড়ে যেতে পারবেন।`, `If the change doesn't suit you, you can leave without any mark until ${formatDateTime(tour.change_window_until, language)}.`)}</p>}
+    {!!lines.length && <ul className="text-sm flex flex-col gap-1">{lines.map((line) => <li key={`${line.at}-${line.field}`}>{line.text} <span className="text-muted-foreground">· {formatDateTime(line.at, language)}</span></li>)}</ul>}
+  </section>;
 }
 
 /** Report a tour to staff with a reason the server knows (FE-04: no window.prompt, no fixed "other"). */
