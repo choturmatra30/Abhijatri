@@ -25,7 +25,10 @@ is retired (never deleted). Loading a research file also switches off items of t
 no longer lists and that only ever had demo prices; staff items and items with researched prices are kept.
 A research holiday replaces the demo one on the same day.
 Every record passes the same contract as staff edits (Cost-Planner.md 4).
-Demo files (``"is_demo": true``) are refused when the app runs in production.
+Demo files (``"is_demo": true``) are refused when the app runs in production, and ``scripts/seed_planner.py``
+refuses them for any database that is not on this machine (#175: a local run with ``APP_ENV=development`` and the
+production ``DATABASE_URL`` once loaded them into production). A production server never prices with demo
+records even if some are present (``catalogue.demo_allowed``).
 """
 
 from __future__ import annotations

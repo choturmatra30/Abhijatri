@@ -303,6 +303,24 @@ def options(session: Session, destination_id: uuid.UUID, *, as_of: date | None =
     )
 
 
+def pack_costs(session: Session, destination_id: uuid.UUID, *, as_of: date) -> S.PackCosts | None:
+    """The cost section of an offline pack (#181): the public options on ``as_of``, or ``None`` with no price list."""
+    try:
+        published = options(session, destination_id, as_of=as_of)
+    except ApiError as error:
+        if error.code == "PLANNER_NO_CATALOGUE":
+            return None
+        raise
+    return S.PackCosts(
+        catalogue_version=published.catalogue_version,
+        rules_version=published.rules_version,
+        is_demo=published.is_demo,
+        tiers=published.tiers,
+        groups=published.groups,
+        season_dates=published.season_dates,
+    )
+
+
 WEEKDAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 
