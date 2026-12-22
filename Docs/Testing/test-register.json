@@ -7072,6 +7072,44 @@
        "last": "passed"
       }
      }
+    },
+    "src/features/community/post-address-page.test.tsx": {
+     "code": "FEATURES-COMMUNITY-POST-ADDRESS-PAGE",
+     "about": "",
+     "added": "2026-12-22",
+     "removed": null,
+     "cases": {
+      "post pages at a malformed address (#134) > /communities/posts/not-a-real-id is Not found with a way back, and sends no request": {
+       "id": "FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE-001",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0047",
+       "title": "post pages at a malformed address (#134) > /communities/posts/not-a-real-id is Not found with a way back, and sends no request",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "post pages at a malformed address (#134) > /communities/posts/not-a-real-id/edit is Not found with a way back, and sends no request": {
+       "id": "FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE-002",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0047",
+       "title": "post pages at a malformed address (#134) > /communities/posts/not-a-real-id/edit is Not found with a way back, and sends no request",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "post pages at a malformed address (#134) > /communities/posts/3f2b8c1e-9d4a-4b7e-8f21 is Not found with a way back, and sends no request": {
+       "id": "FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE-003",
+       "added": "2026-12-22",
+       "removed": null,
+       "params": 0,
+       "since": "R0047",
+       "title": "post pages at a malformed address (#134) > /communities/posts/3f2b8c1e-9d4a-4b7e-8f21 is Not found with a way back, and sends no request",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -19311,6 +19349,35 @@
     "FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-005",
     "FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-006",
     "FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-007"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0047",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-22 14:52",
+   "branch": "abd",
+   "commit": "768ed50",
+   "dirty": false,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 615,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 2.394,
+   "first_run": false,
+   "new": [
+    "FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE-001",
+    "FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE-002",
+    "FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE-003"
    ],
    "removed": [],
    "failures": [],
