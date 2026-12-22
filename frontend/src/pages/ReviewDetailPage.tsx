@@ -153,7 +153,7 @@ export const ReviewDetailPage: React.FC = () => {
       {detail.appeal_state && <Notice tone="info">{t(...APPEAL_TEXT[detail.appeal_state])}</Notice>}
 
       <section className="tonal-card p-5 flex flex-col gap-3" aria-label={t('রিভিউর বিষয়বস্তু', 'Review content')}>
-        <p className="text-sm font-semibold" aria-label={t(`${formatNumber(detail.overall_rating, 'bn')} তারকা`, `${detail.overall_rating} out of 5 stars`)}><span className="font-en">{'★'.repeat(detail.overall_rating)}{'☆'.repeat(5 - detail.overall_rating)}</span></p>
+        <p className="text-sm font-semibold"><span role="img" className="font-en" aria-label={t(`৫-এর মধ্যে ${formatNumber(detail.overall_rating, 'bn')} তারকা`, `${detail.overall_rating} out of 5 stars`)}>{'★'.repeat(detail.overall_rating)}{'☆'.repeat(5 - detail.overall_rating)}</span></p>
         <p lang={reviewTextLang(detail.language)} className="whitespace-pre-line font-body text-sm leading-relaxed">{detail.body}</p>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-on-surface-variant dark:text-on-dark-muted">
           <dt className="font-bold">{t('ভ্রমণকারীর ধরন', 'Traveller type')}</dt><dd>{label(serverOptions(parameters?.traveller_types, TRAVELLER_TYPES), detail.traveller_type)}</dd>
