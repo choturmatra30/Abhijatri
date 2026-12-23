@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0095](#r0095) | 23 Dec 2026 14:33 | `abd` @ `2e1f27c` (with uncommitted changes) | full suite | **PASSED**: 733 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0096](#r0096) | 23 Dec 2026 14:35 | `abd` @ `b86a589` (with uncommitted changes) | full suite | **PASSED**: 736 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0092](#r0092) | 23 Dec 2026 14:27 | `abd` @ `081947f` (with uncommitted changes) | full suite | **PASSED**: 52 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0088](#r0088) | 23 Dec 2026 00:31 | `abd` @ `06b5a47` (with uncommitted changes) | pytest -q -p no:cacheprovider tests/test_community_content.py tests/test_destination_postgres.py tests/test_pack_postgres.py | **PASSED**: 79 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0096
+
+**Member app (Vitest)** · 23 Dec 2026 14:35 (Dhaka) · **PASSED**
+
+- **Result:** 736 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `b86a589` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-COMPONENTS-COMMON-UPDATE-PROMPT-001, FE-COMPONENTS-COMMON-UPDATE-PROMPT-002, FE-COMPONENTS-COMMON-UPDATE-PROMPT-003
 
 ### R0095
 
