@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 23 Dec 2026 14:40 (Dhaka), run R0098.
+**Last updated:** 23 Dec 2026 14:41 (Dhaka), run R0099.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,029 | R0088, 23 Dec 2026 00:31 | PASSED: 79 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 84 | 732 | R0098, 23 Dec 2026 14:40 | PASSED: 738 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 84 | 732 | R0099, 23 Dec 2026 14:41 | PASSED: 738 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 4 | 52 | R0092, 23 Dec 2026 14:27 | PASSED: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites

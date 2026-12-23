@@ -147,6 +147,16 @@ function TourFinder() {
   // The filters of the list on screen: "Load more" continues that search, not what is typed since (FE-06).
   const shown = useRef(blank);
   const search = useRef(0);
+  // #237: on a phone the results start below the filters; after Search the count line takes the focus, which brings it
+  // into view and reads it out. The first list on opening the page does not move anything.
+  const count = useRef<HTMLParagraphElement>(null);
+  const jump = useRef(false);
+  useEffect(() => {
+    if (items === null || !jump.current) return;
+    jump.current = false;
+    count.current?.focus({ preventScroll: true });
+    count.current?.scrollIntoView({ block: 'start' });
+  }, [items]);
   const run = useCallback(async (values: typeof blank, offset: number) => {
     const ticket = ++search.current;
     const query: Record<string, string> = Object.fromEntries(Object.entries(values).filter(([, value]) => value !== ''));
@@ -161,7 +171,7 @@ function TourFinder() {
     }
   }, [t]);
   useEffect(() => { void run(blank, 0); }, []); // the first list; the form decides later searches
-  const submit = (event: React.FormEvent) => { event.preventDefault(); shown.current = filters; setItems(null); void run(filters, 0); };
+  const submit = (event: React.FormEvent) => { event.preventDefault(); shown.current = filters; jump.current = true; setItems(null); void run(filters, 0); };
   const more = async () => { if (next === null) return; setLoadingMore(true); await run(shown.current, next); setLoadingMore(false); };
   const set = (key: keyof typeof blank) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setFilters({ ...filters, [key]: event.target.value });
   const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
@@ -194,7 +204,7 @@ function TourFinder() {
     </form>
     {error && <Notice tone="error">{error}</Notice>}
     {items === null && !error && <LoadingState />}
-    {items !== null && <p role="status" className="mb-3 text-sm">{t(`${formatNumber(total, language)}টি ট্যুর পাওয়া গেছে`, `${total} tour${total === 1 ? '' : 's'} found`)}</p>}
+    {items !== null && <p ref={count} tabIndex={-1} role="status" className="mb-3 text-sm scroll-mt-20 focus:outline-none">{t(`${formatNumber(total, language)}টি ট্যুর পাওয়া গেছে`, `${total} tour${total === 1 ? '' : 's'} found`)}</p>}
     {items?.length === 0 && <p>{t('এই ফিল্টারে কোনো ট্যুর নেই। কিছু ফিল্টার সরিয়ে দেখুন, বা নিজেই একটি ট্যুর তৈরি করুন।', 'No tours match these filters. Remove some, or create a tour yourself.')} <Link to="/tours/new" className="underline font-semibold">{t('ট্যুর তৈরি করুন', 'Create a tour')}</Link></p>}
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">{items?.map((tour) => <TourCardView key={tour.public_id} tour={tour} />)}</div>
     {next !== null && <button type="button" className={`${primaryButtonClass} px-5 mt-5`} disabled={loadingMore} onClick={() => void more()}>{loadingMore ? t('লোড হচ্ছে…', 'Loading…') : t('আরও ট্যুর দেখুন', 'Show more tours')}</button>}
