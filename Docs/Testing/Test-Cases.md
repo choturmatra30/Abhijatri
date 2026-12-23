@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 23 Dec 2026 14:50 (Dhaka), run R0103.
+**Last updated:** 23 Dec 2026 14:55 (Dhaka), run R0104.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 84 | 733 | R0103, 23 Dec 2026 14:50 | PASSED: 739 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 85 | 739 | R0104, 23 Dec 2026 14:55 | PASSED: 745 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 4 | 52 | R0092, 23 Dec 2026 14:27 | PASSED: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1755,6 +1755,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-TOURS-ACTIONS](#fe-features-tours-actions) | `frontend/src/features/tours/actions.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-CHANGES](#fe-features-tours-changes) | `frontend/src/features/tours/changes.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-CREATE-FORM](#fe-features-tours-create-form) | `frontend/src/features/tours/createForm.test.ts` |  | 28 | 28 pass |
+| [FE-FEATURES-TOURS-EDIT-FORM](#fe-features-tours-edit-form) | `frontend/src/features/tours/editForm.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-FIELD-LABELS](#fe-features-tours-field-labels) | `frontend/src/features/tours/fieldLabels.test.ts` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ITINERARY](#fe-features-tours-itinerary) | `frontend/src/features/tours/itinerary.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-LABELS](#fe-features-tours-labels) | `frontend/src/features/tours/labels.test.ts` |  | 32 | 32 pass |
@@ -1790,7 +1791,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-UTILS-DESTINATION-SORT](#fe-utils-destination-sort) | `frontend/src/utils/destinationSort.test.ts` |  | 16 | 16 pass |
 | [FE-UTILS-FORMAT](#fe-utils-format) | `frontend/src/utils/format.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-NOTIFICATIONS](#fe-utils-notifications) | `frontend/src/utils/notifications.test.ts` |  | 3 | 3 pass |
-| [FE-UTILS-PAGE-TITLE](#fe-utils-page-title) | `frontend/src/utils/pageTitle.test.ts` |  | 63 | 63 pass |
+| [FE-UTILS-PAGE-TITLE](#fe-utils-page-title) | `frontend/src/utils/pageTitle.test.ts` |  | 64 | 64 pass |
 | [FE-UTILS-PHONE](#fe-utils-phone) | `frontend/src/utils/phone.test.ts` |  | 5 | 5 pass |
 | [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 14 | 14 pass |
 | [FE-UTILS-RETURN-TO](#fe-utils-return-to) | `frontend/src/utils/returnTo.test.ts` |  | 4 | 4 pass |
@@ -2412,6 +2413,18 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-CREATE-FORM-027 | checkTourForm > deadlines are compared as instants with now, to the second, as the server does (PR #226 review) | 23 Dec 2026 | pass |
 | FE-FEATURES-TOURS-CREATE-FORM-028 | serverProblems: a refusal that names a box is shown under it (#223) > create and publish tell the same server refusal with the same sentences, known code or not (PR #226 review) | 23 Dec 2026 | pass |
 
+#### FE-FEATURES-TOURS-EDIT-FORM
+
+`frontend/src/features/tours/editForm.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-EDIT-FORM-001 | editing a saved tour (#220) > fills the form from the tour, with the deadline as Bangladesh time | 23 Dec 2026 | pass |
+| FE-FEATURES-TOURS-EDIT-FORM-002 | editing a saved tour (#220) > sends only what changed, and an emptied box as null | 23 Dec 2026 | pass |
+| FE-FEATURES-TOURS-EDIT-FORM-003 | editing a saved tour (#220) > a co-organiser of a live tour cannot change key details; an ongoing tour keeps its dates; a draft is open | 23 Dec 2026 | pass |
+| FE-FEATURES-TOURS-EDIT-FORM-004 | editing a saved tour (#220) > checks only what changed: a passed deadline left alone is fine, a live tour may start any later day | 23 Dec 2026 | pass |
+| FE-FEATURES-TOURS-EDIT-FORM-005 | editing a saved tour (#220) > Edit is offered to organisers of a draft or live tour that is not suspended | 23 Dec 2026 | pass |
+
 #### FE-FEATURES-TOURS-FIELD-LABELS
 
 `frontend/src/features/tours/fieldLabels.test.ts`
@@ -3000,6 +3013,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-PAGE-TITLE-061 | page titles (#167) > is in Bangla for a Bangla reader | 22 Dec 2026 | pass |
 | FE-UTILS-PAGE-TITLE-062 | page titles (#167) > leaves guides and tours to name themselves | 22 Dec 2026 | pass |
 | FE-UTILS-PAGE-TITLE-063 | page titles (#167) > names an unknown address | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-064 | page titles (#167) > /tours/x/edit has its own title or names itself | 23 Dec 2026 | pass |
 
 #### FE-UTILS-PHONE
 

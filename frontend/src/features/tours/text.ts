@@ -225,6 +225,11 @@ export const FORM_PROBLEM: Record<string, Pair> = {
   'min_members:OUT_OF_RANGE': ['ন্যূনতম সদস্য ২ থেকে ৩০ জনের মধ্যে দিন।', 'The minimum must be 2 to 30 people.'],
   'max_members:OUT_OF_RANGE': ['সর্বোচ্চ সদস্য ২ থেকে ৩০ জনের মধ্যে দিন।', 'The maximum must be 2 to 30 people.'],
   'max_members:BELOW_MINIMUM': ['সর্বোচ্চ সদস্য ন্যূনতমের চেয়ে কম হতে পারে না।', 'The maximum cannot be below the minimum.'],
+  'max_members:BELOW_CURRENT': ['যতজন ইতিমধ্যে যোগ দিয়েছেন, সর্বোচ্চ সদস্য তার চেয়ে কম হতে পারে না।', 'The maximum cannot be below the people who have already joined.'],
+  'start_date:NOT_FUTURE': ['শুরুর তারিখ আজকের পরে হতে হবে।', 'The start must be after today.'],
+  'policy:STRICTER_WITH_MEMBERS': ['সদস্য যোগ দেওয়ার পর কারা যেতে পারবেন তা আরও সীমিত করা যায় না।', 'Who can join cannot be narrowed once members have joined.'],
+  'policy:PRIVATE_TRIP': ['ব্যক্তিগত ট্যুর শুধু আমন্ত্রণে থাকে।', 'A private trip stays invite only.'],
+  'policy:POLICY_NOT_MET': ['আপনি নিজে এই দলের শর্ত পূরণ করেন না।', 'You do not meet this group rule yourself.'],
   'join_question:TOO_LONG': ['প্রশ্নটি ২০০ অক্ষরের মধ্যে রাখুন।', 'Keep the question to 200 characters.'],
   'budget_min:OUT_OF_RANGE': ['বাজেট ০ থেকে ১০,০০,০০০ টাকার মধ্যে পুরো টাকায় লিখুন।', 'Enter the budget in whole taka, from 0 to 10,00,000.'],
   'budget_max:OUT_OF_RANGE': ['বাজেট ০ থেকে ১০,০০,০০০ টাকার মধ্যে পুরো টাকায় লিখুন।', 'Enter the budget in whole taka, from 0 to 10,00,000.'],
@@ -235,7 +240,7 @@ export const FORM_PROBLEM: Record<string, Pair> = {
 export const FIELD_NAME: Record<string, Pair> = {
   title: ['শিরোনাম', 'title'], destinations: ['গন্তব্য', 'destinations'], start_date: ['শুরুর তারিখ', 'start date'],
   end_date: ['শেষের তারিখ', 'end date'], recruit_deadline: ['যোগ দেওয়ার শেষ সময়', 'joining deadline'],
-  min_members: ['ন্যূনতম সদস্য', 'minimum group size'], max_members: ['সর্বোচ্চ সদস্য', 'maximum group size'],
+  min_members: ['ন্যূনতম সদস্য', 'minimum group size'], max_members: ['সর্বোচ্চ সদস্য', 'maximum group size'], policy: ['কারা যেতে পারবেন', 'who can join'],
   join_question: ['যোগ দেওয়ার প্রশ্ন', 'joining question'], budget_min: ['সর্বনিম্ন বাজেট', 'lowest budget'], budget_max: ['সর্বোচ্চ বাজেট', 'highest budget'],
 };
 

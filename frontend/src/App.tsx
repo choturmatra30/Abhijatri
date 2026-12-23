@@ -36,6 +36,7 @@ const VerificationPage = page(() => import('./pages/VerificationPage'), 'Verific
 const ToursPage = page(() => import('./pages/ToursPage'), 'ToursPage');
 const FindToursPage = page(() => import('./pages/ToursPage'), 'FindToursPage');
 const CreateTourPage = page(() => import('./pages/ToursPage'), 'CreateTourPage');
+const EditTourPage = page(() => import('./pages/ToursPage'), 'EditTourPage');
 const TourDetailPage = page(() => import('./pages/ToursPage'), 'TourDetailPage');
 const TourCodePage = page(() => import('./pages/ToursPage'), 'TourCodePage');
 const TourPreferencesPage = page(() => import('./pages/ToursPage'), 'TourPreferencesPage');
@@ -166,6 +167,7 @@ export const App: React.FC = () => {
                 <Route path="tours/preferences" element={<TourPreferencesPage />} />
                 <Route path="tours/requests" element={<TourRequestsPage />} />
                 <Route path="tours/invitations" element={<TourInvitationsPage />} />
+                <Route path="tours/:publicId/edit" element={<EditTourPage />} />
                 <Route path="tours/:publicId" element={<TourDetailPage />} />
                 <Route path="tours/:publicId/:tab" element={<TourDetailPage />} />
                 <Route path="t/:code" element={<TourCodePage />} />

@@ -21,7 +21,7 @@ import { ErrorState, LoadingState } from '../components/common/StatusViews';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import { ACTIVITY, ALERT, blockerText, BUDGET_BASIS, BUDGET_INCLUDES, COMPANION_AGE, DECLINE_REASON, DIVISION, formProblemText, ITEM_KIND, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, RECRUITMENT, REMOVE_REASON, REPORT_REASON, REQUEST_STATE, ROLE, SORT, STYLE, TRANSPORT } from '../features/tours/text';
-import { addDays, checkTourForm, defaultDeadline, dhakaNow, emptyTourForm, JOIN_QUESTION_MAX, latestDeadline, MAX_DESTINATIONS, serverProblems, toggle, tourBody, type CreateTourForm, type FormProblem } from '../features/tours/createForm';
+import { addDays, changedBody, checkTourEdit, checkTourForm, formFromTour, lockedFields, defaultDeadline, dhakaNow, emptyTourForm, JOIN_QUESTION_MAX, latestDeadline, MAX_DESTINATIONS, serverProblems, toggle, tourBody, type CreateTourForm, type FormProblem } from '../features/tours/createForm';
 import { RULE, rulesBody, STANDARD_RULES, tourRules } from '../features/tours/rules';
 import { openTab, tourTabPath } from '../features/tours/tabs';
 import { useTourAction } from '../features/tours/actions';
@@ -213,14 +213,37 @@ function TourFinder() {
 
 
 export const CreateTourPage: React.FC = () => <AccessBoundary><TourCreator /></AccessBoundary>;
-function TourCreator() {
+
+/** #220: an organiser changes a saved tour with the Create form, filled in; only what changed is sent. */
+export const EditTourPage: React.FC = () => <AccessBoundary><TourEditor /></AccessBoundary>;
+function TourEditor() {
+  const { t } = useLanguage();
+  const { publicId = '' } = useParams();
+  const [tour, setTour] = useState<TourWorkspace | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => { void getTourWorkspace(publicId).then(setTour).catch((reason) => setError(accountErrorMessage(reason, t))); }, [publicId, t]);
+  usePageTitle(tour ? t(`বদলান: ${tour.title}`, `Edit: ${tour.title}`) : t('ট্যুর বদলান', 'Edit tour'), t);
+  if (error) return <div className="max-w-2xl"><Notice tone="error">{error}</Notice></div>;
+  if (!tour) return <LoadingState />;
+  if (!canEditTour(tour)) return <div className="max-w-2xl flex flex-col gap-3"><Notice tone="info">{t('এই ট্যুর এখন বদলানো যায় না।', 'This tour cannot be changed now.')}</Notice><Link to={`/tours/${tour.public_id}`} className="underline min-h-11 inline-flex items-center">{t('ট্যুরে ফিরুন', 'Back to the tour')}</Link></div>;
+  return <TourCreator editing={tour} />;
+}
+
+/** Who may open Edit: an organiser of a draft or a live tour that is not suspended (service.py `update_draft`). */
+export const canEditTour = (tour: Pick<TourWorkspace, 'lifecycle' | 'suspended' | 'your_role'>) =>
+  ['CREATOR', 'CO_ORGANIZER'].includes(tour.your_role ?? '') && !tour.suspended && ['DRAFT', 'RECRUITING', 'CONFIRMED', 'ONGOING'].includes(tour.lifecycle);
+
+function TourCreator({ editing }: { editing?: TourWorkspace }) {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
   const [destinations, setDestinations] = useState<DestinationSummary[]>([]);
-  const [form, setForm] = useState<CreateTourForm>(emptyTourForm);
+  const [original] = useState<CreateTourForm>(() => (editing ? formFromTour(editing) : emptyTourForm()));
+  const [form, setForm] = useState<CreateTourForm>(original);
+  const live = Boolean(editing && editing.lifecycle !== 'DRAFT');
+  const locks = editing ? lockedFields(editing) : {};
   // The creator picks the rules; nothing is chosen for them (#155).
-  const [rules, setRules] = useState<string[]>([]);
-  const [customRules, setCustomRules] = useState('');
+  const [rules, setRules] = useState<string[]>(editing?.rules ?? []);
+  const [customRules, setCustomRules] = useState((editing?.custom_rules ?? []).join('\n'));
   const [problems, setProblems] = useState<FormProblem[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -241,26 +264,40 @@ function TourCreator() {
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     // Every problem at once, and the first box is focused (#223).
-    const found = checkTourForm(form, new Date());
+    const found = editing ? checkTourEdit(original, form, live, new Date()) : checkTourForm(form, new Date());
     show(found);
     if (found.length) return;
+    let request: Promise<TourWorkspace>;
+    if (editing) {
+      const before = rulesBody(editing.rules ?? [], (editing.custom_rules ?? []).join('\n'));
+      const after = rulesBody(rules, customRules);
+      const body = { ...changedBody(original, form), ...(JSON.stringify(before) === JSON.stringify(after) ? {} : after) };
+      if (!Object.keys(body).length) { setError(t('কিছুই বদলানো হয়নি।', 'Nothing has changed.')); return; }
+      request = editTour(editing.public_id, editing.version, body);
+    } else request = createTour({ ...tourBody(form), ...rulesBody(rules, customRules) });
     setBusy(true);
     setError('');
-    void createTour({ ...tourBody(form), ...rulesBody(rules, customRules) })
+    void request
       .then((tour) => navigate(`/tours/${tour.public_id}`))
       .catch((reason) => {
         // A refusal that names a box is shown under that box; anything else stays a general message.
         const named = reason instanceof ApiError ? serverProblems(reason.fieldErrors) : [];
-        if (named.length) show(named); else setError(accountErrorMessage(reason, t));
+        if (reason instanceof ApiError && reason.code === 'STALE_VERSION') setError(t('এর মধ্যে ট্যুরটি অন্য কেউ বদলেছেন। পাতা আবার খুলে সর্বশেষ তথ্য দেখে বদলান।', 'Someone changed the tour meanwhile. Open this page again to see the latest details, then make your change.'));
+        else if (reason instanceof ApiError && reason.code === 'POLICY_NOT_MET') show([{ field: 'policy', code: 'POLICY_NOT_MET' }]);
+        else if (named.length) show(named); else setError(accountErrorMessage(reason, t));
       })
       .finally(() => setBusy(false));
   };
+  // Why a box can't be changed, read with the box.
+  const lockNote = (key: keyof CreateTourForm) => locks[key] ? <p id={`tour-${key}-lock`} className="text-xs text-on-surface-variant">{locks[key] === 'STARTED' ? t('ট্যুর শুরু হয়ে গেছে, তাই তারিখ বদলানো যায় না।', 'The tour has started, so its dates cannot change.') : t('শুধু ট্যুরের নির্মাতা এটি বদলাতে পারেন।', 'Only the tour creator can change this.')}</p> : null;
+  const lockProps = (key: keyof CreateTourForm) => locks[key] ? { disabled: true, 'aria-describedby': `tour-${key}-lock` } : {};
   const remaining = destinations.filter((item) => !form.destinations.includes(item.id));
   const deadlineMax = form.start_date ? latestDeadline(form.start_date) : undefined;
   return <div className="max-w-2xl pb-12">
-    <h1 className="text-3xl font-bold mb-5">{t('নতুন ট্যুর তৈরি করুন', 'Create a tour')}</h1>
+    <h1 className="text-3xl font-bold mb-5">{editing ? t('ট্যুরের তথ্য বদলান', 'Edit tour details') : t('নতুন ট্যুর তৈরি করুন', 'Create a tour')}</h1>
     <form className={panel} noValidate onSubmit={submit}>
       {error && <Notice tone="error">{error}</Notice>}
+      {live && editing?.your_role === 'CREATOR' && <Notice tone="info">{t('তারিখ, গন্তব্য, দলের আকার, যোগ দেওয়ার শেষ সময় বা কারা যেতে পারবেন বদলালে সব সদস্যকে জানানো হবে, আলোচনায় একটি বার্তা যাবে, আর তাঁরা ৭২ ঘণ্টার মধ্যে কোনো দাগ ছাড়াই ট্যুর ছাড়তে পারবেন।', 'Changing the dates, destinations, group size, joining deadline or who can join tells every member, posts a note in the discussion, and lets members leave within 72 hours without a mark.')}</Notice>}
       {problems.length > 0 && <div role="alert" aria-labelledby="tour-problems-h" className="rounded-xl border-2 border-error-alert p-3 flex flex-col gap-1">
         <h2 id="tour-problems-h" className="font-bold">{problems.length === 1 ? t('পাঠানোর আগে ১টি বিষয় ঠিক করুন', 'Fix 1 thing before saving') : t(`পাঠানোর আগে ${formatNumber(problems.length, language)}টি বিষয় ঠিক করুন`, `Fix ${problems.length} things before saving`)}</h2>
         <ul className="list-disc ps-5 text-sm">{problems.map((item) => <li key={item.field}><a href={`#tour-${item.field}`} className="underline underline-offset-2 inline-flex min-h-11 items-center" onClick={(event) => { event.preventDefault(); focusBox(item.field); }}>{formProblemText(item, t)}</a></li>)}</ul>
@@ -275,42 +312,44 @@ function TourCreator() {
         {form.destinations.length > 0 && <ol className="flex flex-col gap-1">
           {form.destinations.map((id, index) => <li key={id} className="flex items-center justify-between gap-2 rounded-xl bg-surface-muted/10 px-3 py-2">
             <span>{localDigits(String(index + 1), language)}. {placeName(id)}{index === 0 && <>{' '}<span className="ml-1 text-xs font-bold text-forest-primary">{t('প্রধান', 'Main')}</span></>}</span>
-            <button type="button" className="text-sm font-semibold underline" onClick={() => set('destinations', form.destinations.filter((item) => item !== id))}>{t('সরান', 'Remove')}<span className="sr-only"> {placeName(id)}</span></button>
+            {!locks.destinations && <button type="button" className="text-sm font-semibold underline" onClick={() => set('destinations', form.destinations.filter((item) => item !== id))}>{t('সরান', 'Remove')}<span className="sr-only"> {placeName(id)}</span></button>}
           </li>)}
         </ol>}
-        {form.destinations.length < MAX_DESTINATIONS && <label className={fieldLabel}>{form.destinations.length ? t('আরেকটি গন্তব্য যোগ করুন', 'Add another destination') : t('গন্তব্য বেছে নিন', 'Choose a destination')}
+        {form.destinations.length < MAX_DESTINATIONS && !locks.destinations && <label className={fieldLabel}>{form.destinations.length ? t('আরেকটি গন্তব্য যোগ করুন', 'Add another destination') : t('গন্তব্য বেছে নিন', 'Choose a destination')}
           <select id="tour-destinations" className={field} value="" onChange={(e) => { if (e.target.value) set('destinations', [...form.destinations, e.target.value]); }} {...invalid('destinations')}>
             <option value="">{t('বেছে নিন', 'Choose')}</option>
             {remaining.map((item) => <option value={item.id} key={item.id}>{language === 'bn' ? item.name_bn || item.name_en : item.name_en}</option>)}
           </select>
         </label>}
         <p className="text-xs text-on-surface-variant">{t('প্রথমটি প্রধান গন্তব্য। সর্বোচ্চ ১০টি।', 'The first one is the main destination. Up to 10.')}</p>
+        {lockNote('destinations')}
       </fieldset>
       {note('destinations')}
 
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="flex flex-col gap-1"><label className={fieldLabel}>{t('শুরু', 'Start')}
-          <input id="tour-start_date" className={field} type="date" required min={addDays(today, 3)} value={form.start_date} onChange={(e) => set('start_date', e.target.value)} {...invalid('start_date')} /></label>{note('start_date')}</div>
+          <input id="tour-start_date" className={field} type="date" required min={addDays(today, live ? 1 : 3)} value={form.start_date} onChange={(e) => set('start_date', e.target.value)} {...invalid('start_date')} {...lockProps('start_date')} /></label>{note('start_date')}{lockNote('start_date')}</div>
         <div className="flex flex-col gap-1"><label className={fieldLabel}>{t('শেষ', 'End')}
-          <input id="tour-end_date" className={field} type="date" required min={form.start_date || undefined} max={form.start_date ? addDays(form.start_date, 30) : undefined} value={form.end_date} onChange={(e) => set('end_date', e.target.value)} {...invalid('end_date')} /></label>{note('end_date')}</div>
+          <input id="tour-end_date" className={field} type="date" required min={form.start_date || undefined} max={form.start_date ? addDays(form.start_date, 30) : undefined} value={form.end_date} onChange={(e) => set('end_date', e.target.value)} {...invalid('end_date')} {...lockProps('end_date')} /></label>{note('end_date')}{lockNote('end_date')}</div>
       </div>
       <label className={fieldLabel}>{t('যোগ দেওয়ার শেষ সময় (বাংলাদেশ সময়)', 'Last time to ask to join (Bangladesh time)')}
-        <input id="tour-recruit_deadline" className={field} type="datetime-local" min={now} max={deadlineMax} value={form.recruit_deadline} onChange={(e) => set('recruit_deadline', e.target.value)} aria-describedby={problemOf('recruit_deadline') ? 'tour-recruit_deadline-problem tour-deadline-hint' : 'tour-deadline-hint'} aria-invalid={problemOf('recruit_deadline') ? true : undefined} />
+        <input id="tour-recruit_deadline" className={field} type="datetime-local" min={now} max={deadlineMax} value={form.recruit_deadline} onChange={(e) => set('recruit_deadline', e.target.value)} disabled={Boolean(locks.recruit_deadline)} aria-describedby={[problemOf('recruit_deadline') && 'tour-recruit_deadline-problem', 'tour-deadline-hint', locks.recruit_deadline && 'tour-recruit_deadline-lock'].filter(Boolean).join(' ')} aria-invalid={problemOf('recruit_deadline') ? true : undefined} />
       </label>
       <p id="tour-deadline-hint" className="-mt-2 text-xs text-on-surface-variant">{form.start_date
         ? t(`খালি রাখলে শুরুর ৩ দিন আগে (${formatDateTime(`${defaultDeadline(form.start_date)}:00+06:00`, language)})। শুরুর অন্তত ২৪ ঘণ্টা আগে হতে হবে।`, `Leave empty for 3 days before the start (${formatDateTime(`${defaultDeadline(form.start_date)}:00+06:00`, language)}). It must be at least 24 hours before the start.`)
         : t('খালি রাখলে শুরুর ৩ দিন আগে। শুরুর অন্তত ২৪ ঘণ্টা আগে হতে হবে।', 'Leave empty for 3 days before the start. It must be at least 24 hours before the start.')}</p>
-      {note('recruit_deadline')}
+      {note('recruit_deadline')}{lockNote('recruit_deadline')}
 
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="flex flex-col gap-1"><label className={fieldLabel}>{t('ন্যূনতম সদস্য', 'Minimum members')}
-          <input id="tour-min_members" className={field} type="number" min={2} max={30} value={form.min_members} onChange={(e) => set('min_members', Number(e.target.value))} {...invalid('min_members')} /></label>{note('min_members')}</div>
+          <input id="tour-min_members" className={field} type="number" min={2} max={30} value={form.min_members} onChange={(e) => set('min_members', Number(e.target.value))} {...invalid('min_members')} {...lockProps('min_members')} /></label>{note('min_members')}{lockNote('min_members')}</div>
         <div className="flex flex-col gap-1"><label className={fieldLabel}>{t('সর্বোচ্চ সদস্য', 'Maximum members')}
-          <input id="tour-max_members" className={field} type="number" min={2} max={30} value={form.max_members} onChange={(e) => set('max_members', Number(e.target.value))} {...invalid('max_members')} /></label>{note('max_members')}</div>
+          <input id="tour-max_members" className={field} type="number" min={2} max={30} value={form.max_members} onChange={(e) => set('max_members', Number(e.target.value))} {...invalid('max_members')} {...lockProps('max_members')} /></label>{note('max_members')}{lockNote('max_members')}</div>
       </div>
       <label className={fieldLabel}>{t('কারা যেতে পারবেন', 'Who can join')}
-        <select className={field} value={form.policy} onChange={(e) => set('policy', e.target.value)}>{Object.keys(POLICY).map((code) => <option key={code} value={code}>{label(POLICY, code, t)}</option>)}</select>
+        <select id="tour-policy" className={field} value={form.policy} onChange={(e) => set('policy', e.target.value)} {...invalid('policy')} {...lockProps('policy')}>{Object.keys(POLICY).map((code) => <option key={code} value={code}>{label(POLICY, code, t)}</option>)}</select>
       </label>
+      {note('policy')}{lockNote('policy')}
       <label className={fieldLabel}>{t('যোগ দিতে চাওয়া মানুষদের জন্য প্রশ্ন (ঐচ্ছিক)', 'A question for people who ask to join (optional)')}
         <textarea id="tour-join_question" className={field} rows={2} maxLength={JOIN_QUESTION_MAX} value={form.join_question} onChange={(e) => set('join_question', e.target.value)} {...invalid('join_question')} />
         <span className="text-xs font-normal text-on-surface-variant">{t('যে-ই যোগ দিতে চাইবেন তাঁকে এর উত্তর দিতে হবে। সর্বোচ্চ ২০০ অক্ষর।', 'Everyone who asks to join has to answer it. Up to 200 characters.')}</span>
@@ -361,7 +400,10 @@ function TourCreator() {
       <label className={fieldLabel}>{t('বিবরণ', 'Description')}
         <textarea className={field} rows={4} maxLength={1000} value={form.description} onChange={(e) => set('description', e.target.value)} />
       </label>
-      <button disabled={busy} className={`${primaryButtonClass} px-6 self-start`}>{t('খসড়া সংরক্ষণ করুন', 'Save draft')}</button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button disabled={busy} className={`${primaryButtonClass} px-6`}>{editing ? t('পরিবর্তন সংরক্ষণ করুন', 'Save changes') : t('খসড়া সংরক্ষণ করুন', 'Save draft')}</button>
+        {editing && <Link to={`/tours/${editing.public_id}`} className="underline underline-offset-2 min-h-11 inline-flex items-center px-2">{t('বাতিল', 'Cancel')}</Link>}
+      </div>
     </form>
   </div>;
 }
@@ -459,13 +501,14 @@ function OverviewTab({ tour, code, reload, setError }: { tour: TourWorkspace; co
   // Leaving can't be undone (a member who left may not ask again, backend service.py 7.5): ask first (#148).
   const [leaving, setLeaving] = useState(false);
   const action = useTourAction();
-  return <section className={panel}><KeyChanges tour={tour} /><TourAtAGlance tour={tour} />{!!tour.pinned?.length && tour.modules.discussion && <section aria-labelledby="pinned-h" className="rounded-xl border border-border p-3 flex flex-col gap-1"><h3 id="pinned-h" className="font-bold">{t('পিন করা বার্তা', 'Pinned messages')}</h3><ul className="flex flex-col gap-1 text-sm">{tour.pinned.filter((item) => item.body).map((item) => <li key={item.seq}>{item.body}</li>)}</ul><Link to={tourTabPath(tour.public_id, 'discussion')} className="underline font-semibold min-h-11 inline-flex items-center self-start">{t('আলোচনায় যান', 'Go to the discussion')}</Link></section>}<p>{tour.description || t('এখনো কোনো বিবরণ নেই।', 'No description yet.')}</p><p><MapPin size={16} className="inline" /> {tour.destinations.map((item) => t(item.name_bn, item.name_en)).join(' · ')}</p>{tour.match?.score != null && <p><BadgeCheck size={16} className="inline" /> {t(`${formatNumber(tour.match.factors_used, language)}টি বিষয়ে মিল ${formatNumber(tour.match.score, language)}%`, `Match ${tour.match.score}% using ${tour.match.factors_used} factors`)}</p>}{tour.request_blocker && <Notice tone="info">{blockerText(tour.request_blocker, t)}</Notice>}
+  return <section className={panel}><KeyChanges tour={tour} /><TourAtAGlance tour={tour} />{canEditTour(tour) && <Link to={`/tours/${tour.public_id}/edit`} className="self-start rounded-xl border border-border px-4 min-h-11 inline-flex items-center font-semibold">{t('ট্যুরের তথ্য বদলান', 'Edit tour details')}</Link>}{!!tour.pinned?.length && tour.modules.discussion && <section aria-labelledby="pinned-h" className="rounded-xl border border-border p-3 flex flex-col gap-1"><h3 id="pinned-h" className="font-bold">{t('পিন করা বার্তা', 'Pinned messages')}</h3><ul className="flex flex-col gap-1 text-sm">{tour.pinned.filter((item) => item.body).map((item) => <li key={item.seq}>{item.body}</li>)}</ul><Link to={tourTabPath(tour.public_id, 'discussion')} className="underline font-semibold min-h-11 inline-flex items-center self-start">{t('আলোচনায় যান', 'Go to the discussion')}</Link></section>}<p>{tour.description || t('এখনো কোনো বিবরণ নেই।', 'No description yet.')}</p><p><MapPin size={16} className="inline" /> {tour.destinations.map((item) => t(item.name_bn, item.name_en)).join(' · ')}</p>{tour.match?.score != null && <p><BadgeCheck size={16} className="inline" /> {t(`${formatNumber(tour.match.factors_used, language)}টি বিষয়ে মিল ${formatNumber(tour.match.score, language)}%`, `Match ${tour.match.score}% using ${tour.match.factors_used} factors`)}</p>}{tour.request_blocker && <Notice tone="info">{blockerText(tour.request_blocker, t)}</Notice>}
     {!tour.is_member && tour.can_request && <JoinRequestForm tour={tour} code={code} reload={reload} />}
     {tour.your_request && <Notice tone="info">{t(`আপনার অনুরোধ: ${label(REQUEST_STATE, tour.your_request.state, t)}।`, `Your request is ${label(REQUEST_STATE, tour.your_request.state, t)}.`)}</Notice>}
     {organiser && tour.lifecycle === 'DRAFT' && <section aria-labelledby="publish-rules" className="flex flex-col gap-2"><h3 id="publish-rules" className="font-bold">{t('ট্যুরের নিয়ম', 'Tour rules')}</h3>{shownRules.length > 0 ? <ul className="list-disc ps-5 text-sm">{shownRules.map((rule) => <li key={rule}>{rule}</li>)}</ul> : <p className="text-sm">{t('এই ট্যুরে আলাদা কোনো নিয়ম নেই।', 'This tour has no extra rules.')}</p>}{editingRules ? <form className="flex flex-col gap-2" onSubmit={(event) => { event.preventDefault(); saveRules(); }}><RulesFields rules={rules} setRules={setRules} customRules={customRules} setCustomRules={setCustomRules} hideLegend /><div className="flex flex-wrap gap-2"><button type="submit" disabled={savingRules} className={`${primaryButtonClass} px-5`}>{t('নিয়ম সংরক্ষণ করুন', 'Save rules')}</button><button type="button" className="underline min-h-11 px-2" onClick={() => setEditingRules(false)}>{t('বাতিল', 'Cancel')}</button></div></form> : <button type="button" className="underline min-h-11 px-2 self-start text-sm font-semibold" onClick={editRules}>{t('নিয়ম বদলান', 'Change rules')}</button>}<label className="flex items-center gap-2 min-h-11 text-sm font-semibold"><input type="checkbox" className="size-5" checked={publishAccepted} onChange={(e) => setPublishAccepted(e.target.checked)} />{t('আমি নিয়মগুলো দেখেছি এবং ট্যুরটি প্রকাশ করতে চাই', 'I have checked these rules and want to publish the tour')}</label><button className={`${primaryButtonClass} px-5 self-start`} disabled={!publishAccepted || editingRules || action.busy('publish')} onClick={() => void action.run('publish', () => publishTour(tour.public_id, publishAccepted), reload)}>{t('ট্যুর প্রকাশ করুন', 'Publish tour')}</button>{action.message('publish')}</section>}
     {organiser && tour.code && <div className="rounded-xl bg-surface-container p-3"><strong>{t('ব্যক্তিগত কোড', 'Private code')}: {tour.code}</strong><p className="text-xs">{tour.private_link}</p><button className="text-sm font-bold text-foreground underline underline-offset-2 min-h-11 self-start" disabled={action.busy('code')} onClick={() => void action.run('code', () => regenerateTourCode(tour.public_id), reload, t('নতুন কোড তৈরি হয়েছে। পুরোনো কোড ও লিংক আর কাজ করবে না।', 'A new code is ready. The old code and link no longer work.'))}>{t('নতুন কোড বানান', 'Regenerate code')}</button>{action.message('code')}</div>}
     {['RECRUITING', 'CONFIRMED'].includes(tour.lifecycle) && !tour.suspended && (tour.permissions.includes('tour.recruitment') || tour.permissions.includes('tour.edit_key_details')) && <OrganiserControls tour={tour} reload={reload} />}
-    {tour.is_member && <ReportTour tour={tour} />}
+    {/* The creator is not offered a report on their own tour (#220). */}
+    {tour.is_member && tour.your_role !== 'CREATOR' && <ReportTour tour={tour} />}
     {tour.your_role === 'CREATOR' && ['RECRUITING', 'CONFIRMED', 'ONGOING'].includes(tour.lifecycle) && <CancelTour tour={tour} reload={reload} />}
     {tour.is_member && tour.your_role !== 'CREATOR' && <div className="mt-4 border-t border-surface-muted/40 pt-4">
       {!leaving
