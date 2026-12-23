@@ -7,6 +7,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { formatNumber } from '../../utils/format';
 import { useGuardedSignOut } from '../reviews/useGuardedSignOut';
 import { useMedia } from '../../hooks/useMedia';
+import { PreferenceToggles } from './PreferenceToggles';
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -254,6 +255,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
         {/* Session buttons only: the name, guest ID and account links moved to the user card in the
             header (UserMenu, owner 30 Nov 2026). */}
         <div className="flex flex-col gap-3">
+          {/* On a phone or tablet the menu also has language and theme: with large text the header has no room for them (#240). */}
+          <div className="lg:hidden"><PreferenceToggles /></div>
           {status !== 'unreachable' && session.kind === 'guest' && (
           <Link
             to="/login"
