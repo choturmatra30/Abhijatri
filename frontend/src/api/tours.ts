@@ -16,7 +16,13 @@ export interface TourCard {
   activities: string[]; departure_city: string | null; match?: MatchScore;
 }
 export interface TourMemberView { member_id: string | null; name: string; first_name: string; role: string; state: string; verified: boolean; seats: number; is_you: boolean }
-export interface JoinRequestView { id: string; first_name: string; answer: string | null; message: string | null; seats: number; match: MatchScore; can_be_approved: boolean; problem: string | null; public_id?: string; title?: string }
+/** Who is asking to join (#222). A field is null when the privacy rules keep it from this organiser. */
+export interface JoinRequestView {
+  id: string; first_name: string; verified: boolean; age_band: string | null; gender: string | null; home_division: string | null;
+  shared_communities: { slug: string; name_bn: string | null; name_en: string | null }[];
+  answer: string | null; message: string | null; seats: number; companions: { first_name: string; age_band: string; relationship: string }[];
+  completed_tours: number; created_at: string; match: MatchScore; can_be_approved: boolean; problem: string | null; public_id?: string; title?: string;
+}
 export interface TourWorkspace extends TourCard {
   open_to_you: boolean; description: string | null; rules: string[]; custom_rules: string[]; join_question: string | null;
   transport: string | null; budget_includes: string[]; meeting_area: string | null; members_list: TourMemberView[];

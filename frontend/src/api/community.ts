@@ -151,6 +151,13 @@ export const revokeInvitation = (invitationId: string, key?: string) => write<In
 export const invite = (slug: string, userId: string, key?: string) => write<Invitation>(`/communities/${id(slug)}/invitations`, { invitee_user_id: userId }, key);
 
 /** The token goes in the body only (CF 3.8): never in a path, a query or a log. */
+/** What a working share link opens (#210). The token goes in the body, never in an address. */
+export interface SharePreview {
+  name_bn: string | null; name_en: string | null; description_bn: string | null; description_en: string | null;
+  destination: { name_bn: string; name_en: string } | null; member_count: number;
+  owner: { display_name: string; verified_member: boolean }; my_status: 'MEMBER' | 'PENDING' | null;
+}
+export const previewShareLink = (slug: string, shareToken: string) => write<SharePreview>(`/communities/${id(slug)}/share-link/preview`, { share_token: shareToken }, undefined);
 export const requestToJoin = (slug: string, shareToken: string, message: string | null, key?: string) =>
   write<{ id: string; status: JoinStatus }>(`/communities/${id(slug)}/join-requests`, { share_token: shareToken, message: message || null }, key);
 export const withdrawJoinRequest = (requestId: string, key?: string) => write<{ id: string; status: JoinStatus }>(`/community-join-requests/${id(requestId)}/withdraw`, {}, key);
