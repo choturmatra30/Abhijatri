@@ -22,7 +22,7 @@ import { Notice } from '../../components/auth/AccountUi';
 import { EmptyState, ErrorState } from '../../components/common/StatusViews';
 import { useLanguage } from '../../context/LanguageContext';
 import { useIdempotencyKeys } from '../../hooks/useIdempotencyKeys';
-import { formatTimestamp } from '../../utils/format';
+import { formatNumber, formatTimestamp } from '../../utils/format';
 import { AuthorLine, chip, CommunityGate, communityName, FreshnessLine, NotFoundPanel, panel, PostImages, PostKindLine, ShowMore, Skeleton, smallButton } from './components';
 import { useCommunity } from './CommunityPages';
 import { DecisionDialog } from './dialogs';
@@ -41,11 +41,19 @@ const SERIOUS = new Set(['privacy', 'harassment', 'safety_misinformation']);
 const Moderation: React.FC<{ slug: string }> = ({ slug }) => {
   const { t, language } = useLanguage();
   const { community, error, reload } = useCommunity(slug);
-  const [tab, setTab] = useState<'queue' | 'joins'>('queue');
+  const [picked, setPicked] = useState<'queue' | 'joins' | null>(null);
+  // #216: the opening tab is chosen once, from the first counts; later count changes never switch it.
+  const firstCounts = community?.pending_counts ?? null;
+  const opening: 'queue' | 'joins' = community?.kind === 'PRIVATE' && firstCounts && firstCounts.queue === 0 && firstCounts.join_requests > 0 ? 'joins' : 'queue';
+  useEffect(() => { if (community && picked === null) setPicked(opening); }, [community, picked, opening]);
   if (error instanceof ApiError && (error.status === 404 || error.code === 'NOT_FOUND')) return <NotFoundPanel />;
   if (error) return <ErrorState error={error} onRetry={reload} />;
   if (!community) return <Skeleton count={3} />;
   if (!community.permissions.includes('community.moderate')) return <NotFoundPanel back={`/communities/${slug}`} />;
+  // #216: each tab shows its own count, and the page opens on the first tab with work in it.
+  const counts = { queue: community.pending_counts?.queue ?? 0, joins: community.kind === 'PRIVATE' ? community.pending_counts?.join_requests ?? 0 : 0 };
+  const tab = picked ?? opening;
+  const tabLabel = (words: string, count: number) => `${words} (${formatNumber(count, language)})`;
   return (
     <div className="max-w-3xl flex flex-col gap-4 pb-12">
       <Link to={`/communities/${slug}`} className="underline self-start">{communityName(language, community)}</Link>
@@ -53,17 +61,19 @@ const Moderation: React.FC<{ slug: string }> = ({ slug }) => {
       {/* #241: a tab list holds only tabs, so the Members link sits beside it. */}
       <div className="flex flex-wrap items-center gap-2">
         <div role="tablist" className="flex flex-wrap gap-2">
-          <button type="button" role="tab" aria-selected={tab === 'queue'} className={chip(tab === 'queue')} onClick={() => setTab('queue')}>{t('পর্যালোচনা', 'Queue')}</button>
-          {community.kind === 'PRIVATE' && <button type="button" role="tab" aria-selected={tab === 'joins'} className={chip(tab === 'joins')} onClick={() => setTab('joins')}>{t('যোগ দেওয়ার অনুরোধ', 'Join requests')}</button>}
+          <button type="button" role="tab" id="mod-tab-queue" aria-controls="mod-panel" aria-selected={tab === 'queue'} className={chip(tab === 'queue')} onClick={() => setPicked('queue')}>{tabLabel(t('পর্যালোচনা', 'Queue'), counts.queue)}</button>
+          {community.kind === 'PRIVATE' && <button type="button" role="tab" id="mod-tab-joins" aria-controls="mod-panel" aria-selected={tab === 'joins'} className={chip(tab === 'joins')} onClick={() => setPicked('joins')}>{tabLabel(t('যোগ দেওয়ার অনুরোধ', 'Join requests'), counts.joins)}</button>}
         </div>
         <Link to={`/communities/${slug}/members`} className={smallButton}>{t('সদস্য', 'Members')}</Link>
       </div>
-      {tab === 'queue' ? <Queue slug={slug} /> : <JoinRequests slug={slug} />}
+      <div role="tabpanel" id="mod-panel" aria-labelledby={`mod-tab-${tab}`}>
+        {tab === 'queue' ? <Queue slug={slug} onDecided={reload} /> : <JoinRequests slug={slug} onDecided={reload} />}
+      </div>
     </div>
   );
 };
 
-const Queue: React.FC<{ slug: string }> = ({ slug }) => {
+const Queue: React.FC<{ slug: string; onDecided: () => void }> = ({ slug, onDecided }) => {
   const { t, language } = useLanguage();
   const keys = useIdempotencyKeys();
   const [reason, setReason] = useState<QueueReason | ''>('');
@@ -88,6 +98,7 @@ const Queue: React.FC<{ slug: string }> = ({ slug }) => {
       throw problem;
     }
     queue.update((items) => removeById(items, item.id));
+    onDecided(); // the tab counts
     cacheDrop(`feed:${slug}`);
     cacheDrop(`detail:${slug}`);
     const serious = item.reports.some((r) => SERIOUS.has(r.reason));
@@ -180,7 +191,7 @@ const Queue: React.FC<{ slug: string }> = ({ slug }) => {
   );
 };
 
-const JoinRequests: React.FC<{ slug: string }> = ({ slug }) => {
+const JoinRequests: React.FC<{ slug: string; onDecided: () => void }> = ({ slug, onDecided }) => {
   const { t, language } = useLanguage();
   const keys = useIdempotencyKeys();
   const list = useCursorList(`joins:${slug}`, (after, signal) => listJoinRequests(slug, after, signal));
@@ -223,6 +234,7 @@ const JoinRequests: React.FC<{ slug: string }> = ({ slug }) => {
             await decideJoinRequest(deciding.request.id, body, keys.keyFor([deciding.request.id, body]));
             list.update((items) => removeById(items, deciding.request.id));
             cacheDrop(`detail:${slug}`);
+            onDecided();
           }}
         />
       )}
