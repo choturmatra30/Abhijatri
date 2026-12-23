@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.errors import ApiError
 from app.models import User
-from app.tours import policy
+from app.tours import policy, system_text
 from app.tours.models import (
     ChatChannel,
     ChatMessage,
@@ -81,6 +81,7 @@ def view(message: ChatMessage, names: dict[uuid.UUID, str], viewer_id: uuid.UUID
     removed = message.hidden_by_staff_at is not None
     deleted = message.deleted_at is not None
     body = None if (removed or deleted) else message.body
+    line = system_text.both(body) if message.kind == "SYSTEM" else None
     return {
         "seq": message.seq,
         "id": str(message.id),
@@ -88,7 +89,8 @@ def view(message: ChatMessage, names: dict[uuid.UUID, str], viewer_id: uuid.UUID
         "kind": message.kind,
         "sender": names.get(message.sender_id) if message.sender_id else None,
         "is_you": message.sender_id == viewer_id,
-        "body": body,
+        "body": line[1] if line else body,
+        "body_bn": line[0] if line else None,  # only the automatic lines are translated, never what a member wrote (#235)
         "status": "removed" if removed else ("deleted" if deleted else "ok"),
         "reply_to": message.reply_to,
         "edited": message.edited_at is not None,

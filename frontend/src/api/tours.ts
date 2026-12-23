@@ -51,7 +51,7 @@ export interface TourDashboard {
 /** A join request you sent; `decline_reason` is the organisers' reason in both languages once declined. */
 export interface SentRequest { id: string; state: string; public_id: string; title: string; created_at: string; decline_reason?: { bn: string; en: string } | null }
 export interface TourInvitation { id: string; expires_at: string; from: string; tour: TourCard }
-export interface ChatMessage { seq: number; id: string; client_msg_id: string | null; kind: string; sender: string | null; is_you: boolean; body: string | null; status: string; edited: boolean; pinned: boolean; collapsed: boolean; seen_by: number; created_at: string }
+export interface ChatMessage { seq: number; id: string; client_msg_id: string | null; kind: string; sender: string | null; is_you: boolean; body: string | null; /** Set only on the automatic lines (#235). */ body_bn?: string | null; status: string; edited: boolean; pinned: boolean; collapsed: boolean; seen_by: number; created_at: string }
 export interface ChatView { items: ChatMessage[]; last_seq: number; writable: boolean; muted: boolean; last_read_seq: number }
 export interface ItineraryView { days: number; start_date: string; can_edit: boolean; items: ItineraryItem[]; suggestions: { id: string; by: string; proposal: Record<string, string | null>; created_at: string }[] }
 export interface SafetyView {

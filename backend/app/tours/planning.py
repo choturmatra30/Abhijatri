@@ -155,7 +155,7 @@ def create_trip(session: Session, viewer: Viewer, body: dict[str, Any]) -> Tour:
             tour.public_id = policy.new_public_id(today.year)
     service.open_modules(session, tour)
     service._sync_ledger(session, tour)  # noqa: SLF001  # the budget ledger opens with the trip (TM-D7)
-    service.system_message(session, tour, "Trip created. Share an invite link with your friends.")
+    service.system_message(session, tour, "TRIP_CREATED")
     audit.record(session, actor=None, action="tour.created", target_type="tour", target_id=tour.id, metadata={"by": str(viewer.user_id), "mode": "PRIVATE_TRIP"})
     return tour
 
@@ -473,7 +473,7 @@ def create_poll(session: Session, viewer: Viewer, tour: Tour, body: dict[str, An
     for position, (start, end) in enumerate(ranges):
         session.add(TripPollOption(poll_id=poll.id, position=position, start_date=start, end_date=end))
     session.flush()
-    service.system_message(session, tour, "A date poll is open. Vote for the dates that work for you.")
+    service.system_message(session, tour, "DATE_POLL_OPEN")
     return _poll_view(session, poll, viewer.user_id)
 
 

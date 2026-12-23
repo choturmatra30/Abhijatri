@@ -1672,7 +1672,8 @@ Safety and chat paths:
 `/tours/{public_id}/checkins/{checkin_id}/answer`, `/tours/{public_id}/sos`, `/tours/{public_id}/messages`,
 `/tours/{public_id}/messages/{seq}`, `/tours/{public_id}/messages/{seq}/pin`, `/tours/{public_id}/messages/read`,
 `/tours/{public_id}/mute`, `/tours/{public_id}/reports`, and `/tours/{public_id}/messages/{seq}/report`. WebSocket chat
-uses `/api/v1/realtime` with the same session cookie plus an allowed `Origin`.
+uses `/api/v1/realtime` with the same session cookie plus an allowed `Origin`. An automatic line (`kind: SYSTEM`) carries
+its text in English in `body` and in Bangla in `body_bn`; `body_bn` is null on everything a member wrote (#235).
 
 Tour Operations paths:
 

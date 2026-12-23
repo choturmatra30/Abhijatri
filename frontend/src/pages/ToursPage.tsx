@@ -28,6 +28,7 @@ import { useTourAction } from '../features/tours/actions';
 import { TourAtAGlance } from '../features/tours/AtAGlance';
 import { isClosedTour, summaryAsWorkspace } from '../features/tours/summary';
 import { keyChangeLines, tourLabel } from '../features/tours/changes';
+import { chatLines } from '../features/tours/chatLines';
 import { startPolling } from '../features/tours/polling';
 import { dayDate, draftFrom, ITEM_KINDS, listBody, moveWithinDay, NOTES_MAX, ordered, proposalItem, readDraft, TITLE_MAX, TITLE_MIN, type ItineraryDraft, type ItineraryItem, type ItineraryItemInput } from '../features/tours/itinerary';
 import { usePageTitle } from '../utils/pageTitle';
@@ -846,12 +847,12 @@ function ChatTab({ tour }: { tour: TourWorkspace }) {
       // Taken before asking: if the member signs out while the answer is on its way, it is not saved (#147).
       const since = chatEpoch();
       const result = await getMessages(tour.public_id);
-      setData(result); await cacheChat(tour.public_id, userId, result.items, since);
+      setData({ ...result, items: chatLines(result.items, t) }); await cacheChat(tour.public_id, userId, result.items, since);
       if (result.last_seq) void markMessagesRead(tour.public_id, result.last_seq);
       setError(refused ? `${t('পাঠানো যায়নি', 'Not sent')}: ${refused}` : '');
     } catch (reason) {
       const saved = await cachedChat(tour.public_id, userId);
-      setData((current) => ({ items: saved, last_seq: saved[saved.length - 1]?.seq || 0, writable: true, muted: current?.muted || false, last_read_seq: current?.last_read_seq || 0 }));
+      setData((current) => ({ items: chatLines(saved, t), last_seq: saved[saved.length - 1]?.seq || 0, writable: true, muted: current?.muted || false, last_read_seq: current?.last_read_seq || 0 }));
       setError(t('অফলাইন: সংরক্ষিত বার্তা দেখানো হচ্ছে। সংযোগ ফিরলে নতুন বার্তা পাঠানো হবে।', 'Offline: showing saved messages. New messages will send when the connection returns.'));
     }
     setQueued((await pendingChat(tour.public_id, userId)).length);
