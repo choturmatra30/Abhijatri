@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 23 Dec 2026 14:35 (Dhaka), run R0096.
+**Last updated:** 23 Dec 2026 14:38 (Dhaka), run R0097.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,029 | R0088, 23 Dec 2026 00:31 | PASSED: 79 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 83 | 730 | R0096, 23 Dec 2026 14:35 | PASSED: 736 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 84 | 732 | R0097, 23 Dec 2026 14:38 | PASSED: 738 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 4 | 52 | R0092, 23 Dec 2026 14:27 | PASSED: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1750,6 +1750,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-LEDGERS-NAMES](#fe-features-ledgers-names) | `frontend/src/features/ledgers/names.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-LEDGERS-OFFLINE-STORE](#fe-features-ledgers-offline-store) | `frontend/src/features/ledgers/offlineStore.test.ts` |  | 9 | 9 pass |
 | [FE-FEATURES-LEDGERS-TEXT](#fe-features-ledgers-text) | `frontend/src/features/ledgers/text.test.ts` |  | 2 | 2 pass |
+| [FE-FEATURES-TOURS-AT-AGLANCE](#fe-features-tours-at-aglance) | `frontend/src/features/tours/AtAGlance.test.tsx` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ACTIONS](#fe-features-tours-actions) | `frontend/src/features/tours/actions.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-CHANGES](#fe-features-tours-changes) | `frontend/src/features/tours/changes.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-CREATE-FORM](#fe-features-tours-create-form) | `frontend/src/features/tours/createForm.test.ts` |  | 28 | 28 pass |
@@ -2343,6 +2344,15 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 |---|---|---|---|
 | FE-FEATURES-LEDGERS-TEXT-001 | open-ledger counter (#187) > the server counts only open standalone ledgers | 22 Dec 2026 | pass |
 | FE-FEATURES-LEDGERS-TEXT-002 | open-ledger counter (#187) > names standalone ledgers and says tour ledgers are not counted | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-TOURS-AT-AGLANCE
+
+`frontend/src/features/tours/AtAGlance.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-AT-AGLANCE-001 | TourAtAGlance (#221) > shows departure, budget and its basis, size with the minimum, deadline, style and the advisory | 23 Dec 2026 | pass |
+| FE-FEATURES-TOURS-AT-AGLANCE-002 | TourAtAGlance (#221) > leaves out what the organiser did not set, and the deadline once requests are over | 23 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-ACTIONS
 
