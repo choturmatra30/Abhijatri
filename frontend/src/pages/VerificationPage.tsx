@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BadgeCheck, Camera, Check, FileUp, ShieldCheck } from 'lucide-react';
+import { BadgeCheck, Camera, Check, FileUp, Lock, ShieldCheck } from 'lucide-react';
 import {
   EVIDENCE_MAX_BYTES,
   EVIDENCE_TYPES,
@@ -22,14 +22,14 @@ import {
 } from '../api/account';
 import { ApiError, NETWORK_ERROR } from '../api/client';
 import { Notice, accountErrorMessage, linkClass, primaryButtonClass } from '../components/auth/AccountUi';
-import { AccountNeedsConnection, LoadingState } from '../components/common/StatusViews';
+import { AccountNeedsConnection, LoadingState } from '../components/common/StatusViews';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { PhoneField } from '../components/common/PhoneField';
 import { SignInLink } from '../components/common/SignInLink';
 import { TURNSTILE_SITE_KEY, TurnstileWidget } from '../components/reviews/TurnstileWidget';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
-import type { VerificationEvidenceKind, VerificationMine, VerificationStep } from '../types';
+import type { VerificationCaseView, VerificationEvidenceKind, VerificationMine, VerificationStep } from '../types';
 import { formatCalendarDate, formatDateTime, formatTimestamp, localDigits, pick } from '../utils/format';
 import { EMPTY_PHONE, countdown, joinPhone, phoneProblem, splitPhone } from '../utils/phone';
 import { DOC_TYPE_LABEL, EVIDENCE_LABEL, GENDER_LABEL, OCCUPATION_LABEL, RELATIONSHIP_LABEL, labelOf } from '../utils/verificationLabels';
@@ -227,6 +227,18 @@ function WithdrawDialog({ onKeep, onWithdraw }: { onKeep: () => void; onWithdraw
   );
 }
 
+/** What the identity document step still lacks once `adding` is uploaded (verification/service.py `step_status`). */
+export function documentStillNeeds(current: VerificationCaseView, adding: VerificationEvidenceKind): [string, string][] {
+  const has = (kind: VerificationEvidenceKind) => kind === adding || Boolean(current.evidence[kind]);
+  const needs: [string, string][] = [];
+  if (!current.document) needs.push(['পরিচয়পত্রের তথ্য সংরক্ষণ', 'saving the document details']);
+  if (!has('DOC_FRONT')) needs.push(['সামনের দিকের ছবি', 'the front photo']);
+  const type = current.document?.doc_type;
+  if ((type === 'NID' || type === 'DRIVING_LICENCE') && !has('DOC_BACK')) needs.push(['পেছনের দিকের ছবি', 'the back photo']);
+  if ((type === 'PASSPORT' || type === 'DRIVING_LICENCE') && !current.document?.expiry) needs.push(['মেয়াদ শেষের তারিখ', 'the expiry date']);
+  return needs;
+}
+
 export const VerificationPage: React.FC = () => {
   const { language, t } = useLanguage();
   const { session, status, refresh, isVerifiedMember } = useSession();
@@ -243,7 +255,7 @@ export const VerificationPage: React.FC = () => {
   // #204: picking another step clears the last message, so a step never shows another step's result.
   const goToStep = (index: number) => { setStep(index); setNotice(null); };
   const [districts, setDistricts] = useState<string[]>([]);
-  const [institutions, setInstitutions] = useState<{ id: string; name_en: string; name_bn: string | null }[]>([]);
+  const [institutions, setInstitutions] = useState<{ id: string; name_en: string; name_bn: string | null }[]>([]);
   const [institutionSearch, setInstitutionSearch] = useState('');
   const [personal, setPersonal] = useState({ legal_name_en: '', legal_name_bn: '', date_of_birth: '', gender: 'FEMALE', home_district: '', current_area: '', occupation: 'EMPLOYED' });
   const [phone, setPhone] = useState(EMPTY_PHONE);
@@ -378,7 +390,11 @@ export const VerificationPage: React.FC = () => {
     if (file.size > EVIDENCE_MAX_BYTES || !EVIDENCE_TYPES.includes(file.type || 'image/jpeg')) {
       setNotice({ tone: 'error', text: t('শুধু JPG/PNG, সর্বোচ্চ ৮ MB।', 'Use a JPG/PNG image up to 8 MB.'), at: step }); return;
     }
-    void run(() => uploadEvidence(current.id, kind, file), t('ছবি নিরাপদে গ্রহণ করা হয়েছে।', 'Image securely received.'), advance);
+    // #199: the back photo moves on only when the whole document step is done, as the server counts it
+    // (verification/service.py `step_status`); otherwise the member stays and is told what is still missing.
+    const missing = kind === 'DOC_BACK' ? documentStillNeeds(current, kind) : [];
+    const received = t('ছবি নিরাপদে গ্রহণ করা হয়েছে।', 'Image securely received.');
+    void run(() => uploadEvidence(current.id, kind, file), missing.length ? `${received} ${t('এখনো দরকার: ', 'Still needed: ')}${missing.map((pair) => t(...pair)).join(', ')}${t('।', '.')}` : received, advance && !missing.length);
   };
 
   // #206: withdrawing ends the application, so it is a quiet text button away from the step's own actions and asks first.
@@ -479,18 +495,31 @@ export const VerificationPage: React.FC = () => {
     return sent;
   }, (sent) => (sent.verified ? t('ফোন যাচাই হয়েছে।', 'Phone verified.') : t(`${sent.sent_to} নম্বরে কোড পাঠানো হয়েছে।`, `Code sent to ${sent.sent_to}.`)), true);
   const visibleSteps = STEPS.filter((item) => usableKeys.includes(item.key));
+  // #199: in a draft every step after the first unfinished required one is locked. A clarification opens only the steps
+  // the moderator asked about (server rule), so nothing is locked there.
+  const firstOpen = current.state === 'draft' ? visibleSteps.find((item) => item.key !== 'review' && current.required_steps.includes(item.key) && !current.steps[item.key]) : undefined;
+  const lockedBy = (key: VerificationStep | 'review') => (firstOpen && visibleSteps.findIndex((item) => item.key === key) > visibleSteps.findIndex((item) => item.key === firstOpen.key) ? firstOpen : null);
   // A step outside the list (a stale index) falls back to the first usable one.
   const active = visibleSteps.some((item) => item.key === STEPS[step]?.key) ? STEPS[step]?.key : visibleSteps[0]?.key;
   const goNext = () => {
     const at = visibleSteps.findIndex((item) => item.key === active);
-    const next = visibleSteps[at + 1] ?? visibleSteps[visibleSteps.length - 1];
+    const following = visibleSteps[at + 1] ?? visibleSteps[visibleSteps.length - 1];
+    // Never into a locked step (#199): the first unfinished one comes first.
+    const next = lockedBy(following.key) && firstOpen ? firstOpen : following;
     goToStep(STEPS.findIndex((item) => item.key === next.key));
   };
   return (
     <div className="max-w-3xl flex flex-col gap-5 pb-12">
       <div><h1 className="text-2xl font-bold">{t('যাচাইকৃত সদস্য আবেদন', 'Verified Member application')}</h1><p className="text-sm text-on-surface-variant">{t('খসড়া স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়। পরিচয়পত্র শুধু অনুমোদিত পর্যালোচক দেখবেন।', 'Your draft is saved after every step. Identity images are visible only to authorised reviewers.')}</p></div>
       <ol className="flex gap-2 overflow-x-auto pb-2" aria-label={t('আবেদনের ধাপসমূহ', 'Application progress')}>
-        {visibleSteps.map((item) => { const index = STEPS.findIndex((candidate) => candidate.key === item.key); const done = item.key !== 'review' && (current.steps[item.key] || (item.key === 'emergency' && emergencySkipped)); return <li key={item.key}><button type="button" aria-current={item.key === active ? 'step' : undefined} onClick={() => goToStep(index)} className={`whitespace-nowrap rounded-full px-3 min-h-11 py-2 text-xs font-bold ${item.key === active ? 'bg-primary text-primary-foreground' : 'bg-surface-container'}`}>{done ? '✓ ' : ''}{t(item.bn, item.en)}</button></li>; })}
+        {visibleSteps.map((item) => {
+          const index = STEPS.findIndex((candidate) => candidate.key === item.key);
+          const done = item.key !== 'review' && (current.steps[item.key] || (item.key === 'emergency' && emergencySkipped));
+          const blocker = lockedBy(item.key);
+          // #199: a later step can't be opened before the first unfinished one; it says which one to finish.
+          if (blocker) return <li key={item.key}><button type="button" aria-disabled="true" title={t(`আগে "${blocker.bn}" শেষ করুন`, `Finish "${blocker.en}" first`)} onClick={() => undefined} className="whitespace-nowrap rounded-full px-3 min-h-11 py-2 text-xs font-bold bg-surface-container text-on-surface-variant cursor-not-allowed inline-flex items-center gap-1"><Lock size={12} aria-hidden="true" />{t(item.bn, item.en)}<span className="sr-only">{t(` (বন্ধ: আগে "${blocker.bn}" শেষ করুন)`, ` (locked: finish "${blocker.en}" first)`)}</span></button></li>;
+          return <li key={item.key}><button type="button" aria-current={item.key === active ? 'step' : undefined} onClick={() => goToStep(index)} className={`whitespace-nowrap rounded-full px-3 min-h-11 py-2 text-xs font-bold ${item.key === active ? 'bg-primary text-primary-foreground' : 'bg-surface-container'}`}>{done ? '✓ ' : ''}{t(item.bn, item.en)}</button></li>;
+        })}
       </ol>
       {notice && (notice.at === undefined || notice.at === step) && <Notice tone={notice.tone}>{notice.text}</Notice>}
 
