@@ -74,6 +74,17 @@ export function dhakaNow(now: Date = new Date()): string {
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
 }
 
+/**
+ * The instant (ms since 1970) of a Bangladesh wall time `YYYY-MM-DDTHH:MM`, as the server reads a deadline without an
+ * offset (`replace(tzinfo=display_tz)`). Comparisons with now are made on instants, to the millisecond, as the server
+ * makes them; Asia/Dhaka has no daylight saving, so each wall time is exactly one instant.
+ */
+export function wallInstant(wall: string): number {
+  const asUtc = Date.parse(`${wall}:00Z`);
+  const offset = Date.parse(`${dhakaNow(new Date(asUtc))}:00Z`) - asUtc;
+  return asUtc - offset;
+}
+
 /** One problem with one box. `message` is the server's own sentence, used when the app has no text for the code. */
 export interface FormProblem { field: keyof CreateTourForm; code: string; message?: string }
 
@@ -85,9 +96,13 @@ const byFormOrder = (a: FormProblem, b: FormProblem) => FIELD_ORDER.indexOf(a.fi
 
 /**
  * Every problem in the form, at most one per box, in the order the boxes appear (#223); empty when the form can be
- * sent. `today` and `now` are Bangladesh time (`YYYY-MM-DD`, `YYYY-MM-DDTHH:MM`).
+ * sent. Dates are Bangladesh dates; deadlines are compared as instants with `now`, as the server does (service.py
+ * `recruit_deadline <= now()`, `start_instant(start) - 3 days`), so a deadline earlier in the current minute is already
+ * past here too. The server checks the start and an entered deadline only at publish; the form asks at once.
  */
-export function checkTourForm(form: CreateTourForm, today: string, now: string): FormProblem[] {
+export function checkTourForm(form: CreateTourForm, now: Date = new Date()): FormProblem[] {
+  const today = dhakaNow(now).slice(0, 10);
+  const at = now.getTime();
   const found: FormProblem[] = [];
   const add = (field: keyof CreateTourForm, code: string) => { if (!found.some((item) => item.field === field)) found.push({ field, code }); };
   const title = form.title.trim();
@@ -101,9 +116,9 @@ export function checkTourForm(form: CreateTourForm, today: string, now: string):
   const tooSoon = Boolean(form.start_date) && form.start_date < addDays(today, 3);
   if (tooSoon) add('start_date', 'TOO_SOON');
   if (form.recruit_deadline) {
-    if (form.start_date && form.recruit_deadline > latestDeadline(form.start_date)) add('recruit_deadline', 'TOO_LATE');
-    else if (form.recruit_deadline <= now) add('recruit_deadline', 'IN_THE_PAST');
-  } else if (form.start_date && !tooSoon && defaultDeadline(form.start_date) <= now) {
+    if (form.start_date && wallInstant(form.recruit_deadline) > wallInstant(latestDeadline(form.start_date))) add('recruit_deadline', 'TOO_LATE');
+    else if (wallInstant(form.recruit_deadline) <= at) add('recruit_deadline', 'IN_THE_PAST');
+  } else if (form.start_date && !tooSoon && wallInstant(defaultDeadline(form.start_date)) <= at) {
     // A start exactly 3 days away puts the server's default (midnight 3 days before) in the past, and publishing
     // would then refuse it; ask for a deadline instead. A start that is too soon is already reported on its own box.
     add('recruit_deadline', 'DEFAULT_PASSED');

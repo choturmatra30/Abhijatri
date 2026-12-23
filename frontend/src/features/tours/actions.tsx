@@ -8,7 +8,7 @@ import { Notice, accountErrorMessage } from '../../components/auth/AccountUi';
 import { useLanguage } from '../../context/LanguageContext';
 import { ApiError } from '../../api/client';
 import { serverProblems } from './createForm';
-import { FORM_PROBLEM, formProblemText } from './text';
+import { formProblemText } from './text';
 
 export interface ActionResult { id: string; tone: 'error' | 'success'; text: string }
 
@@ -47,15 +47,13 @@ export async function performAction(steps: ActionSteps, id: string, work: () => 
 }
 
 /**
- * The message for a refused tour action. When the server names a tour detail the app has a sentence for (publishing a
- * draft whose start is now too soon: `start_date: TOO_SOON`), that sentence is shown instead of the generic one (#223).
+ * The message for a refused tour action. A refusal that names tour details (publishing a draft whose start is now too
+ * soon: `start_date: TOO_SOON`) is told with the same sentences the Create form shows under its boxes, whatever the
+ * code (#223); a refusal about anything else keeps the general message.
  */
 export function tourErrorText(error: unknown, t: (bn: string, en: string) => string): string {
-  if (error instanceof ApiError) {
-    const known = serverProblems(error.fieldErrors).filter((item) => FORM_PROBLEM[`${item.field}:${item.code}`]);
-    if (known.length) return known.map((item) => formProblemText(item, t)).join(' ');
-  }
-  return accountErrorMessage(error, t);
+  const named = error instanceof ApiError ? serverProblems(error.fieldErrors) : [];
+  return named.length ? named.map((item) => formProblemText(item, t)).join(' ') : accountErrorMessage(error, t);
 }
 
 export function useTourAction() {

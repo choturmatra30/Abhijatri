@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 23 Dec 2026 00:31 (Dhaka), run R0088.
+**Last updated:** 23 Dec 2026 13:20 (Dhaka), run R0089.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,029 | R0088, 23 Dec 2026 00:31 | PASSED: 79 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 79 | 708 | R0087, 22 Dec 2026 23:59 | PASSED: 714 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 81 | 723 | R0089, 23 Dec 2026 13:20 | PASSED: 729 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1741,6 +1741,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD](#fe-features-community-composer-upload) | `frontend/src/features/community/composer-upload.test.ts` |  | 7 | 7 pass |
 | [FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE](#fe-features-community-post-address-page) | `frontend/src/features/community/post-address-page.test.tsx` |  | 3 | 3 pass |
 | [FE-FEATURES-COMMUNITY-POST-ADDRESS](#fe-features-community-post-address) | `frontend/src/features/community/post-address.test.ts` |  | 7 | 7 pass |
+| [FE-FEATURES-EXPLAIN-SCREENS](#fe-features-explain-screens) | `frontend/src/features/explain-screens.test.tsx` |  | 8 | 8 pass |
 | [FE-FEATURES-LEDGERS-BUDGET](#fe-features-ledgers-budget) | `frontend/src/features/ledgers/budget.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-CHANGES](#fe-features-ledgers-changes) | `frontend/src/features/ledgers/changes.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 58 | 58 pass |
@@ -1749,7 +1750,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-LEDGERS-TEXT](#fe-features-ledgers-text) | `frontend/src/features/ledgers/text.test.ts` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ACTIONS](#fe-features-tours-actions) | `frontend/src/features/tours/actions.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-CHANGES](#fe-features-tours-changes) | `frontend/src/features/tours/changes.test.ts` |  | 4 | 4 pass |
-| [FE-FEATURES-TOURS-CREATE-FORM](#fe-features-tours-create-form) | `frontend/src/features/tours/createForm.test.ts` |  | 26 | 26 pass |
+| [FE-FEATURES-TOURS-CREATE-FORM](#fe-features-tours-create-form) | `frontend/src/features/tours/createForm.test.ts` |  | 28 | 28 pass |
 | [FE-FEATURES-TOURS-FIELD-LABELS](#fe-features-tours-field-labels) | `frontend/src/features/tours/fieldLabels.test.ts` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ITINERARY](#fe-features-tours-itinerary) | `frontend/src/features/tours/itinerary.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-LABELS](#fe-features-tours-labels) | `frontend/src/features/tours/labels.test.ts` |  | 32 | 32 pass |
@@ -1786,6 +1787,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-UTILS-FORMAT](#fe-utils-format) | `frontend/src/utils/format.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-NOTIFICATIONS](#fe-utils-notifications) | `frontend/src/utils/notifications.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-PAGE-TITLE](#fe-utils-page-title) | `frontend/src/utils/pageTitle.test.ts` |  | 63 | 63 pass |
+| [FE-UTILS-PHONE](#fe-utils-phone) | `frontend/src/utils/phone.test.ts` |  | 5 | 5 pass |
 | [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 14 | 14 pass |
 | [FE-UTILS-RETURN-TO](#fe-utils-return-to) | `frontend/src/utils/returnTo.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-REVIEW-AUTHOR](#fe-utils-review-author) | `frontend/src/utils/reviewAuthor.test.ts` |  | 19 | 19 pass |
@@ -2179,6 +2181,21 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-COMMUNITY-POST-ADDRESS-006 | isUuid (#134) > refuses "3f2b8c1e9d4a4b7e8f210c5d6e7a8b90" | 22 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-POST-ADDRESS-007 | isUuid (#134) > refuses "../edit" | 22 Dec 2026 | pass |
 
+#### FE-FEATURES-EXPLAIN-SCREENS
+
+`frontend/src/features/explain-screens.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-EXPLAIN-SCREENS-001 | why a post was decided on (#208) > shows the title, the reason and the note, and never the reason twice | 23 Dec 2026 | pass |
+| FE-FEATURES-EXPLAIN-SCREENS-002 | why a post was decided on (#208) > a reply names the post it was under, an erased title is left out, and publishing needs no reason | 23 Dec 2026 | pass |
+| FE-FEATURES-EXPLAIN-SCREENS-003 | why a post was decided on (#208) > the author reads it on the post itself | 23 Dec 2026 | pass |
+| FE-FEATURES-EXPLAIN-SCREENS-004 | what a share link opens (#210) > names the community, its owner and its size | 23 Dec 2026 | pass |
+| FE-FEATURES-EXPLAIN-SCREENS-005 | who is asking to join a tour (#222) > shows what the organiser needs and nothing that was withheld | 23 Dec 2026 | pass |
+| FE-FEATURES-EXPLAIN-SCREENS-006 | who is asking to join a tour (#222) > adds the division, gender and shared communities when they are given, and says why it is blocked | 23 Dec 2026 | pass |
+| FE-FEATURES-EXPLAIN-SCREENS-007 | small helpers > the phone box says a wrong prefix at once and lists other countries as not ready | 23 Dec 2026 | pass |
+| FE-FEATURES-EXPLAIN-SCREENS-008 | small helpers > relative time | 23 Dec 2026 | pass |
+
 #### FE-FEATURES-LEDGERS-BUDGET
 
 `frontend/src/features/ledgers/budget.test.ts`
@@ -2358,6 +2375,8 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-CREATE-FORM-024 | checkTourForm > a start that is too soon is reported once, not again as a passed default deadline | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-CREATE-FORM-025 | serverProblems: a refusal that names a box is shown under it (#223) > maps the server field names to the boxes, in box order, and leaves out other fields | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-CREATE-FORM-026 | serverProblems: a refusal that names a box is shown under it (#223) > the sentence is the app's own, else the server's message, else a general one | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-027 | checkTourForm > deadlines are compared as instants with now, to the second, as the server does (PR #226 review) | 23 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-028 | serverProblems: a refusal that names a box is shown under it (#223) > create and publish tell the same server refusal with the same sentences, known code or not (PR #226 review) | 23 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-FIELD-LABELS
 
@@ -2946,6 +2965,18 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-PAGE-TITLE-061 | page titles (#167) > is in Bangla for a Bangla reader | 22 Dec 2026 | pass |
 | FE-UTILS-PAGE-TITLE-062 | page titles (#167) > leaves guides and tours to name themselves | 22 Dec 2026 | pass |
 | FE-UTILS-PAGE-TITLE-063 | page titles (#167) > names an unknown address | 22 Dec 2026 | pass |
+
+#### FE-UTILS-PHONE
+
+`frontend/src/utils/phone.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-PHONE-001 | phone numbers (#200, #203) > a Bangladeshi number stops at 11 digits, or 10 without the 0, however it was typed or pasted | 23 Dec 2026 | pass |
+| FE-UTILS-PHONE-002 | phone numbers (#200, #203) > a wrong operator prefix is said while typing, a short number is only short | 23 Dec 2026 | pass |
+| FE-UTILS-PHONE-003 | phone numbers (#200, #203) > another country is joined with its code and never passes 15 digits | 23 Dec 2026 | pass |
+| FE-UTILS-PHONE-004 | phone numbers (#200, #203) > a saved number comes back in the same country | 23 Dec 2026 | pass |
+| FE-UTILS-PHONE-005 | phone numbers (#200, #203) > counts down in minutes and seconds | 23 Dec 2026 | pass |
 
 #### FE-UTILS-PLANNER
 

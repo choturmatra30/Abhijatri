@@ -8162,6 +8162,26 @@
        "title": "serverProblems: a refusal that names a box is shown under it (#223) > the sentence is the app's own, else the server's message, else a general one",
        "kind": "unit",
        "last": "passed"
+      },
+      "checkTourForm > deadlines are compared as instants with now, to the second, as the server does (PR #226 review)": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-027",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0089",
+       "title": "checkTourForm > deadlines are compared as instants with now, to the second, as the server does (PR #226 review)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "serverProblems: a refusal that names a box is shown under it (#223) > create and publish tell the same server refusal with the same sentences, known code or not (PR #226 review)": {
+       "id": "FE-FEATURES-TOURS-CREATE-FORM-028",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0089",
+       "title": "serverProblems: a refusal that names a box is shown under it (#223) > create and publish tell the same server refusal with the same sentences, known code or not (PR #226 review)",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -8208,6 +8228,152 @@
        "params": 0,
        "since": "R0087",
        "title": "isClosedTour (#219) > a member who may not join gets only the title and dates",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/explain-screens.test.tsx": {
+     "code": "FEATURES-EXPLAIN-SCREENS",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "why a post was decided on (#208) > shows the title, the reason and the note, and never the reason twice": {
+       "id": "FE-FEATURES-EXPLAIN-SCREENS-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0089",
+       "title": "why a post was decided on (#208) > shows the title, the reason and the note, and never the reason twice",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "why a post was decided on (#208) > a reply names the post it was under, an erased title is left out, and publishing needs no reason": {
+       "id": "FE-FEATURES-EXPLAIN-SCREENS-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0089",
+       "title": "why a post was decided on (#208) > a reply names the post it was under, an erased title is left out, and publishing needs no reason",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "why a post was decided on (#208) > the author reads it on the post itself": {
+       "id": "FE-FEATURES-EXPLAIN-SCREENS-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0089",
+       "title": "why a post was decided on (#208) > the author reads it on the post itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "what a share link opens (#210) > names the community, its owner and its size": {
+       "id": "FE-FEATURES-EXPLAIN-SCREENS-004",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0089",
+       "title": "what a share link opens (#210) > names the community, its owner and its size",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "who is asking to join a tour (#222) > shows what the organiser needs and nothing that was withheld": {
+       "id": "FE-FEATURES-EXPLAIN-SCREENS-005",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0089",
+       "title": "who is asking to join a tour (#222) > shows what the organiser needs and nothing that was withheld",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "who is asking to join a tour (#222) > adds the division, gender and shared communities when they are given, and says why it is blocked": {
+       "id": "FE-FEATURES-EXPLAIN-SCREENS-006",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0089",
+       "title": "who is asking to join a tour (#222) > adds the division, gender and shared communities when they are given, and says why it is blocked",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "small helpers > the phone box says a wrong prefix at once and lists other countries as not ready": {
+       "id": "FE-FEATURES-EXPLAIN-SCREENS-007",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0089",
+       "title": "small helpers > the phone box says a wrong prefix at once and lists other countries as not ready",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "small helpers > relative time": {
+       "id": "FE-FEATURES-EXPLAIN-SCREENS-008",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0089",
+       "title": "small helpers > relative time",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/utils/phone.test.ts": {
+     "code": "UTILS-PHONE",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "phone numbers (#200, #203) > a Bangladeshi number stops at 11 digits, or 10 without the 0, however it was typed or pasted": {
+       "id": "FE-UTILS-PHONE-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0089",
+       "title": "phone numbers (#200, #203) > a Bangladeshi number stops at 11 digits, or 10 without the 0, however it was typed or pasted",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "phone numbers (#200, #203) > a wrong operator prefix is said while typing, a short number is only short": {
+       "id": "FE-UTILS-PHONE-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0089",
+       "title": "phone numbers (#200, #203) > a wrong operator prefix is said while typing, a short number is only short",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "phone numbers (#200, #203) > another country is joined with its code and never passes 15 digits": {
+       "id": "FE-UTILS-PHONE-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0089",
+       "title": "phone numbers (#200, #203) > another country is joined with its code and never passes 15 digits",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "phone numbers (#200, #203) > a saved number comes back in the same country": {
+       "id": "FE-UTILS-PHONE-004",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0089",
+       "title": "phone numbers (#200, #203) > a saved number comes back in the same country",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "phone numbers (#200, #203) > counts down in minutes and seconds": {
+       "id": "FE-UTILS-PHONE-005",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0089",
+       "title": "phone numbers (#200, #203) > counts down in minutes and seconds",
        "kind": "unit",
        "last": "passed"
       }
@@ -23467,6 +23633,47 @@
    "duration": 159.625,
    "first_run": false,
    "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0089",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 13:20",
+   "branch": "abd",
+   "commit": "ba3f74c",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 729,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.654,
+   "first_run": false,
+   "new": [
+    "FE-FEATURES-EXPLAIN-SCREENS-001",
+    "FE-FEATURES-EXPLAIN-SCREENS-002",
+    "FE-FEATURES-EXPLAIN-SCREENS-003",
+    "FE-FEATURES-EXPLAIN-SCREENS-004",
+    "FE-FEATURES-EXPLAIN-SCREENS-005",
+    "FE-FEATURES-EXPLAIN-SCREENS-006",
+    "FE-FEATURES-EXPLAIN-SCREENS-007",
+    "FE-FEATURES-EXPLAIN-SCREENS-008",
+    "FE-UTILS-PHONE-001",
+    "FE-UTILS-PHONE-002",
+    "FE-UTILS-PHONE-003",
+    "FE-UTILS-PHONE-004",
+    "FE-UTILS-PHONE-005",
+    "FE-FEATURES-TOURS-CREATE-FORM-027",
+    "FE-FEATURES-TOURS-CREATE-FORM-028"
+   ],
    "removed": [],
    "failures": [],
    "errors": []

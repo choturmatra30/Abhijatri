@@ -217,7 +217,7 @@ function TourCreator() {
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     // Every problem at once, and the first box is focused (#223).
-    const found = checkTourForm(form, today, now);
+    const found = checkTourForm(form, new Date());
     show(found);
     if (found.length) return;
     setBusy(true);

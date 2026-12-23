@@ -2,18 +2,20 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { addDays, checkTourForm, defaultDeadline, dhakaNow, emptyTourForm, FIELD_ORDER, latestDeadline, serverProblems, toggle, tourBody, wholeTaka, type CreateTourForm } from './createForm';
+import { ApiError } from '../../api/client';
+import { tourErrorText } from './actions';
+import { addDays, checkTourForm, defaultDeadline, dhakaNow, emptyTourForm, FIELD_ORDER, latestDeadline, serverProblems, toggle, tourBody, wallInstant, wholeTaka, type CreateTourForm } from './createForm';
 import { ACTIVITY, BUDGET_BASIS, BUDGET_INCLUDES, FORM_PROBLEM, formProblemText, PACE, STYLE, TRANSPORT } from './text';
 
 const backend = (path: string) => readFileSync(fileURLToPath(new URL(`../../../../backend/app/tours/${path}`, import.meta.url)), 'utf8');
 const tuple = (source: string, name: string) => [...source.match(new RegExp(`^${name} = \\(([^)]*)\\)`, 'm'))![1].matchAll(/"([A-Z_]+)"/g)].map((m) => m[1]);
 
-const TODAY = '2026-12-22';
-const NOW = '2026-12-22T10:00';
+/** 10:00 on 22 Dec 2026 in Bangladesh (UTC+6), whatever the zone of the machine running the tests. */
+const NOW = new Date('2026-12-22T10:00:00+06:00');
 const valid = (changes: Partial<CreateTourForm> = {}): CreateTourForm => ({
   ...emptyTourForm(), title: 'Bandarban winter trek', destinations: ['d1'], start_date: '2027-01-10', end_date: '2027-01-13', ...changes,
 });
-const problems = (changes: Partial<CreateTourForm>) => checkTourForm(valid(changes), TODAY, NOW);
+const problems = (changes: Partial<CreateTourForm>) => checkTourForm(valid(changes), NOW);
 /** The only problem, for checks about one box. */
 const problem = (changes: Partial<CreateTourForm>) => { const found = problems(changes); expect(found.length).toBeLessThanOrEqual(1); return found[0] ?? null; };
 
@@ -35,7 +37,7 @@ describe('the labels name every code the server accepts', () => {
 });
 
 describe('checkTourForm', () => {
-  it('a filled-in form passes', () => expect(checkTourForm(valid(), TODAY, NOW)).toEqual([]));
+  it('a filled-in form passes', () => expect(checkTourForm(valid(), NOW)).toEqual([]));
 
   it('lists every problem at once, one per box, in the order the boxes appear (#223)', () => {
     expect(problems({ min_members: 6, max_members: 4, budget_min: '5000', budget_max: '3000' })).toEqual([
@@ -44,6 +46,19 @@ describe('checkTourForm', () => {
     const all = problems({ title: 'x', destinations: [], start_date: '', end_date: '', min_members: 1, join_question: 'x'.repeat(201), budget_min: 'abc' });
     expect(all.map((item) => item.field)).toEqual(['title', 'destinations', 'start_date', 'end_date', 'min_members', 'join_question', 'budget_min']);
     expect(all.map((item) => FIELD_ORDER.indexOf(item.field))).toEqual([...all.map((item) => FIELD_ORDER.indexOf(item.field))].sort((a, b) => a - b));
+  });
+
+  it('deadlines are compared as instants with now, to the second, as the server does (PR #226 review)', () => {
+    expect(wallInstant('2026-12-22T10:00')).toBe(NOW.getTime());
+    expect(wallInstant('2027-01-07T00:00')).toBe(Date.parse('2027-01-06T18:00:00Z'));
+    const halfPast = new Date('2026-12-22T10:05:30+06:00');
+    // 10:05 has already passed at 10:05:30: the server (deadline <= now()) refuses it, so the form does too.
+    expect(checkTourForm(valid({ recruit_deadline: '2026-12-22T10:05' }), halfPast)).toEqual([{ field: 'recruit_deadline', code: 'IN_THE_PAST' }]);
+    expect(checkTourForm(valid({ recruit_deadline: '2026-12-22T10:06' }), halfPast)).toEqual([]);
+    // The default (midnight 3 days before the start) passes at that midnight, not a minute later.
+    const start = { start_date: '2026-12-26', end_date: '2026-12-27' };
+    expect(checkTourForm(valid(start), new Date('2026-12-22T23:59:59+06:00'))).toEqual([]);
+    expect(checkTourForm(valid(start), new Date('2026-12-23T00:00:00+06:00'))).toEqual([{ field: 'recruit_deadline', code: 'DEFAULT_PASSED' }]);
   });
 
   it('a start that is too soon is reported once, not again as a passed default deadline', () => {
@@ -161,6 +176,15 @@ describe('serverProblems: a refusal that names a box is shown under it (#223)', 
   it('the sentence is the app\'s own, else the server\'s message, else a general one', () => {
     expect(formProblemText({ field: 'start_date', code: 'TOO_SOON' }, t)).toBe(FORM_PROBLEM['start_date:TOO_SOON'][1]);
     expect(formProblemText({ field: 'title', code: 'NEW_CODE', message: 'From the server.' }, t)).toBe('From the server.');
-    expect(formProblemText({ field: 'title', code: 'NEW_CODE' }, t)).toBe('Check this box again.');
+    expect(formProblemText({ field: 'start_date', code: 'NEW_CODE' }, t)).toBe('Check the start date.');
+    expect(formProblemText({ field: 'unknown', code: 'NEW_CODE' }, t)).toBe('Check this box again.');
+  });
+  it('create and publish tell the same server refusal with the same sentences, known code or not (PR #226 review)', () => {
+    const fieldErrors = [{ field: 'start_date', code: 'TOO_SOON' }, { field: 'budget_max_bdt', code: 'NEW_CODE' }];
+    const shownByCreate = serverProblems(fieldErrors).map((item) => formProblemText(item, t)).join(' ');
+    expect(tourErrorText(new ApiError(422, 'VALIDATION_FAILED', 'Some details need fixing.', 'r', fieldErrors), t)).toBe(shownByCreate);
+    expect(shownByCreate).toBe(`${FORM_PROBLEM['start_date:TOO_SOON'][1]} Check the highest budget.`);
+    // A refusal about something else keeps the general message.
+    expect(tourErrorText(new ApiError(422, 'VALIDATION_FAILED', 'Some details need fixing.', 'r', [{ field: 'accept_rules', code: 'REQUIRED' }]), t)).not.toContain('Check the');
   });
 });
