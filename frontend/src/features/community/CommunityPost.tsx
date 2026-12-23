@@ -1,6 +1,6 @@
 /** Post page `/communities/posts/:postId` (Community-Frontend 3.4). */
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError, newIdempotencyKey } from '../../api/client';
 import { createReply, getPost, listReplies, setAcceptedReply, type Post, type Reply } from '../../api/community';
@@ -10,6 +10,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useSession } from '../../context/SessionContext';
 import { useIdempotencyKeys } from '../../hooks/useIdempotencyKeys';
 import { useOnlineStatus } from '../../hooks/useNetworkState';
+import { formatNumber } from '../../utils/format';
 import { LIMITS, lengthProblem, textLength } from './composer';
 import {
   ActionMenu,
@@ -30,7 +31,7 @@ import {
   StatusBanner,
   VerifiedNotice,
 } from './components';
-import { cacheDrop, isUuid, markAccepted, removeAuthor, removeById, replaceById } from './logic';
+import { REPLY_POLL_MS, cacheDrop, freshReplies, isUuid, markAccepted, removeAuthor, removeById, replaceById } from './logic';
 import { communityError, fieldProblem } from './text';
 import { useCursorList } from './useCursorList';
 import { useItemMenu } from './useItemMenu';
@@ -61,6 +62,31 @@ const PostView: React.FC<{ postId: string }> = ({ postId }) => {
   }, [postId, attempt]);
   const replies = useCursorList(`replies:${postId}`, (after, signal) => listReplies(postId, after, signal));
   const { update } = replies;
+  // #213: while the post is open and the tab visible, new replies arrive on their own every 25 s (and on coming back
+  // to the tab). They are added at the end, below what is being read, and announced politely.
+  const shown = useRef({ items: replies.items, more: replies.nextCursor !== null, loading: replies.loading });
+  shown.current = { items: replies.items, more: replies.nextCursor !== null, loading: replies.loading };
+  const published = post?.status === 'PUBLISHED';
+  useEffect(() => {
+    if (!published) return undefined;
+    let controller: AbortController | null = null;
+    const check = () => {
+      if (document.visibilityState !== 'visible' || shown.current.loading || shown.current.more) return;
+      controller?.abort();
+      controller = new AbortController();
+      listReplies(postId, null, controller.signal).then((page) => {
+        const fresh = freshReplies(shown.current.items, shown.current.more, page);
+        if (!fresh.length) return;
+        update((items) => [...items, ...freshReplies(items, false, { items: fresh, next_cursor: null })]);
+        setPost((current) => (current ? { ...current, reply_count: current.reply_count + fresh.length } : current));
+        setLive(t(`${formatNumber(fresh.length, language)}টি নতুন উত্তর নিচে যোগ হয়েছে`, `${fresh.length} new repl${fresh.length === 1 ? 'y' : 'ies'} added below`));
+      }).catch(() => undefined); // a missed check is fine; the next one tries again
+    };
+    const timer = window.setInterval(check, REPLY_POLL_MS);
+    const back = () => { if (document.visibilityState === 'visible') check(); };
+    document.addEventListener('visibilitychange', back);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', back); controller?.abort(); };
+  }, [postId, published, update, t, language]);
   const slug = post?.community.slug ?? null;
   const events = useMemo(() => ({
     onRemoved: (id: string) => {

@@ -184,6 +184,17 @@ export function newAtTop<X extends Identified>(shown: readonly X[], firstPage: P
 }
 
 /** A post or community id from the address: the server only knows UUIDs, so anything else is Not found (#134). */
+/**
+ * #213: replies that arrived since the page loaded, from a fresh first page. Only while the whole thread fits in one
+ * page (no "Show more" pending, and the server has no further page): past that, "Show more" brings the rest.
+ */
+export const REPLY_POLL_MS = 25_000;
+export function freshReplies<X extends Identified>(shown: readonly X[], shownHasMore: boolean, page: Page<X>): X[] {
+  if (shownHasMore || page.next_cursor !== null) return [];
+  const seen = new Set(shown.map((item) => item.id));
+  return page.items.filter((item) => !seen.has(item.id));
+}
+
 /** #211: how many of my own posts here still wait for a moderator, from the newest page of "My posts here". */
 export const WAITING_PAGE = 50;
 export function waitingMine(page: Page<Post>): { count: number; more: boolean } {

@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0112](#r0112) | 23 Dec 2026 15:24 | `abd` @ `fba012b` (with uncommitted changes) | full suite | **PASSED**: 767 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0113](#r0113) | 23 Dec 2026 15:29 | `abd` @ `4808e97` (with uncommitted changes) | full suite | **PASSED**: 769 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0102](#r0102) | 23 Dec 2026 14:48 | `abd` @ `fe2a39b` (with uncommitted changes) | pytest tests/test_tourmate_backend.py tests/test_tours.py -q | **PASSED**: 34 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0092](#r0092) | 23 Dec 2026 14:27 | `abd` @ `081947f` (with uncommitted changes) | full suite | **PASSED**: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0113
+
+**Member app (Vitest)** · 23 Dec 2026 15:29 (Dhaka) · **PASSED**
+
+- **Result:** 769 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `4808e97` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (2):** FE-FEATURES-COMMUNITY-WAITING-MINE-004, FE-FEATURES-COMMUNITY-WAITING-MINE-005
 
 ### R0112
 

@@ -671,6 +671,7 @@ evicted).
 | Moderation decision           | Remove from queue; invalidate that community's feed snapshot (so the next visit refetches). |
 | Block / unblock               | Block: remove locally everywhere. Unblock: invalidate all feed snapshots. |
 | Window regains focus          | If the community page has been hidden more than 2 minutes, refetch the first feed page and merge new posts at the top (no polling while hidden, no timers while visible). |
+| Post page open (#213)         | Every 25 s while the tab is visible, and on coming back to it, refetch the first replies page and add new replies at the end, announced politely. Only while the whole thread fits in one page (up to 50); beyond that "Show more" brings them. |
 | `EDIT_CONFLICT`               | Show "This changed meanwhile", refetch the item, keep the user's typed text in the form (edit) or reopen the dialog (decision). |
 | Version tracking              | Every write that needs `expected_version` reads it from the latest object in state, never from a stale closure (pass the object, not the number captured at render). |
 
@@ -744,7 +745,7 @@ evicted).
 | Rule | Value |
 | ---- | ----- |
 | Debounce search | 300 ms, minimum 2 characters, abort the previous request. |
-| No polling | No intervals; refresh on focus after 2 minutes hidden, or by the user. |
+| No polling | No intervals on feeds and lists; refresh on focus after 2 minutes hidden, or by the user. One exception (#213, owner 23 Dec 2026): an open post checks for new replies every 25 s while visible. |
 | Optimistic updates | Only for accept-answer (cheap to roll back). Posts, replies, reports, blocks and moderation wait for the server, because the server decides `PENDING` vs `PUBLISHED`, auto-hide and permissions. |
 | Throttle | "Show more" and refresh ignore calls while one is running. |
 | Retry | Reads: user-driven "Try again". Writes: same idempotency key on retry. `429`: show the wait from `retryAfterSeconds`. |
