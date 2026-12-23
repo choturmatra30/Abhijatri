@@ -113,6 +113,20 @@ const PostView: React.FC<{ postId: string }> = ({ postId }) => {
   const canAccept = post.actions.includes('accept_answer');
   const acceptedReply = replies.items.find((r) => r.id === post.accepted_reply_id && r.is_accepted);
   const verified = session.kind === 'member' && session.verifiedMember;
+  // #212: the accepted answer is pinned once above the replies, with its own menu and Unaccept, and left out of the list.
+  const others = acceptedReply ? replies.items.filter((reply) => reply.id !== acceptedReply.id) : replies.items;
+  const replyItem = (reply: Reply, pinned = false) => (
+    <ReplyItem
+      reply={reply}
+      pinned={pinned} // under its own "Accepted answer" heading, so no second badge
+      menu={menuFor(reply)}
+      accept={canAccept && reply.status === 'PUBLISHED' ? {
+        label: reply.is_accepted ? t('গৃহীত উত্তর বাতিল', 'Unaccept') : t('উত্তর হিসেবে গ্রহণ', 'Accept as answer'),
+        busy: accepting,
+        onClick: () => void accept(reply.is_accepted ? null : reply.id),
+      } : undefined}
+    />
+  );
   return (
     <div className="max-w-3xl flex flex-col gap-4 pb-12">
       <p className="sr-only" aria-live="polite">{live}</p>
@@ -134,30 +148,20 @@ const PostView: React.FC<{ postId: string }> = ({ postId }) => {
       {acceptedReply && (
         <section aria-labelledby="accepted-h" className="flex flex-col gap-2">
           <h2 id="accepted-h" className="font-semibold">{t('গৃহীত উত্তর', 'Accepted answer')}</h2>
-          <ReplyItem reply={acceptedReply} menu={[]} />
+          {replyItem(acceptedReply, true)}
         </section>
       )}
       <OfflineNotice />
       <section aria-labelledby="replies-h" className="flex flex-col gap-3">
-        <h2 id="replies-h" className="text-xl font-bold">{t('উত্তর', 'Replies')}</h2>
+        <h2 id="replies-h" className="text-xl font-bold">{acceptedReply ? t('অন্য উত্তর', 'Other replies') : t('উত্তর', 'Replies')}</h2>
         {acceptError && <Notice tone="error">{acceptError}</Notice>}
         {replies.loading && <Skeleton count={2} height="h-24" />}
         {replies.error !== null && !replies.loading && <ErrorState error={replies.error} onRetry={replies.reload} />}
-        {!replies.loading && !replies.error && replies.items.length === 0 && <EmptyState title={t('এখনো কোনো উত্তর নেই', 'No replies yet')} />}
+        {!replies.loading && !replies.error && others.length === 0 && (acceptedReply
+          ? <p className="text-sm text-muted-foreground">{t('এখনো অন্য কোনো উত্তর নেই।', 'No other replies yet.')}</p>
+          : <EmptyState title={t('এখনো কোনো উত্তর নেই', 'No replies yet')} />)}
         <ol className="flex flex-col gap-3">
-          {replies.items.map((reply) => (
-            <li key={reply.id}>
-              <ReplyItem
-                reply={reply}
-                menu={menuFor(reply)}
-                accept={canAccept && reply.status === 'PUBLISHED' ? {
-                  label: reply.is_accepted ? t('গৃহীত উত্তর বাতিল', 'Unaccept') : t('উত্তর হিসেবে গ্রহণ', 'Accept as answer'),
-                  busy: accepting,
-                  onClick: () => void accept(reply.is_accepted ? null : reply.id),
-                } : undefined}
-              />
-            </li>
-          ))}
+          {others.map((reply) => <li key={reply.id}>{replyItem(reply)}</li>)}
         </ol>
         <ShowMore visible={replies.nextCursor !== null} busy={replies.loadingMore} error={replies.moreError} onMore={replies.loadMore} shown={replies.items.length} />
       </section>

@@ -243,7 +243,7 @@ export const PostCard = memo(function PostCard({ post, menu }: { post: Post; men
   );
 });
 
-export const ReplyItem = memo(function ReplyItem({ reply, menu, accept }: { reply: Reply; menu: MenuAction[]; accept?: { label: string; onClick: () => void; busy: boolean } }) {
+export const ReplyItem = memo(function ReplyItem({ reply, menu, accept, pinned = false }: { reply: Reply; menu: MenuAction[]; accept?: { label: string; onClick: () => void; busy: boolean }; pinned?: boolean }) {
   const { t } = useLanguage();
   return (
     <article className={`${panel} ${reply.is_accepted ? 'border-primary' : ''}`}>
@@ -251,7 +251,7 @@ export const ReplyItem = memo(function ReplyItem({ reply, menu, accept }: { repl
         <AuthorLine author={reply.author} at={reply.published_at ?? reply.created_at} />
         <ActionMenu actions={menu} label={t('আরও কাজ', 'More actions')} />
       </div>
-      {reply.is_accepted && <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary"><CheckCircle2 aria-hidden="true" className="size-4" />{t('গৃহীত উত্তর', 'Accepted answer')}</span>}
+      {reply.is_accepted && !pinned && <span className="inline-flex items-center gap-1 text-sm font-semibold text-primary"><CheckCircle2 aria-hidden="true" className="size-4" />{t('গৃহীত উত্তর', 'Accepted answer')}</span>}
       {reply.status !== 'PUBLISHED' && <span className="self-start rounded-full border px-2 py-0.5 text-xs">{t(STATUS_LABEL[reply.status][0], STATUS_LABEL[reply.status][1])}</span>}
       <p className="whitespace-pre-line">{reply.body ?? t('এই লেখাটি আর নেই।', 'This text is no longer available.')}</p>
       {accept && <button type="button" className={`${smallButton} self-start`} disabled={accept.busy} onClick={accept.onClick}>{accept.label}</button>}
