@@ -6,11 +6,28 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0089](#r0089) | 23 Dec 2026 13:20 | `abd` @ `ba3f74c` (with uncommitted changes) | full suite | **PASSED**: 729 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0091](#r0091) | 23 Dec 2026 14:10 | `abd` @ `4912394` (with uncommitted changes) | full suite | **PASSED**: 733 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0088](#r0088) | 23 Dec 2026 00:31 | `abd` @ `06b5a47` (with uncommitted changes) | pytest -q -p no:cacheprovider tests/test_community_content.py tests/test_destination_postgres.py tests/test_pack_postgres.py | **PASSED**: 79 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0091
+
+**Member app (Vitest)** · 23 Dec 2026 14:10 (Dhaka) · **PASSED**
+
+- **Result:** 733 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `4912394` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0090
+
+**Member app (Vitest)** · 23 Dec 2026 14:06 (Dhaka) · **PASSED**
+
+- **Result:** 733 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `4912394` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (4):** FE-API-HEALTH-WATCH-001, FE-API-HEALTH-WATCH-002, FE-API-HEALTH-WATCH-003, FE-FEATURES-COMMUNITY-COMMUNITY-026
 
 ### R0089
 

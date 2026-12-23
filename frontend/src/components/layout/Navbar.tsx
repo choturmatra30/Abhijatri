@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
 import { Menu, X, Compass } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { checkBackendHealth } from '../../api/health';
+import { watchServerHealth } from '../../api/healthWatch';
 import { PreferenceToggles } from './PreferenceToggles';
 import { NotificationBell } from './NotificationBell';
 import { UserMenu } from './UserMenu';
@@ -14,20 +14,19 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar, isSidebarOpen }) => {
   const { t } = useLanguage();
-  const location = useLocation();
   const [apiOnline, setApiOnline] = useState<boolean | null>(null);
 
+  // Checked at start, on reconnect, when the tab is shown again and every 5 minutes, never per page change (#234).
   useEffect(() => {
     let mounted = true;
-    checkBackendHealth()
-      .then((res) => {
-        if (mounted) setApiOnline(res.status === 'ok');
-      })
-      .catch(() => {
-        if (mounted) setApiOnline(false);
-      });
-    return () => { mounted = false; };
-  }, [location.pathname]);
+    const check = () => {
+      checkBackendHealth()
+        .then((res) => { if (mounted) setApiOnline(res.status === 'ok'); })
+        .catch(() => { if (mounted) setApiOnline(false); });
+    };
+    const stop = watchServerHealth(check, () => { if (mounted) setApiOnline(false); });
+    return () => { mounted = false; stop(); };
+  }, []);
 
   return (
     <header className="sticky top-0 z-30 h-16 w-full bg-background border-b border-border">

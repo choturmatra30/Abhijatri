@@ -76,6 +76,23 @@ export const FLAG_LABEL: Record<string, Pair> = {
  * Button words for each decision. With an open report, RESTORE on published content keeps it and dismisses the report,
  * and HIDE on hidden content confirms the hiding (Community-Frontend 0).
  */
+/** Decisions against someone: the dialog starts with no reason and a red button (#209). */
+export const PUNITIVE_DECISIONS: ReadonlySet<string> = new Set(['REJECT', 'HIDE', 'DELETE', 'MUTE', 'REMOVE_MEMBER', 'REJECT_JOIN']);
+
+/** The words on the button that carries out a decision against someone, saying what it does (#209). */
+export function confirmLabel(t: T, decision: string, kind: 'POST' | 'REPLY' | null = null): string {
+  const words: Record<string, Pair> = {
+    REJECT: kind === 'REPLY' ? ['উত্তরটি প্রকাশ করবেন না', 'Reject reply'] : ['পোস্টটি প্রকাশ করবেন না', 'Reject post'],
+    HIDE: kind === 'REPLY' ? ['উত্তরটি লুকান', 'Hide reply'] : ['পোস্টটি লুকান', 'Hide post'],
+    DELETE: kind === 'REPLY' ? ['উত্তরটি মুছে ফেলুন', 'Delete reply'] : ['পোস্টটি মুছে ফেলুন', 'Delete post'],
+    MUTE: ['সদস্যকে চুপ করান', 'Mute member'],
+    REMOVE_MEMBER: ['সদস্যকে সরিয়ে দিন', 'Remove member'],
+    REJECT_JOIN: ['অনুরোধ প্রত্যাখ্যান করুন', 'Reject request'],
+  };
+  const pair = words[decision];
+  return pair ? t(pair[0], pair[1]) : t('নিশ্চিত করুন', 'Confirm');
+}
+
 export function decisionLabel(t: T, decision: string, status: ContentStatus, reported: boolean): string {
   if (decision === 'RESTORE' && status === 'PUBLISHED' && reported) return t('রাখুন, রিপোর্ট খারিজ', 'Keep it, dismiss the report');
   if (decision === 'HIDE' && status === 'HIDDEN' && reported) return t('লুকানোই থাকুক', 'Keep it hidden');

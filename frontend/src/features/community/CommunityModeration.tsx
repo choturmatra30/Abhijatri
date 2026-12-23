@@ -27,7 +27,7 @@ import { AuthorLine, chip, CommunityGate, communityName, FreshnessLine, NotFound
 import { useCommunity } from './CommunityPages';
 import { DecisionDialog } from './dialogs';
 import { cacheDrop, removeById } from './logic';
-import { decisionLabel, FLAG_LABEL, QUEUE_REASON_LABEL, reportReasonLabel, STATUS_LABEL } from './text';
+import { confirmLabel, decisionLabel, FLAG_LABEL, PUNITIVE_DECISIONS, QUEUE_REASON_LABEL, reportReasonLabel, STATUS_LABEL } from './text';
 import { useCursorList } from './useCursorList';
 
 export const ModerationPage: React.FC = () => {
@@ -160,6 +160,8 @@ const Queue: React.FC<{ slug: string }> = ({ slug }) => {
           title={decisionLabel(t, deciding.decision, deciding.item.content.status, deciding.item.reports.length > 0)}
           reasons={codes[deciding.decision.toLowerCase()] ?? []}
           noteForAuthor
+          danger={PUNITIVE_DECISIONS.has(deciding.decision)}
+          confirmLabel={PUNITIVE_DECISIONS.has(deciding.decision) ? confirmLabel(t, deciding.decision, deciding.item.target_kind) : undefined}
           onClose={() => setDeciding(null)}
           onDecide={(choice) => run(deciding.item, deciding.decision, choice)}
         />
@@ -203,6 +205,8 @@ const JoinRequests: React.FC<{ slug: string }> = ({ slug }) => {
         <DecisionDialog
           title={deciding.decision === 'APPROVE_JOIN' ? t(`${deciding.request.user.display_name}-কে নেবেন?`, `Approve ${deciding.request.user.display_name}?`) : t('অনুরোধ প্রত্যাখ্যান', 'Reject the request')}
           reasons={codes[deciding.decision.toLowerCase()] ?? []}
+          danger={deciding.decision === 'REJECT_JOIN'}
+          confirmLabel={deciding.decision === 'REJECT_JOIN' ? confirmLabel(t, 'REJECT_JOIN') : undefined}
           onClose={() => setDeciding(null)}
           onDecide={async (choice) => {
             const body = { decision: deciding.decision, reason_code: choice.reason_code, note: choice.note };

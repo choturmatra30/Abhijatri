@@ -22,7 +22,8 @@ import {
 } from '../api/account';
 import { ApiError, NETWORK_ERROR } from '../api/client';
 import { Notice, accountErrorMessage, linkClass, primaryButtonClass } from '../components/auth/AccountUi';
-import { AccountNeedsConnection, LoadingState } from '../components/common/StatusViews';
+import { AccountNeedsConnection, LoadingState } from '../components/common/StatusViews';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { PhoneField } from '../components/common/PhoneField';
 import { SignInLink } from '../components/common/SignInLink';
 import { TURNSTILE_SITE_KEY, TurnstileWidget } from '../components/reviews/TurnstileWidget';
@@ -205,6 +206,27 @@ function FilePicker({ kind, busy, done, onFile }: { kind: VerificationEvidenceKi
   );
 }
 
+/** #206: "Keep application" comes first, so it has the focus when the dialog opens; Escape and the backdrop keep it too. */
+function WithdrawDialog({ onKeep, onWithdraw }: { onKeep: () => void; onWithdraw: () => void }) {
+  const { t } = useLanguage();
+  return (
+    <Dialog open onOpenChange={(open) => { if (!open) onKeep(); }}>
+      <DialogContent showCloseButton={false}>
+        <DialogHeader>
+          <DialogTitle>{t('আবেদন প্রত্যাহার করবেন?', 'Withdraw your application?')}</DialogTitle>
+          <DialogDescription>{t('আবার প্রথম ধাপ থেকে শুরু করতে হবে।', 'You will have to start again from the first step.')}</DialogDescription>
+        </DialogHeader>
+        {/* Not DialogFooter: on a phone it puts the last button on top, and Withdraw must not lead. */}
+        <div className="flex flex-col sm:flex-row sm:justify-end gap-2">
+          <button type="button" className={`${primaryButtonClass} px-5`} onClick={onKeep}>{t('আবেদন রাখুন', 'Keep application')}</button>
+          {/* The dark theme's lighter red gives white text 2.9:1; keep the light theme's red, as Leave tour does. */}
+          <button type="button" className="rounded-xl bg-error-alert dark:bg-[oklch(0.577_0.245_27.325)] text-white px-5 min-h-11 font-bold" onClick={onWithdraw}>{t('প্রত্যাহার করুন', 'Withdraw')}</button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export const VerificationPage: React.FC = () => {
   const { language, t } = useLanguage();
   const { session, status, refresh, isVerifiedMember } = useSession();
@@ -215,7 +237,11 @@ export const VerificationPage: React.FC = () => {
   const [data, setData] = useState<VerificationMine | null>(null);
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<{ tone: 'error' | 'success' | 'info'; text: string } | null>(null);
+  // #204: `at` is the step a message came from; the application screen shows it on that step only.
+  const [notice, setNotice] = useState<{ tone: 'error' | 'success' | 'info'; text: string; at?: number } | null>(null);
+  const [withdrawing, setWithdrawing] = useState(false);
+  // #204: picking another step clears the last message, so a step never shows another step's result.
+  const goToStep = (index: number) => { setStep(index); setNotice(null); };
   const [districts, setDistricts] = useState<string[]>([]);
   const [institutions, setInstitutions] = useState<{ id: string; name_en: string; name_bn: string | null }[]>([]);
   const [institutionSearch, setInstitutionSearch] = useState('');
@@ -337,22 +363,29 @@ export const VerificationPage: React.FC = () => {
   }, [pending, load]);
 
   const run = async <R,>(work: () => Promise<R>, success: string | ((result: R) => string), advance = false) => {
+    const at = step;
     setBusy(true); setNotice(null);
     try {
       const result = await work(); await load(advance); // load() itself moves to the next unfinished step
-      setNotice({ tone: 'success', text: typeof success === 'function' ? success(result) : success });
+      setNotice({ tone: 'success', text: typeof success === 'function' ? success(result) : success, at });
     } catch (error) {
-      setNotice({ tone: 'error', text: verificationErrorMessage(error, t) });
+      setNotice({ tone: 'error', text: verificationErrorMessage(error, t), at });
     } finally { setBusy(false); }
   };
   const current = data?.case;
   const upload = (kind: VerificationEvidenceKind, file: File | Blob, advance = false) => {
     if (!current) return;
     if (file.size > EVIDENCE_MAX_BYTES || !EVIDENCE_TYPES.includes(file.type || 'image/jpeg')) {
-      setNotice({ tone: 'error', text: t('শুধু JPG/PNG, সর্বোচ্চ ৮ MB।', 'Use a JPG/PNG image up to 8 MB.') }); return;
+      setNotice({ tone: 'error', text: t('শুধু JPG/PNG, সর্বোচ্চ ৮ MB।', 'Use a JPG/PNG image up to 8 MB.'), at: step }); return;
     }
     void run(() => uploadEvidence(current.id, kind, file), t('ছবি নিরাপদে গ্রহণ করা হয়েছে।', 'Image securely received.'), advance);
   };
+
+  // #206: withdrawing ends the application, so it is a quiet text button away from the step's own actions and asks first.
+  const withdrawControl = current && <div className="border-t border-surface-muted/30 pt-4">
+    <button type="button" disabled={busy} className={`${linkClass} text-sm min-h-11 px-0`} onClick={() => setWithdrawing(true)}>{t('আবেদন প্রত্যাহার…', 'Withdraw application…')}</button>
+    {withdrawing && <WithdrawDialog onKeep={() => setWithdrawing(false)} onWithdraw={() => { setWithdrawing(false); void run(() => withdrawVerification(current.id), t('আবেদন প্রত্যাহার করা হয়েছে। প্রস্তুত হলে আবার শুরু করতে পারবেন।', 'Application withdrawn. You can start again whenever you are ready.')); }} />}
+  </div>;
 
   if (status === 'loading') return <LoadingState />;
   if (status === 'unreachable') return <AccountNeedsConnection onRetry={() => void refresh()} />;
@@ -388,8 +421,8 @@ export const VerificationPage: React.FC = () => {
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
       <div className="flex gap-4 items-center">
         <button type="button" disabled={busy} className={`${primaryButtonClass} px-5`} onClick={() => void run(() => Promise.resolve(), t('হালনাগাদ হয়েছে।', 'Status refreshed.'))}>{t('অবস্থা দেখুন', 'Check status')}</button>
-        <button type="button" disabled={busy} className="text-sm text-error-alert min-h-11 px-2" onClick={() => void run(() => withdrawVerification(current.id), t('আবেদন প্রত্যাহার করা হয়েছে।', 'Application withdrawn.'))}>{t('আবেদন প্রত্যাহার', 'Withdraw application')}</button>
       </div>
+      {withdrawControl}
     </div>
   );
 
@@ -412,7 +445,7 @@ export const VerificationPage: React.FC = () => {
       {data?.banned_until && <Notice tone="error">{t('আপনার যাচাইকরণ আবেদন সীমাবদ্ধ।', 'Your verification applications are restricted.')}</Notice>}
       {current && <Notice tone="info">{t('সর্বশেষ অবস্থা: ', 'Latest status: ')}{t(...(STATE_LABEL[current.state] ?? [current.state, current.state]))}{current.decision_reason ? ` — ${t(current.decision_reason.bn, current.decision_reason.en)}` : ''}</Notice>}
       {current?.state === 'rejected' && <Link to="/account/appeals" className={linkClass}>{t('সিদ্ধান্তের বিরুদ্ধে আপিল করুন', 'Appeal this decision')}</Link>}
-      <button type="button" disabled={busy || !data?.email_verified || Boolean(data?.cooldown_until || data?.banned_until)} onClick={() => void run(() => requestVerification(data?.verification?.state === 'renewal_due' ? 'renewal' : 'initial'), t('খসড়া শুরু হয়েছে।', 'Application started.'))} className={`${primaryButtonClass} px-6 self-start`}>{t('আবেদন শুরু করুন', 'Start application')}</button>
+      <button type="button" disabled={busy || !data?.email_verified || Boolean(data?.cooldown_until || data?.banned_until)} onClick={() => void run(() => requestVerification(data?.verification?.state === 'renewal_due' ? 'renewal' : 'initial'), t('খসড়া শুরু হয়েছে।', 'Application started.'))} className={`${primaryButtonClass} px-6 self-start`}>{current?.state === 'withdrawn' ? t('আবার শুরু করুন', 'Start again') : t('আবেদন শুরু করুন', 'Start application')}</button>
     </div>
   );
 
@@ -451,15 +484,15 @@ export const VerificationPage: React.FC = () => {
   const goNext = () => {
     const at = visibleSteps.findIndex((item) => item.key === active);
     const next = visibleSteps[at + 1] ?? visibleSteps[visibleSteps.length - 1];
-    setStep(STEPS.findIndex((item) => item.key === next.key));
+    goToStep(STEPS.findIndex((item) => item.key === next.key));
   };
   return (
     <div className="max-w-3xl flex flex-col gap-5 pb-12">
       <div><h1 className="text-2xl font-bold">{t('যাচাইকৃত সদস্য আবেদন', 'Verified Member application')}</h1><p className="text-sm text-on-surface-variant">{t('খসড়া স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়। পরিচয়পত্র শুধু অনুমোদিত পর্যালোচক দেখবেন।', 'Your draft is saved after every step. Identity images are visible only to authorised reviewers.')}</p></div>
       <ol className="flex gap-2 overflow-x-auto pb-2" aria-label={t('আবেদনের ধাপসমূহ', 'Application progress')}>
-        {visibleSteps.map((item) => { const index = STEPS.findIndex((candidate) => candidate.key === item.key); const done = item.key !== 'review' && (current.steps[item.key] || (item.key === 'emergency' && emergencySkipped)); return <li key={item.key}><button type="button" aria-current={item.key === active ? 'step' : undefined} onClick={() => setStep(index)} className={`whitespace-nowrap rounded-full px-3 min-h-11 py-2 text-xs font-bold ${item.key === active ? 'bg-primary text-primary-foreground' : 'bg-surface-container'}`}>{done ? '✓ ' : ''}{t(item.bn, item.en)}</button></li>; })}
+        {visibleSteps.map((item) => { const index = STEPS.findIndex((candidate) => candidate.key === item.key); const done = item.key !== 'review' && (current.steps[item.key] || (item.key === 'emergency' && emergencySkipped)); return <li key={item.key}><button type="button" aria-current={item.key === active ? 'step' : undefined} onClick={() => goToStep(index)} className={`whitespace-nowrap rounded-full px-3 min-h-11 py-2 text-xs font-bold ${item.key === active ? 'bg-primary text-primary-foreground' : 'bg-surface-container'}`}>{done ? '✓ ' : ''}{t(item.bn, item.en)}</button></li>; })}
       </ol>
-      {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
+      {notice && (notice.at === undefined || notice.at === step) && <Notice tone={notice.tone}>{notice.text}</Notice>}
 
       <section className="tonal-card p-5 sm:p-6 flex flex-col gap-4">
         {active === 'eligibility' && <>
@@ -643,7 +676,7 @@ export const VerificationPage: React.FC = () => {
               return <div key={name} className="tonal-card p-3 flex flex-col gap-1">
                 <dt className="font-bold flex gap-2"><span aria-hidden="true">{current.steps[name] || (name === 'emergency' && emergencySkipped) ? '✓' : '○'}</span>{meta ? t(meta.bn, meta.en) : name}</dt>
                 {detail && <dd className="text-on-surface-variant break-words">{detail}</dd>}
-                <dd><button type="button" className={`${linkClass} min-h-11 inline-flex items-center`} aria-label={t(`${meta ? meta.bn : name} সম্পাদনা`, `Edit ${meta ? meta.en : name}`)} onClick={() => setStep(index)}>{t('সম্পাদনা', 'Edit')}</button></dd>
+                <dd><button type="button" className={`${linkClass} min-h-11 inline-flex items-center`} aria-label={t(`${meta ? meta.bn : name} সম্পাদনা`, `Edit ${meta ? meta.en : name}`)} onClick={() => goToStep(index)}>{t('সম্পাদনা', 'Edit')}</button></dd>
               </div>;
             })}
           </dl>
@@ -669,7 +702,7 @@ export const VerificationPage: React.FC = () => {
           >{current.state === 'needs_clarification' ? t('উত্তর জমা দিন', 'Submit clarification') : t('আবেদন জমা দিন', 'Submit application')}</button>
         </>}
       </section>
-      <button type="button" disabled={busy} className="text-sm text-error-alert self-start" onClick={() => void run(() => withdrawVerification(current.id), t('আবেদন প্রত্যাহার করা হয়েছে।', 'Application withdrawn.'))}>{t('খসড়া/আবেদন প্রত্যাহার', 'Withdraw application')}</button>
+      {withdrawControl}
     </div>
   );
 };

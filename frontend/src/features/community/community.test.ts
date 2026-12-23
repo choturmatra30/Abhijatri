@@ -26,7 +26,7 @@ import {
   SAVED_LIST_MS,
   savedListKey,
 } from './logic';
-import { communityError, decisionLabel, fieldErrors, KNOWN_ERROR_CODES, REPORT_REASONS } from './text';
+import { communityError, confirmLabel, decisionLabel, fieldErrors, KNOWN_ERROR_CODES, PUNITIVE_DECISIONS, REPORT_REASONS } from './text';
 
 const t = (_bn: string, en: string) => en;
 const bn = (b: string) => b;
@@ -233,6 +233,18 @@ describe('words', () => {
       expect(communityError((b) => b, error)).not.toBe('server words');
       expect(communityError(t, error)).not.toBe(communityError((b) => b, error));
     }
+  });
+
+  it('a decision that takes something away names it on its button; the rest stay Confirm (#209)', () => {
+    expect(confirmLabel(t, 'REJECT', 'POST')).toBe('Reject post');
+    expect(confirmLabel(t, 'REJECT', 'REPLY')).toBe('Reject reply');
+    expect(confirmLabel(t, 'DELETE', 'REPLY')).toBe('Delete reply');
+    expect(confirmLabel(t, 'MUTE')).toBe('Mute member');
+    expect(confirmLabel(t, 'REJECT_JOIN')).toBe('Reject request');
+    expect(confirmLabel(t, 'PUBLISH', 'POST')).toBe('Confirm');
+    expect(confirmLabel((b) => b, 'REJECT', 'POST')).toBe('পোস্টটি প্রকাশ করবেন না');
+    for (const decision of PUNITIVE_DECISIONS) expect(confirmLabel(t, decision, 'POST'), decision).not.toBe('Confirm');
+    for (const decision of ['PUBLISH', 'RESTORE', 'APPROVE_JOIN', 'UNMUTE']) expect(PUNITIVE_DECISIONS.has(decision), decision).toBe(false);
   });
 
   it('maps both verification codes to the same notice and falls back to the server message', () => {

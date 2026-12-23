@@ -5240,6 +5240,16 @@
        "title": "new posts found on return (CF 6.4, 7.6) > marks a gap when more arrived than one page holds",
        "kind": "unit",
        "last": "passed"
+      },
+      "words > a decision that takes something away names it on its button; the rest stay Confirm (#209)": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-026",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0090",
+       "title": "words > a decision that takes something away names it on its button; the rest stay Confirm (#209)",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -8374,6 +8384,44 @@
        "params": 0,
        "since": "R0089",
        "title": "phone numbers (#200, #203) > counts down in minutes and seconds",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/api/healthWatch.test.ts": {
+     "code": "API-HEALTH-WATCH",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "watchServerHealth > checks once at start, then on reconnect and when another request finds the server again": {
+       "id": "FE-API-HEALTH-WATCH-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0090",
+       "title": "watchServerHealth > checks once at start, then on reconnect and when another request finds the server again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "watchServerHealth > showing the tab checks only when the last check is a minute old; the timer only while the tab is shown": {
+       "id": "FE-API-HEALTH-WATCH-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0090",
+       "title": "watchServerHealth > showing the tab checks only when the last check is a minute old; the timer only while the tab is shown",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "watchServerHealth > stopping removes every listener and the timer": {
+       "id": "FE-API-HEALTH-WATCH-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0090",
+       "title": "watchServerHealth > stopping removes every listener and the timer",
        "kind": "unit",
        "last": "passed"
       }
@@ -23674,6 +23722,61 @@
     "FE-FEATURES-TOURS-CREATE-FORM-027",
     "FE-FEATURES-TOURS-CREATE-FORM-028"
    ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0090",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:06",
+   "branch": "abd",
+   "commit": "4912394",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 733,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.282,
+   "first_run": false,
+   "new": [
+    "FE-API-HEALTH-WATCH-001",
+    "FE-API-HEALTH-WATCH-002",
+    "FE-API-HEALTH-WATCH-003",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-026"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0091",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:10",
+   "branch": "abd",
+   "commit": "4912394",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 733,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.271,
+   "first_run": false,
+   "new": [],
    "removed": [],
    "failures": [],
    "errors": []

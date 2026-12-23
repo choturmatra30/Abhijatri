@@ -307,7 +307,7 @@ can still edit it."), Rejected ("Not published: {reason label}. You can appeal u
 
 | Aspect       | Specification |
 | ------------ | ------------- |
-| Fields       | Kind (segmented: Question, Tip, Field report); for field report: Subject (select of 6), "Date you saw it" (`<input type="date">` with `max` = today in Dhaka and `min` = today − 30 from `currentDisplayDate()`); Title; Body; Language (Bangla, English, Mixed; default from interface language); Photos (up to 3). Adding photos sends `with_images: true`, so the post is always checked before it shows (CD-1); the result banner says so. |
+| Fields       | Kind (segmented: Question, Tip, Field report); for field report: Subject (select of 6), "Date you saw it" (`<input type="date">` with `max` = today in Dhaka and `min` = today − 30 from `currentDisplayDate()`; choosing Field report fills in today when no date is set, and Today and Yesterday chips set the date, #217); Title; Body; Language (Bangla, English, Mixed; default from interface language); Photos (up to 3). Adding photos sends `with_images: true`, so the post is always checked before it shows (CD-1); the result banner says so. |
 | Counters     | Live code-point counters "{n}/120" and "{n}/4000" using `[...text.normalize('NFC')].length` (matches the server's count). |
 | Validation   | On blur and on submit, same rules as CB 5.3.9; server `field_errors` are mapped onto fields by `field` name; `FIELD_REPORT_DATE_INVALID` goes to the date field. |
 | Submit       | One button; disabled while sending; keeps the same `Idempotency-Key` and `client_id` across retries of the same content (section 10.6). |
@@ -368,7 +368,7 @@ Visible only with `community.moderate`; others get the not-found panel (the serv
 
 | Tab            | Content |
 | -------------- | ------- |
-| Queue          | `QueueItem` list filtered by reason (Waiting for review, Reported, Hidden by report). Each item shows the full post or reply (including hidden text), report reasons and details (no reporter names, CB 5.4.1), and decision buttons valid for its state (table CB 7.5): Publish, Reject (pending); Hide, Delete (published); Restore, Delete (hidden). Each opens `DecisionDialog` with a reason select from the response's `reason_codes` and an optional note (500). |
+| Queue          | `QueueItem` list filtered by reason (Waiting for review, Reported, Hidden by report). Each item shows the full post or reply (including hidden text), report reasons and details (no reporter names, CB 5.4.1), and decision buttons valid for its state (table CB 7.5): Publish, Reject (pending); Hide, Delete (published); Restore, Delete (hidden). Each opens `DecisionDialog` with a reason select from the response's `reason_codes` and an optional note (500). A decision that takes something away (Reject, Hide, Delete, Mute, Remove member, Reject join request; `PUNITIVE_DECISIONS`) starts on "Choose a reason", and its confirm button is red, names the action ("Reject post", `confirmLabel`) and stays disabled until a reason is chosen (#209). |
 | Join requests  | Pending requests: name, message, time; Approve / Reject (reason). `COMMUNITY_FULL` inline. |
 | Members        | Link to `/communities/:slug/members`. |
 
