@@ -44,7 +44,9 @@ export interface CommunityDetail extends CommunitySummary {
 export interface Author { user_id: string | null; display_name: string; verified_member: boolean; reviewed_this_place: boolean; is_you: boolean }
 export interface Freshness { age_days: number; stale: boolean; stale_after_days: number }
 export interface PostMedia { id: string; width: number | null; height: number | null; alt_text: string }
-export interface DecisionView { decision: string; reason_code: string; decided_at: string; appeal_until: string | null }
+/** Why something was decided, in words for the author (#208). */
+export interface DecisionReason { code: string; bn: string; en: string }
+export interface DecisionView { decision: string; reason_code: string; reason?: DecisionReason | null; note?: string | null; decided_at: string; appeal_until: string | null }
 export interface Post {
   id: string; community_id: string; community: CommunityLabel; kind: PostKind; report_subject: ReportSubject | null; observed_on: string | null;
   freshness: Freshness | null; title: string | null; body: string | null; language: ContentLanguage; status: ContentStatus;

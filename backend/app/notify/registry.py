@@ -41,7 +41,7 @@ ROUTES = (
     "/communities/{slug}",
     "/communities/posts/{post_id}",
 )
-VARIABLES = ("reference", "deadline", "question", "count", "outcome", "role", "tour", "ledger", "amount", "name")
+VARIABLES = ("reference", "deadline", "question", "count", "outcome", "role", "tour", "ledger", "amount", "name", "reason")
 
 
 @dataclass(frozen=True)
@@ -132,10 +132,11 @@ TEMPLATES: dict[str, Template] = {
     "community.invitation_received": Template("কমিউনিটিতে আমন্ত্রণ", "Community invitation", "আপনাকে একটি প্রাইভেট কমিউনিটিতে আমন্ত্রণ জানানো হয়েছে।", "You were invited to a private community."),
     "community.join_request_approved": Template("যোগদানের অনুরোধ গৃহীত", "Join request approved", "আপনি এখন কমিউনিটির সদস্য।", "You are now a member of the community."),
     "community.join_request_rejected": Template("যোগদানের অনুরোধ গৃহীত হয়নি", "Join request not approved", "একজন মডারেটর আপনার যোগদানের অনুরোধ গ্রহণ করেননি।", "A moderator did not approve your request to join a community."),
+    # #208: a decision against you says why. No title here (CD-4): the inbox looks it up (community/appeals.py notices).
     "community.content_published": Template("আপনার পোস্ট প্রকাশিত হয়েছে", "Your post is published", "একজন মডারেটর কমিউনিটিতে আপনার লেখা প্রকাশ করেছেন।", "A moderator published what you wrote in the community."),
-    "community.content_rejected": Template("আপনার পোস্ট প্রকাশ হয়নি", "Your post was not published", f"একজন মডারেটর কমিউনিটিতে আপনার লেখা প্রত্যাখ্যান করেছেন। {APPEAL_HINT[0]}", f"A moderator rejected what you wrote in the community. {APPEAL_HINT[1]}"),
-    "community.content_hidden": Template("আপনার লেখা লুকানো হয়েছে", "Your post was hidden", f"একজন মডারেটর কমিউনিটিতে আপনার লেখা লুকিয়েছেন। {APPEAL_HINT[0]}", f"A moderator hid what you wrote in the community. {APPEAL_HINT[1]}"),
-    "community.content_deleted": Template("আপনার লেখা সরানো হয়েছে", "Your post was removed", f"একজন মডারেটর কমিউনিটি থেকে আপনার লেখা সরিয়েছেন। {APPEAL_HINT[0]}", f"A moderator removed what you wrote from the community. {APPEAL_HINT[1]}"),
+    "community.content_rejected": Template("আপনার পোস্ট প্রকাশ হয়নি", "Your post was not published", f"একজন মডারেটর কমিউনিটিতে আপনার লেখা প্রত্যাখ্যান করেছেন। কারণ: {{reason}}। {APPEAL_HINT[0]}", f"A moderator rejected what you wrote in the community. Reason: {{reason}}. {APPEAL_HINT[1]}", ("reason",)),
+    "community.content_hidden": Template("আপনার লেখা লুকানো হয়েছে", "Your post was hidden", f"একজন মডারেটর কমিউনিটিতে আপনার লেখা লুকিয়েছেন। কারণ: {{reason}}। {APPEAL_HINT[0]}", f"A moderator hid what you wrote in the community. Reason: {{reason}}. {APPEAL_HINT[1]}", ("reason",)),
+    "community.content_deleted": Template("আপনার লেখা সরানো হয়েছে", "Your post was removed", f"একজন মডারেটর কমিউনিটি থেকে আপনার লেখা সরিয়েছেন। কারণ: {{reason}}। {APPEAL_HINT[0]}", f"A moderator removed what you wrote from the community. Reason: {{reason}}. {APPEAL_HINT[1]}", ("reason",)),
     "community.removed": Template("কমিউনিটির সদস্যপদ শেষ", "Community membership ended", "আপনাকে একটি কমিউনিটি থেকে সরানো হয়েছে।", "You were removed from a community."),
     # Cost Splitter ledgers (Features/Cost-Splitter-System-Design.md 10.10). Amounts are BDT text, names first names.
     "ledger.invited": Template("খরচের খাতায় আমন্ত্রণ", "Ledger invitation", "{name} আপনাকে \"{ledger}\" খাতায় যোগ দিতে বলেছেন।", "{name} invited you to the ledger \"{ledger}\".", ("name", "ledger")),

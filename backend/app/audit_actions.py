@@ -25,6 +25,7 @@ FIXED = frozenset(
         "verification.revoke_for_abuse", "verification.submitted",
         # verification application (Verified user sign-up form)
         "verification.draft_started", "verification.step_saved", "verification.phone_code_sent", "verification.phone_verified",
+        "verification.phone_cleared",
         "verification.student_email_verified", "verification.liveness_issued", "verification.duplicate_blocked",
         "verification.details_viewed", "verification.responded", "verification.expired", "verification.reopened",
         "verification.banned", "verification.ban_lifted", "retention.case_shredded",

@@ -384,6 +384,8 @@ export const VerificationPage: React.FC = () => {
     current.state === 'needs_clarification' && current.clarification_steps.length > 0
       ? [...current.clarification_steps, 'review']
       : [...current.required_steps, ...(current.required_steps.includes('emergency') ? [] : (['emergency'] as const)), 'review'];
+  // #203: a first application needs an emergency contact; a renewal or student update may still skip it.
+  const emergencyRequired = current.required_steps.includes('emergency');
   const visibleSteps = STEPS.filter((item) => usableKeys.includes(item.key));
   // A step outside the list (a stale index) falls back to the first usable one.
   const active = visibleSteps.some((item) => item.key === STEPS[step]?.key) ? STEPS[step]?.key : visibleSteps[0]?.key;
@@ -526,7 +528,7 @@ export const VerificationPage: React.FC = () => {
         </>}
 
         {active === 'emergency' && <>
-          <h2 className="text-xl font-bold">{t('জরুরি যোগাযোগ (ঐচ্ছিক)', 'Emergency contact (optional)')}</h2>
+          <h2 className="text-xl font-bold">{emergencyRequired ? t('জরুরি যোগাযোগ', 'Emergency contact') : t('জরুরি যোগাযোগ (ঐচ্ছিক)', 'Emergency contact (optional)')}</h2>
           <p className="text-sm">{t('ট্যুর নিশ্চিত হলে এই যোগাযোগটি সুরক্ষা (Safety) অংশে যোগ করা যাবে।', 'This contact can be copied to the Safety module when a tour is confirmed.')}</p>
           <LabeledField id="ver-emergency-name" label={t('যোগাযোগের ব্যক্তির নাম', 'Contact name')}>
             <input id="ver-emergency-name" className={field} placeholder={t('পূর্ণ নাম লিখুন', 'Enter full name')} value={emergency.name} onChange={(e) => setEmergency({ ...emergency, name: e.target.value, skip: false })} />
@@ -537,13 +539,13 @@ export const VerificationPage: React.FC = () => {
           <LabeledField id="ver-emergency-phone" label={t('ফোন নম্বর', 'Phone number')}>
             <input id="ver-emergency-phone" className={field} inputMode="tel" placeholder="01XXXXXXXXX" value={emergency.phone} onChange={(e) => setEmergency({ ...emergency, phone: e.target.value, skip: false })} />
           </LabeledField>
-          <button disabled={busy} className={`${primaryButtonClass} px-5 self-start`} onClick={() => {
+          <button disabled={busy || (emergencyRequired && !(emergency.name.trim() && emergency.relationship.trim() && emergency.phone.trim()))} className={`${primaryButtonClass} px-5 self-start`} onClick={() => {
             // M1-07: skip only when nothing was typed; a partly filled contact is sent as typed so the
             // server can point at the missing field instead of the page dropping it.
             const blank = !emergency.name.trim() && !emergency.relationship.trim() && !emergency.phone.trim();
             emergencyHandled.current = true;
             void run(() => saveVerificationStep(current.id, 'emergency', blank ? { skip: true } : { name: emergency.name, relationship: emergency.relationship, phone: emergency.phone }), t('জরুরি যোগাযোগ ধাপ সম্পন্ন।', 'Emergency contact step complete.'), true);
-          }}>{emergency.name.trim() || emergency.relationship.trim() || emergency.phone.trim() ? t('সংরক্ষণ ও পরবর্তী', 'Save and continue') : t('এখন বাদ দিন', 'Skip for now')}</button>
+          }}>{emergencyRequired || emergency.name.trim() || emergency.relationship.trim() || emergency.phone.trim() ? t('সংরক্ষণ ও পরবর্তী', 'Save and continue') : t('এখন বাদ দিন', 'Skip for now')}</button>
         </>}
 
         {active === 'review' && <>
@@ -559,7 +561,7 @@ export const VerificationPage: React.FC = () => {
                 : name === 'document' ? (current.document ? `${labelOf(DOC_TYPE_LABEL, current.document.doc_type, t)} •••• ${current.document.last4}${current.evidence.DOC_FRONT ? ` · ${t('ছবি', 'photos')} ✓` : ''}` : '')
                 : name === 'student' ? (current.student?.institution_name ?? '')
                 : name === 'selfie' ? (current.evidence.SELFIE ? t('সেলফি জমা হয়েছে ✓', 'Selfie received ✓') : '')
-                : name === 'emergency' ? (data?.emergency_contact ? `${data.emergency_contact.name} (${data.emergency_contact.relationship})` : t('বাদ দেওয়া', 'Skipped'))
+                : name === 'emergency' ? (data?.emergency_contact ? `${data.emergency_contact.name} (${data.emergency_contact.relationship})` : emergencyRequired ? t('এখনও দেওয়া হয়নি', 'Not added yet') : t('বাদ দেওয়া', 'Skipped'))
                 : '';
               return <div key={name} className="tonal-card p-3 flex flex-col gap-1">
                 <dt className="font-bold flex gap-2"><span aria-hidden="true">{current.steps[name] ? '✓' : '○'}</span>{meta ? t(meta.bn, meta.en) : name}</dt>

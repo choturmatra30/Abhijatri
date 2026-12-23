@@ -400,6 +400,19 @@ def age_band(birth_year: int | None) -> str | None:
     return next((label for low, high, label in AGE_BANDS if low <= age <= high), None)
 
 
+def _audiences(viewer: Viewer) -> list[str]:
+    """Which Find People audiences include this viewer: "only women" / "only men" see me (10.2.3)."""
+    return ["ALL"] + {"FEMALE": ["WOMEN"], "MALE": ["MEN"]}.get(viewer.gender or "", [])
+
+
+def shared_division(session: Session, person: Viewer, viewer: Viewer) -> str | None:
+    """The home division, never the district (10.2.2), and only while the person lets this viewer find them."""
+    settings = session.get(DiscoverySettings, person.user_id)
+    if settings is None or not settings.discoverable or settings.audience not in _audiences(viewer):
+        return None
+    return geo.division_of(person.home_district)
+
+
 def _window(prefs: TravelPreferences) -> str | None:
     """An approximate travel window ("Mid-December"), never exact dates (10.2.2)."""
     if not prefs.date_ranges:
@@ -421,13 +434,7 @@ def find_people(session: Session, viewer: Viewer, filters: dict[str, Any], *, to
         .join(VerificationAttributes, VerificationAttributes.user_id == User.id)
         .where(DiscoverySettings.discoverable.is_(True), User.id != me, User.status == "active", User.id.not_in(blocked_pairs))  # AC-16, 10.2.4
     )
-    # audience: "only women" / "only men" see me (10.2.3)
-    visible_audiences = ["ALL"]
-    if viewer.gender == "FEMALE":
-        visible_audiences.append("WOMEN")
-    elif viewer.gender == "MALE":
-        visible_audiences.append("MEN")
-    statement = statement.where(DiscoverySettings.audience.in_(visible_audiences))
+    statement = statement.where(DiscoverySettings.audience.in_(_audiences(viewer)))
     rows = session.execute(statement.limit(400)).all()
     from app.admin.cases import is_verified_member
 

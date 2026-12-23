@@ -159,6 +159,7 @@ const Queue: React.FC<{ slug: string }> = ({ slug }) => {
         <DecisionDialog
           title={decisionLabel(t, deciding.decision, deciding.item.content.status, deciding.item.reports.length > 0)}
           reasons={codes[deciding.decision.toLowerCase()] ?? []}
+          noteForAuthor
           onClose={() => setDeciding(null)}
           onDecide={(choice) => run(deciding.item, deciding.decision, choice)}
         />
