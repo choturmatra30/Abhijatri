@@ -1190,7 +1190,7 @@ def workspace_view(session: Session, tour: Tour, viewer: Viewer) -> dict[str, An
         requests = session.execute(
             select(TourJoinRequest, User).join(User, User.id == TourJoinRequest.user_id).where(TourJoinRequest.tour_id == tour.id, TourJoinRequest.state == "PENDING").order_by(TourJoinRequest.created_at)
         ).all()
-        view["pending_requests"] = [request_for_organiser(session, tour, r, u) for r, u in requests]
+        view["pending_requests"] = [request_for_organiser(session, tour, r, u, viewer) for r, u in requests]
         invitations = session.execute(
             select(TourInvitation, User).join(User, User.id == TourInvitation.invitee_id).where(TourInvitation.tour_id == tour.id, TourInvitation.state == "PENDING")
         ).all()
@@ -1206,9 +1206,17 @@ def _members(session: Session, tour: Tour) -> list[TourMember]:
     return list(session.scalars(select(TourMember).join(User, User.id == TourMember.user_id).where(TourMember.tour_id == tour.id, TourMember.state.in_(("ACTIVE", "INACTIVE"))).order_by(TourMember.joined_at)))
 
 
-def request_for_organiser(session: Session, tour: Tour, request: TourJoinRequest, user: User) -> dict[str, Any]:
-    """8.4: first name, badge, score and reasons, answer, message, completed tours, and "Can't be approved"."""
+def request_for_organiser(session: Session, tour: Tour, request: TourJoinRequest, user: User, organiser: Viewer) -> dict[str, Any]:
+    """8.4: first name, badge, score and reasons, answer, message, completed tours, and "Can't be approved".
+
+    Who is asking (#222), within the limits of 10.2.2: an age band, never the age; the gender only on a tour whose policy
+    is about it; the home division only if they let travellers like this organiser find them; and the private
+    communities both are in, where each already sees the other in the member list.
+    """
+    from app.community import communities
     from app.tours import search
+
+    person = policy.viewer_for(session, user.id)
 
     completed = session.scalar(
         select(func.count()).select_from(TourMember).join(Tour, Tour.id == TourMember.tour_id).where(TourMember.user_id == user.id, Tour.lifecycle.in_(("COMPLETED", "ARCHIVED")), TourMember.state != "REMOVED")
@@ -1216,8 +1224,12 @@ def request_for_organiser(session: Session, tour: Tour, request: TourJoinRequest
     problem = requester_problem(session, tour, user.id, request.seats)
     return {
         "id": str(request.id),
-        "first_name": policy.first_name(user.display_name),
-        "verified": True,
+        "first_name": person.first_name,
+        "verified": person.verified,
+        "age_band": search.age_band(person.birth_year),
+        "gender": person.gender if tour.policy in ("WOMEN", "MEN") else None,
+        "home_division": search.shared_division(session, person, organiser),
+        "shared_communities": communities.shared_private(session, user.id, organiser.user_id),
         "answer": request.answer,
         "message": request.message,
         "seats": request.seats,
@@ -1284,7 +1296,7 @@ def dashboard(session: Session, viewer: Viewer) -> dict[str, Any]:
                 }
                 for r, t in sent
             ],
-            "to_review": [request_for_organiser(session, t, r, u) | {"public_id": t.public_id, "title": t.title} for r, t, u in to_review],
+            "to_review": [request_for_organiser(session, t, r, u, viewer) | {"public_id": t.public_id, "title": t.title} for r, t, u in to_review],
         },
         "invitations": invitations.mine(session, viewer),
         "suggested": search.find_tours(session, viewer, {}, limit=3)["items"] if policy.module_on("tours_core") else [],
