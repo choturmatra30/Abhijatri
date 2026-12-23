@@ -30,13 +30,17 @@ import {
 } from '@/components/ui/dialog';
 
 /** Persistence and space used (PF 18.2; Offline-Frontend-Guideline 4.4). Never claims durability that was refused. */
-const StorageCard: React.FC<{ packCount: number }> = ({ packCount }) => {
-  const { language, t } = useLanguage();
+/** #232: read with the packs, so the card is in the page's first frame instead of popping in afterwards. */
+function useStorageStatus(packCount: number | null): StorageStatus | null {
   const [status, setStatus] = useState<StorageStatus | null>(null);
   useEffect(() => {
-    void readStorageStatus().then(setStatus);
+    void readStorageStatus().then(setStatus); // a later read keeps the card on screen until the new answer
   }, [packCount]);
-  if (!status) return null;
+  return status;
+}
+
+const StorageCard: React.FC<{ status: StorageStatus }> = ({ status }) => {
+  const { language, t } = useLanguage();
   return (
     <section aria-labelledby="storage-heading" className="tonal-card p-5 flex flex-col gap-2">
       <h2 id="storage-heading" className="inline-flex items-center gap-2 text-sm font-bold font-title text-foreground">
@@ -250,7 +254,8 @@ const SaveRow: React.FC<{ destination: DestinationSummary }> = ({ destination })
           <Button type="button" size="sm" onClick={() => void download(destination.id)}>
             {failed ? <RefreshCw aria-hidden="true" /> : <DownloadCloud aria-hidden="true" />}
             {failed ? t('আবার চেষ্টা করুন', 'Try again') : t('সংরক্ষণ করুন', 'Save')}
-            {size !== null && ` (${formatSize(size, language)})`}
+            {/* #232: the size's room is kept (invisible) until it arrives, so the button doesn't widen and wrap. */}
+            {size !== null ? ` (${formatSize(size, language)})` : <span className="invisible" aria-hidden="true">{` (${formatSize(999 * 1024, language)})`}</span>}
           </Button>
         )}
       </div>
@@ -336,6 +341,9 @@ export const OfflinePacksPage: React.FC = () => {
   const { t } = useLanguage();
   const online = useOnlineStatus();
   const { packs, outdated, storage } = useOfflinePacks();
+  const storageStatus = useStorageStatus(packs?.length ?? null);
+  // #232: the page body waits for both, so nothing below the packs is pushed down when the storage card arrives.
+  const ready = packs !== null && storageStatus !== null;
   // Destinations with a cost estimate kept on this phone link to it, so the pack and the estimate travel together (#181).
   const owner = useEstimateOwner();
   const [estimated, setEstimated] = useState<Set<string>>(new Set());
@@ -356,13 +364,13 @@ export const OfflinePacksPage: React.FC = () => {
         </p>
       </div>
 
-      {packs === null && <LoadingState />}
+      {!ready && <LoadingState />}
 
-      {packs !== null && storage !== 'ok' && (
+      {ready && storage !== 'ok' && (
         <p role="alert" className="tonal-card p-5 text-sm text-foreground">{t(...FAILURE_TEXT[storage])}</p>
       )}
 
-      {packs !== null && storage === 'ok' && packs.length === 0 && outdated.length === 0 && (
+      {ready && storage === 'ok' && packs.length === 0 && outdated.length === 0 && (
         <div role="status" className="tonal-card p-10 flex flex-col items-center gap-3 text-center">
           <DownloadCloud size={28} className="text-primary" aria-hidden="true" />
           <p className="text-base font-bold font-title text-foreground">{t('এখনো কোনো প্যাক সংরক্ষিত নেই', 'No packs saved yet')}</p>
@@ -374,13 +382,13 @@ export const OfflinePacksPage: React.FC = () => {
         </div>
       )}
 
-      {outdated.length > 0 && (
+      {ready && outdated.length > 0 && (
         <ul className="flex flex-col gap-3">
           {outdated.map((old) => <OutdatedRow key={old.destination_id} old={old} />)}
         </ul>
       )}
 
-      {packs !== null && packs.length > 0 && (
+      {ready && packs.length > 0 && (
         <ul className="flex flex-col gap-3">
           {[...packs]
             .sort((a, b) => a.pack.destination.name_en.localeCompare(b.pack.destination.name_en))
@@ -390,9 +398,10 @@ export const OfflinePacksPage: React.FC = () => {
         </ul>
       )}
 
-      {packs !== null && storage === 'ok' && online && <SaveDestinations saved={new Set([...packs.map((p) => p.destination_id), ...outdated.map((p) => p.destination_id)])} />}
+      {/* #232: storage sits under the saved packs and above the list that loads later, which can no longer push it. */}
+      {ready && <StorageCard status={storageStatus} />}
 
-      {packs !== null && <StorageCard packCount={packs.length} />}
+      {ready && storage === 'ok' && online && <SaveDestinations saved={new Set([...packs.map((p) => p.destination_id), ...outdated.map((p) => p.destination_id)])} />}
     </div>
   );
 };
