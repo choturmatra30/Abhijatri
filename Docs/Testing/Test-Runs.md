@@ -6,11 +6,37 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | [R0086](#r0086) | 22 Dec 2026 21:02 | `abd` @ `85fca0f` (with uncommitted changes) | pytest -q -p no:cacheprovider tests/test_ledger_engine.py tests/test_ledger_issues.py tests/test_ledgers_api.py tests/test_issue_181_pack_costs.py tests/test_issue_184_duplicate_names.py tests/test_issue_185_receipts.py tests/test_issue_175_demo_prices.py tests/test_issue_176_advisory_seed.py tests/test_e2e_smoke_payload.py | **PASSED**: 202 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | [R0085](#r0085) | 22 Dec 2026 20:58 | `abd` @ `85fca0f` (with uncommitted changes) | full suite | **PASSED**: 706 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0089](#r0089) | 23 Dec 2026 13:20 | `abd` @ `ba3f74c` (with uncommitted changes) | full suite | **PASSED**: 729 passed · 0 failed · 0 skipped · 0 errors |
+| Backend API (pytest) | [R0088](#r0088) | 23 Dec 2026 00:31 | `abd` @ `06b5a47` (with uncommitted changes) | pytest -q -p no:cacheprovider tests/test_community_content.py tests/test_destination_postgres.py tests/test_pack_postgres.py | **PASSED**: 79 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0089
+
+**Member app (Vitest)** · 23 Dec 2026 13:20 (Dhaka) · **PASSED**
+
+- **Result:** 729 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `ba3f74c` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (15):** FE-FEATURES-EXPLAIN-SCREENS-001, FE-FEATURES-EXPLAIN-SCREENS-002, FE-FEATURES-EXPLAIN-SCREENS-003, FE-FEATURES-EXPLAIN-SCREENS-004, FE-FEATURES-EXPLAIN-SCREENS-005, FE-FEATURES-EXPLAIN-SCREENS-006, FE-FEATURES-EXPLAIN-SCREENS-007, FE-FEATURES-EXPLAIN-SCREENS-008, FE-UTILS-PHONE-001, FE-UTILS-PHONE-002, FE-UTILS-PHONE-003, FE-UTILS-PHONE-004, FE-UTILS-PHONE-005, FE-FEATURES-TOURS-CREATE-FORM-027, FE-FEATURES-TOURS-CREATE-FORM-028
+
+### R0088
+
+**Backend API (pytest)** · 23 Dec 2026 00:31 (Dhaka) · **PASSED**
+
+- **Result:** 79 passed · 0 failed · 0 skipped · 0 errors · 2 min 40 s
+- **Code:** `abd` @ `06b5a47` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest -q -p no:cacheprovider tests/test_community_content.py tests/test_destination_postgres.py tests/test_pack_postgres.py`)
+
+### R0087
+
+**Member app (Vitest)** · 22 Dec 2026 23:59 (Dhaka) · **PASSED**
+
+- **Result:** 714 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `3a20141` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (8):** FE-FEATURES-TOURS-CREATE-FORM-023, FE-FEATURES-TOURS-CREATE-FORM-024, FE-FEATURES-TOURS-CREATE-FORM-025, FE-FEATURES-TOURS-CREATE-FORM-026, FE-FEATURES-TOURS-SUMMARY-001, FE-FEATURES-TOURS-SUMMARY-002, FE-FEATURES-TOURS-SUMMARY-003, FE-FEATURES-TOURS-SUMMARY-004
 
 ### R0086
 
