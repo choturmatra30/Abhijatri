@@ -353,7 +353,14 @@ def find_tours(session: Session, viewer: Viewer, filters: dict[str, Any], *, lim
         statement = statement.where(func.lower(Tour.departure_city) == str(filters["departure_city"]).strip().lower())
     if filters.get("q"):
         text = str(filters["q"]).strip()[:80]
-        statement = statement.where(or_(Tour.title.ilike(_like(text), escape="\\"), Tour.description.ilike(_like(text), escape="\\")))
+        pattern = _like(text)
+        # #236: a place name finds the tour in either language ("Sajek", "sajek valley", "সাজেক"), not only words the
+        # organiser happened to put in the title or description.
+        place = exists().where(
+            TourDestination.tour_id == Tour.id, TourDestination.destination_id == Destination.id,
+            or_(*(column.ilike(pattern, escape="\\") for column in (Destination.name_en, Destination.name_bn, Destination.region_en, Destination.region_bn))),
+        )
+        statement = statement.where(or_(Tour.title.ilike(pattern, escape="\\"), Tour.description.ilike(pattern, escape="\\"), place))
     prefs = session.get(TravelPreferences, me)
     if prefs is not None and prefs.must_no_smoking:
         statement = statement.where(Tour.rules.contains(["NO_SMOKING"]))  # 9.2: a hard preference, in SQL

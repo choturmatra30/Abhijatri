@@ -18,6 +18,10 @@ html.dark #boot-curtain {
   opacity: 0;
   pointer-events: none;
 }
+/* #238: the words go at once; only the plain background fades, so no frame shows boot text over the page. */
+#boot-curtain.boot-done > * {
+  visibility: hidden;
+}
 #boot-curtain [lang] { display: none; }
 html[lang='bn'] #boot-curtain [lang='bn'],
 html[lang='en'] #boot-curtain [lang='en'] { display: inline; }

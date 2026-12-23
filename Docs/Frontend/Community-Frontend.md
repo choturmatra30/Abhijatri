@@ -307,7 +307,7 @@ can still edit it."), Rejected ("Not published: {reason label}. You can appeal u
 
 | Aspect       | Specification |
 | ------------ | ------------- |
-| Fields       | Kind (segmented: Question, Tip, Field report); for field report: Subject (select of 6), "Date you saw it" (`<input type="date">` with `max` = today in Dhaka and `min` = today − 30 from `currentDisplayDate()`); Title; Body; Language (Bangla, English, Mixed; default from interface language); Photos (up to 3). Adding photos sends `with_images: true`, so the post is always checked before it shows (CD-1); the result banner says so. |
+| Fields       | Kind (segmented: Question, Tip, Field report); for field report: Subject (select of 6), "Date you saw it" (`<input type="date">` with `max` = today in Dhaka and `min` = today − 30 from `currentDisplayDate()`; choosing Field report fills in today when no date is set, and Today and Yesterday chips set the date, #217); Title; Body; Language (Bangla, English, Mixed; default from interface language); Photos (up to 3). Adding photos sends `with_images: true`, so the post is always checked before it shows (CD-1); the result banner says so. |
 | Counters     | Live code-point counters "{n}/120" and "{n}/4000" using `[...text.normalize('NFC')].length` (matches the server's count). |
 | Validation   | On blur and on submit, same rules as CB 5.3.9; server `field_errors` are mapped onto fields by `field` name; `FIELD_REPORT_DATE_INVALID` goes to the date field. |
 | Submit       | One button; disabled while sending; keeps the same `Idempotency-Key` and `client_id` across retries of the same content (section 10.6). |
@@ -368,7 +368,7 @@ Visible only with `community.moderate`; others get the not-found panel (the serv
 
 | Tab            | Content |
 | -------------- | ------- |
-| Queue          | `QueueItem` list filtered by reason (Waiting for review, Reported, Hidden by report). Each item shows the full post or reply (including hidden text), report reasons and details (no reporter names, CB 5.4.1), and decision buttons valid for its state (table CB 7.5): Publish, Reject (pending); Hide, Delete (published); Restore, Delete (hidden). Each opens `DecisionDialog` with a reason select from the response's `reason_codes` and an optional note (500). |
+| Queue          | `QueueItem` list filtered by reason (Waiting for review, Reported, Hidden by report). Each item shows the full post or reply (including hidden text), report reasons and details (no reporter names, CB 5.4.1), and decision buttons valid for its state (table CB 7.5): Publish, Reject (pending); Hide, Delete (published); Restore, Delete (hidden). Each opens `DecisionDialog` with a reason select from the response's `reason_codes` and an optional note (500). A decision that takes something away (Reject, Hide, Delete, Mute, Remove member, Reject join request; `PUNITIVE_DECISIONS`) starts on "Choose a reason", and its confirm button is red, names the action ("Reject post", `confirmLabel`) and stays disabled until a reason is chosen (#209). |
 | Join requests  | Pending requests: name, message, time; Approve / Reject (reason). `COMMUNITY_FULL` inline. |
 | Members        | Link to `/communities/:slug/members`. |
 
@@ -671,6 +671,7 @@ evicted).
 | Moderation decision           | Remove from queue; invalidate that community's feed snapshot (so the next visit refetches). |
 | Block / unblock               | Block: remove locally everywhere. Unblock: invalidate all feed snapshots. |
 | Window regains focus          | If the community page has been hidden more than 2 minutes, refetch the first feed page and merge new posts at the top (no polling while hidden, no timers while visible). |
+| Post page open (#213)         | Every 25 s while the tab is visible, and on coming back to it, refetch the first replies page and add new replies at the end, announced politely. Only while the whole thread fits in one page (up to 50); beyond that "Show more" brings them. |
 | `EDIT_CONFLICT`               | Show "This changed meanwhile", refetch the item, keep the user's typed text in the form (edit) or reopen the dialog (decision). |
 | Version tracking              | Every write that needs `expected_version` reads it from the latest object in state, never from a stale closure (pass the object, not the number captured at render). |
 
@@ -744,7 +745,7 @@ evicted).
 | Rule | Value |
 | ---- | ----- |
 | Debounce search | 300 ms, minimum 2 characters, abort the previous request. |
-| No polling | No intervals; refresh on focus after 2 minutes hidden, or by the user. |
+| No polling | No intervals on feeds and lists; refresh on focus after 2 minutes hidden, or by the user. One exception (#213, owner 23 Dec 2026): an open post checks for new replies every 25 s while visible. |
 | Optimistic updates | Only for accept-answer (cheap to roll back). Posts, replies, reports, blocks and moderation wait for the server, because the server decides `PENDING` vs `PUBLISHED`, auto-hide and permissions. |
 | Throttle | "Show more" and refresh ignore calls while one is running. |
 | Retry | Reads: user-driven "Try again". Writes: same idempotency key on retry. `429`: show the wait from `retryAfterSeconds`. |

@@ -19,6 +19,10 @@ const NOT_A_TOUR = new Set(['find', 'new', 'preferences', 'requests', 'invitatio
  * change neither fades the page nor mounts it again (which reloaded the tour and lost the discussion's place).
  */
 export function pageKey(pathname: string): string {
+  // #243: one ledger's screens are one page too: saving an expense moved to its page and, 150 ms later, mounted
+  // the whole ledger again and loaded it a second time.
+  const ledger = /^\/ledgers\/(?!new\/?$|join\/?$)[^/]+/.exec(pathname);
+  if (ledger) return ledger[0];
   const match = /^\/tours\/([^/]+)\/[^/]+\/?$/.exec(pathname);
   return match && !NOT_A_TOUR.has(match[1]) ? `/tours/${match[1]}` : pathname.replace(/\/$/, '') || '/';
 }

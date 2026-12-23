@@ -98,6 +98,16 @@
        "params": 0,
        "last": "passed",
        "since": "R0001"
+      },
+      "staff API client > asks for the next queue page with the cursor (#152)": {
+       "id": "ST-API-010",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0092",
+       "title": "staff API client > asks for the next queue page with the cursor (#152)",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -296,6 +306,26 @@
        "params": 0,
        "last": "passed",
        "since": "R0001"
+      },
+      "waitingFor (#165) > says how long a task has waited, in the staff language": {
+       "id": "ST-LOGIC-020",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0092",
+       "title": "waitingFor (#165) > says how long a task has waited, in the staff language",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "waitingFor (#165) > never shows a negative time for a clock slightly ahead": {
+       "id": "ST-LOGIC-021",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0092",
+       "title": "waitingFor (#165) > never shows a negative time for a clock slightly ahead",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -484,6 +514,44 @@
        "params": 0,
        "last": "passed",
        "since": "R0001"
+      }
+     }
+    },
+    "src/community.test.ts": {
+     "code": "COMMUNITY",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "staff community client > reads the queue and the community list with filters and no CSRF token": {
+       "id": "ST-COMMUNITY-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0092",
+       "title": "staff community client > reads the queue and the community list with filters and no CSRF token",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "staff community client > decides with the task lease, the version and an idempotency key": {
+       "id": "ST-COMMUNITY-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0092",
+       "title": "staff community client > decides with the task lease, the version and an idempotency key",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "staff community client > manages communities and candidates on the documented paths and methods": {
+       "id": "ST-COMMUNITY-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0092",
+       "title": "staff community client > manages communities and candidates on the documented paths and methods",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     }
@@ -5240,6 +5308,16 @@
        "title": "new posts found on return (CF 6.4, 7.6) > marks a gap when more arrived than one page holds",
        "kind": "unit",
        "last": "passed"
+      },
+      "words > a decision that takes something away names it on its button; the rest stay Confirm (#209)": {
+       "id": "FE-FEATURES-COMMUNITY-COMMUNITY-026",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0090",
+       "title": "words > a decision that takes something away names it on its button; the rest stay Confirm (#209)",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -6300,6 +6378,16 @@
        "title": "page titles (#167) > names an unknown address",
        "kind": "unit",
        "last": "passed"
+      },
+      "page titles (#167) > /tours/x/edit has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-064",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0104",
+       "title": "page titles (#167) > /tours/x/edit has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -6984,6 +7072,16 @@
        "title": "tour tab addresses (#159) > keeps other pages apart",
        "kind": "unit",
        "last": "passed"
+      },
+      "tour tab addresses (#159) > treats one ledger's screens as one page (#243)": {
+       "id": "FE-FEATURES-TOURS-TABS-006",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0117",
+       "title": "tour tab addresses (#159) > treats one ledger's screens as one page (#243)",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -7594,6 +7692,16 @@
        "params": 0,
        "since": "R0062",
        "title": "tour screens (FE-15) > the invitations page renders while it waits for the server",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "Safety tab numbers (#224) > 999 is left to its own button, and a number given twice shows once": {
+       "id": "FE-PAGES-TOURS-PAGE-013",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0103",
+       "title": "Safety tab numbers (#224) > 999 is left to its own button, and a number given twice shows once",
        "kind": "unit",
        "last": "passed"
       }
@@ -8374,6 +8482,534 @@
        "params": 0,
        "since": "R0089",
        "title": "phone numbers (#200, #203) > counts down in minutes and seconds",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/api/healthWatch.test.ts": {
+     "code": "API-HEALTH-WATCH",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "watchServerHealth > checks once at start, then on reconnect and when another request finds the server again": {
+       "id": "FE-API-HEALTH-WATCH-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0090",
+       "title": "watchServerHealth > checks once at start, then on reconnect and when another request finds the server again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "watchServerHealth > showing the tab checks only when the last check is a minute old; the timer only while the tab is shown": {
+       "id": "FE-API-HEALTH-WATCH-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0090",
+       "title": "watchServerHealth > showing the tab checks only when the last check is a minute old; the timer only while the tab is shown",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "watchServerHealth > stopping removes every listener and the timer": {
+       "id": "FE-API-HEALTH-WATCH-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0090",
+       "title": "watchServerHealth > stopping removes every listener and the timer",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/common/UpdatePrompt.test.tsx": {
+     "code": "COMPONENTS-COMMON-UPDATE-PROMPT",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "UpdatePrompt > the offline-ready note lets taps through and has no button, so it is never a Tab stop (#231)": {
+       "id": "FE-COMPONENTS-COMMON-UPDATE-PROMPT-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0096",
+       "title": "UpdatePrompt > the offline-ready note lets taps through and has no button, so it is never a Tab stop (#231)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "UpdatePrompt > a new version still offers Reload and Later": {
+       "id": "FE-COMPONENTS-COMMON-UPDATE-PROMPT-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0096",
+       "title": "UpdatePrompt > a new version still offers Reload and Later",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "UpdatePrompt > shows nothing when there is nothing to say": {
+       "id": "FE-COMPONENTS-COMMON-UPDATE-PROMPT-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0096",
+       "title": "UpdatePrompt > shows nothing when there is nothing to say",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/tours/AtAGlance.test.tsx": {
+     "code": "FEATURES-TOURS-AT-AGLANCE",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "TourAtAGlance (#221) > shows departure, budget and its basis, size with the minimum, deadline, style and the advisory": {
+       "id": "FE-FEATURES-TOURS-AT-AGLANCE-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0097",
+       "title": "TourAtAGlance (#221) > shows departure, budget and its basis, size with the minimum, deadline, style and the advisory",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "TourAtAGlance (#221) > leaves out what the organiser did not set, and the deadline once requests are over": {
+       "id": "FE-FEATURES-TOURS-AT-AGLANCE-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0097",
+       "title": "TourAtAGlance (#221) > leaves out what the organiser did not set, and the deadline once requests are over",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/tours/editForm.test.ts": {
+     "code": "FEATURES-TOURS-EDIT-FORM",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "editing a saved tour (#220) > fills the form from the tour, with the deadline as Bangladesh time": {
+       "id": "FE-FEATURES-TOURS-EDIT-FORM-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0104",
+       "title": "editing a saved tour (#220) > fills the form from the tour, with the deadline as Bangladesh time",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "editing a saved tour (#220) > sends only what changed, and an emptied box as null": {
+       "id": "FE-FEATURES-TOURS-EDIT-FORM-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0104",
+       "title": "editing a saved tour (#220) > sends only what changed, and an emptied box as null",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "editing a saved tour (#220) > a co-organiser of a live tour cannot change key details; an ongoing tour keeps its dates; a draft is open": {
+       "id": "FE-FEATURES-TOURS-EDIT-FORM-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0104",
+       "title": "editing a saved tour (#220) > a co-organiser of a live tour cannot change key details; an ongoing tour keeps its dates; a draft is open",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "editing a saved tour (#220) > checks only what changed: a passed deadline left alone is fine, a live tour may start any later day": {
+       "id": "FE-FEATURES-TOURS-EDIT-FORM-004",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0104",
+       "title": "editing a saved tour (#220) > checks only what changed: a passed deadline left alone is fine, a live tour may start any later day",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "editing a saved tour (#220) > Edit is offered to organisers of a draft or live tour that is not suspended": {
+       "id": "FE-FEATURES-TOURS-EDIT-FORM-005",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0104",
+       "title": "editing a saved tour (#220) > Edit is offered to organisers of a draft or live tour that is not suspended",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/pages/VerificationPage.steps.test.ts": {
+     "code": "PAGES-VERIFICATION-PAGE-STEPS",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "documentStillNeeds (#199) > a back photo without the front one keeps the member on the step and names the front photo": {
+       "id": "FE-PAGES-VERIFICATION-PAGE-STEPS-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0105",
+       "title": "documentStillNeeds (#199) > a back photo without the front one keeps the member on the step and names the front photo",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "documentStillNeeds (#199) > an NID with both photos is complete": {
+       "id": "FE-PAGES-VERIFICATION-PAGE-STEPS-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0105",
+       "title": "documentStillNeeds (#199) > an NID with both photos is complete",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "documentStillNeeds (#199) > a driving licence also needs its expiry date; details not saved yet are named first": {
+       "id": "FE-PAGES-VERIFICATION-PAGE-STEPS-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0105",
+       "title": "documentStillNeeds (#199) > a driving licence also needs its expiry date; details not saved yet are named first",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/common/InstitutionPicker.test.tsx": {
+     "code": "COMPONENTS-COMMON-INSTITUTION-PICKER",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "InstitutionPicker > is a single combobox whose list ends with \"my institution is not listed\"": {
+       "id": "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0107",
+       "title": "InstitutionPicker > is a single combobox whose list ends with \"my institution is not listed\"",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "InstitutionPicker > shows the chosen institution, or the not-listed choice, in the box": {
+       "id": "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0107",
+       "title": "InstitutionPicker > shows the chosen institution, or the not-listed choice, in the box",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "studentStillNeeds > names every missing part, in form order": {
+       "id": "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0107",
+       "title": "studentStillNeeds > names every missing part, in form order",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "studentStillNeeds > asks for the typed name only after \"not listed\"": {
+       "id": "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-004",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0107",
+       "title": "studentStillNeeds > asks for the typed name only after \"not listed\"",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "studentStillNeeds > wants a whole month and year": {
+       "id": "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-005",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0107",
+       "title": "studentStillNeeds > wants a whole month and year",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/pages/VerificationPage.document.test.ts": {
+     "code": "PAGES-VERIFICATION-PAGE-DOCUMENT",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "documentFormNeeds > a new NID needs the number and both photos": {
+       "id": "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0108",
+       "title": "documentFormNeeds > a new NID needs the number and both photos",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "documentFormNeeds > photos picked in this visit count, before they are sent": {
+       "id": "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0108",
+       "title": "documentFormNeeds > photos picked in this visit count, before they are sent",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "documentFormNeeds > a saved document does not ask for the number again": {
+       "id": "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0108",
+       "title": "documentFormNeeds > a saved document does not ask for the number again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "documentFormNeeds > a new type needs the number and new photos, because the server drops the old ones": {
+       "id": "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-004",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0108",
+       "title": "documentFormNeeds > a new type needs the number and new photos, because the server drops the old ones",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "documentFormNeeds > a passport has no back photo; a changed expiry needs the number again": {
+       "id": "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-005",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0108",
+       "title": "documentFormNeeds > a passport has no back photo; a changed expiry needs the number again",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/common/VerifyInvite.test.ts": {
+     "code": "COMPONENTS-COMMON-VERIFY-INVITE",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "inviteCard > invites an unverified member with no application": {
+       "id": "FE-COMPONENTS-COMMON-VERIFY-INVITE-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0110",
+       "title": "inviteCard > invites an unverified member with no application",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "inviteCard > shows nothing to a Verified Member, or while a ban, cooldown or revocation stands": {
+       "id": "FE-COMPONENTS-COMMON-VERIFY-INVITE-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0110",
+       "title": "inviteCard > shows nothing to a Verified Member, or while a ban, cooldown or revocation stands",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "inviteCard > shows an open application's state instead of the invitation": {
+       "id": "FE-COMPONENTS-COMMON-VERIFY-INVITE-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0110",
+       "title": "inviteCard > shows an open application's state instead of the invitation",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "snooze > a close hides it for 7 days, then it returns": {
+       "id": "FE-COMPONENTS-COMMON-VERIFY-INVITE-004",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0110",
+       "title": "snooze > a close hides it for 7 days, then it returns",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "snooze > after the third close it stays hidden": {
+       "id": "FE-COMPONENTS-COMMON-VERIFY-INVITE-005",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0110",
+       "title": "snooze > after the third close it stays hidden",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "snooze > ignores broken stored values": {
+       "id": "FE-COMPONENTS-COMMON-VERIFY-INVITE-006",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0110",
+       "title": "snooze > ignores broken stored values",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/community/waiting-mine.test.ts": {
+     "code": "FEATURES-COMMUNITY-WAITING-MINE",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "waitingMine > counts only posts still waiting": {
+       "id": "FE-FEATURES-COMMUNITY-WAITING-MINE-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0111",
+       "title": "waitingMine > counts only posts still waiting",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "waitingMine > says \"more\" when a full page is all waiting and there is another page": {
+       "id": "FE-FEATURES-COMMUNITY-WAITING-MINE-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0111",
+       "title": "waitingMine > says \"more\" when a full page is all waiting and there is another page",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "waitingMine > is zero with nothing waiting": {
+       "id": "FE-FEATURES-COMMUNITY-WAITING-MINE-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0111",
+       "title": "waitingMine > is zero with nothing waiting",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "freshReplies (#213) > finds replies not shown yet": {
+       "id": "FE-FEATURES-COMMUNITY-WAITING-MINE-004",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0113",
+       "title": "freshReplies (#213) > finds replies not shown yet",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "freshReplies (#213) > leaves it to \"Show more\" when the thread is longer than one page": {
+       "id": "FE-FEATURES-COMMUNITY-WAITING-MINE-005",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0113",
+       "title": "freshReplies (#213) > leaves it to \"Show more\" when the thread is longer than one page",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/community/held-because.test.ts": {
+     "code": "FEATURES-COMMUNITY-HELD-BECAUSE",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "heldBecause > names the rule that held a new post": {
+       "id": "FE-FEATURES-COMMUNITY-HELD-BECAUSE-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0115",
+       "title": "heldBecause > names the rule that held a new post",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "heldBecause > says \"New poster here\" only when no other rule applies": {
+       "id": "FE-FEATURES-COMMUNITY-HELD-BECAUSE-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0115",
+       "title": "heldBecause > says \"New poster here\" only when no other rule applies",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "heldBecause > counts reports, for posts and replies": {
+       "id": "FE-FEATURES-COMMUNITY-HELD-BECAUSE-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0115",
+       "title": "heldBecause > counts reports, for posts and replies",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "decidedMessage > says what was done, to which post, and why": {
+       "id": "FE-FEATURES-COMMUNITY-HELD-BECAUSE-004",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0115",
+       "title": "decidedMessage > says what was done, to which post, and why",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/destination/DestinationBanner.test.tsx": {
+     "code": "COMPONENTS-DESTINATION-DESTINATION-BANNER",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "destination photo loading (#233) > the guide page hero loads at once, with high priority": {
+       "id": "FE-COMPONENTS-DESTINATION-DESTINATION-BANNER-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0119",
+       "title": "destination photo loading (#233) > the guide page hero loads at once, with high priority",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "destination photo loading (#233) > the first card on the list loads at once, with high priority": {
+       "id": "FE-COMPONENTS-DESTINATION-DESTINATION-BANNER-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0119",
+       "title": "destination photo loading (#233) > the first card on the list loads at once, with high priority",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "destination photo loading (#233) > later cards wait until they near the screen": {
+       "id": "FE-COMPONENTS-DESTINATION-DESTINATION-BANNER-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0119",
+       "title": "destination photo loading (#233) > later cards wait until they near the screen",
        "kind": "unit",
        "last": "passed"
       }
@@ -15474,8 +16110,8 @@
        "title": "Ac01 unverified member sees landing state but no tour data",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0102"
       },
       "test_tour_creation_idempotency_replays_and_rejects_key_reuse": {
        "id": "BE-TOURS-002",
@@ -15484,8 +16120,8 @@
        "title": "Tour creation idempotency replays and rejects key reuse",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0102"
       },
       "test_ac04_policy_uses_verified_attributes_not_request_data": {
        "id": "BE-TOURS-003",
@@ -15494,8 +16130,8 @@
        "title": "Ac04 policy uses verified attributes not request data",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0102"
       },
       "test_ac06_confirmation_chat_budget_and_safety_are_transactional": {
        "id": "BE-TOURS-004",
@@ -15504,8 +16140,8 @@
        "title": "Ac06 confirmation chat budget and safety are transactional",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0102"
       },
       "test_ac13_code_rotation_and_staff_suspend_restore": {
        "id": "BE-TOURS-005",
@@ -15514,8 +16150,8 @@
        "title": "Ac13 code rotation and staff suspend restore",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0102"
       },
       "test_permission_matrix_matches_spec_table": {
        "id": "BE-TOURS-006",
@@ -15534,18 +16170,18 @@
        "title": "Chat and tour reports reach the staff queue and resolve under lease",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0102"
       },
       "test_invite_only_join_request_needs_the_tour_code": {
        "id": "BE-TOURS-008",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "The web app must send the code it was opened with: without it an invite-only tour stays hidden (AC-05).",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       }
      }
     },
@@ -18456,250 +19092,260 @@
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "C01 malformed bodies are 422 with field errors never 500",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_c02_expected_version_in_body_or_if_match_and_stale_details": {
        "id": "BE-TOURMATE-BACKEND-002",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "C02 expected version in body or if match and stale details",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_c02_two_edits_from_the_same_version_cannot_both_win": {
        "id": "BE-TOURMATE-BACKEND-003",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "C02 two edits from the same version cannot both win",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac07_twenty_concurrent_approvals_fill_exactly_the_free_seats": {
        "id": "BE-TOURMATE-BACKEND-004",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac07 twenty concurrent approvals fill exactly the free seats",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_moving_a_live_tour_keeps_its_deadline_and_checks_it": {
        "id": "BE-TOURMATE-BACKEND-005",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Moving a live tour keeps its deadline and checks it",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_invitation_refused_after_recruitment_closed_is_recorded_and_never_replayed_as_success": {
        "id": "BE-TOURMATE-BACKEND-006",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Invitation refused after recruitment closed is recorded and never replayed as success",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_expired_invitation_is_marked_expired": {
        "id": "BE-TOURMATE-BACKEND-007",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Expired invitation is marked expired",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_one_way_in_closes_the_other": {
        "id": "BE-TOURMATE-BACKEND-008",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "One way in closes the other",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac_tm_04_a_retried_write_with_the_same_key_changes_the_server_once": {
        "id": "BE-TOURMATE-BACKEND-009",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac tm 04 a retried write with the same key changes the server once",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_meeting_time_without_offset_is_dhaka_time": {
        "id": "BE-TOURMATE-BACKEND-010",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Meeting time without offset is dhaka time",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_chat_read_position_is_clamped_and_finished_chat_is_read_only": {
        "id": "BE-TOURMATE-BACKEND-011",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Chat read position is clamped and finished chat is read only",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_c04_every_module_sits_under_tours_core_and_invitations_need_only_core": {
        "id": "BE-TOURMATE-BACKEND-012",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "C04 every module sits under tours core and invitations need only core",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_b03_at_risk_warnings_fire_once_each_then_the_tour_is_cancelled": {
        "id": "BE-TOURMATE-BACKEND-013",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "B03 at risk warnings fire once each then the tour is cancelled",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_b03_suspended_tour_still_starts_and_completes_with_one_post_trip_prompt_each": {
        "id": "BE-TOURMATE-BACKEND-014",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "B03 suspended tour still starts and completes with one post trip prompt each",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac17_safety_purge_reaches_due_tours_behind_many_that_are_not_due": {
        "id": "BE-TOURMATE-BACKEND-015",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac17 safety purge reaches due tours behind many that are not due",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_b01_every_find_tours_filter_works_and_pages_do_not_repeat": {
        "id": "BE-TOURMATE-BACKEND-016",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0101",
        "title": "B01 every find tours filter works and pages do not repeat",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac_tm_11_a_member_without_identity_verification_creates_a_private_trip_and_invites_by_link": {
        "id": "BE-TOURMATE-BACKEND-017",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac tm 11 a member without identity verification creates a private trip and invites by link",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_private_trip_creators_must_be_adults_and_unverified_email_is_refused": {
        "id": "BE-TOURMATE-BACKEND-018",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Private trip creators must be adults and unverified email is refused",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_link_use_limits_and_rate_limit_on_failures": {
        "id": "BE-TOURMATE-BACKEND-019",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Link use limits and rate limit on failures",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac_tm_12_a_trip_becomes_an_open_tour_only_when_every_member_is_a_verified_adult": {
        "id": "BE-TOURMATE-BACKEND-020",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac tm 12 a trip becomes an open tour only when every member is a verified adult",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_private_trip_confirm_and_scheduler_rules": {
        "id": "BE-TOURMATE-BACKEND-021",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Private trip confirm and scheduler rules",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac_tm_13_16_estimate_snapshot_keeps_until_recalculated_and_itinerary_marks_it_stale": {
        "id": "BE-TOURMATE-BACKEND-022",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac tm 13 16 estimate snapshot keeps until recalculated and itinerary marks it stale",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac_tm_14_date_poll_applies_through_the_key_detail_rules": {
        "id": "BE-TOURMATE-BACKEND-023",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac tm 14 date poll applies through the key detail rules",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac_tm_19_bookings_and_checklist_refuse_payment_numbers_and_keep_own_items_private": {
        "id": "BE-TOURMATE-BACKEND-024",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac tm 19 bookings and checklist refuse payment numbers and keep own items private",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac_tm_20_calendar_file_is_valid_rfc5545_in_dhaka_time": {
        "id": "BE-TOURMATE-BACKEND-025",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac tm 20 calendar file is valid rfc5545 in dhaka time",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
+      },
+      "test_search_text_finds_the_destination_in_either_language": {
+       "id": "BE-TOURMATE-BACKEND-026",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0101",
+       "title": "#236: \"Sajek\", \"sajek valley\" and \"সাজেক\" find a tour to Sajek Valley whose title names neither.",
+       "kind": "integration",
+       "last": "passed"
       }
      }
     },
@@ -23674,6 +24320,863 @@
     "FE-FEATURES-TOURS-CREATE-FORM-027",
     "FE-FEATURES-TOURS-CREATE-FORM-028"
    ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0090",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:06",
+   "branch": "abd",
+   "commit": "4912394",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 733,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.282,
+   "first_run": false,
+   "new": [
+    "FE-API-HEALTH-WATCH-001",
+    "FE-API-HEALTH-WATCH-002",
+    "FE-API-HEALTH-WATCH-003",
+    "FE-FEATURES-COMMUNITY-COMMUNITY-026"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0091",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:10",
+   "branch": "abd",
+   "commit": "4912394",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 733,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.271,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0092",
+   "suite": "staff",
+   "kind": "automatic",
+   "at": "2026-12-23 14:27",
+   "branch": "abd",
+   "commit": "081947f",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 52,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 0.35,
+   "first_run": false,
+   "new": [
+    "ST-API-010",
+    "ST-COMMUNITY-001",
+    "ST-COMMUNITY-002",
+    "ST-COMMUNITY-003",
+    "ST-LOGIC-020",
+    "ST-LOGIC-021"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0093",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:27",
+   "branch": "abd",
+   "commit": "081947f",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 733,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.597,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0094",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:30",
+   "branch": "abd",
+   "commit": "d5f8db5",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 733,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.537,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0095",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:33",
+   "branch": "abd",
+   "commit": "2e1f27c",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 733,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.612,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0096",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:35",
+   "branch": "abd",
+   "commit": "b86a589",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 736,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.593,
+   "first_run": false,
+   "new": [
+    "FE-COMPONENTS-COMMON-UPDATE-PROMPT-001",
+    "FE-COMPONENTS-COMMON-UPDATE-PROMPT-002",
+    "FE-COMPONENTS-COMMON-UPDATE-PROMPT-003"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0097",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:38",
+   "branch": "abd",
+   "commit": "c42f167",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 738,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.894,
+   "first_run": false,
+   "new": [
+    "FE-FEATURES-TOURS-AT-AGLANCE-001",
+    "FE-FEATURES-TOURS-AT-AGLANCE-002"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0098",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:40",
+   "branch": "abd",
+   "commit": "b0b6944",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 738,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.831,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0099",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:41",
+   "branch": "abd",
+   "commit": "6f92bd6",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 738,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.572,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0100",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:46",
+   "branch": "abd",
+   "commit": "fe2a39b",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_tourmate_backend.py -q -k search_text or b01",
+   "full": false,
+   "status": "FAILED",
+   "counts": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "error": 2
+   },
+   "duration": 262.5630000000001,
+   "first_run": false,
+   "new": [
+    "BE-TOURMATE-BACKEND-026"
+   ],
+   "removed": [],
+   "failures": [
+    {
+     "id": "BE-TOURMATE-BACKEND-026",
+     "test": "tests/test_tourmate_backend.py::test_search_text_finds_the_destination_in_either_language",
+     "message": "(Background on this error at: https://sqlalche.me/e/21/e3q8)"
+    },
+    {
+     "id": "BE-TOURMATE-BACKEND-016",
+     "test": "tests/test_tourmate_backend.py::test_b01_every_find_tours_filter_works_and_pages_do_not_repeat",
+     "message": "(Background on this error at: https://sqlalche.me/e/21/e3q8)"
+    }
+   ],
+   "errors": []
+  },
+  {
+   "id": "R0101",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:47",
+   "branch": "abd",
+   "commit": "fe2a39b",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_tourmate_backend.py -q -k search_text or b01",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 6.671999999999571,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0102",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:48",
+   "branch": "abd",
+   "commit": "fe2a39b",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_tourmate_backend.py tests/test_tours.py -q",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 34,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 92.76600000000053,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0103",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:50",
+   "branch": "abd",
+   "commit": "d22a2ab",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 739,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.786,
+   "first_run": false,
+   "new": [
+    "FE-PAGES-TOURS-PAGE-013"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0104",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:55",
+   "branch": "abd",
+   "commit": "8e1f262",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 745,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.739,
+   "first_run": false,
+   "new": [
+    "FE-UTILS-PAGE-TITLE-064",
+    "FE-FEATURES-TOURS-EDIT-FORM-001",
+    "FE-FEATURES-TOURS-EDIT-FORM-002",
+    "FE-FEATURES-TOURS-EDIT-FORM-003",
+    "FE-FEATURES-TOURS-EDIT-FORM-004",
+    "FE-FEATURES-TOURS-EDIT-FORM-005"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0105",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:59",
+   "branch": "abd",
+   "commit": "611c904",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 748,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.869,
+   "first_run": false,
+   "new": [
+    "FE-PAGES-VERIFICATION-PAGE-STEPS-001",
+    "FE-PAGES-VERIFICATION-PAGE-STEPS-002",
+    "FE-PAGES-VERIFICATION-PAGE-STEPS-003"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0106",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 15:01",
+   "branch": "abd",
+   "commit": "2040204",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 748,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.497,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0107",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 15:05",
+   "branch": "abd",
+   "commit": "00dc135",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 753,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.833,
+   "first_run": false,
+   "new": [
+    "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-001",
+    "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-002",
+    "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-003",
+    "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-004",
+    "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-005"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0108",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 15:12",
+   "branch": "abd",
+   "commit": "5298878",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 758,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.12,
+   "first_run": false,
+   "new": [
+    "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-001",
+    "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-002",
+    "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-003",
+    "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-004",
+    "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-005"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0109",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 15:14",
+   "branch": "abd",
+   "commit": "c042eac",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 758,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.933,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0110",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 15:20",
+   "branch": "abd",
+   "commit": "939dbcf",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 764,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.078,
+   "first_run": false,
+   "new": [
+    "FE-COMPONENTS-COMMON-VERIFY-INVITE-001",
+    "FE-COMPONENTS-COMMON-VERIFY-INVITE-002",
+    "FE-COMPONENTS-COMMON-VERIFY-INVITE-003",
+    "FE-COMPONENTS-COMMON-VERIFY-INVITE-004",
+    "FE-COMPONENTS-COMMON-VERIFY-INVITE-005",
+    "FE-COMPONENTS-COMMON-VERIFY-INVITE-006"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0111",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 15:23",
+   "branch": "abd",
+   "commit": "d75bfd2",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 767,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.152,
+   "first_run": false,
+   "new": [
+    "FE-FEATURES-COMMUNITY-WAITING-MINE-001",
+    "FE-FEATURES-COMMUNITY-WAITING-MINE-002",
+    "FE-FEATURES-COMMUNITY-WAITING-MINE-003"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0112",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 15:24",
+   "branch": "abd",
+   "commit": "fba012b",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 767,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.257,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0113",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 15:29",
+   "branch": "abd",
+   "commit": "4808e97",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 769,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.1,
+   "first_run": false,
+   "new": [
+    "FE-FEATURES-COMMUNITY-WAITING-MINE-004",
+    "FE-FEATURES-COMMUNITY-WAITING-MINE-005"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0114",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 15:30",
+   "branch": "abd",
+   "commit": "26de131",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 769,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.037,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0115",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 15:34",
+   "branch": "abd",
+   "commit": "0df7fed",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 773,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.191,
+   "first_run": false,
+   "new": [
+    "FE-FEATURES-COMMUNITY-HELD-BECAUSE-001",
+    "FE-FEATURES-COMMUNITY-HELD-BECAUSE-002",
+    "FE-FEATURES-COMMUNITY-HELD-BECAUSE-003",
+    "FE-FEATURES-COMMUNITY-HELD-BECAUSE-004"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0116",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 15:37",
+   "branch": "abd",
+   "commit": "dc3e771",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 773,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.12,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0117",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 15:44",
+   "branch": "abd",
+   "commit": "7bdb1c5",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 774,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.254,
+   "first_run": false,
+   "new": [
+    "FE-FEATURES-TOURS-TABS-006"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0118",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 15:49",
+   "branch": "abd",
+   "commit": "8fce6c8",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 774,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.025,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0119",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 21:08",
+   "branch": "abd",
+   "commit": "4b4c96e",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 777,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 7.245,
+   "first_run": false,
+   "new": [
+    "FE-COMPONENTS-DESTINATION-DESTINATION-BANNER-001",
+    "FE-COMPONENTS-DESTINATION-DESTINATION-BANNER-002",
+    "FE-COMPONENTS-DESTINATION-DESTINATION-BANNER-003"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0120",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 21:17",
+   "branch": "abd",
+   "commit": "4b4c96e",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 777,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 7.403,
+   "first_run": false,
+   "new": [],
    "removed": [],
    "failures": [],
    "errors": []

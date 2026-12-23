@@ -12,9 +12,10 @@ export interface TourCard {
   labels: string[]; policy: string; destinations: { id: string; name_bn: string; name_en: string }[];
   start_date: string; end_date: string; recruit_deadline: string;
   members: { approved: number; minimum: number; maximum: number };
-  budget: { min: number | null; max: number | null }; style: string | null; pace: string | null;
+  budget: { min: number | null; max: number | null; basis?: string | null }; style: string | null; pace: string | null;
   activities: string[]; departure_city: string | null; match?: MatchScore;
 }
+export interface TourAdvisory { destination_id: string; severity: 'INFO' | 'CAUTION' | 'WARNING' | 'CRITICAL'; title_bn: string; title_en: string; valid_until: string }
 export interface TourMemberView { member_id: string | null; name: string; first_name: string; role: string; state: string; verified: boolean; seats: number; is_you: boolean }
 /** Who is asking to join (#222). A field is null when the privacy rules keep it from this organiser. */
 export interface JoinRequestView {
@@ -31,6 +32,8 @@ export interface TourWorkspace extends TourCard {
   confirmed_at: string | null; modules: Record<'overview' | 'tourmates' | 'itinerary' | 'discussion' | 'budget' | 'safety', boolean>;
   permissions: string[]; pending_requests?: JoinRequestView[]; pending_invitations?: { id: string; name: string; expires_at: string }[];
   /** Until when members may leave without a mark after a key change (spec 7.6); null when no window is open. */
+  /** Published advisories for the tour's destinations that are in effect today (#221). */
+  advisories?: TourAdvisory[];
   change_window_until?: string | null; changes?: TourChange[]; pinned?: { seq: number; body: string | null; pinned_at: string | null }[];
 }
 /** `GET /tours/{id}/summary` or `/tours/by-code/{code}` for someone who may not join: title and dates only (spec 6.3, #219). */

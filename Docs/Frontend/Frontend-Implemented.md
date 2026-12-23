@@ -388,6 +388,7 @@ Evidence (6 Nov 2026): `tsc -b` clean, 123 tests pass, build clean (145 KB JS gz
 | Saved-destination list read straight from the cache                                                    | `offline/savedDestinations.ts`, `offline/cacheNames.ts`, `hooks/useDestinationCatalog.ts`                      |
 | Image policy (offline / low-data / full)                                                               | `hooks/useNetworkState.ts` (`useImagePolicy`), `ui/interactive-selector.tsx`, `reviews/ReviewMediaGallery.tsx` |
 | Route code splitting                                                                                   | `App.tsx` (`lazy`), `Suspense` in `AppLayout.tsx` and `PublicLayout.tsx`                                       |
+| Guide page first paint (#233): first photo eager with high priority; map and reviews load near the screen | `DestinationBanner.tsx` (`priority`), `DestinationMap.tsx`, `common/WhenNear.tsx`, `DestinationDetailPage.tsx` |
 
 **What is cached (Platform Foundation 18.1, Security.md 7.4).** Precache: the built JavaScript, CSS, `index.html`,
 manifest and icons (40 files, 605 KiB, under the 1 MiB shell budget). Runtime, network first with a 4-second timeout:
