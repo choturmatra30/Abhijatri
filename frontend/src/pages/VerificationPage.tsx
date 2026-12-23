@@ -228,7 +228,7 @@ function WithdrawDialog({ onKeep, onWithdraw }: { onKeep: () => void; onWithdraw
 }
 
 /** What the identity document step still lacks once `adding` is uploaded (verification/service.py `step_status`). */
-export function documentStillNeeds(current: VerificationCaseView, adding: VerificationEvidenceKind): [string, string][] {
+export function documentStillNeeds(current: VerificationCaseView, adding?: VerificationEvidenceKind): [string, string][] {
   const has = (kind: VerificationEvidenceKind) => kind === adding || Boolean(current.evidence[kind]);
   const needs: [string, string][] = [];
   if (!current.document) needs.push(['পরিচয়পত্রের তথ্য সংরক্ষণ', 'saving the document details']);
@@ -508,6 +508,26 @@ export const VerificationPage: React.FC = () => {
     const next = lockedBy(following.key) && firstOpen ? firstOpen : following;
     goToStep(STEPS.findIndex((item) => item.key === next.key));
   };
+  // #202: the review's rows and what still stops Submit, in both languages.
+  const reviewRows = visibleSteps.flatMap((item) => (item.key === 'review' ? [] : [item.key as VerificationStep])).map((name) => {
+    const finished = Boolean(current.steps[name] || (name === 'emergency' && emergencySkipped && !emergencyRequired));
+    const docNeeds = name === 'document' ? documentStillNeeds(current) : [];
+    const missing = name === 'document' ? (docNeeds.length ? `${t('এখনো দরকার: ', 'Still needed: ')}${docNeeds.map((pair) => t(...pair)).join(', ')}` : t('এই ধাপটি আবার দেখুন।', 'Check this step again.'))
+      : name === 'eligibility' ? t('বয়স ও সম্মতি নিশ্চিত করুন।', 'Confirm your age and consent.')
+      : name === 'personal' ? t('কিছু ব্যক্তিগত তথ্য বাকি।', 'Some personal details are missing.')
+      : name === 'phone' ? t('ফোন নম্বর এখনো যাচাই হয়নি।', 'Your phone number is not verified yet.')
+      : name === 'student' ? t('প্রতিষ্ঠান, পড়া শেষের মাস ও শিক্ষার্থী পরিচয়পত্রের ছবি দরকার।', 'Your institution, study end month and student ID photo are needed.')
+      : name === 'selfie' ? t('লাইভ সেলফি এখনো তোলা হয়নি।', 'The live selfie is not taken yet.')
+      : name === 'emergency' ? (emergencyRequired ? t('একটি জরুরি যোগাযোগ যোগ করুন।', 'Add an emergency contact.') : t('ঐচ্ছিক।', 'Optional.'))
+      : '';
+    return { name, meta: STEPS.find((item) => item.key === name), index: STEPS.findIndex((item) => item.key === name), finished, missing };
+  });
+  const needsTurnstile = current.state !== 'needs_clarification' && Boolean(TURNSTILE_SITE_KEY) && !turnstileToken;
+  const needed: { key: string; text: string; go?: () => void }[] = [
+    ...reviewRows.filter((row) => !row.finished && current.required_steps.includes(row.name)).map((row) => ({ key: row.name, text: t(`"${row.meta?.bn ?? row.name}" শেষ করুন`, `Finish "${row.meta?.en ?? row.name}"`), go: () => goToStep(row.index) })),
+    ...(declaration ? [] : [{ key: 'declaration', text: t('ঘোষণায় টিক দিন', 'Tick the declaration') }]),
+    ...(needsTurnstile ? [{ key: 'turnstile', text: t('নিরাপত্তা যাচাই (Cloudflare) শেষ করুন', 'Complete the security check (Cloudflare)') }] : []),
+  ];
   return (
     <div className="max-w-3xl flex flex-col gap-5 pb-12">
       <div><h1 className="text-2xl font-bold">{t('যাচাইকৃত সদস্য আবেদন', 'Verified Member application')}</h1><p className="text-sm text-on-surface-variant">{t('খসড়া স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়। পরিচয়পত্র শুধু অনুমোদিত পর্যালোচক দেখবেন।', 'Your draft is saved after every step. Identity images are visible only to authorised reviewers.')}</p></div>
@@ -689,23 +709,29 @@ export const VerificationPage: React.FC = () => {
 
         {active === 'review' && <>
           <h2 className="text-xl font-bold">{t('পর্যালোচনা ও জমা', 'Review & submit')}</h2>
+          {/* #202: each step with a clear state and, when unfinished, what is missing and a Fix link. */}
           <dl className="text-sm grid sm:grid-cols-2 gap-3">
             {/* Every step this case uses, the optional emergency contact included (M1-07). */}
-            {visibleSteps.flatMap((item) => (item.key === 'review' ? [] : [item.key as VerificationStep])).map((name) => {
-              const meta = STEPS.find((item) => item.key === name);
-              const index = STEPS.findIndex((item) => item.key === name);
+            {reviewRows.map(({ name, meta, index, finished, missing }) => {
               const p = current.personal;
-              const detail = name === 'personal' ? [p.legal_name_en, p.date_of_birth ? formatCalendarDate(p.date_of_birth, language) : null, labelOf(GENDER_LABEL, p.gender, t), p.home_district, labelOf(OCCUPATION_LABEL, p.occupation, t)].filter(Boolean).join(' · ')
-                : name === 'phone' ? (current.phone ? `•••• ${current.phone.last4}${current.phone.verified ? ' ✓' : ''}` : '')
-                : name === 'document' ? (current.document ? `${labelOf(DOC_TYPE_LABEL, current.document.doc_type, t)} •••• ${current.document.last4}${current.evidence.DOC_FRONT ? ` · ${t('ছবি', 'photos')} ✓` : ''}` : '')
+              const detail = name === 'eligibility' ? (finished ? t('১৮+ বয়স ও সম্মতি নিশ্চিত করা হয়েছে', 'Age 18+ and consent confirmed') : '')
+                : name === 'phone' ? (current.phone ? `•••• ${current.phone.last4}${current.phone.verified ? ` · ${t('যাচাই হয়েছে', 'verified')}` : ''}` : '')
+                : name === 'document' ? (current.document ? `${labelOf(DOC_TYPE_LABEL, current.document.doc_type, t)} •••• ${current.document.last4}` : '')
                 : name === 'student' ? (current.student?.institution_name ?? '')
-                : name === 'selfie' ? (current.evidence.SELFIE ? t('সেলফি জমা হয়েছে ✓', 'Selfie received ✓') : '')
-                : name === 'emergency' ? (data?.emergency_contact ? `${data.emergency_contact.name} (${labelOf(RELATIONSHIP_LABEL, data.emergency_contact.relationship, t)})` : emergencySkipped && !emergencyRequired ? t('বাদ দেওয়া', 'Skipped') : emergencyRequired ? t('এখনও দেওয়া হয়নি। জমা দিতে এটি লাগবে।', 'Not added yet. You need it to submit.') : t('এখনও দেওয়া হয়নি', 'Not added'))
+                : name === 'selfie' ? (current.evidence.SELFIE ? t('সেলফি জমা হয়েছে', 'Selfie received') : '')
+                : name === 'emergency' ? (data?.emergency_contact ? `${data.emergency_contact.name} (${labelOf(RELATIONSHIP_LABEL, data.emergency_contact.relationship, t)})` : emergencySkipped && !emergencyRequired ? t('বাদ দেওয়া', 'Skipped') : '')
                 : '';
-              return <div key={name} className="tonal-card p-3 flex flex-col gap-1">
-                <dt className="font-bold flex gap-2"><span aria-hidden="true">{current.steps[name] || (name === 'emergency' && emergencySkipped) ? '✓' : '○'}</span>{meta ? t(meta.bn, meta.en) : name}</dt>
+              const personal: [string, string | null][] = name === 'personal' ? [
+                [t('নাম', 'Name'), p.legal_name_en], [t('জন্মতারিখ', 'Date of birth'), p.date_of_birth ? formatCalendarDate(p.date_of_birth, language) : null],
+                [t('লিঙ্গ', 'Gender'), labelOf(GENDER_LABEL, p.gender, t) || null], [t('জেলা', 'District'), p.home_district], [t('পেশা', 'Occupation'), labelOf(OCCUPATION_LABEL, p.occupation, t) || null],
+              ] : [];
+              const stepName = meta ? t(meta.bn, meta.en) : name;
+              return <div key={name} className={`rounded-xl border p-3 flex flex-col gap-1 ${finished ? 'border-border bg-surface-container' : 'border-amber-400 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700'}`}>
+                <dt className="font-bold flex flex-wrap items-center gap-2">{stepName}<span className={`text-xs font-semibold rounded-full px-2 py-0.5 ${finished ? 'bg-primary/10 text-foreground' : 'bg-amber-200 text-amber-950 dark:bg-amber-900 dark:text-amber-100'}`}>{finished ? t('✓ সম্পন্ন', '✓ Done') : t('⚠ দেখতে হবে', '⚠ Needs attention')}</span></dt>
+                {!finished && missing && <dd className="text-amber-950 dark:text-amber-100">{missing}</dd>}
                 {detail && <dd className="text-on-surface-variant break-words">{detail}</dd>}
-                <dd><button type="button" className={`${linkClass} min-h-11 inline-flex items-center`} aria-label={t(`${meta ? meta.bn : name} সম্পাদনা`, `Edit ${meta ? meta.en : name}`)} onClick={() => goToStep(index)}>{t('সম্পাদনা', 'Edit')}</button></dd>
+                {personal.some(([, value]) => value) && <dd><dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-on-surface-variant">{personal.filter(([, value]) => value).map(([key, value]) => <React.Fragment key={key}><dt>{key}</dt><dd className="break-words text-foreground">{value}</dd></React.Fragment>)}</dl></dd>}
+                <dd><button type="button" className={`${linkClass} min-h-11 inline-flex items-center`} aria-label={finished ? t(`${stepName} সম্পাদনা`, `Edit ${stepName}`) : t(`${stepName} ঠিক করুন`, `Fix ${stepName}`)} onClick={() => goToStep(index)}>{finished ? t('সম্পাদনা', 'Edit') : t('ঠিক করুন', 'Fix')}</button></dd>
               </div>;
             })}
           </dl>
@@ -714,8 +740,14 @@ export const VerificationPage: React.FC = () => {
           {current.state !== 'needs_clarification' && TURNSTILE_SITE_KEY && (
             <TurnstileWidget key={challengeKey} action="verification_submit" onToken={setTurnstileToken} />
           )}
+          {/* #202: why Submit is not ready, tied to the button. */}
+          {needed.length > 0 && <div id="submit-needs" className="rounded-xl border border-amber-400 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700 p-3 text-sm">
+            <p className="font-bold">{t('জমা দেওয়ার আগে যা বাকি:', 'Before you can submit:')}</p>
+            <ul className="list-disc ps-5">{needed.map((item) => <li key={item.key}>{item.go ? <button type="button" className="underline underline-offset-2 min-h-11 text-left" onClick={item.go}>{item.text}</button> : item.text}</li>)}</ul>
+          </div>}
           <button
-            disabled={busy || !declaration || current.required_steps.some((name) => !current.steps[name]) || (current.state !== 'needs_clarification' && Boolean(TURNSTILE_SITE_KEY) && !turnstileToken)}
+            disabled={busy || needed.length > 0}
+            aria-describedby={needed.length ? 'submit-needs' : undefined}
             className={`${primaryButtonClass} px-6 self-start`}
             onClick={() => {
               if (current.state === 'needs_clarification') {
@@ -729,6 +761,7 @@ export const VerificationPage: React.FC = () => {
               void run(() => submitVerification(current.id, declaration, token), t('আবেদন জমা হয়েছে।', 'Application submitted.'));
             }}
           >{current.state === 'needs_clarification' ? t('উত্তর জমা দিন', 'Submit clarification') : t('আবেদন জমা দিন', 'Submit application')}</button>
+          <p className="text-sm text-on-surface-variant">{t('এরপর: একজন মডারেটর সাধারণত ৪৮ ঘণ্টার মধ্যে আবেদন দেখেন। সিদ্ধান্ত হলে আপনি নোটিফিকেশন ও ইমেইল পাবেন।', 'What happens next: a moderator usually reviews it within 48 hours. You get a notification and an email when it is decided.')}</p>
         </>}
       </section>
       {withdrawControl}
