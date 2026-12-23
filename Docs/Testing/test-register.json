@@ -7674,6 +7674,16 @@
        "title": "tour screens (FE-15) > the invitations page renders while it waits for the server",
        "kind": "unit",
        "last": "passed"
+      },
+      "Safety tab numbers (#224) > 999 is left to its own button, and a number given twice shows once": {
+       "id": "FE-PAGES-TOURS-PAGE-013",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0103",
+       "title": "Safety tab numbers (#224) > 999 is left to its own button, and a number given twice shows once",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -24223,6 +24233,33 @@
    "duration": 92.76600000000053,
    "first_run": false,
    "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0103",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:50",
+   "branch": "abd",
+   "commit": "d22a2ab",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 739,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.786,
+   "first_run": false,
+   "new": [
+    "FE-PAGES-TOURS-PAGE-013"
+   ],
    "removed": [],
    "failures": [],
    "errors": []

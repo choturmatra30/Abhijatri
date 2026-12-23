@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 23 Dec 2026 14:48 (Dhaka), run R0102.
+**Last updated:** 23 Dec 2026 14:50 (Dhaka), run R0103.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 84 | 732 | R0099, 23 Dec 2026 14:41 | PASSED: 738 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 84 | 733 | R0103, 23 Dec 2026 14:50 | PASSED: 739 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 4 | 52 | R0092, 23 Dec 2026 14:27 | PASSED: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1781,7 +1781,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-OFFLINE-SUBMIT-DRAFT](#fe-offline-submit-draft) | `frontend/src/offline/submitDraft.test.ts` |  | 34 | 34 pass |
 | [FE-OFFLINE-TOUR-CHAT](#fe-offline-tour-chat) | `frontend/src/offline/tourChat.test.ts` |  | 3 | 3 pass |
 | [FE-OFFLINE-TOUR-CHAT-PRIVACY](#fe-offline-tour-chat-privacy) | `frontend/src/offline/tourChatPrivacy.test.ts` |  | 6 | 6 pass |
-| [FE-PAGES-TOURS-PAGE](#fe-pages-tours-page) | `frontend/src/pages/ToursPage.test.tsx` |  | 12 | 12 pass |
+| [FE-PAGES-TOURS-PAGE](#fe-pages-tours-page) | `frontend/src/pages/ToursPage.test.tsx` |  | 13 | 13 pass |
 | [FE-PAGES-MATCH-INSTITUTIONS](#fe-pages-match-institutions) | `frontend/src/pages/matchInstitutions.test.ts` |  | 4 | 4 pass |
 | [FE-PAGES-NOT-FOUND](#fe-pages-not-found) | `frontend/src/pages/notFound.test.ts` |  | 2 | 2 pass |
 | [FE-SECURITY-CSP-AND-FONTS](#fe-security-csp-and-fonts) | `frontend/src/security/cspAndFonts.test.ts` |  | 4 | 4 pass |
@@ -2833,6 +2833,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-PAGES-TOURS-PAGE-010 | tour screens (FE-15) > the find people page renders while it waits for the server | 22 Dec 2026 | pass |
 | FE-PAGES-TOURS-PAGE-011 | tour screens (FE-15) > the requests page renders while it waits for the server | 22 Dec 2026 | pass |
 | FE-PAGES-TOURS-PAGE-012 | tour screens (FE-15) > the invitations page renders while it waits for the server | 22 Dec 2026 | pass |
+| FE-PAGES-TOURS-PAGE-013 | Safety tab numbers (#224) > 999 is left to its own button, and a number given twice shows once | 23 Dec 2026 | pass |
 
 #### FE-PAGES-MATCH-INSTITUTIONS
 

@@ -887,6 +887,12 @@ function MeetingPoints({ tourId, view, show }: { tourId: string; view: SafetyVie
   </section>;
 }
 
+/** The SOS contacts without 999 (it has its own button) and without a number given twice (#224). */
+export function otherEmergencyNumbers<T extends { phone: string }>(contacts: T[]): T[] {
+  const seen = new Set(['999']);
+  return contacts.filter((item) => { const digits = item.phone.replace(/\D/g, ''); if (seen.has(digits)) return false; seen.add(digits); return true; });
+}
+
 function SafetyTab({ tour }: { tour: TourWorkspace }) {
   const { t, language } = useLanguage();
   const [data, setData] = useState<SafetyView | null>(null);
@@ -914,9 +920,13 @@ function SafetyTab({ tour }: { tour: TourWorkspace }) {
     }
     void act(() => saveSafety(tour.public_id, { contact: filled ? contact : null, medical_notes: notes }), t('নিরাপত্তা তথ্য সংরক্ষিত।', 'Safety details saved.'));
   };
+  const otherNumbers = otherEmergencyNumbers(data?.sos.contacts ?? []);
   return <section className={panel}>
     <h2 className="text-xl font-bold">{t('নিরাপত্তা', 'Safety')}</h2>
-    <Notice tone="info">{t('জরুরি প্রয়োজনে বাংলাদেশের জাতীয় জরুরি সেবা ', 'Call Bangladesh emergency service at ')}<a href="tel:999" className="font-bold">{localDigits('999', language)}</a>{t('-এ কল করুন। অভিযাত্রী কোনো জরুরি সেবা নয়।', '. Abhijatri is not an emergency service.')}</Notice>
+    {/* #224: 999 once, as the first and biggest action; the other numbers below it once each. */}
+    <a href="tel:999" className="rounded-xl bg-error-alert dark:bg-[oklch(0.577_0.245_27.325)] text-white px-4 py-2 min-h-14 inline-flex items-center justify-center gap-2 text-center text-lg font-bold">{t(`${localDigits('999', language)}-এ কল করুন (পুলিশ, ফায়ার সার্ভিস, অ্যাম্বুলেন্স)`, 'Call 999 (police, fire, ambulance)')}</a>
+    <p className="text-sm text-muted-foreground">{t('অভিযাত্রী কোনো জরুরি সেবা নয়।', 'Abhijatri is not an emergency service.')}</p>
+    {otherNumbers.length > 0 && <section aria-labelledby="other-numbers-h"><h3 id="other-numbers-h" className="font-bold">{t('অন্যান্য জরুরি নম্বর', 'Other emergency numbers')}</h3><ul className="text-sm">{otherNumbers.map((item) => <li key={item.phone}>{t(item.name_bn, item.name_en)}: <a className="font-bold inline-flex min-h-11 items-center" href={`tel:${item.phone}`}>{localDigits(item.phone, language)}</a></li>)}</ul></section>}
     {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
     {data?.sos.active && <Notice tone="error">{t('এই ট্যুরে SOS চালু আছে।', 'An SOS is active on this tour.')}</Notice>}
     <h3 className="font-bold">{t('আমার জরুরি তথ্য (শুধু আয়োজকেরা, ট্যুর চলাকালীন বা SOS-এ দেখবেন)', 'My emergency details (organisers see them only while the tour is ongoing or during an SOS)')}</h3>
@@ -930,7 +940,6 @@ function SafetyTab({ tour }: { tour: TourWorkspace }) {
     {!sosArmed
       ? <button disabled={busy} className="rounded-xl bg-error-alert dark:bg-[oklch(0.577_0.245_27.325)] text-white p-4 text-lg font-bold" onClick={() => setSosArmed(true)}>{t('SOS — ট্যুরের সবাই ও নিরাপত্তা দলকে জানান', 'SOS — alert tour and safety staff')}</button>
       : <div className="rounded-xl border-2 border-error-alert p-3 flex flex-col gap-2"><strong>{t('SOS পাঠাবেন? তাৎক্ষণিক বিপদে ৯৯৯-এ কল করুন।', 'Send an SOS? For immediate danger, also call 999.')}</strong><div className="flex gap-3"><button disabled={busy} className="rounded-xl bg-error-alert dark:bg-[oklch(0.577_0.245_27.325)] text-white px-4 py-2 font-bold" onClick={() => { setSosArmed(false); void act(() => raiseSos(tour.public_id, t('সদস্য SOS পাঠিয়েছেন', 'Member raised SOS')), t('SOS পাঠানো হয়েছে। আয়োজক ও নিরাপত্তা কর্মীদের জানানো হয়েছে।', 'SOS sent. Organisers and safety staff have been alerted.')); }}>{t('হ্যাঁ, SOS পাঠান', 'Yes, send SOS')}</button><button className="underline" onClick={() => setSosArmed(false)}>{t('বাতিল', 'Cancel')}</button></div></div>}
-    {data && <ul className="text-sm">{data.sos.contacts.map((item) => <li key={`${item.kind}-${item.phone}-${item.name_en}`}>{t(item.name_bn, item.name_en)}: <a className="font-bold" href={`tel:${item.phone}`}>{localDigits(item.phone, language)}</a></li>)}</ul>}
   </section>;
 }
 
