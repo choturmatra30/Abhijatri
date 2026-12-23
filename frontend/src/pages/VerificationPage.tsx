@@ -319,6 +319,7 @@ export const VerificationPage: React.FC = () => {
   const [districts, setDistricts] = useState<string[]>([]);
   const [institutions, setInstitutions] = useState<{ id: string; name_en: string; name_bn: string | null }[]>([]);
   const [notListed, setNotListed] = useState(false);
+  const [showSteps, setShowSteps] = useState(false); // #205: the full step list on a phone
   const [personal, setPersonal] = useState({ legal_name_en: '', legal_name_bn: '', date_of_birth: '', gender: 'FEMALE', home_district: '', current_area: '', occupation: 'EMPLOYED' });
   const [phone, setPhone] = useState(EMPTY_PHONE);
   const [changingNumber, setChangingNumber] = useState(false);
@@ -588,16 +589,39 @@ export const VerificationPage: React.FC = () => {
   return (
     <div className="max-w-3xl flex flex-col gap-5 pb-12">
       <div><h1 className="text-2xl font-bold">{t('যাচাইকৃত সদস্য আবেদন', 'Verified Member application')}</h1><p className="text-sm text-on-surface-variant">{t('খসড়া স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়। পরিচয়পত্র শুধু অনুমোদিত পর্যালোচক দেখবেন।', 'Your draft is saved after every step. Identity images are visible only to authorised reviewers.')}</p></div>
-      <ol className="flex gap-2 overflow-x-auto pb-2" aria-label={t('আবেদনের ধাপসমূহ', 'Application progress')}>
-        {visibleSteps.map((item) => {
-          const index = STEPS.findIndex((candidate) => candidate.key === item.key);
-          const done = item.key !== 'review' && (current.steps[item.key] || (item.key === 'emergency' && emergencySkipped));
-          const blocker = lockedBy(item.key);
-          // #199: a later step can't be opened before the first unfinished one; it says which one to finish.
-          if (blocker) return <li key={item.key}><button type="button" aria-disabled="true" title={t(`আগে "${blocker.bn}" শেষ করুন`, `Finish "${blocker.en}" first`)} onClick={() => undefined} className="whitespace-nowrap rounded-full px-3 min-h-11 py-2 text-xs font-bold bg-surface-container text-on-surface-variant cursor-not-allowed inline-flex items-center gap-1"><Lock size={12} aria-hidden="true" />{t(item.bn, item.en)}<span className="sr-only">{t(` (বন্ধ: আগে "${blocker.bn}" শেষ করুন)`, ` (locked: finish "${blocker.en}" first)`)}</span></button></li>;
-          return <li key={item.key}><button type="button" aria-current={item.key === active ? 'step' : undefined} onClick={() => goToStep(index)} className={`whitespace-nowrap rounded-full px-3 min-h-11 py-2 text-xs font-bold ${item.key === active ? 'bg-primary text-primary-foreground' : 'bg-surface-container'}`}>{done ? '✓ ' : ''}{t(item.bn, item.en)}</button></li>;
-        })}
-      </ol>
+      {(() => {
+        // #205: where you are as "Step N of M" with a real progress bar; numbered steps wrap instead of scrolling
+        // sideways, and on a phone the full list folds away behind "All steps".
+        const total = visibleSteps.length;
+        const position = visibleSteps.findIndex((item) => item.key === active) + 1;
+        const isDone = (key: VerificationStep | 'review') => key !== 'review' && Boolean(current.steps[key] || (key === 'emergency' && emergencySkipped));
+        const doneCount = visibleSteps.filter((item) => isDone(item.key)).length;
+        const here = visibleSteps[position - 1];
+        const n = (value: number) => localDigits(String(value), language);
+        const stepOf = (at: number) => t(`ধাপ ${n(at)} (মোট ${n(total)})`, `Step ${at} of ${total}`);
+        return <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+            <p className="font-bold">{stepOf(position)}{here ? ` · ${t(here.bn, here.en)}` : ''}</p>
+            <p className="text-xs text-on-surface-variant">{t(`${n(total)}টির মধ্যে ${n(doneCount)}টি সম্পন্ন`, `${doneCount} of ${total} done`)}</p>
+          </div>
+          <div className="h-2 rounded-full bg-surface-container overflow-hidden" aria-hidden="true"><div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${(doneCount / total) * 100}%` }} /></div>
+          <button type="button" className={`${linkClass} sm:hidden self-start min-h-11`} aria-expanded={showSteps} aria-controls="verify-steps" onClick={() => setShowSteps((open) => !open)}>{showSteps ? t('ধাপগুলো লুকান', 'Hide all steps') : t('সব ধাপ দেখুন', 'Show all steps')}</button>
+          <ol id="verify-steps" className={`${showSteps ? 'flex' : 'hidden'} sm:flex flex-wrap gap-2`} aria-label={t('আবেদনের ধাপসমূহ', 'Application progress')}>
+            {visibleSteps.map((item, at) => {
+              const index = STEPS.findIndex((candidate) => candidate.key === item.key);
+              const done = isDone(item.key);
+              const blocker = lockedBy(item.key);
+              const name = t(item.bn, item.en);
+              const number = <span aria-hidden="true" className="inline-flex items-center justify-center size-5 rounded-full bg-black/10 dark:bg-white/15 text-[0.7rem]">{done ? '✓' : n(at + 1)}</span>;
+              const before = <span className="sr-only">{stepOf(at + 1)}, </span>;
+              const pill = 'rounded-full ps-1.5 pe-3 min-h-11 py-2 text-xs font-bold inline-flex items-center gap-1.5';
+              // #199: a later step can't be opened before the first unfinished one; it says which one to finish.
+              if (blocker) return <li key={item.key}><button type="button" aria-disabled="true" title={t(`আগে "${blocker.bn}" শেষ করুন`, `Finish "${blocker.en}" first`)} onClick={() => undefined} className={`${pill} bg-surface-container text-on-surface-variant cursor-not-allowed`}>{before}{number}{name}<Lock size={12} aria-hidden="true" /><span className="sr-only">{t(` (বন্ধ: আগে "${blocker.bn}" শেষ করুন)`, ` (locked: finish "${blocker.en}" first)`)}</span></button></li>;
+              return <li key={item.key}><button type="button" aria-current={item.key === active ? 'step' : undefined} onClick={() => { goToStep(index); setShowSteps(false); }} className={`${pill} ${item.key === active ? 'bg-primary text-primary-foreground' : 'bg-surface-container'}`}>{before}{number}{name}{done && <span className="sr-only">{t(', সম্পন্ন', ', done')}</span>}</button></li>;
+            })}
+          </ol>
+        </div>;
+      })()}
       {notice && (notice.at === undefined || notice.at === step) && <Notice tone={notice.tone}>{notice.text}</Notice>}
 
       <section className="tonal-card p-5 sm:p-6 flex flex-col gap-4">
