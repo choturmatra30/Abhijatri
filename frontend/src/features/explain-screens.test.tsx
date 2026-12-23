@@ -61,7 +61,8 @@ describe('who is asking to join a tour (#222)', () => {
   });
   it('shows what the organiser needs and nothing that was withheld', () => {
     const seen = read(<RequestCard request={request()} question="Have you hiked?">buttons</RequestCard>);
-    for (const words of ['Nadia', 'যাচাইকৃত সদস্য', 'আপনার উত্তরের অপেক্ষায়', 'বয়স ২৫-৩৪', '২টি আসন', 'সম্পন্ন ট্যুর: ৩', '২ ঘন্টা আগে', 'Rafi (Son, ৬–১২ বছর)', 'Have you hiked? I hike often', 'buttons']) expect(seen).toContain(words);
+    for (const words of ['Nadia', 'যাচাইকৃত সদস্য', 'আপনার উত্তরের অপেক্ষায়', 'বয়স ২৫-৩৪', '২টি আসন', 'সম্পন্ন ট্যুর: ৩', 'Rafi (Son, ৬–১২ বছর)', 'Have you hiked? I hike often', 'buttons']) expect(seen).toContain(words);
+    expect(seen).toMatch(/২ ঘ[ণন]্টা আগে/); // the spelling comes from the runtime's language data and differs between Node versions
     for (const words of ['null', 'বিভাগ', 'আপনারা দুজনেই']) expect(seen).not.toContain(words);
   });
   it('adds the division, gender and shared communities when they are given, and says why it is blocked', () => {
