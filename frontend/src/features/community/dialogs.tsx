@@ -162,8 +162,10 @@ const MUTE_DAYS = [1, 3, 7, 30] as const;
 
 export const DecisionDialog: React.FC<{
   title: string; reasons: ReasonCode[]; withMute?: boolean; busyLabel?: string;
+  /** The author of the post or reply reads the note (#208), so the field says so. */
+  noteForAuthor?: boolean;
   onClose: () => void; onDecide: (choice: { reason_code: string; note: string | null; muted_until: string | null }) => Promise<void>;
-}> = ({ title, reasons, withMute, onClose, onDecide }) => {
+}> = ({ title, reasons, withMute, noteForAuthor, onClose, onDecide }) => {
   const { t, language } = useLanguage();
   const [reason, setReason] = useState(reasons[0]?.code ?? '');
   const [note, setNote] = useState('');
@@ -223,7 +225,7 @@ export const DecisionDialog: React.FC<{
         </fieldset>
       )}
       <label className="flex flex-col gap-1">
-        <span>{t('নোট (ঐচ্ছিক)', 'Note (optional)')}</span>
+        <span>{noteForAuthor ? t('নোট (ঐচ্ছিক; লেখক দেখবেন)', 'Note (optional; the author sees it)') : t('নোট (ঐচ্ছিক)', 'Note (optional)')}</span>
         <textarea className={field} rows={2} value={note} aria-describedby="decision-count" onChange={(e) => setNote(e.target.value)} />
         <Counter id="decision-count" text={note} max={LIMITS.note[1]} />
       </label>
