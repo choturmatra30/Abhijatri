@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 22 Dec 2026 21:02 (Dhaka), run R0086.
+**Last updated:** 23 Dec 2026 13:20 (Dhaka), run R0089.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -10,8 +10,8 @@
 
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,029 | R0086, 22 Dec 2026 21:02 | PASSED: 202 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 78 | 700 | R0085, 22 Dec 2026 20:58 | PASSED: 706 passed · 0 failed · 0 skipped · 0 errors |
+| Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,029 | R0088, 23 Dec 2026 00:31 | PASSED: 79 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 81 | 723 | R0089, 23 Dec 2026 13:20 | PASSED: 729 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -36,12 +36,12 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-CHAT-MEDIA-POLLS](#be-chat-media-polls) | `backend/tests/test_chat_media_polls.py` | Chat photos, short videos and polls (TM-F28; VUI 14.1.4, 14.3) against real PostgreSQL and an in-memory store. | 9 | 9 skip |
 | [BE-CLIENT-ADDRESS](#be-client-address) | `backend/tests/test_client_address.py` | The trusted client address is derived in one place and cannot be forged (PF 14.2). | 11 | 11 pass |
 | [BE-COMMUNITY-BACKGROUND](#be-community-background) | `backend/tests/test_community_background.py` | Community phases 5 to 7: photos, notices, scheduled work, retention, monitoring, feed speed and the access sweep | 11 | 11 skip |
-| [BE-COMMUNITY-CONTENT](#be-community-content) | `backend/tests/test_community_content.py` | Community phase 2: posts, replies, the feed, accepted answers and reports | 21 | 1 pass, 20 skip |
+| [BE-COMMUNITY-CONTENT](#be-community-content) | `backend/tests/test_community_content.py` | Community phase 2: posts, replies, the feed, accepted answers and reports | 21 | 21 pass |
 | [BE-COMMUNITY-CORE](#be-community-core) | `backend/tests/test_community_core.py` | Community phase 1: communities, membership, invitations, join requests, share links and blocks | 37 | 7 pass, 30 skip |
 | [BE-COMMUNITY-MODERATION](#be-community-moderation) | `backend/tests/test_community_moderation.py` | Community phases 3 and 4: decisions, queues, staff work, appeals and promotions | 23 | 2 pass, 21 skip |
 | [BE-CONFIG](#be-config) | `backend/tests/test_config.py` |  | 10 | 10 pass |
 | [BE-DESTINATION-HTTP](#be-destination-http) | `backend/tests/test_destination_http.py` | HTTP behaviour of the public destination routes that needs no database. | 5 | 5 pass |
-| [BE-DESTINATION-POSTGRES](#be-destination-postgres) | `backend/tests/test_destination_postgres.py` | Destination, advisory and contact services against real PostgreSQL. | 11 | 11 skip |
+| [BE-DESTINATION-POSTGRES](#be-destination-postgres) | `backend/tests/test_destination_postgres.py` | Destination, advisory and contact services against real PostgreSQL. | 11 | 11 pass |
 | [BE-DESTINATION-UNIT](#be-destination-unit) | `backend/tests/test_destination_unit.py` | Pure-logic tests for destination services: advisory freshness, cursors, cache helpers. | 10 | 10 pass |
 | [BE-DOCS-SCHEMA](#be-docs-schema) | `backend/tests/test_docs_schema.py` |  | 1 | 1 pass |
 | [BE-E2E-SMOKE-PAYLOAD](#be-e2e-smoke-payload) | `backend/tests/test_e2e_smoke_payload.py` | The live smoke script's guest review must stay valid as the review rules change (#180). | 1 | 1 pass |
@@ -73,7 +73,7 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-OPENAPI-CONTRACT](#be-openapi-contract) | `backend/tests/test_openapi_contract.py` |  | 2 | 2 pass |
 | [BE-OPS](#be-ops) | `backend/tests/test_ops.py` | System Monitoring Dashboard API (System-Monitoring-Dashboard 11). | 20 | 9 pass, 11 skip |
 | [BE-PACK-HTTP](#be-pack-http) | `backend/tests/test_pack_http.py` | HTTP behaviour of the R14 pack routes that needs no database. | 8 | 8 pass |
-| [BE-PACK-POSTGRES](#be-pack-postgres) | `backend/tests/test_pack_postgres.py` | R14 offline packs against real PostgreSQL: contract, versioning, freshness, privacy and concurrency. | 19 | 19 skip |
+| [BE-PACK-POSTGRES](#be-pack-postgres) | `backend/tests/test_pack_postgres.py` | R14 offline packs against real PostgreSQL: contract, versioning, freshness, privacy and concurrency. | 19 | 19 pass |
 | [BE-PACK-UNIT](#be-pack-unit) | `backend/tests/test_pack_unit.py` | R14 offline packs: canonical hashing, versioning rules and freshness arithmetic (no database). | 18 | 18 pass |
 | [BE-PLANNER-ADMIN](#be-planner-admin) | `backend/tests/test_planner_admin.py` | E10: staff maintenance of prices, season dates and advisories (Docs/api/API.md 5.24.4). | 10 | 10 skip |
 | [BE-PLANNER-ENGINE](#be-planner-engine) | `backend/tests/test_planner_engine.py` | E07: the rule engine (app/planner/engine.py) reproduces the frozen hand examples and the spec decisions. | 12 | 12 pass |
@@ -433,26 +433,26 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
 | BE-COMMUNITY-CONTENT-001 | Phone numbers are found in both scripts × 9 | `test_phone_numbers_are_found_in_both_scripts` | unit | 20 Dec 2026 | pass |
-| BE-COMMUNITY-CONTENT-002 | First posts wait and then a member is trusted | `test_first_posts_wait_and_then_a_member_is_trusted` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-003 | Some posts always wait × 5 | `test_some_posts_always_wait` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-004 | Bad posts are refused with the field × 14 | `test_bad_posts_are_refused_with_the_field` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-005 | Community-Backend 9.3. | `test_every_bad_field_is_reported_at_once` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-006 | Text is measured in characters not bytes | `test_text_is_measured_in_characters_not_bytes` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-007 | Only active members may post | `test_only_active_members_may_post` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-008 | Correction 23: the same client_id answers with the first post, and a different text under it is refused. | `test_a_post_is_never_stored_twice` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-009 | Corrections 16 and 20. | `test_daily_limits_count_only_accepted_posts` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-010 | Editing works only while waiting | `test_editing_works_only_while_waiting` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-011 | An old decision cannot approve a newer text | `test_an_old_decision_cannot_approve_a_newer_text` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-012 | Correction 19. | `test_withdrawing_is_always_possible_for_the_author` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-013 | The feed is newest first and hides everything unpublished | `test_the_feed_is_newest_first_and_hides_everything_unpublished` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-014 | AC 7. | `test_field_reports_show_their_age` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-015 | The author markers | `test_the_author_markers` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-016 | AC 5: one answer, chosen by the person who asked. | `test_replies_and_the_accepted_answer` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-017 | Reply rules | `test_reply_rules` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-018 | A block hides both people from each other | `test_a_block_hides_both_people_from_each_other` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-019 | An ordinary report waits in both queues | `test_an_ordinary_report_waits_in_both_queues` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-020 | AC 6, and correction 14: trying again after it disappeared says 'already reported', not 'not found'. × 3 | `test_a_serious_report_hides_at_once` | integration | 20 Dec 2026 | skip |
-| BE-COMMUNITY-CONTENT-021 | Report rules | `test_report_rules` | integration | 20 Dec 2026 | skip |
+| BE-COMMUNITY-CONTENT-002 | First posts wait and then a member is trusted | `test_first_posts_wait_and_then_a_member_is_trusted` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-003 | Some posts always wait × 5 | `test_some_posts_always_wait` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-004 | Bad posts are refused with the field × 14 | `test_bad_posts_are_refused_with_the_field` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-005 | Community-Backend 9.3. | `test_every_bad_field_is_reported_at_once` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-006 | Text is measured in characters not bytes | `test_text_is_measured_in_characters_not_bytes` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-007 | Only active members may post | `test_only_active_members_may_post` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-008 | Correction 23: the same client_id answers with the first post, and a different text under it is refused. | `test_a_post_is_never_stored_twice` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-009 | Corrections 16 and 20. | `test_daily_limits_count_only_accepted_posts` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-010 | Editing works only while waiting | `test_editing_works_only_while_waiting` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-011 | An old decision cannot approve a newer text | `test_an_old_decision_cannot_approve_a_newer_text` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-012 | Correction 19. | `test_withdrawing_is_always_possible_for_the_author` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-013 | The feed is newest first and hides everything unpublished | `test_the_feed_is_newest_first_and_hides_everything_unpublished` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-014 | AC 7. | `test_field_reports_show_their_age` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-015 | The author markers | `test_the_author_markers` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-016 | AC 5: one answer, chosen by the person who asked. | `test_replies_and_the_accepted_answer` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-017 | Reply rules | `test_reply_rules` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-018 | A block hides both people from each other | `test_a_block_hides_both_people_from_each_other` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-019 | An ordinary report waits in both queues | `test_an_ordinary_report_waits_in_both_queues` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-020 | AC 6, and correction 14: trying again after it disappeared says 'already reported', not 'not found'. × 3 | `test_a_serious_report_hides_at_once` | integration | 20 Dec 2026 | pass |
+| BE-COMMUNITY-CONTENT-021 | Report rules | `test_report_rules` | integration | 20 Dec 2026 | pass |
 
 #### BE-COMMUNITY-CORE
 
@@ -563,17 +563,17 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-DESTINATION-POSTGRES-001 | List returns only published destinations in stable pages | `test_list_returns_only_published_destinations_in_stable_pages` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-002 | List item is bilingual and summarises ratings and active advisories | `test_list_item_is_bilingual_and_summarises_ratings_and_active_advisories` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-003 | Non published destination is 404 everywhere | `test_non_published_destination_is_404_everywhere` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-004 | Profile contains guide items advisories contacts and provenance | `test_profile_contains_guide_items_advisories_contacts_and_provenance` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-005 | Expired advisories are hidden unless requested and never current | `test_expired_advisories_are_hidden_unless_requested_and_never_current` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-006 | Advisories are ordered most severe first | `test_advisories_are_ordered_most_severe_first` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-007 | Profile contacts are destination scoped published and ordered | `test_profile_contacts_are_destination_scoped_published_and_ordered` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-008 | Public routes are cacheable and support conditional requests | `test_public_routes_are_cacheable_and_support_conditional_requests` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-009 | Changed content changes the etag | `test_changed_content_changes_the_etag` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-010 | Review feed has a short public ttl | `test_review_feed_has_a_short_public_ttl` | integration | 2 Dec 2026 | skip |
-| BE-DESTINATION-POSTGRES-011 | Database rejects bad coordinates phone and validity window | `test_database_rejects_bad_coordinates_phone_and_validity_window` | integration | 2 Dec 2026 | skip |
+| BE-DESTINATION-POSTGRES-001 | List returns only published destinations in stable pages | `test_list_returns_only_published_destinations_in_stable_pages` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-002 | List item is bilingual and summarises ratings and active advisories | `test_list_item_is_bilingual_and_summarises_ratings_and_active_advisories` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-003 | Non published destination is 404 everywhere | `test_non_published_destination_is_404_everywhere` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-004 | Profile contains guide items advisories contacts and provenance | `test_profile_contains_guide_items_advisories_contacts_and_provenance` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-005 | Expired advisories are hidden unless requested and never current | `test_expired_advisories_are_hidden_unless_requested_and_never_current` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-006 | Advisories are ordered most severe first | `test_advisories_are_ordered_most_severe_first` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-007 | Profile contacts are destination scoped published and ordered | `test_profile_contacts_are_destination_scoped_published_and_ordered` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-008 | Public routes are cacheable and support conditional requests | `test_public_routes_are_cacheable_and_support_conditional_requests` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-009 | Changed content changes the etag | `test_changed_content_changes_the_etag` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-010 | Review feed has a short public ttl | `test_review_feed_has_a_short_public_ttl` | integration | 2 Dec 2026 | pass |
+| BE-DESTINATION-POSTGRES-011 | Database rejects bad coordinates phone and validity window | `test_database_rejects_bad_coordinates_phone_and_validity_window` | integration | 2 Dec 2026 | pass |
 
 #### BE-DESTINATION-UNIT
 
@@ -1124,25 +1124,25 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-PACK-POSTGRES-001 | Manifest describes exactly the served bytes | `test_manifest_describes_exactly_the_served_bytes` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-002 | Pack without version returns the current pack | `test_pack_without_version_returns_the_current_pack` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-003 | Repeated reads reuse one build | `test_repeated_reads_reuse_one_build` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-004 | Content change makes a new version and supersedes the old | `test_content_change_makes_a_new_version_and_supersedes_the_old` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-005 | A removed review leaves the next pack × 2 | `test_a_removed_review_leaves_the_next_pack` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-006 | An old build is refreshed with the same content version | `test_an_old_build_is_refreshed_with_the_same_content_version` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-007 | Snapshot limit keeps the newest reviews | `test_snapshot_limit_keeps_the_newest_reviews` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-008 | Matching etags return 304 on every route | `test_matching_etags_return_304_on_every_route` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-009 | Concurrent first requests build exactly once | `test_concurrent_first_requests_build_exactly_once` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-010 | A draft is indistinguishable from an unknown id | `test_a_draft_is_indistinguishable_from_an_unknown_id` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-011 | An archived destination is withdrawn | `test_an_archived_destination_is_withdrawn` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-012 | Freshness reports each pack in request order | `test_freshness_reports_each_pack_in_request_order` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-013 | Advisory window and states | `test_advisory_window_and_states` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-014 | A destination without advisories has no verification date | `test_a_destination_without_advisories_has_no_verification_date` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-015 | The pack holds only public content | `test_the_pack_holds_only_public_content` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-016 | Responses do not reflect request headers | `test_responses_do_not_reflect_request_headers` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-017 | Cors allows the public app without credentials | `test_cors_allows_the_public_app_without_credentials` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-018 | Pack downloads are rate limited | `test_pack_downloads_are_rate_limited` | integration | 2 Dec 2026 | skip |
-| BE-PACK-POSTGRES-019 | A finished pack read must not keep its pooled connection idle in a transaction: under load | `test_every_path_ends_its_transaction` | integration | 2 Dec 2026 | skip |
+| BE-PACK-POSTGRES-001 | Manifest describes exactly the served bytes | `test_manifest_describes_exactly_the_served_bytes` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-002 | Pack without version returns the current pack | `test_pack_without_version_returns_the_current_pack` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-003 | Repeated reads reuse one build | `test_repeated_reads_reuse_one_build` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-004 | Content change makes a new version and supersedes the old | `test_content_change_makes_a_new_version_and_supersedes_the_old` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-005 | A removed review leaves the next pack × 2 | `test_a_removed_review_leaves_the_next_pack` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-006 | An old build is refreshed with the same content version | `test_an_old_build_is_refreshed_with_the_same_content_version` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-007 | Snapshot limit keeps the newest reviews | `test_snapshot_limit_keeps_the_newest_reviews` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-008 | Matching etags return 304 on every route | `test_matching_etags_return_304_on_every_route` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-009 | Concurrent first requests build exactly once | `test_concurrent_first_requests_build_exactly_once` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-010 | A draft is indistinguishable from an unknown id | `test_a_draft_is_indistinguishable_from_an_unknown_id` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-011 | An archived destination is withdrawn | `test_an_archived_destination_is_withdrawn` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-012 | Freshness reports each pack in request order | `test_freshness_reports_each_pack_in_request_order` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-013 | Advisory window and states | `test_advisory_window_and_states` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-014 | A destination without advisories has no verification date | `test_a_destination_without_advisories_has_no_verification_date` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-015 | The pack holds only public content | `test_the_pack_holds_only_public_content` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-016 | Responses do not reflect request headers | `test_responses_do_not_reflect_request_headers` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-017 | Cors allows the public app without credentials | `test_cors_allows_the_public_app_without_credentials` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-018 | Pack downloads are rate limited | `test_pack_downloads_are_rate_limited` | integration | 2 Dec 2026 | pass |
+| BE-PACK-POSTGRES-019 | A finished pack read must not keep its pooled connection idle in a transaction: under load | `test_every_path_ends_its_transaction` | integration | 2 Dec 2026 | pass |
 
 #### BE-PACK-UNIT
 
@@ -1741,6 +1741,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD](#fe-features-community-composer-upload) | `frontend/src/features/community/composer-upload.test.ts` |  | 7 | 7 pass |
 | [FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE](#fe-features-community-post-address-page) | `frontend/src/features/community/post-address-page.test.tsx` |  | 3 | 3 pass |
 | [FE-FEATURES-COMMUNITY-POST-ADDRESS](#fe-features-community-post-address) | `frontend/src/features/community/post-address.test.ts` |  | 7 | 7 pass |
+| [FE-FEATURES-EXPLAIN-SCREENS](#fe-features-explain-screens) | `frontend/src/features/explain-screens.test.tsx` |  | 8 | 8 pass |
 | [FE-FEATURES-LEDGERS-BUDGET](#fe-features-ledgers-budget) | `frontend/src/features/ledgers/budget.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-CHANGES](#fe-features-ledgers-changes) | `frontend/src/features/ledgers/changes.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-ENGINE](#fe-features-ledgers-engine) | `frontend/src/features/ledgers/engine.test.ts` |  | 58 | 58 pass |
@@ -1749,12 +1750,13 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-LEDGERS-TEXT](#fe-features-ledgers-text) | `frontend/src/features/ledgers/text.test.ts` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ACTIONS](#fe-features-tours-actions) | `frontend/src/features/tours/actions.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-CHANGES](#fe-features-tours-changes) | `frontend/src/features/tours/changes.test.ts` |  | 4 | 4 pass |
-| [FE-FEATURES-TOURS-CREATE-FORM](#fe-features-tours-create-form) | `frontend/src/features/tours/createForm.test.ts` |  | 22 | 22 pass |
+| [FE-FEATURES-TOURS-CREATE-FORM](#fe-features-tours-create-form) | `frontend/src/features/tours/createForm.test.ts` |  | 28 | 28 pass |
 | [FE-FEATURES-TOURS-FIELD-LABELS](#fe-features-tours-field-labels) | `frontend/src/features/tours/fieldLabels.test.ts` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ITINERARY](#fe-features-tours-itinerary) | `frontend/src/features/tours/itinerary.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-LABELS](#fe-features-tours-labels) | `frontend/src/features/tours/labels.test.ts` |  | 32 | 32 pass |
 | [FE-FEATURES-TOURS-POLLING](#fe-features-tours-polling) | `frontend/src/features/tours/polling.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-RULES](#fe-features-tours-rules) | `frontend/src/features/tours/rules.test.ts` |  | 5 | 5 pass |
+| [FE-FEATURES-TOURS-SUMMARY](#fe-features-tours-summary) | `frontend/src/features/tours/summary.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-TABS](#fe-features-tours-tabs) | `frontend/src/features/tours/tabs.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-TEXT](#fe-features-tours-text) | `frontend/src/features/tours/text.test.ts` |  | 10 | 10 pass |
 | [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 8 | 8 pass |
@@ -1785,6 +1787,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-UTILS-FORMAT](#fe-utils-format) | `frontend/src/utils/format.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-NOTIFICATIONS](#fe-utils-notifications) | `frontend/src/utils/notifications.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-PAGE-TITLE](#fe-utils-page-title) | `frontend/src/utils/pageTitle.test.ts` |  | 63 | 63 pass |
+| [FE-UTILS-PHONE](#fe-utils-phone) | `frontend/src/utils/phone.test.ts` |  | 5 | 5 pass |
 | [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 14 | 14 pass |
 | [FE-UTILS-RETURN-TO](#fe-utils-return-to) | `frontend/src/utils/returnTo.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-REVIEW-AUTHOR](#fe-utils-review-author) | `frontend/src/utils/reviewAuthor.test.ts` |  | 19 | 19 pass |
@@ -2178,6 +2181,21 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-COMMUNITY-POST-ADDRESS-006 | isUuid (#134) > refuses "3f2b8c1e9d4a4b7e8f210c5d6e7a8b90" | 22 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-POST-ADDRESS-007 | isUuid (#134) > refuses "../edit" | 22 Dec 2026 | pass |
 
+#### FE-FEATURES-EXPLAIN-SCREENS
+
+`frontend/src/features/explain-screens.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-EXPLAIN-SCREENS-001 | why a post was decided on (#208) > shows the title, the reason and the note, and never the reason twice | 23 Dec 2026 | pass |
+| FE-FEATURES-EXPLAIN-SCREENS-002 | why a post was decided on (#208) > a reply names the post it was under, an erased title is left out, and publishing needs no reason | 23 Dec 2026 | pass |
+| FE-FEATURES-EXPLAIN-SCREENS-003 | why a post was decided on (#208) > the author reads it on the post itself | 23 Dec 2026 | pass |
+| FE-FEATURES-EXPLAIN-SCREENS-004 | what a share link opens (#210) > names the community, its owner and its size | 23 Dec 2026 | pass |
+| FE-FEATURES-EXPLAIN-SCREENS-005 | who is asking to join a tour (#222) > shows what the organiser needs and nothing that was withheld | 23 Dec 2026 | pass |
+| FE-FEATURES-EXPLAIN-SCREENS-006 | who is asking to join a tour (#222) > adds the division, gender and shared communities when they are given, and says why it is blocked | 23 Dec 2026 | pass |
+| FE-FEATURES-EXPLAIN-SCREENS-007 | small helpers > the phone box says a wrong prefix at once and lists other countries as not ready | 23 Dec 2026 | pass |
+| FE-FEATURES-EXPLAIN-SCREENS-008 | small helpers > relative time | 23 Dec 2026 | pass |
+
 #### FE-FEATURES-LEDGERS-BUDGET
 
 `frontend/src/features/ledgers/budget.test.ts`
@@ -2353,6 +2371,12 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-CREATE-FORM-020 | helpers > addDays crosses months and years | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-CREATE-FORM-021 | helpers > toggle keeps the order things were picked in | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-CREATE-FORM-022 | helpers > dhakaNow is Bangladesh time (UTC+6) whatever the device time zone | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-023 | checkTourForm > lists every problem at once, one per box, in the order the boxes appear (#223) | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-024 | checkTourForm > a start that is too soon is reported once, not again as a passed default deadline | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-025 | serverProblems: a refusal that names a box is shown under it (#223) > maps the server field names to the boxes, in box order, and leaves out other fields | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-026 | serverProblems: a refusal that names a box is shown under it (#223) > the sentence is the app's own, else the server's message, else a general one | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-027 | checkTourForm > deadlines are compared as instants with now, to the second, as the server does (PR #226 review) | 23 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CREATE-FORM-028 | serverProblems: a refusal that names a box is shown under it (#223) > create and publish tell the same server refusal with the same sentences, known code or not (PR #226 review) | 23 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-FIELD-LABELS
 
@@ -2436,6 +2460,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-RULES-003 | tour rules (#155) > turns the own-rules box into one rule per non-empty line, within the server limits | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-RULES-004 | tour rules (#155) > shows standard and own rules as sentences | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-RULES-005 | tour rules (#155) > a draft opened for editing and saved unchanged keeps its rules | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-TOURS-SUMMARY
+
+`frontend/src/features/tours/summary.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-SUMMARY-001 | summaryAsWorkspace (#218) > a visitor has no permissions, no code and only the overview and tourmates tabs | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-SUMMARY-002 | summaryAsWorkspace (#218) > keeps members-only details when the answer has them | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-SUMMARY-003 | summaryAsWorkspace (#218) > the summary type leaves out exactly what the backend summary leaves out | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-SUMMARY-004 | isClosedTour (#219) > a member who may not join gets only the title and dates | 22 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-TABS
 
@@ -2930,6 +2965,18 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-PAGE-TITLE-061 | page titles (#167) > is in Bangla for a Bangla reader | 22 Dec 2026 | pass |
 | FE-UTILS-PAGE-TITLE-062 | page titles (#167) > leaves guides and tours to name themselves | 22 Dec 2026 | pass |
 | FE-UTILS-PAGE-TITLE-063 | page titles (#167) > names an unknown address | 22 Dec 2026 | pass |
+
+#### FE-UTILS-PHONE
+
+`frontend/src/utils/phone.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-PHONE-001 | phone numbers (#200, #203) > a Bangladeshi number stops at 11 digits, or 10 without the 0, however it was typed or pasted | 23 Dec 2026 | pass |
+| FE-UTILS-PHONE-002 | phone numbers (#200, #203) > a wrong operator prefix is said while typing, a short number is only short | 23 Dec 2026 | pass |
+| FE-UTILS-PHONE-003 | phone numbers (#200, #203) > another country is joined with its code and never passes 15 digits | 23 Dec 2026 | pass |
+| FE-UTILS-PHONE-004 | phone numbers (#200, #203) > a saved number comes back in the same country | 23 Dec 2026 | pass |
+| FE-UTILS-PHONE-005 | phone numbers (#200, #203) > counts down in minutes and seconds | 23 Dec 2026 | pass |
 
 #### FE-UTILS-PLANNER
 

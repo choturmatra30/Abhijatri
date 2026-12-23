@@ -6,6 +6,9 @@
 import { useCallback, useRef, useState } from 'react';
 import { Notice, accountErrorMessage } from '../../components/auth/AccountUi';
 import { useLanguage } from '../../context/LanguageContext';
+import { ApiError } from '../../api/client';
+import { serverProblems } from './createForm';
+import { formProblemText } from './text';
 
 export interface ActionResult { id: string; tone: 'error' | 'success'; text: string }
 
@@ -43,6 +46,16 @@ export async function performAction(steps: ActionSteps, id: string, work: () => 
   }
 }
 
+/**
+ * The message for a refused tour action. A refusal that names tour details (publishing a draft whose start is now too
+ * soon: `start_date: TOO_SOON`) is told with the same sentences the Create form shows under its boxes, whatever the
+ * code (#223); a refusal about anything else keeps the general message.
+ */
+export function tourErrorText(error: unknown, t: (bn: string, en: string) => string): string {
+  const named = error instanceof ApiError ? serverProblems(error.fieldErrors) : [];
+  return named.length ? named.map((item) => formProblemText(item, t)).join(' ') : accountErrorMessage(error, t);
+}
+
 export function useTourAction() {
   const { t } = useLanguage();
   const running = useRef(new Set<string>());
@@ -55,7 +68,7 @@ export function useTourAction() {
           running: running.current,
           setBusy: (key, busy) => setBusyIds((old) => { const next = new Set(old); if (busy) next.add(key); else next.delete(key); return next; }),
           setResult,
-          errorText: (error) => accountErrorMessage(error, t),
+          errorText: (error) => tourErrorText(error, t),
         },
         id, work, after, success,
       ),

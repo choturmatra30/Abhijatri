@@ -230,3 +230,23 @@ export const FORM_PROBLEM: Record<string, Pair> = {
   'budget_max:OUT_OF_RANGE': ['বাজেট ০ থেকে ১০,০০,০০০ টাকার মধ্যে পুরো টাকায় লিখুন।', 'Enter the budget in whole taka, from 0 to 10,00,000.'],
   'budget_max:BELOW_MINIMUM': ['সর্বোচ্চ বাজেট সর্বনিম্নের চেয়ে কম হতে পারে না।', 'The highest budget cannot be below the lowest.'],
 };
+
+/** The tour details a refusal can name, for a code the app has no sentence for yet. */
+export const FIELD_NAME: Record<string, Pair> = {
+  title: ['শিরোনাম', 'title'], destinations: ['গন্তব্য', 'destinations'], start_date: ['শুরুর তারিখ', 'start date'],
+  end_date: ['শেষের তারিখ', 'end date'], recruit_deadline: ['যোগ দেওয়ার শেষ সময়', 'joining deadline'],
+  min_members: ['ন্যূনতম সদস্য', 'minimum group size'], max_members: ['সর্বোচ্চ সদস্য', 'maximum group size'],
+  join_question: ['যোগ দেওয়ার প্রশ্ন', 'joining question'], budget_min: ['সর্বনিম্ন বাজেট', 'lowest budget'], budget_max: ['সর্বোচ্চ বাজেট', 'highest budget'],
+};
+
+/**
+ * The sentence for a problem with one tour detail (#223): the app's own text for the code, else the server's message,
+ * else "Check the start date." naming the detail. Create and publish both use it, so one server code reads the same.
+ */
+export function formProblemText(problem: { field: string; code: string; message?: string }, t: T): string {
+  const pair = FORM_PROBLEM[`${problem.field}:${problem.code}`];
+  if (pair) return t(pair[0], pair[1]);
+  if (problem.message) return problem.message;
+  const name = FIELD_NAME[problem.field];
+  return name ? t(`${name[0]} আবার দেখুন।`, `Check the ${name[1]}.`) : t('এই ঘরটি আবার দেখুন।', 'Check this box again.');
+}

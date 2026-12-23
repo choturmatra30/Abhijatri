@@ -74,43 +74,86 @@ export function dhakaNow(now: Date = new Date()): string {
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
 }
 
-export interface FormProblem { field: keyof CreateTourForm; code: string }
+/**
+ * The instant (ms since 1970) of a Bangladesh wall time `YYYY-MM-DDTHH:MM`, as the server reads a deadline without an
+ * offset (`replace(tzinfo=display_tz)`). Comparisons with now are made on instants, to the millisecond, as the server
+ * makes them; Asia/Dhaka has no daylight saving, so each wall time is exactly one instant.
+ */
+export function wallInstant(wall: string): number {
+  const asUtc = Date.parse(`${wall}:00Z`);
+  const offset = Date.parse(`${dhakaNow(new Date(asUtc))}:00Z`) - asUtc;
+  return asUtc - offset;
+}
+
+/** One problem with one box. `message` is the server's own sentence, used when the app has no text for the code. */
+export interface FormProblem { field: keyof CreateTourForm; code: string; message?: string }
+
+/** The boxes in the order the form shows them: problems are listed, and the first is focused, in this order. */
+export const FIELD_ORDER: readonly (keyof CreateTourForm)[] = [
+  'title', 'destinations', 'start_date', 'end_date', 'recruit_deadline', 'min_members', 'max_members', 'join_question', 'budget_min', 'budget_max',
+];
+const byFormOrder = (a: FormProblem, b: FormProblem) => FIELD_ORDER.indexOf(a.field) - FIELD_ORDER.indexOf(b.field);
 
 /**
- * The first problem in the form, or null. `today` and `now` are Bangladesh time (`YYYY-MM-DD`, `YYYY-MM-DDTHH:MM`).
- * Checks run top to bottom in the order the boxes appear, so the message points at the first box to fix.
+ * Every problem in the form, at most one per box, in the order the boxes appear (#223); empty when the form can be
+ * sent. Dates are Bangladesh dates; deadlines are compared as instants with `now`, as the server does (service.py
+ * `recruit_deadline <= now()`, `start_instant(start) - 3 days`), so a deadline earlier in the current minute is already
+ * past here too. The server checks the start and an entered deadline only at publish; the form asks at once.
  */
-export function checkTourForm(form: CreateTourForm, today: string, now: string): FormProblem | null {
+export function checkTourForm(form: CreateTourForm, now: Date = new Date()): FormProblem[] {
+  const today = dhakaNow(now).slice(0, 10);
+  const at = now.getTime();
+  const found: FormProblem[] = [];
+  const add = (field: keyof CreateTourForm, code: string) => { if (!found.some((item) => item.field === field)) found.push({ field, code }); };
   const title = form.title.trim();
-  if (title.length < 8 || title.length > 80) return { field: 'title', code: 'LENGTH' };
-  if (!form.destinations.length) return { field: 'destinations', code: 'REQUIRED' };
-  if (form.destinations.length > MAX_DESTINATIONS) return { field: 'destinations', code: 'TOO_MANY' };
-  if (new Set(form.destinations).size !== form.destinations.length) return { field: 'destinations', code: 'DUPLICATE' };
-  if (!form.start_date) return { field: 'start_date', code: 'REQUIRED' };
-  if (!form.end_date) return { field: 'end_date', code: 'REQUIRED' };
-  if (form.end_date < form.start_date || form.end_date > addDays(form.start_date, 30)) return { field: 'end_date', code: 'OUT_OF_RANGE' };
-  if (form.start_date < addDays(today, 3)) return { field: 'start_date', code: 'TOO_SOON' };
+  if (title.length < 8 || title.length > 80) add('title', 'LENGTH');
+  if (!form.destinations.length) add('destinations', 'REQUIRED');
+  else if (form.destinations.length > MAX_DESTINATIONS) add('destinations', 'TOO_MANY');
+  else if (new Set(form.destinations).size !== form.destinations.length) add('destinations', 'DUPLICATE');
+  if (!form.start_date) add('start_date', 'REQUIRED');
+  if (!form.end_date) add('end_date', 'REQUIRED');
+  if (form.start_date && form.end_date && (form.end_date < form.start_date || form.end_date > addDays(form.start_date, 30))) add('end_date', 'OUT_OF_RANGE');
+  const tooSoon = Boolean(form.start_date) && form.start_date < addDays(today, 3);
+  if (tooSoon) add('start_date', 'TOO_SOON');
   if (form.recruit_deadline) {
-    if (form.recruit_deadline > latestDeadline(form.start_date)) return { field: 'recruit_deadline', code: 'TOO_LATE' };
-    if (form.recruit_deadline <= now) return { field: 'recruit_deadline', code: 'IN_THE_PAST' };
-  } else if (defaultDeadline(form.start_date) <= now) {
+    if (form.start_date && wallInstant(form.recruit_deadline) > wallInstant(latestDeadline(form.start_date))) add('recruit_deadline', 'TOO_LATE');
+    else if (wallInstant(form.recruit_deadline) <= at) add('recruit_deadline', 'IN_THE_PAST');
+  } else if (form.start_date && !tooSoon && wallInstant(defaultDeadline(form.start_date)) <= at) {
     // A start exactly 3 days away puts the server's default (midnight 3 days before) in the past, and publishing
-    // would then refuse it; ask for a deadline instead.
-    return { field: 'recruit_deadline', code: 'DEFAULT_PASSED' };
+    // would then refuse it; ask for a deadline instead. A start that is too soon is already reported on its own box.
+    add('recruit_deadline', 'DEFAULT_PASSED');
   }
-  for (const key of ['min_members', 'max_members'] as const) {
+  const members = (['min_members', 'max_members'] as const).map((key) => {
     const value = form[key];
-    if (!Number.isInteger(value) || value < 2 || value > 30) return { field: key, code: 'OUT_OF_RANGE' };
-  }
-  if (form.max_members < form.min_members) return { field: 'max_members', code: 'BELOW_MINIMUM' };
-  if (form.join_question.trim().length > JOIN_QUESTION_MAX) return { field: 'join_question', code: 'TOO_LONG' };
+    const fine = Number.isInteger(value) && value >= 2 && value <= 30;
+    if (!fine) add(key, 'OUT_OF_RANGE');
+    return fine;
+  });
+  if (members.every(Boolean) && form.max_members < form.min_members) add('max_members', 'BELOW_MINIMUM');
+  if (form.join_question.trim().length > JOIN_QUESTION_MAX) add('join_question', 'TOO_LONG');
   const low = wholeTaka(form.budget_min);
   const high = wholeTaka(form.budget_max);
   for (const [key, value] of [['budget_min', low], ['budget_max', high]] as const) {
-    if (value !== null && (Number.isNaN(value) || value > BUDGET_MAX_BDT)) return { field: key, code: 'OUT_OF_RANGE' };
+    if (value !== null && (Number.isNaN(value) || value > BUDGET_MAX_BDT)) add(key, 'OUT_OF_RANGE');
   }
-  if (low !== null && high !== null && high < low) return { field: 'budget_max', code: 'BELOW_MINIMUM' };
-  return null;
+  if (low !== null && high !== null && !Number.isNaN(low) && !Number.isNaN(high) && high < low) add('budget_max', 'BELOW_MINIMUM');
+  return found.sort(byFormOrder);
+}
+
+/** Server field names that differ from the form's boxes (`POST /tours`, `PATCH /tours/{id}`, publish). */
+const SERVER_FIELD: Record<string, keyof CreateTourForm> = { budget_min_bdt: 'budget_min', budget_max_bdt: 'budget_max' };
+
+/**
+ * The server's field errors that belong to a box of the form, in box order (#223). Errors about anything else
+ * (for example `accept_rules`) are left out, so the caller can show those as a general message.
+ */
+export function serverProblems(fieldErrors: readonly { field: string; code: string; message?: string }[]): FormProblem[] {
+  const found: FormProblem[] = [];
+  for (const error of fieldErrors) {
+    const field = SERVER_FIELD[error.field] ?? (FIELD_ORDER as readonly string[]).find((key) => key === error.field) as keyof CreateTourForm | undefined;
+    if (field && !found.some((item) => item.field === field)) found.push({ field, code: error.code, ...(error.message ? { message: error.message } : {}) });
+  }
+  return found.sort(byFormOrder);
 }
 
 /**

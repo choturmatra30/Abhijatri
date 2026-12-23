@@ -33,6 +33,13 @@ export interface TourWorkspace extends TourCard {
   /** Until when members may leave without a mark after a key change (spec 7.6); null when no window is open. */
   change_window_until?: string | null; changes?: TourChange[]; pinned?: { seq: number; body: string | null; pinned_at: string | null }[];
 }
+/** `GET /tours/{id}/summary` or `/tours/by-code/{code}` for someone who may not join: title and dates only (spec 6.3, #219). */
+export interface ClosedTourSummary { public_id: string; title: string; start_date: string; end_date: string; open_to_you: false }
+/** Details only members get: the summary for anyone else leaves them out (#218). */
+export type MembersOnlyField = 'your_member_id' | 'your_state' | 'version' | 'code' | 'private_link' | 'confirmed_at' | 'modules' | 'permissions';
+/** The same answers for someone who may ask to join, or is a member: the request screen (spec 8.1). */
+export type OpenTourSummary = Omit<TourWorkspace, MembersOnlyField> & Partial<Pick<TourWorkspace, MembersOnlyField>> & { open_to_you: true };
+export type TourSummary = ClosedTourSummary | OpenTourSummary;
 export interface TourDashboard {
   alerts: { kind: string; public_id: string; title: string; count?: number }[]; my_tours: TourCard[]; drafts: TourCard[];
   requests: { sent: SentRequest[]; to_review: JoinRequestView[] };
@@ -123,8 +130,8 @@ export const getTourAccess = () => call<TourAccess>('/api/v1/tours/access', { me
 export const getTourDashboard = () => call<TourDashboard>('/api/v1/me/tours', { method: 'GET' });
 export const findTours = (filters: Record<string, string>) => call<{ items: TourCard[]; total: number; next_offset: number | null; preferences_completion: number }>(query('/api/v1/tours/search', filters), { method: 'GET' });
 export const findPeople = (filters: Record<string, string>) => call<{ items: { user_id: string; first_name: string; age_band: string; division: string; languages: string[]; style: string | null; pace: string | null; destinations: string[]; completed_tours: number; match: MatchScore | null }[] }>(query('/api/v1/people/search', filters), { method: 'GET' });
-export const getTourByCode = (code: string) => call<TourWorkspace>(`/api/v1/tours/by-code/${encodeURIComponent(code)}`, { method: 'GET' });
-export const getTourSummary = (id: string) => call<TourWorkspace>(`/api/v1/tours/${encodeURIComponent(id)}/summary`, { method: 'GET' });
+export const getTourByCode = (code: string) => call<TourSummary>(`/api/v1/tours/by-code/${encodeURIComponent(code)}`, { method: 'GET' });
+export const getTourSummary = (id: string) => call<TourSummary>(`/api/v1/tours/${encodeURIComponent(id)}/summary`, { method: 'GET' });
 export const getTourWorkspace = (id: string) => call<TourWorkspace>(`/api/v1/tours/${encodeURIComponent(id)}`, { method: 'GET' });
 export const createTour = (body: TourFieldsInput) => write<TourWorkspace>('/api/v1/tours', body);
 export const editTour = (id: string, version: number, body: TourFieldsInput) => call<TourWorkspace>(`/api/v1/tours/${id}`, { method: 'PATCH', body, session: true, headers: { 'If-Match': String(version) } });
