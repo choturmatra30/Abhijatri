@@ -4,7 +4,7 @@
  */
 
 import { ApiError, NETWORK_ERROR, TIMEOUT_ERROR } from '../../api/client';
-import type { CommunityKind, ContentStatus, MemberRole, PostKind, ReportSubject } from '../../api/community';
+import type { CommunityKind, ContentStatus, MemberRole, PostKind, QueueItem, ReasonCode, ReportSubject } from '../../api/community';
 
 export type T = (bn: string, en: string) => string;
 type Pair = readonly [string, string];
@@ -71,6 +71,42 @@ export const QUEUE_REASON_LABEL: Record<string, Pair> = {
 export const FLAG_LABEL: Record<string, Pair> = {
   PHONE_NUMBER: ['ফোন নম্বর থাকতে পারে', 'May contain a phone number'],
 };
+
+/**
+ * #215: why an item is in the queue, from what the queue sends. The server holds a new post when the author has few
+ * published posts here, it is a safety or closure report, it has photos, or it may contain a phone number
+ * (backend community/posts.py `waits`); replies are only ever reported. The author's count isn't sent, so
+ * "New poster here" is said only when none of the other reasons applies.
+ */
+export function heldBecause(item: Pick<QueueItem, 'reason' | 'reports' | 'flags' | 'content'>): Pair[] {
+  const reasons: Pair[] = [];
+  if (item.reports.length) {
+    const n = item.reports.length;
+    reasons.push([`রিপোর্ট (${n.toLocaleString('bn-BD')})`, `Reported (${n})`]);
+  }
+  if (item.reason === 'PRE_MODERATION' && 'kind' in item.content) {
+    const post = item.content;
+    if (post.report_subject === 'SAFETY') reasons.push(['নিরাপত্তা রিপোর্ট', 'Safety report']);
+    if (post.report_subject === 'CLOSURE') reasons.push(['বন্ধের খবর', 'Closure report']);
+    if (post.media.length) reasons.push(['ছবি আছে', 'Has photos']);
+    if (item.flags.includes('PHONE_NUMBER')) reasons.push(FLAG_LABEL.PHONE_NUMBER);
+    if (!reasons.length) reasons.push(['এখানে নতুন লেখক', 'New poster here']);
+  } else if (item.flags.includes('PHONE_NUMBER')) reasons.push(FLAG_LABEL.PHONE_NUMBER);
+  return reasons;
+}
+
+/** #215: what a moderator just did, with the post's title and the reason chosen, e.g. "Rejected “…”: Spam". */
+export function decidedMessage(t: T, decision: string, title: string | null, reason: ReasonCode | undefined, language: 'bn' | 'en'): string {
+  const done: Record<string, Pair> = {
+    PUBLISH: ['প্রকাশ করা হয়েছে', 'Published'], REJECT: ['প্রকাশ করা হয়নি', 'Rejected'], HIDE: ['লুকানো হয়েছে', 'Hidden'],
+    RESTORE: ['রাখা হয়েছে', 'Kept'], DELETE: ['মুছে ফেলা হয়েছে', 'Deleted'],
+  };
+  const what = done[decision] ?? ['সিদ্ধান্ত নেওয়া হয়েছে', 'Decided'];
+  const why = reason ? (language === 'bn' ? reason.bn : reason.en) : null;
+  if (!title) return t(`উত্তরটি ${what[0]}${why ? ` (${why})` : ''}।`, `Reply ${what[1].toLowerCase()}${why ? `: ${why}` : ''}.`);
+  const name = `“${title.length > 60 ? `${title.slice(0, 57)}…` : title}”`;
+  return t(`${name}: ${what[0]}${why ? ` (${why})` : ''}।`, `${what[1]} ${name}${why ? `: ${why}` : ''}.`);
+}
 
 /**
  * Button words for each decision. With an open report, RESTORE on published content keeps it and dismisses the report,

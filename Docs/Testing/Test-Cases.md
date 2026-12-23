@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 23 Dec 2026 15:30 (Dhaka), run R0114.
+**Last updated:** 23 Dec 2026 15:34 (Dhaka), run R0115.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 90 | 763 | R0114, 23 Dec 2026 15:30 | PASSED: 769 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 91 | 767 | R0115, 23 Dec 2026 15:34 | PASSED: 773 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 4 | 52 | R0092, 23 Dec 2026 14:27 | PASSED: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1744,6 +1744,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-DATA-PLACE-IMAGES](#fe-data-place-images) | `frontend/src/data/placeImages.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-COMMUNITY-COMMUNITY](#fe-features-community-community) | `frontend/src/features/community/community.test.ts` |  | 26 | 26 pass |
 | [FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD](#fe-features-community-composer-upload) | `frontend/src/features/community/composer-upload.test.ts` |  | 7 | 7 pass |
+| [FE-FEATURES-COMMUNITY-HELD-BECAUSE](#fe-features-community-held-because) | `frontend/src/features/community/held-because.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE](#fe-features-community-post-address-page) | `frontend/src/features/community/post-address-page.test.tsx` |  | 3 | 3 pass |
 | [FE-FEATURES-COMMUNITY-POST-ADDRESS](#fe-features-community-post-address) | `frontend/src/features/community/post-address.test.ts` |  | 7 | 7 pass |
 | [FE-FEATURES-COMMUNITY-WAITING-MINE](#fe-features-community-waiting-mine) | `frontend/src/features/community/waiting-mine.test.ts` |  | 5 | 5 pass |
@@ -2212,6 +2213,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-005 | uploadPhotos (#132) > takes off a photo whose upload failed, so it does not use up the limit of three | 22 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-006 | uploadPhotos (#132) > a failed clean-up still reports the photo, not a new error | 22 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-007 | uploadPhotos (#132) > tells the intent call when it is a retry, so a new upload address is asked for | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-COMMUNITY-HELD-BECAUSE
+
+`frontend/src/features/community/held-because.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-COMMUNITY-HELD-BECAUSE-001 | heldBecause > names the rule that held a new post | 23 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-HELD-BECAUSE-002 | heldBecause > says "New poster here" only when no other rule applies | 23 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-HELD-BECAUSE-003 | heldBecause > counts reports, for posts and replies | 23 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-HELD-BECAUSE-004 | decidedMessage > says what was done, to which post, and why | 23 Dec 2026 | pass |
 
 #### FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE
 

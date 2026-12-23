@@ -27,7 +27,7 @@ import { AuthorLine, chip, CommunityGate, communityName, FreshnessLine, NotFound
 import { useCommunity } from './CommunityPages';
 import { DecisionDialog } from './dialogs';
 import { cacheDrop, removeById } from './logic';
-import { confirmLabel, decisionLabel, FLAG_LABEL, PUNITIVE_DECISIONS, QUEUE_REASON_LABEL, reportReasonLabel, STATUS_LABEL } from './text';
+import { confirmLabel, decidedMessage, decisionLabel, FLAG_LABEL, heldBecause, PUNITIVE_DECISIONS, QUEUE_REASON_LABEL, reportReasonLabel, STATUS_LABEL } from './text';
 import { useCursorList } from './useCursorList';
 
 export const ModerationPage: React.FC = () => {
@@ -91,9 +91,12 @@ const Queue: React.FC<{ slug: string }> = ({ slug }) => {
     cacheDrop(`feed:${slug}`);
     cacheDrop(`detail:${slug}`);
     const serious = item.reports.some((r) => SERIOUS.has(r.reason));
+    // #215: say what was decided, on which post, and why.
+    const reasonCode = codes[decision.toLowerCase()]?.find((code) => code.code === choice.reason_code);
+    const said = decidedMessage(t, decision, isPost(item.content) ? item.content.title : null, reasonCode, language);
     setNotice(serious && decision === 'RESTORE'
-      ? t('সিদ্ধান্ত নেওয়া হয়েছে। গুরুতর রিপোর্ট বলে অভিযাত্রীর স্টাফও এটি দেখবেন।', 'Decided. Because the report is serious, Abhijatri staff will also look at it.')
-      : t('সিদ্ধান্ত নেওয়া হয়েছে।', 'Decided.'));
+      ? `${said} ${t('গুরুতর রিপোর্ট বলে অভিযাত্রীর স্টাফও এটি দেখবেন।', 'Because the report is serious, Abhijatri staff will also look at it.')}`
+      : said);
   };
   return (
     <section className="flex flex-col gap-3" aria-labelledby="queue-h">
@@ -113,14 +116,18 @@ const Queue: React.FC<{ slug: string }> = ({ slug }) => {
         {queue.items.map((item) => {
           const content = item.content;
           const reported = item.reports.length > 0;
+          const held = heldBecause(item);
           return (
             <li key={item.id}>
               <article className={panel}>
                 <p className="flex flex-wrap items-center gap-2 text-sm">
-                  <span className="rounded-full bg-primary/10 px-2 py-0.5 font-semibold">{t(QUEUE_REASON_LABEL[item.reason][0], QUEUE_REASON_LABEL[item.reason][1])}</span>
-                  <span className="rounded-full border px-2 py-0.5">{t(STATUS_LABEL[content.status][0], STATUS_LABEL[content.status][1])}</span>
                   <span>{item.target_kind === 'POST' ? t('পোস্ট', 'Post') : t('উত্তর', 'Reply')}</span>
-                  {item.flags.map((f) => <span key={f} className="rounded-full border border-amber-600 px-2 py-0.5 text-amber-800 dark:text-amber-300">{FLAG_LABEL[f] ? t(FLAG_LABEL[f][0], FLAG_LABEL[f][1]) : f}</span>)}
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 font-semibold">{t(QUEUE_REASON_LABEL[item.reason][0], QUEUE_REASON_LABEL[item.reason][1])}</span>
+                  {/* #215: one status chip: the content's own status only when it says something the reason doesn't. */}
+                  {t(...STATUS_LABEL[content.status]) !== t(...QUEUE_REASON_LABEL[item.reason]) && <span className="rounded-full border px-2 py-0.5">{t(STATUS_LABEL[content.status][0], STATUS_LABEL[content.status][1])}</span>}
+                  {held.length > 0 && <span className="text-muted-foreground">{t('কারণ:', 'Held because:')}</span>}
+                  {held.map((pair) => <span key={pair[1]} className="rounded-full border border-amber-600 px-2 py-0.5 text-amber-800 dark:text-amber-300">{t(...pair)}</span>)}
+                  {item.flags.filter((f) => f !== 'PHONE_NUMBER').map((f) => <span key={f} className="rounded-full border border-amber-600 px-2 py-0.5 text-amber-800 dark:text-amber-300">{FLAG_LABEL[f] ? t(FLAG_LABEL[f][0], FLAG_LABEL[f][1]) : f}</span>)}
                 </p>
                 {isPost(content) ? (
                   <>
