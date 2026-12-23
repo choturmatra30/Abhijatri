@@ -6,11 +6,41 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
+| Backend API (pytest) | [R0102](#r0102) | 23 Dec 2026 14:48 | `abd` @ `fe2a39b` (with uncommitted changes) | pytest tests/test_tourmate_backend.py tests/test_tours.py -q | **PASSED**: 34 passed · 0 failed · 0 skipped · 0 errors |
 | Member app (Vitest) | [R0099](#r0099) | 23 Dec 2026 14:41 | `abd` @ `6f92bd6` (with uncommitted changes) | full suite | **PASSED**: 738 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0092](#r0092) | 23 Dec 2026 14:27 | `abd` @ `081947f` (with uncommitted changes) | full suite | **PASSED**: 52 passed · 0 failed · 0 skipped · 0 errors |
-| Backend API (pytest) | [R0088](#r0088) | 23 Dec 2026 00:31 | `abd` @ `06b5a47` (with uncommitted changes) | pytest -q -p no:cacheprovider tests/test_community_content.py tests/test_destination_postgres.py tests/test_pack_postgres.py | **PASSED**: 79 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0102
+
+**Backend API (pytest)** · 23 Dec 2026 14:48 (Dhaka) · **PASSED**
+
+- **Result:** 34 passed · 0 failed · 0 skipped · 0 errors · 1 min 33 s
+- **Code:** `abd` @ `fe2a39b` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_tourmate_backend.py tests/test_tours.py -q`)
+
+### R0101
+
+**Backend API (pytest)** · 23 Dec 2026 14:47 (Dhaka) · **PASSED**
+
+- **Result:** 2 passed · 0 failed · 0 skipped · 0 errors · 7 s
+- **Code:** `abd` @ `fe2a39b` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_tourmate_backend.py -q -k search_text or b01`)
+
+### R0100
+
+**Backend API (pytest)** · 23 Dec 2026 14:46 (Dhaka) · **FAILED**
+
+- **Result:** 0 passed · 0 failed · 0 skipped · 2 errors · 4 min 23 s
+- **Code:** `abd` @ `fe2a39b` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_tourmate_backend.py -q -k search_text or b01`)
+- **New test cases (1):** BE-TOURMATE-BACKEND-026
+
+| Failed | Test | Message |
+|---|---|---|
+| BE-TOURMATE-BACKEND-026 | `tests/test_tourmate_backend.py::test_search_text_finds_the_destination_in_either_language` | (Background on this error at: https://sqlalche.me/e/21/e3q8) |
+| BE-TOURMATE-BACKEND-016 | `tests/test_tourmate_backend.py::test_b01_every_find_tours_filter_works_and_pages_do_not_repeat` | (Background on this error at: https://sqlalche.me/e/21/e3q8) |
 
 ### R0099
 

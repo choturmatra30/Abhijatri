@@ -15656,8 +15656,8 @@
        "title": "Ac01 unverified member sees landing state but no tour data",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0102"
       },
       "test_tour_creation_idempotency_replays_and_rejects_key_reuse": {
        "id": "BE-TOURS-002",
@@ -15666,8 +15666,8 @@
        "title": "Tour creation idempotency replays and rejects key reuse",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0102"
       },
       "test_ac04_policy_uses_verified_attributes_not_request_data": {
        "id": "BE-TOURS-003",
@@ -15676,8 +15676,8 @@
        "title": "Ac04 policy uses verified attributes not request data",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0102"
       },
       "test_ac06_confirmation_chat_budget_and_safety_are_transactional": {
        "id": "BE-TOURS-004",
@@ -15686,8 +15686,8 @@
        "title": "Ac06 confirmation chat budget and safety are transactional",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0102"
       },
       "test_ac13_code_rotation_and_staff_suspend_restore": {
        "id": "BE-TOURS-005",
@@ -15696,8 +15696,8 @@
        "title": "Ac13 code rotation and staff suspend restore",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0102"
       },
       "test_permission_matrix_matches_spec_table": {
        "id": "BE-TOURS-006",
@@ -15716,18 +15716,18 @@
        "title": "Chat and tour reports reach the staff queue and resolve under lease",
        "kind": "integration",
        "params": 0,
-       "last": "skipped",
-       "since": "R0074"
+       "last": "passed",
+       "since": "R0102"
       },
       "test_invite_only_join_request_needs_the_tour_code": {
        "id": "BE-TOURS-008",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "The web app must send the code it was opened with: without it an invite-only tour stays hidden (AC-05).",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       }
      }
     },
@@ -18638,250 +18638,260 @@
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "C01 malformed bodies are 422 with field errors never 500",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_c02_expected_version_in_body_or_if_match_and_stale_details": {
        "id": "BE-TOURMATE-BACKEND-002",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "C02 expected version in body or if match and stale details",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_c02_two_edits_from_the_same_version_cannot_both_win": {
        "id": "BE-TOURMATE-BACKEND-003",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "C02 two edits from the same version cannot both win",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac07_twenty_concurrent_approvals_fill_exactly_the_free_seats": {
        "id": "BE-TOURMATE-BACKEND-004",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac07 twenty concurrent approvals fill exactly the free seats",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_moving_a_live_tour_keeps_its_deadline_and_checks_it": {
        "id": "BE-TOURMATE-BACKEND-005",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Moving a live tour keeps its deadline and checks it",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_invitation_refused_after_recruitment_closed_is_recorded_and_never_replayed_as_success": {
        "id": "BE-TOURMATE-BACKEND-006",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Invitation refused after recruitment closed is recorded and never replayed as success",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_expired_invitation_is_marked_expired": {
        "id": "BE-TOURMATE-BACKEND-007",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Expired invitation is marked expired",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_one_way_in_closes_the_other": {
        "id": "BE-TOURMATE-BACKEND-008",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "One way in closes the other",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac_tm_04_a_retried_write_with_the_same_key_changes_the_server_once": {
        "id": "BE-TOURMATE-BACKEND-009",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac tm 04 a retried write with the same key changes the server once",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_meeting_time_without_offset_is_dhaka_time": {
        "id": "BE-TOURMATE-BACKEND-010",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Meeting time without offset is dhaka time",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_chat_read_position_is_clamped_and_finished_chat_is_read_only": {
        "id": "BE-TOURMATE-BACKEND-011",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Chat read position is clamped and finished chat is read only",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_c04_every_module_sits_under_tours_core_and_invitations_need_only_core": {
        "id": "BE-TOURMATE-BACKEND-012",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "C04 every module sits under tours core and invitations need only core",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_b03_at_risk_warnings_fire_once_each_then_the_tour_is_cancelled": {
        "id": "BE-TOURMATE-BACKEND-013",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "B03 at risk warnings fire once each then the tour is cancelled",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_b03_suspended_tour_still_starts_and_completes_with_one_post_trip_prompt_each": {
        "id": "BE-TOURMATE-BACKEND-014",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "B03 suspended tour still starts and completes with one post trip prompt each",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac17_safety_purge_reaches_due_tours_behind_many_that_are_not_due": {
        "id": "BE-TOURMATE-BACKEND-015",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac17 safety purge reaches due tours behind many that are not due",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_b01_every_find_tours_filter_works_and_pages_do_not_repeat": {
        "id": "BE-TOURMATE-BACKEND-016",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0101",
        "title": "B01 every find tours filter works and pages do not repeat",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac_tm_11_a_member_without_identity_verification_creates_a_private_trip_and_invites_by_link": {
        "id": "BE-TOURMATE-BACKEND-017",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac tm 11 a member without identity verification creates a private trip and invites by link",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_private_trip_creators_must_be_adults_and_unverified_email_is_refused": {
        "id": "BE-TOURMATE-BACKEND-018",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Private trip creators must be adults and unverified email is refused",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_link_use_limits_and_rate_limit_on_failures": {
        "id": "BE-TOURMATE-BACKEND-019",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Link use limits and rate limit on failures",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac_tm_12_a_trip_becomes_an_open_tour_only_when_every_member_is_a_verified_adult": {
        "id": "BE-TOURMATE-BACKEND-020",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac tm 12 a trip becomes an open tour only when every member is a verified adult",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_private_trip_confirm_and_scheduler_rules": {
        "id": "BE-TOURMATE-BACKEND-021",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Private trip confirm and scheduler rules",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac_tm_13_16_estimate_snapshot_keeps_until_recalculated_and_itinerary_marks_it_stale": {
        "id": "BE-TOURMATE-BACKEND-022",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac tm 13 16 estimate snapshot keeps until recalculated and itinerary marks it stale",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac_tm_14_date_poll_applies_through_the_key_detail_rules": {
        "id": "BE-TOURMATE-BACKEND-023",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac tm 14 date poll applies through the key detail rules",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac_tm_19_bookings_and_checklist_refuse_payment_numbers_and_keep_own_items_private": {
        "id": "BE-TOURMATE-BACKEND-024",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac tm 19 bookings and checklist refuse payment numbers and keep own items private",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
       },
       "test_ac_tm_20_calendar_file_is_valid_rfc5545_in_dhaka_time": {
        "id": "BE-TOURMATE-BACKEND-025",
        "added": "2026-12-22",
        "removed": null,
        "params": 0,
-       "since": "R0074",
+       "since": "R0102",
        "title": "Ac tm 20 calendar file is valid rfc5545 in dhaka time",
        "kind": "integration",
-       "last": "skipped"
+       "last": "passed"
+      },
+      "test_search_text_finds_the_destination_in_either_language": {
+       "id": "BE-TOURMATE-BACKEND-026",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0101",
+       "title": "#236: \"Sajek\", \"sajek valley\" and \"সাজেক\" find a tour to Sajek Valley whose title names neither.",
+       "kind": "integration",
+       "last": "passed"
       }
      }
     },
@@ -24123,6 +24133,94 @@
     "error": 0
    },
    "duration": 3.572,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0100",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:46",
+   "branch": "abd",
+   "commit": "fe2a39b",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_tourmate_backend.py -q -k search_text or b01",
+   "full": false,
+   "status": "FAILED",
+   "counts": {
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "error": 2
+   },
+   "duration": 262.5630000000001,
+   "first_run": false,
+   "new": [
+    "BE-TOURMATE-BACKEND-026"
+   ],
+   "removed": [],
+   "failures": [
+    {
+     "id": "BE-TOURMATE-BACKEND-026",
+     "test": "tests/test_tourmate_backend.py::test_search_text_finds_the_destination_in_either_language",
+     "message": "(Background on this error at: https://sqlalche.me/e/21/e3q8)"
+    },
+    {
+     "id": "BE-TOURMATE-BACKEND-016",
+     "test": "tests/test_tourmate_backend.py::test_b01_every_find_tours_filter_works_and_pages_do_not_repeat",
+     "message": "(Background on this error at: https://sqlalche.me/e/21/e3q8)"
+    }
+   ],
+   "errors": []
+  },
+  {
+   "id": "R0101",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:47",
+   "branch": "abd",
+   "commit": "fe2a39b",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_tourmate_backend.py -q -k search_text or b01",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 6.671999999999571,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0102",
+   "suite": "backend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:48",
+   "branch": "abd",
+   "commit": "fe2a39b",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "pytest tests/test_tourmate_backend.py tests/test_tours.py -q",
+   "full": false,
+   "status": "PASSED",
+   "counts": {
+    "passed": 34,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 92.76600000000053,
    "first_run": false,
    "new": [],
    "removed": [],

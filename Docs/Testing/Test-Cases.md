@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 23 Dec 2026 14:41 (Dhaka), run R0099.
+**Last updated:** 23 Dec 2026 14:48 (Dhaka), run R0102.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -10,7 +10,7 @@
 
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,029 | R0088, 23 Dec 2026 00:31 | PASSED: 79 passed · 0 failed · 0 skipped · 0 errors |
+| Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
 | Member app (Vitest) | `cd frontend && npm test` | 84 | 732 | R0099, 23 Dec 2026 14:41 | PASSED: 738 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 4 | 52 | R0092, 23 Dec 2026 14:27 | PASSED: 52 passed · 0 failed · 0 skipped · 0 errors |
 
@@ -97,9 +97,9 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-SEED-CONTENT](#be-seed-content) | `backend/tests/test_seed_content.py` | The destination seed content satisfies the database constraints and PF 17 provenance rules. | 4 | 4 pass |
 | [BE-SMTP-PROVIDER](#be-smtp-provider) | `backend/tests/test_smtp_provider.py` | The SMTP email provider (Gmail and others), against a fake SMTP server. | 4 | 4 pass |
 | [BE-STAFF-SITE](#be-staff-site) | `backend/tests/test_staff_site.py` | The staff dashboard at its secret address, the gate in front of the staff API, and the same-host Origin check. | 10 | 10 pass |
-| [BE-TOURMATE-BACKEND](#be-tourmate-backend) | `backend/tests/test_tourmate_backend.py` | TourMate backend completion against real PostgreSQL (Docs/Backend/Tourmate-Backend.md 3, 5.6, 15). | 25 | 25 skip |
+| [BE-TOURMATE-BACKEND](#be-tourmate-backend) | `backend/tests/test_tourmate_backend.py` | TourMate backend completion against real PostgreSQL (Docs/Backend/Tourmate-Backend.md 3, 5.6, 15). | 26 | 26 pass |
 | [BE-TOURMATE-UNITS](#be-tourmate-units) | `backend/tests/test_tourmate_units.py` | TourMate completion: pure checks that need no database (Docs/Backend/Tourmate-Backend.md 15). | 15 | 15 pass |
-| [BE-TOURS](#be-tours) | `backend/tests/test_tours.py` | Tours P0/P1 acceptance paths against real PostgreSQL. | 8 | 1 pass, 7 skip |
+| [BE-TOURS](#be-tours) | `backend/tests/test_tours.py` | Tours P0/P1 acceptance paths against real PostgreSQL. | 8 | 8 pass |
 | [BE-TRIP-BRIEFS](#be-trip-briefs) | `backend/tests/test_trip_briefs.py` | E09: Saved Trip Briefs (Docs/api/API.md 5.24.3). Test IDs PLN-E09-01 to PLN-E09-10. | 10 | 10 skip |
 | [BE-TURNSTILE](#be-turnstile) | `backend/tests/test_turnstile.py` | Server-side Turnstile validation against a mocked siteverify endpoint (PF 14.1). | 8 | 8 pass |
 | [BE-VERIFICATION-APPLICATION](#be-verification-application) | `backend/tests/test_verification_application.py` | The Verified Member application (Features/Verified user sign-up form.md): acceptance criteria VF-01 to VF-11 | 17 | 17 skip |
@@ -1570,31 +1570,32 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-TOURMATE-BACKEND-001 | C01 malformed bodies are 422 with field errors never 500 | `test_c01_malformed_bodies_are_422_with_field_errors_never_500` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-002 | C02 expected version in body or if match and stale details | `test_c02_expected_version_in_body_or_if_match_and_stale_details` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-003 | C02 two edits from the same version cannot both win | `test_c02_two_edits_from_the_same_version_cannot_both_win` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-004 | Ac07 twenty concurrent approvals fill exactly the free seats | `test_ac07_twenty_concurrent_approvals_fill_exactly_the_free_seats` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-005 | Moving a live tour keeps its deadline and checks it | `test_moving_a_live_tour_keeps_its_deadline_and_checks_it` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-006 | Invitation refused after recruitment closed is recorded and never replayed as success | `test_invitation_refused_after_recruitment_closed_is_recorded_and_never_replayed_as_success` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-007 | Expired invitation is marked expired | `test_expired_invitation_is_marked_expired` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-008 | One way in closes the other | `test_one_way_in_closes_the_other` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-009 | Ac tm 04 a retried write with the same key changes the server once | `test_ac_tm_04_a_retried_write_with_the_same_key_changes_the_server_once` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-010 | Meeting time without offset is dhaka time | `test_meeting_time_without_offset_is_dhaka_time` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-011 | Chat read position is clamped and finished chat is read only | `test_chat_read_position_is_clamped_and_finished_chat_is_read_only` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-012 | C04 every module sits under tours core and invitations need only core | `test_c04_every_module_sits_under_tours_core_and_invitations_need_only_core` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-013 | B03 at risk warnings fire once each then the tour is cancelled | `test_b03_at_risk_warnings_fire_once_each_then_the_tour_is_cancelled` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-014 | B03 suspended tour still starts and completes with one post trip prompt each | `test_b03_suspended_tour_still_starts_and_completes_with_one_post_trip_prompt_each` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-015 | Ac17 safety purge reaches due tours behind many that are not due | `test_ac17_safety_purge_reaches_due_tours_behind_many_that_are_not_due` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-016 | B01 every find tours filter works and pages do not repeat | `test_b01_every_find_tours_filter_works_and_pages_do_not_repeat` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-017 | Ac tm 11 a member without identity verification creates a private trip and invites by link | `test_ac_tm_11_a_member_without_identity_verification_creates_a_private_trip_and_invites_by_link` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-018 | Private trip creators must be adults and unverified email is refused | `test_private_trip_creators_must_be_adults_and_unverified_email_is_refused` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-019 | Link use limits and rate limit on failures | `test_link_use_limits_and_rate_limit_on_failures` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-020 | Ac tm 12 a trip becomes an open tour only when every member is a verified adult | `test_ac_tm_12_a_trip_becomes_an_open_tour_only_when_every_member_is_a_verified_adult` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-021 | Private trip confirm and scheduler rules | `test_private_trip_confirm_and_scheduler_rules` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-022 | Ac tm 13 16 estimate snapshot keeps until recalculated and itinerary marks it stale | `test_ac_tm_13_16_estimate_snapshot_keeps_until_recalculated_and_itinerary_marks_it_stale` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-023 | Ac tm 14 date poll applies through the key detail rules | `test_ac_tm_14_date_poll_applies_through_the_key_detail_rules` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-024 | Ac tm 19 bookings and checklist refuse payment numbers and keep own items private | `test_ac_tm_19_bookings_and_checklist_refuse_payment_numbers_and_keep_own_items_private` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-025 | Ac tm 20 calendar file is valid rfc5545 in dhaka time | `test_ac_tm_20_calendar_file_is_valid_rfc5545_in_dhaka_time` | integration | 22 Dec 2026 | skip |
+| BE-TOURMATE-BACKEND-001 | C01 malformed bodies are 422 with field errors never 500 | `test_c01_malformed_bodies_are_422_with_field_errors_never_500` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-002 | C02 expected version in body or if match and stale details | `test_c02_expected_version_in_body_or_if_match_and_stale_details` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-003 | C02 two edits from the same version cannot both win | `test_c02_two_edits_from_the_same_version_cannot_both_win` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-004 | Ac07 twenty concurrent approvals fill exactly the free seats | `test_ac07_twenty_concurrent_approvals_fill_exactly_the_free_seats` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-005 | Moving a live tour keeps its deadline and checks it | `test_moving_a_live_tour_keeps_its_deadline_and_checks_it` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-006 | Invitation refused after recruitment closed is recorded and never replayed as success | `test_invitation_refused_after_recruitment_closed_is_recorded_and_never_replayed_as_success` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-007 | Expired invitation is marked expired | `test_expired_invitation_is_marked_expired` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-008 | One way in closes the other | `test_one_way_in_closes_the_other` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-009 | Ac tm 04 a retried write with the same key changes the server once | `test_ac_tm_04_a_retried_write_with_the_same_key_changes_the_server_once` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-010 | Meeting time without offset is dhaka time | `test_meeting_time_without_offset_is_dhaka_time` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-011 | Chat read position is clamped and finished chat is read only | `test_chat_read_position_is_clamped_and_finished_chat_is_read_only` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-012 | C04 every module sits under tours core and invitations need only core | `test_c04_every_module_sits_under_tours_core_and_invitations_need_only_core` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-013 | B03 at risk warnings fire once each then the tour is cancelled | `test_b03_at_risk_warnings_fire_once_each_then_the_tour_is_cancelled` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-014 | B03 suspended tour still starts and completes with one post trip prompt each | `test_b03_suspended_tour_still_starts_and_completes_with_one_post_trip_prompt_each` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-015 | Ac17 safety purge reaches due tours behind many that are not due | `test_ac17_safety_purge_reaches_due_tours_behind_many_that_are_not_due` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-016 | B01 every find tours filter works and pages do not repeat | `test_b01_every_find_tours_filter_works_and_pages_do_not_repeat` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-017 | Ac tm 11 a member without identity verification creates a private trip and invites by link | `test_ac_tm_11_a_member_without_identity_verification_creates_a_private_trip_and_invites_by_link` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-018 | Private trip creators must be adults and unverified email is refused | `test_private_trip_creators_must_be_adults_and_unverified_email_is_refused` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-019 | Link use limits and rate limit on failures | `test_link_use_limits_and_rate_limit_on_failures` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-020 | Ac tm 12 a trip becomes an open tour only when every member is a verified adult | `test_ac_tm_12_a_trip_becomes_an_open_tour_only_when_every_member_is_a_verified_adult` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-021 | Private trip confirm and scheduler rules | `test_private_trip_confirm_and_scheduler_rules` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-022 | Ac tm 13 16 estimate snapshot keeps until recalculated and itinerary marks it stale | `test_ac_tm_13_16_estimate_snapshot_keeps_until_recalculated_and_itinerary_marks_it_stale` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-023 | Ac tm 14 date poll applies through the key detail rules | `test_ac_tm_14_date_poll_applies_through_the_key_detail_rules` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-024 | Ac tm 19 bookings and checklist refuse payment numbers and keep own items private | `test_ac_tm_19_bookings_and_checklist_refuse_payment_numbers_and_keep_own_items_private` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-025 | Ac tm 20 calendar file is valid rfc5545 in dhaka time | `test_ac_tm_20_calendar_file_is_valid_rfc5545_in_dhaka_time` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-026 | #236: "Sajek", "sajek valley" and "সাজেক" find a tour to Sajek Valley whose title names neither. | `test_search_text_finds_the_destination_in_either_language` | integration | 23 Dec 2026 | pass |
 
 #### BE-TOURMATE-UNITS
 
@@ -1624,14 +1625,14 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-TOURS-001 | Ac01 unverified member sees landing state but no tour data | `test_ac01_unverified_member_sees_landing_state_but_no_tour_data` | integration | 2 Dec 2026 | skip |
-| BE-TOURS-002 | Tour creation idempotency replays and rejects key reuse | `test_tour_creation_idempotency_replays_and_rejects_key_reuse` | integration | 2 Dec 2026 | skip |
-| BE-TOURS-003 | Ac04 policy uses verified attributes not request data | `test_ac04_policy_uses_verified_attributes_not_request_data` | integration | 2 Dec 2026 | skip |
-| BE-TOURS-004 | Ac06 confirmation chat budget and safety are transactional | `test_ac06_confirmation_chat_budget_and_safety_are_transactional` | integration | 2 Dec 2026 | skip |
-| BE-TOURS-005 | Ac13 code rotation and staff suspend restore | `test_ac13_code_rotation_and_staff_suspend_restore` | integration | 2 Dec 2026 | skip |
+| BE-TOURS-001 | Ac01 unverified member sees landing state but no tour data | `test_ac01_unverified_member_sees_landing_state_but_no_tour_data` | integration | 2 Dec 2026 | pass |
+| BE-TOURS-002 | Tour creation idempotency replays and rejects key reuse | `test_tour_creation_idempotency_replays_and_rejects_key_reuse` | integration | 2 Dec 2026 | pass |
+| BE-TOURS-003 | Ac04 policy uses verified attributes not request data | `test_ac04_policy_uses_verified_attributes_not_request_data` | integration | 2 Dec 2026 | pass |
+| BE-TOURS-004 | Ac06 confirmation chat budget and safety are transactional | `test_ac06_confirmation_chat_budget_and_safety_are_transactional` | integration | 2 Dec 2026 | pass |
+| BE-TOURS-005 | Ac13 code rotation and staff suspend restore | `test_ac13_code_rotation_and_staff_suspend_restore` | integration | 2 Dec 2026 | pass |
 | BE-TOURS-006 | Permission matrix matches spec table | `test_permission_matrix_matches_spec_table` | integration | 2 Dec 2026 | pass |
-| BE-TOURS-007 | Chat and tour reports reach the staff queue and resolve under lease | `test_chat_and_tour_reports_reach_the_staff_queue_and_resolve_under_lease` | integration | 2 Dec 2026 | skip |
-| BE-TOURS-008 | The web app must send the code it was opened with: without it an invite-only tour stays hidden (AC-05). | `test_invite_only_join_request_needs_the_tour_code` | integration | 22 Dec 2026 | skip |
+| BE-TOURS-007 | Chat and tour reports reach the staff queue and resolve under lease | `test_chat_and_tour_reports_reach_the_staff_queue_and_resolve_under_lease` | integration | 2 Dec 2026 | pass |
+| BE-TOURS-008 | The web app must send the code it was opened with: without it an invite-only tour stays hidden (AC-05). | `test_invite_only_join_request_needs_the_tour_code` | integration | 22 Dec 2026 | pass |
 
 #### BE-TRIP-BRIEFS
 
