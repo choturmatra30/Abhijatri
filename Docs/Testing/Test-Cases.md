@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 23 Dec 2026 15:37 (Dhaka), run R0116.
+**Last updated:** 23 Dec 2026 15:44 (Dhaka), run R0117.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 91 | 767 | R0116, 23 Dec 2026 15:37 | PASSED: 773 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 91 | 768 | R0117, 23 Dec 2026 15:44 | PASSED: 774 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 4 | 52 | R0092, 23 Dec 2026 14:27 | PASSED: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1766,7 +1766,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-TOURS-POLLING](#fe-features-tours-polling) | `frontend/src/features/tours/polling.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-RULES](#fe-features-tours-rules) | `frontend/src/features/tours/rules.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-SUMMARY](#fe-features-tours-summary) | `frontend/src/features/tours/summary.test.ts` |  | 4 | 4 pass |
-| [FE-FEATURES-TOURS-TABS](#fe-features-tours-tabs) | `frontend/src/features/tours/tabs.test.ts` |  | 5 | 5 pass |
+| [FE-FEATURES-TOURS-TABS](#fe-features-tours-tabs) | `frontend/src/features/tours/tabs.test.ts` |  | 6 | 6 pass |
 | [FE-FEATURES-TOURS-TEXT](#fe-features-tours-text) | `frontend/src/features/tours/text.test.ts` |  | 10 | 10 pass |
 | [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 8 | 8 pass |
 | [FE-LIB-LINK-CONTRAST](#fe-lib-link-contrast) | `frontend/src/lib/linkContrast.test.ts` |  | 3 | 3 pass |
@@ -2584,6 +2584,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-TABS-003 | tour tab addresses (#159) > falls back to Overview for a tab this tour does not have | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-TABS-004 | tour tab addresses (#159) > treats all tabs of one tour as one page, so a tab change does not mount the page again | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-TABS-005 | tour tab addresses (#159) > keeps other pages apart | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-TABS-006 | tour tab addresses (#159) > treats one ledger's screens as one page (#243) | 23 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-TEXT
 

@@ -4,7 +4,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
 import {
   addLedgerExpense, addParticipant, answerCorrection, answerSettlement, closeLedger, createInvitation, editLedgerExpense, exportUrl,
@@ -22,7 +22,7 @@ import { ExpenseForm, field } from './ExpenseForm';
 import { BalanceWords, Provisional, Waiting, panel, queuedAmount, useLedgerContext } from './LedgerView';
 import { digits, formatTaka, moneyProblem, parseMoney } from './money';
 import { askForPersistence, discardOp, exportOps, importOps, persistenceState, queueOp, resendOp, type PersistState } from './offlineStore';
-import { CATEGORIES, CATEGORY_LABELS, METHOD_LABELS, NEVER_MOVES_MONEY, SPLIT_LABELS, actionLabel, activityText, codeLabel, fieldMessage, ledgerError, term } from './text';
+import { CATEGORIES, CATEGORY_LABELS, METHOD_LABELS, NEVER_MOVES_MONEY, SPLIT_LABELS, actionLabel, activityText, codeLabel, fieldMessage, ledgerError, term } from './text';
 import { repeatedNames } from './names';
 
 const offline = (error: unknown) => error instanceof ApiError && error.status === 0;
@@ -161,15 +161,18 @@ export const ExpenseEditorScreen: React.FC<{ mode: 'create' | 'edit' | 'correcti
       navigate(`${ctx.base}/expenses/${current.id}`);
       return;
     }
+    // #243: the saved expense shows as soon as the server answers; the ledger is brought up to date once, in the
+    // background (one ledger read and the change feed), instead of three reloads before anything moved.
+    const refreshLater = () => { void (ctx.userId ? ctx.syncNow() : ctx.reload()); };
     try {
       if (mode === 'create') {
         const result = await addLedgerExpense(ctx.ledgerId, { ...body, client_id: clientId, currency: 'BDT' }, key);
-        await ctx.reload();
-        navigate(`${ctx.base}/expenses/${result.expense.id}`);
+        navigate(`${ctx.base}/expenses/${result.expense.id}`, { state: { justSaved: result.expense } });
+        refreshLater();
       } else if (current) {
-        await editLedgerExpense(ctx.ledgerId, current.id, { ...body, expected_version: current.version }, key);
-        await ctx.reload();
-        navigate(`${ctx.base}/expenses/${current.id}`);
+        const result = await editLedgerExpense(ctx.ledgerId, current.id, { ...body, expected_version: current.version }, key);
+        navigate(`${ctx.base}/expenses/${current.id}`, { state: { justSaved: result.expense } });
+        refreshLater();
       }
     } catch (error) {
       if (!offline(error) || !ctx.userId) throw error;
@@ -201,7 +204,11 @@ export const ExpenseDetailScreen: React.FC = () => {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
   const { expenseId = '' } = useParams();
-  const { data, error, reload } = useLoad(() => getExpense(ctx.ledgerId, expenseId), [ctx.ledgerId, expenseId]);
+  const { data: loaded, error, reload } = useLoad(() => getExpense(ctx.ledgerId, expenseId), [ctx.ledgerId, expenseId]);
+  // #243: just saved: draw the expense from the save's own answer while its history and permissions load.
+  // Nothing is assumed meanwhile: no revisions, flags or corrections, and no edit buttons until the server says so.
+  const justSaved = (useLocation().state as { justSaved?: ExpenseView } | null)?.justSaved;
+  const data = loaded ?? (justSaved?.id === expenseId ? { expense: justSaved, revisions: [], corrections: [], flags: [], can_edit: false, can_request_correction: false } : null);
   const [notice, setNotice] = useState<{ tone: 'error' | 'success' | 'info'; text: string } | null>(null);
   const [reason, setReason] = useState('');
   const [answerReason, setAnswerReason] = useState('');
