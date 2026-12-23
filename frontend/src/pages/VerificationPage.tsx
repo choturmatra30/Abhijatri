@@ -23,14 +23,16 @@ import {
 import { ApiError, NETWORK_ERROR } from '../api/client';
 import { Notice, accountErrorMessage, linkClass, primaryButtonClass } from '../components/auth/AccountUi';
 import { AccountNeedsConnection, LoadingState } from '../components/common/StatusViews';
+import { buttonVariants } from '../components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../components/ui/dialog';
+import { InstitutionPicker } from '../components/common/InstitutionPicker';
 import { PhoneField } from '../components/common/PhoneField';
 import { SignInLink } from '../components/common/SignInLink';
 import { TURNSTILE_SITE_KEY, TurnstileWidget } from '../components/reviews/TurnstileWidget';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import type { VerificationCaseView, VerificationEvidenceKind, VerificationMine, VerificationStep } from '../types';
-import { formatCalendarDate, formatDateTime, formatTimestamp, localDigits, pick } from '../utils/format';
+import { formatCalendarDate, formatDateTime, formatTimestamp, localDigits } from '../utils/format';
 import { EMPTY_PHONE, countdown, joinPhone, phoneProblem, splitPhone } from '../utils/phone';
 import { DOC_TYPE_LABEL, EVIDENCE_LABEL, GENDER_LABEL, OCCUPATION_LABEL, RELATIONSHIP_LABEL, labelOf } from '../utils/verificationLabels';
 
@@ -166,10 +168,16 @@ const FIELD_NAMES: Record<string, [string, string]> = {
 /** The server already explains verification errors in the reader's language; show that, plus field problems. */
 /** Institutions whose English or Bangla name holds every typed word, in any order ("Dhaka University" finds
  *  "University of Dhaka"). The chosen one always stays in the list so the select never loses its value. */
-export function matchInstitutions<T extends { id: string; name_en: string; name_bn: string | null }>(items: T[], search: string, selectedId = ''): T[] {
-  const words = search.toLowerCase().split(/[\s,]+/).filter(Boolean);
-  if (!words.length) return items;
-  return items.filter((item) => item.id === selectedId || words.every((word) => `${item.name_en} ${item.name_bn ?? ''}`.toLowerCase().includes(word)));
+export { matchInstitutions } from '../components/common/InstitutionPicker';
+
+/** #201: what the student step still needs before "Save and continue", in the order the form asks for it. */
+export function studentStillNeeds(student: { institution_id: string; institution_other: string; study_end: string }, notListed: boolean, hasCard: boolean): [string, string][] {
+  const needs: [string, string][] = [];
+  if (!student.institution_id && !notListed) needs.push(['শিক্ষাপ্রতিষ্ঠান বেছে নিন', 'choose your institution']);
+  if (!student.institution_id && notListed && student.institution_other.trim().length < 3) needs.push(['প্রতিষ্ঠানের নাম লিখুন', 'type your institution name']);
+  if (!/^\d{4}-\d{2}$/.test(student.study_end)) needs.push(['পড়াশোনা শেষের মাস ও বছর', 'the month and year your studies end']);
+  if (!hasCard) needs.push(['শিক্ষার্থী পরিচয়পত্রের ছবি', 'a photo of your student ID card']);
+  return needs;
 }
 
 function verificationErrorMessage(error: unknown, t: (bn: string, en: string) => string): string {
@@ -256,7 +264,7 @@ export const VerificationPage: React.FC = () => {
   const goToStep = (index: number) => { setStep(index); setNotice(null); };
   const [districts, setDistricts] = useState<string[]>([]);
   const [institutions, setInstitutions] = useState<{ id: string; name_en: string; name_bn: string | null }[]>([]);
-  const [institutionSearch, setInstitutionSearch] = useState('');
+  const [notListed, setNotListed] = useState(false);
   const [personal, setPersonal] = useState({ legal_name_en: '', legal_name_bn: '', date_of_birth: '', gender: 'FEMALE', home_district: '', current_area: '', occupation: 'EMPLOYED' });
   const [phone, setPhone] = useState(EMPTY_PHONE);
   const [changingNumber, setChangingNumber] = useState(false);
@@ -314,6 +322,7 @@ export const VerificationPage: React.FC = () => {
         institution_other: studentSaved.institution_id ? '' : (studentSaved.institution_name ?? ''),
         study_end: studentSaved.study_end ?? '',
       }));
+      setNotListed(!studentSaved.institution_id && Boolean(studentSaved.institution_name));
     }
     if (mine.emergency_contact) {
       const contact = mine.emergency_contact;
@@ -643,35 +652,58 @@ export const VerificationPage: React.FC = () => {
           {doc.doc_type === 'PASSPORT' && current.evidence.DOC_FRONT && <button type="button" className={`${primaryButtonClass} px-5 self-start`} onClick={goNext}>{t('পরবর্তী', 'Continue')}</button>}
         </>}
 
-        {active === 'student' && <>
-          <h2 className="text-xl font-bold">{t('শিক্ষার্থী পরিচয়', 'Student status')}</h2>
-          <LabeledField id="ver-institution" label={t('শিক্ষাপ্রতিষ্ঠান', 'Institution')}>
-            <input type="search" className={`${field} mb-2`} aria-label={t('শিক্ষাপ্রতিষ্ঠান খুঁজুন', 'Search institutions')} placeholder={t('নাম লিখে খুঁজুন, যেমন ঢাকা বিশ্ববিদ্যালয়', 'Type to search, e.g. University of Dhaka')} value={institutionSearch} onChange={(e) => setInstitutionSearch(e.target.value)} />
-            <select id="ver-institution" className={field} value={student.institution_id} onChange={(e) => setStudent({ ...student, institution_id: e.target.value })}>
-              <option value="">{t('শিক্ষাপ্রতিষ্ঠান নির্বাচন করুন', 'Choose institution')}</option>
-              {matchInstitutions(institutions, institutionSearch, student.institution_id).map((item) => <option key={item.id} value={item.id}>{pick(language, item.name_bn, item.name_en)}</option>)}
-            </select>
-          </LabeledField>
-          {!student.institution_id && (
-            <LabeledField id="ver-institution-other" label={t('অন্য শিক্ষাপ্রতিষ্ঠানের নাম', 'Other institution name')}>
-              <input id="ver-institution-other" className={field} placeholder={t('প্রতিষ্ঠানের নাম লিখুন', 'Enter institution name')} value={student.institution_other} onChange={(e) => setStudent({ ...student, institution_other: e.target.value })} />
+        {active === 'student' && (() => {
+          const needs = studentStillNeeds(student, notListed, Boolean(current.evidence.STUDENT_CARD));
+          const [year, month] = student.study_end.split('-');
+          const thisYear = new Date().getFullYear();
+          const setEnd = (nextYear: string, nextMonth: string) => setStudent({ ...student, study_end: `${nextYear}-${nextMonth}` });
+          const emailVerified = Boolean(current.student?.email_verified);
+          return <>
+            <h2 className="text-xl font-bold">{t('শিক্ষার্থী পরিচয়', 'Student status')}</h2>
+            {/* #201: say why the step is here. The server requires it for occupation STUDENT (service.required_steps). */}
+            <p className="text-sm">{t('আপনি পেশা হিসেবে "শিক্ষার্থী" বেছে নিয়েছেন, তাই বাংলাদেশের কোনো শিক্ষাপ্রতিষ্ঠানে পড়ার প্রমাণ দরকার। শিক্ষার্থী পরিচয়পত্রের ছবি দিন; শিক্ষাপ্রতিষ্ঠানের ইমেইল ঐচ্ছিক, তবে তাতে যাচাই দ্রুত হয়।', 'You chose Student as your occupation, so we need proof that you study at a Bangladeshi institution. Upload your student ID card; an academic email is optional but speeds up the review.')}</p>
+            <LabeledField id="ver-institution" label={t('শিক্ষাপ্রতিষ্ঠান', 'Institution')}>
+              <InstitutionPicker id="ver-institution" items={institutions} value={student.institution_id} notListed={notListed} onChange={(id, other) => { setNotListed(other); setStudent({ ...student, institution_id: id }); }} />
             </LabeledField>
-          )}
-          <LabeledField id="ver-study-end" label={t('পড়াশোনা শেষের মাস', 'Study ends')}>
-            <input id="ver-study-end" className={field} type="month" value={student.study_end} onChange={(e) => setStudent({ ...student, study_end: e.target.value })} />
-          </LabeledField>
-          <button disabled={busy} className={`${primaryButtonClass} px-5 self-start`} onClick={() => void run(() => saveVerificationStep(current.id, 'student', student), t('শিক্ষার্থী তথ্য সংরক্ষিত।', 'Student details saved.'))}>{t('তথ্য সংরক্ষণ', 'Save details')}</button>
-          <FilePicker kind="STUDENT_CARD" busy={busy} done={Boolean(current.evidence.STUDENT_CARD)} onFile={upload} />
-          <LabeledField id="ver-student-email" label={t('শিক্ষাপ্রতিষ্ঠানের ইমেইল (ঐচ্ছিক)', 'Academic email (optional)')}>
-            <input id="ver-student-email" className={field} type="email" placeholder="name@university.edu.bd" value={student.email} onChange={(e) => setStudent({ ...student, email: e.target.value })} />
-          </LabeledField>
-          <button disabled={busy || !student.email} className={`${primaryButtonClass} px-5 self-start`} onClick={() => void run(() => sendStudentEmailCode(current.id, student.email), t('শিক্ষাপ্রতিষ্ঠানের ইমেইলে কোড পাঠানো হয়েছে।', 'Academic email code sent.'))}>{t('ইমেইল কোড পাঠান', 'Send email code')}</button>
-          <LabeledField id="ver-student-code" label={t('ইমেইল যাচাই কোড (ঐচ্ছিক)', 'Email verification code (optional)')}>
-            <input id="ver-student-code" className={field} inputMode="numeric" maxLength={6} placeholder={t('৬ অঙ্কের কোড', '6-digit code')} value={student.code} onChange={(e) => setStudent({ ...student, code: e.target.value.replace(/\D/g, '') })} />
-          </LabeledField>
-          <button disabled={busy || student.code.length !== 6} className={`${primaryButtonClass} px-5 self-start`} onClick={() => void run(() => verifyStudentEmailCode(current.id, student.code), t('শিক্ষাপ্রতিষ্ঠানের ইমেইল যাচাই হয়েছে।', 'Academic email verified.'), true)}>{t('যাচাই করে এগিয়ে যান', 'Verify and continue')}</button>
-          {current.evidence.STUDENT_CARD && <button type="button" className={`${linkClass} self-start min-h-11`} onClick={goNext}>{t('শিক্ষাপ্রতিষ্ঠানের ইমেইল ছাড়াই এগিয়ে যান', 'Continue without academic email')}</button>}
-        </>}
+            {notListed && !student.institution_id && (
+              <LabeledField id="ver-institution-other" label={t('প্রতিষ্ঠানের নাম', 'Institution name')}>
+                <input id="ver-institution-other" className={field} maxLength={120} placeholder={t('পূর্ণ নাম লিখুন', 'Enter the full name')} value={student.institution_other} onChange={(e) => setStudent({ ...student, institution_other: e.target.value })} />
+              </LabeledField>
+            )}
+            <fieldset className="flex flex-col gap-1.5">
+              <legend className="text-xs font-bold text-on-surface-variant dark:text-on-dark-muted mb-1.5">{t('পড়াশোনা কবে শেষ হবে', 'When your studies end')}</legend>
+              <div className="grid grid-cols-2 gap-2">
+                <select id="ver-study-end" aria-label={t('মাস', 'Month')} className={field} value={month ?? ''} onChange={(e) => setEnd(year ?? '', e.target.value)}>
+                  <option value="">{t('মাস', 'Month')}</option>
+                  {Array.from({ length: 12 }, (_, index) => <option key={index} value={String(index + 1).padStart(2, '0')}>{new Intl.DateTimeFormat(language === 'bn' ? 'bn-BD' : 'en-GB', { month: 'long' }).format(new Date(2000, index, 1))}</option>)}
+                </select>
+                <select aria-label={t('বছর', 'Year')} className={field} value={year ?? ''} onChange={(e) => setEnd(e.target.value, month ?? '')}>
+                  <option value="">{t('বছর', 'Year')}</option>
+                  {Array.from({ length: 7 }, (_, index) => String(thisYear + index)).map((value) => <option key={value} value={value}>{localDigits(value, language)}</option>)}
+                </select>
+              </div>
+            </fieldset>
+            <FilePicker kind="STUDENT_CARD" busy={busy} done={Boolean(current.evidence.STUDENT_CARD)} onFile={upload} />
+            <details className="rounded-xl border border-border p-3 group">
+              <summary className="cursor-pointer min-h-11 flex items-center font-bold text-sm">
+                {t('শিক্ষাপ্রতিষ্ঠানের ইমেইলে যাচাই (ঐচ্ছিক)', 'Verify with academic email (optional)')}
+                {emailVerified && <span className="ms-2 text-forest-primary">{t('✓ যাচাই হয়েছে', '✓ Verified')}</span>}
+              </summary>
+              <div className="flex flex-col gap-3 mt-3">
+                <LabeledField id="ver-student-email" label={t('শিক্ষাপ্রতিষ্ঠানের ইমেইল', 'Academic email')}>
+                  <input id="ver-student-email" className={field} type="email" placeholder="name@university.edu.bd" value={student.email} onChange={(e) => setStudent({ ...student, email: e.target.value })} />
+                </LabeledField>
+                <button type="button" disabled={busy || !student.email} className={`${buttonVariants({ variant: 'outline' })} min-h-11 self-start`} onClick={() => void run(() => sendStudentEmailCode(current.id, student.email), t('শিক্ষাপ্রতিষ্ঠানের ইমেইলে কোড পাঠানো হয়েছে।', 'Academic email code sent.'))}>{t('কোড পাঠান', 'Send code')}</button>
+                <LabeledField id="ver-student-code" label={t('ইমেইলে পাওয়া কোড', 'Code from the email')}>
+                  <input id="ver-student-code" className={field} inputMode="numeric" maxLength={6} placeholder={t('৬ অঙ্কের কোড', '6-digit code')} value={student.code} onChange={(e) => setStudent({ ...student, code: e.target.value.replace(/\D/g, '') })} />
+                </LabeledField>
+                <button type="button" disabled={busy || student.code.length !== 6} className={`${buttonVariants({ variant: 'outline' })} min-h-11 self-start`} onClick={() => void run(() => verifyStudentEmailCode(current.id, student.code), t('শিক্ষাপ্রতিষ্ঠানের ইমেইল যাচাই হয়েছে।', 'Academic email verified.'))}>{t('যাচাই করুন', 'Verify')}</button>
+              </div>
+            </details>
+            {needs.length > 0 && <p id="student-needs" className="text-sm text-on-surface-variant">{t('এখনো দরকার: ', 'Still needed: ')}{needs.map((pair) => t(...pair)).join(t(', ', ', '))}{t('।', '.')}</p>}
+            <button type="button" disabled={busy || needs.length > 0} aria-describedby={needs.length ? 'student-needs' : undefined} className={`${primaryButtonClass} px-5 self-start`} onClick={() => void run(() => saveVerificationStep(current.id, 'student', { ...student, institution_other: student.institution_id ? '' : student.institution_other }), t('শিক্ষার্থী তথ্য সংরক্ষিত।', 'Student details saved.'), true)}>{t('সংরক্ষণ করে এগিয়ে যান', 'Save and continue')}</button>
+          </>;
+        })()}
 
         {active === 'selfie' && <>
           <h2 className="text-xl font-bold">{t('লাইভ সেলফি', 'Live selfie')}</h2>

@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0106](#r0106) | 23 Dec 2026 15:01 | `abd` @ `2040204` (with uncommitted changes) | full suite | **PASSED**: 748 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0107](#r0107) | 23 Dec 2026 15:05 | `abd` @ `00dc135` (with uncommitted changes) | full suite | **PASSED**: 753 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0102](#r0102) | 23 Dec 2026 14:48 | `abd` @ `fe2a39b` (with uncommitted changes) | pytest tests/test_tourmate_backend.py tests/test_tours.py -q | **PASSED**: 34 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0092](#r0092) | 23 Dec 2026 14:27 | `abd` @ `081947f` (with uncommitted changes) | full suite | **PASSED**: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0107
+
+**Member app (Vitest)** · 23 Dec 2026 15:05 (Dhaka) · **PASSED**
+
+- **Result:** 753 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `00dc135` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-COMPONENTS-COMMON-INSTITUTION-PICKER-001, FE-COMPONENTS-COMMON-INSTITUTION-PICKER-002, FE-COMPONENTS-COMMON-INSTITUTION-PICKER-003, FE-COMPONENTS-COMMON-INSTITUTION-PICKER-004, FE-COMPONENTS-COMMON-INSTITUTION-PICKER-005
 
 ### R0106
 

@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 23 Dec 2026 15:01 (Dhaka), run R0106.
+**Last updated:** 23 Dec 2026 15:05 (Dhaka), run R0107.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 86 | 742 | R0106, 23 Dec 2026 15:01 | PASSED: 748 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 87 | 747 | R0107, 23 Dec 2026 15:05 | PASSED: 753 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 4 | 52 | R0092, 23 Dec 2026 14:27 | PASSED: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1731,6 +1731,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-TOURS](#fe-api-tours) | `frontend/src/api/tours.test.ts` |  | 5 | 5 pass |
 | [FE-COMPONENTS-A11Y-LABELS](#fe-components-a11y-labels) | `frontend/src/components/a11yLabels.test.ts` |  | 3 | 3 pass |
 | [FE-COMPONENTS-AUTH-ACCOUNT-UI](#fe-components-auth-account-ui) | `frontend/src/components/auth/AccountUi.test.ts` |  | 1 | 1 pass |
+| [FE-COMPONENTS-COMMON-INSTITUTION-PICKER](#fe-components-common-institution-picker) | `frontend/src/components/common/InstitutionPicker.test.tsx` |  | 5 | 5 pass |
 | [FE-COMPONENTS-COMMON-LEGAL-DOCUMENT](#fe-components-common-legal-document) | `frontend/src/components/common/LegalDocument.test.ts` |  | 2 | 2 pass |
 | [FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY](#fe-components-common-route-error-boundary) | `frontend/src/components/common/RouteErrorBoundary.test.ts` |  | 9 | 9 pass |
 | [FE-COMPONENTS-COMMON-STAFF-ONLY](#fe-components-common-staff-only) | `frontend/src/components/common/StaffOnly.test.ts` |  | 5 | 5 pass |
@@ -2039,6 +2040,18 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | ID | Test case | Added | Last result |
 |---|---|---|---|
 | FE-COMPONENTS-AUTH-ACCOUNT-UI-001 | problemMessage: a password found in a data breach > names the problem in the reader language, not the generic letter-and-digit rule | 2 Dec 2026 | pass |
+
+#### FE-COMPONENTS-COMMON-INSTITUTION-PICKER
+
+`frontend/src/components/common/InstitutionPicker.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-INSTITUTION-PICKER-001 | InstitutionPicker > is a single combobox whose list ends with "my institution is not listed" | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-INSTITUTION-PICKER-002 | InstitutionPicker > shows the chosen institution, or the not-listed choice, in the box | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-INSTITUTION-PICKER-003 | studentStillNeeds > names every missing part, in form order | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-INSTITUTION-PICKER-004 | studentStillNeeds > asks for the typed name only after "not listed" | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-INSTITUTION-PICKER-005 | studentStillNeeds > wants a whole month and year | 23 Dec 2026 | pass |
 
 #### FE-COMPONENTS-COMMON-LEGAL-DOCUMENT
 

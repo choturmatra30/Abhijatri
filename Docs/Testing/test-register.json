@@ -8676,6 +8676,64 @@
        "last": "passed"
       }
      }
+    },
+    "src/components/common/InstitutionPicker.test.tsx": {
+     "code": "COMPONENTS-COMMON-INSTITUTION-PICKER",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "InstitutionPicker > is a single combobox whose list ends with \"my institution is not listed\"": {
+       "id": "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0107",
+       "title": "InstitutionPicker > is a single combobox whose list ends with \"my institution is not listed\"",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "InstitutionPicker > shows the chosen institution, or the not-listed choice, in the box": {
+       "id": "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0107",
+       "title": "InstitutionPicker > shows the chosen institution, or the not-listed choice, in the box",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "studentStillNeeds > names every missing part, in form order": {
+       "id": "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0107",
+       "title": "studentStillNeeds > names every missing part, in form order",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "studentStillNeeds > asks for the typed name only after \"not listed\"": {
+       "id": "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-004",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0107",
+       "title": "studentStillNeeds > asks for the typed name only after \"not listed\"",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "studentStillNeeds > wants a whole month and year": {
+       "id": "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-005",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0107",
+       "title": "studentStillNeeds > wants a whole month and year",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -24452,6 +24510,37 @@
    "duration": 3.497,
    "first_run": false,
    "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0107",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 15:05",
+   "branch": "abd",
+   "commit": "00dc135",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 753,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.833,
+   "first_run": false,
+   "new": [
+    "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-001",
+    "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-002",
+    "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-003",
+    "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-004",
+    "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-005"
+   ],
    "removed": [],
    "failures": [],
    "errors": []
