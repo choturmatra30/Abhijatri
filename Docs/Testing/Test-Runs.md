@@ -6,11 +6,28 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0091](#r0091) | 23 Dec 2026 14:10 | `abd` @ `4912394` (with uncommitted changes) | full suite | **PASSED**: 733 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0093](#r0093) | 23 Dec 2026 14:27 | `abd` @ `081947f` (with uncommitted changes) | full suite | **PASSED**: 733 passed · 0 failed · 0 skipped · 0 errors |
+| Staff app (Vitest) | [R0092](#r0092) | 23 Dec 2026 14:27 | `abd` @ `081947f` (with uncommitted changes) | full suite | **PASSED**: 52 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0088](#r0088) | 23 Dec 2026 00:31 | `abd` @ `06b5a47` (with uncommitted changes) | pytest -q -p no:cacheprovider tests/test_community_content.py tests/test_destination_postgres.py tests/test_pack_postgres.py | **PASSED**: 79 passed · 0 failed · 0 skipped · 0 errors |
-| Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0093
+
+**Member app (Vitest)** · 23 Dec 2026 14:27 (Dhaka) · **PASSED**
+
+- **Result:** 733 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `081947f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0092
+
+**Staff app (Vitest)** · 23 Dec 2026 14:27 (Dhaka) · **PASSED**
+
+- **Result:** 52 passed · 0 failed · 0 skipped · 0 errors · 0 s
+- **Code:** `abd` @ `081947f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (6):** ST-API-010, ST-COMMUNITY-001, ST-COMMUNITY-002, ST-COMMUNITY-003, ST-LOGIC-020, ST-LOGIC-021
 
 ### R0091
 

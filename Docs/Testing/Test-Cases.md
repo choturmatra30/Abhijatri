@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 23 Dec 2026 14:10 (Dhaka), run R0091.
+**Last updated:** 23 Dec 2026 14:27 (Dhaka), run R0093.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,8 +11,8 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,029 | R0088, 23 Dec 2026 00:31 | PASSED: 79 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 82 | 727 | R0091, 23 Dec 2026 14:10 | PASSED: 733 passed · 0 failed · 0 skipped · 0 errors |
-| Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 82 | 727 | R0093, 23 Dec 2026 14:27 | PASSED: 733 passed · 0 failed · 0 skipped · 0 errors |
+| Staff app (Vitest) | `cd staff && npm test` | 4 | 52 | R0092, 23 Dec 2026 14:27 | PASSED: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
 
@@ -3104,8 +3104,9 @@ Run with `cd staff && npm test` (folder `staff/`).
 
 | Suite ID | Test file | What it covers | Cases | Last results |
 |---|---|---|---|---|
-| [ST-API](#st-api) | `staff/src/api.test.ts` |  | 9 | 9 pass |
-| [ST-LOGIC](#st-logic) | `staff/src/logic.test.ts` |  | 19 | 19 pass |
+| [ST-API](#st-api) | `staff/src/api.test.ts` |  | 10 | 10 pass |
+| [ST-COMMUNITY](#st-community) | `staff/src/community.test.ts` |  | 3 | 3 pass |
+| [ST-LOGIC](#st-logic) | `staff/src/logic.test.ts` |  | 21 | 21 pass |
 | [ST-R11](#st-r11) | `staff/src/r11.test.ts` |  | 18 | 18 pass |
 
 #### ST-API
@@ -3123,6 +3124,17 @@ Run with `cd staff && npm test` (folder `staff/`).
 | ST-API-007 | staff API client > turns API errors into StaffError with the code and field errors | 2 Dec 2026 | pass |
 | ST-API-008 | staff API client > reports an unreachable API as NETWORK_ERROR | 2 Dec 2026 | pass |
 | ST-API-009 | staff API client > notification operations use the right method, carry the CSRF token and never put addresses in the URL | 2 Dec 2026 | pass |
+| ST-API-010 | staff API client > asks for the next queue page with the cursor (#152) | 23 Dec 2026 | pass |
+
+#### ST-COMMUNITY
+
+`staff/src/community.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| ST-COMMUNITY-001 | staff community client > reads the queue and the community list with filters and no CSRF token | 23 Dec 2026 | pass |
+| ST-COMMUNITY-002 | staff community client > decides with the task lease, the version and an idempotency key | 23 Dec 2026 | pass |
+| ST-COMMUNITY-003 | staff community client > manages communities and candidates on the documented paths and methods | 23 Dec 2026 | pass |
 
 #### ST-LOGIC
 
@@ -3149,6 +3161,8 @@ Run with `cd staff && npm test` (folder `staff/`).
 | ST-LOGIC-017 | errorText > falls back to the code for an unknown one, and to a plain line for a non-API error | 2 Dec 2026 | pass |
 | ST-LOGIC-018 | errorText > knows which errors mean "reload" | 2 Dec 2026 | pass |
 | ST-LOGIC-019 | verificationMoves and enforcementActions > mirror the server transition tables | 2 Dec 2026 | pass |
+| ST-LOGIC-020 | waitingFor (#165) > says how long a task has waited, in the staff language | 23 Dec 2026 | pass |
+| ST-LOGIC-021 | waitingFor (#165) > never shows a negative time for a clock slightly ahead | 23 Dec 2026 | pass |
 
 #### ST-R11
 

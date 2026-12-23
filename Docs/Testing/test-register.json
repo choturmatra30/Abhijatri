@@ -98,6 +98,16 @@
        "params": 0,
        "last": "passed",
        "since": "R0001"
+      },
+      "staff API client > asks for the next queue page with the cursor (#152)": {
+       "id": "ST-API-010",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0092",
+       "title": "staff API client > asks for the next queue page with the cursor (#152)",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -296,6 +306,26 @@
        "params": 0,
        "last": "passed",
        "since": "R0001"
+      },
+      "waitingFor (#165) > says how long a task has waited, in the staff language": {
+       "id": "ST-LOGIC-020",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0092",
+       "title": "waitingFor (#165) > says how long a task has waited, in the staff language",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "waitingFor (#165) > never shows a negative time for a clock slightly ahead": {
+       "id": "ST-LOGIC-021",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0092",
+       "title": "waitingFor (#165) > never shows a negative time for a clock slightly ahead",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -484,6 +514,44 @@
        "params": 0,
        "last": "passed",
        "since": "R0001"
+      }
+     }
+    },
+    "src/community.test.ts": {
+     "code": "COMMUNITY",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "staff community client > reads the queue and the community list with filters and no CSRF token": {
+       "id": "ST-COMMUNITY-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0092",
+       "title": "staff community client > reads the queue and the community list with filters and no CSRF token",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "staff community client > decides with the task lease, the version and an idempotency key": {
+       "id": "ST-COMMUNITY-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0092",
+       "title": "staff community client > decides with the task lease, the version and an idempotency key",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "staff community client > manages communities and candidates on the documented paths and methods": {
+       "id": "ST-COMMUNITY-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0092",
+       "title": "staff community client > manages communities and candidates on the documented paths and methods",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     }
@@ -23775,6 +23843,63 @@
     "error": 0
    },
    "duration": 3.271,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0092",
+   "suite": "staff",
+   "kind": "automatic",
+   "at": "2026-12-23 14:27",
+   "branch": "abd",
+   "commit": "081947f",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 52,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 0.35,
+   "first_run": false,
+   "new": [
+    "ST-API-010",
+    "ST-COMMUNITY-001",
+    "ST-COMMUNITY-002",
+    "ST-COMMUNITY-003",
+    "ST-LOGIC-020",
+    "ST-LOGIC-021"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0093",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 14:27",
+   "branch": "abd",
+   "commit": "081947f",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 733,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 3.597,
    "first_run": false,
    "new": [],
    "removed": [],

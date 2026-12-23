@@ -50,9 +50,12 @@ const Moderation: React.FC<{ slug: string }> = ({ slug }) => {
     <div className="max-w-3xl flex flex-col gap-4 pb-12">
       <Link to={`/communities/${slug}`} className="underline self-start">{communityName(language, community)}</Link>
       <h1 className="text-3xl font-bold">{t('মডারেশন', 'Moderation')}</h1>
-      <div role="tablist" className="flex flex-wrap gap-2">
-        <button type="button" role="tab" aria-selected={tab === 'queue'} className={chip(tab === 'queue')} onClick={() => setTab('queue')}>{t('পর্যালোচনা', 'Queue')}</button>
-        {community.kind === 'PRIVATE' && <button type="button" role="tab" aria-selected={tab === 'joins'} className={chip(tab === 'joins')} onClick={() => setTab('joins')}>{t('যোগ দেওয়ার অনুরোধ', 'Join requests')}</button>}
+      {/* #241: a tab list holds only tabs, so the Members link sits beside it. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div role="tablist" className="flex flex-wrap gap-2">
+          <button type="button" role="tab" aria-selected={tab === 'queue'} className={chip(tab === 'queue')} onClick={() => setTab('queue')}>{t('পর্যালোচনা', 'Queue')}</button>
+          {community.kind === 'PRIVATE' && <button type="button" role="tab" aria-selected={tab === 'joins'} className={chip(tab === 'joins')} onClick={() => setTab('joins')}>{t('যোগ দেওয়ার অনুরোধ', 'Join requests')}</button>}
+        </div>
         <Link to={`/communities/${slug}/members`} className={smallButton}>{t('সদস্য', 'Members')}</Link>
       </div>
       {tab === 'queue' ? <Queue slug={slug} /> : <JoinRequests slug={slug} />}
