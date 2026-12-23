@@ -1,5 +1,6 @@
 """Destination, advisory and contact services against real PostgreSQL."""
 
+import sys
 import uuid
 from collections.abc import Generator
 from datetime import date, timedelta
@@ -11,6 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app import destination_services
 from app.db import get_session
 from app.destination_services import today_in_display_tz
 from app.main import create_app
@@ -33,11 +35,10 @@ TODAY = today_in_display_tz()
 
 
 @pytest.fixture(autouse=True)
-def _today_when_the_test_runs() -> None:
-    """Dates are relative to Dhaka's today when each test runs, not when the file was imported: a CI run that
-    passes midnight in Dhaka (18:00 UTC) otherwise compares yesterday's dates with today's states."""
-    global TODAY
-    TODAY = today_in_display_tz()
+def consistent_today(monkeypatch: pytest.MonkeyPatch) -> None:
+    today = today_in_display_tz()
+    monkeypatch.setattr(sys.modules[__name__], "TODAY", today)
+    monkeypatch.setattr(destination_services, "today_in_display_tz", lambda now=None: today)
 
 
 def _provenance(verified_on: date | None = None, effective_on: date | None = None) -> dict[str, Any]:

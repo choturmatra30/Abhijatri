@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import sys
 import threading
 import time
 import uuid
@@ -51,15 +52,20 @@ from app.services import moderate_review, withdraw_review
 pytestmark = pytest.mark.integration
 
 TODAY = today_in_display_tz()
+EMAIL = "private.member@example.test"
 
 
 @pytest.fixture(autouse=True)
-def _today_when_the_test_runs() -> None:
-    """Dates are relative to Dhaka's today when each test runs, not when the file was imported: a CI run that
-    passes midnight in Dhaka (18:00 UTC) otherwise compares yesterday's dates with today's states."""
-    global TODAY
-    TODAY = today_in_display_tz()
-EMAIL = "private.member@example.test"
+def consistent_today(monkeypatch: pytest.MonkeyPatch) -> None:
+    instant = datetime.now(UTC)
+    monkeypatch.setattr(sys.modules[__name__], "TODAY", today_in_display_tz(instant))
+
+    class FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz: Any = None) -> datetime:
+            return instant.astimezone(tz) if tz is not None else instant.astimezone().replace(tzinfo=None)
+
+    monkeypatch.setattr(packs, "datetime", FrozenDateTime)
 
 
 # ---- builders ----

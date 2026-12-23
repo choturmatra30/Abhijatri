@@ -431,6 +431,14 @@ export type AuthSession =
     };
 
 /** API.md 5.21: one item of the notification inbox. */
+/** Which post a community decision was about, and why, for its author (#208). */
+export interface DecisionAbout {
+  subject: { kind: 'POST' | 'REPLY'; post_id: string | null; post_title: string | null; community: { slug: string; name_bn: string | null; name_en: string | null } | null };
+  decision: string;
+  reason: { code: string; bn: string; en: string } | null;
+  note: string | null;
+}
+
 export interface AppNotification {
   id: string;
   kind: string;
@@ -442,6 +450,7 @@ export interface AppNotification {
   title: { bn: string; en: string };
   body: { bn: string; en: string };
   link: string | null;
+  about?: DecisionAbout | null;
   created_at: string;
   read: boolean;
   archived?: boolean;
@@ -514,7 +523,8 @@ export interface AppealView {
   decision_note: string | null;
 }
 
-export interface AppealableDecision {
+/** A community decision also carries `DecisionAbout` (#208). */
+export interface AppealableDecision extends Partial<DecisionAbout> {
   target_type: 'moderation_action' | 'enforcement_case' | 'verification_case' | 'community_action';
   target_id: string;
   label: string;

@@ -44,7 +44,9 @@ export interface CommunityDetail extends CommunitySummary {
 export interface Author { user_id: string | null; display_name: string; verified_member: boolean; reviewed_this_place: boolean; is_you: boolean }
 export interface Freshness { age_days: number; stale: boolean; stale_after_days: number }
 export interface PostMedia { id: string; width: number | null; height: number | null; alt_text: string }
-export interface DecisionView { decision: string; reason_code: string; decided_at: string; appeal_until: string | null }
+/** Why something was decided, in words for the author (#208). */
+export interface DecisionReason { code: string; bn: string; en: string }
+export interface DecisionView { decision: string; reason_code: string; reason?: DecisionReason | null; note?: string | null; decided_at: string; appeal_until: string | null }
 export interface Post {
   id: string; community_id: string; community: CommunityLabel; kind: PostKind; report_subject: ReportSubject | null; observed_on: string | null;
   freshness: Freshness | null; title: string | null; body: string | null; language: ContentLanguage; status: ContentStatus;
@@ -149,6 +151,13 @@ export const revokeInvitation = (invitationId: string, key?: string) => write<In
 export const invite = (slug: string, userId: string, key?: string) => write<Invitation>(`/communities/${id(slug)}/invitations`, { invitee_user_id: userId }, key);
 
 /** The token goes in the body only (CF 3.8): never in a path, a query or a log. */
+/** What a working share link opens (#210). The token goes in the body, never in an address. */
+export interface SharePreview {
+  name_bn: string | null; name_en: string | null; description_bn: string | null; description_en: string | null;
+  destination: { name_bn: string; name_en: string } | null; member_count: number;
+  owner: { display_name: string; verified_member: boolean }; my_status: 'MEMBER' | 'PENDING' | null;
+}
+export const previewShareLink = (slug: string, shareToken: string) => write<SharePreview>(`/communities/${id(slug)}/share-link/preview`, { share_token: shareToken }, undefined);
 export const requestToJoin = (slug: string, shareToken: string, message: string | null, key?: string) =>
   write<{ id: string; status: JoinStatus }>(`/communities/${id(slug)}/join-requests`, { share_token: shareToken, message: message || null }, key);
 export const withdrawJoinRequest = (requestId: string, key?: string) => write<{ id: string; status: JoinStatus }>(`/community-join-requests/${id(requestId)}/withdraw`, {}, key);

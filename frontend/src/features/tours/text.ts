@@ -22,6 +22,16 @@ export const blockerText = (code: string, t: (bn: string, en: string) => string)
   return pair ? t(pair[0], pair[1]) : t('এখন যোগ দেওয়ার অনুরোধ পাঠানো যাবে না।', "A join request can't be sent right now.");
 };
 
+/** Why an organiser can't approve a request (backend `requester_problem`, spec 8.2). A block is never named. */
+export const REQUEST_PROBLEM: Record<string, Pair> = {
+  LOST_VERIFICATION: ['তিনি এখন আর যাচাইকৃত সদস্য নন।', 'They are no longer a Verified Member.'],
+  UNDER_18: ['তাঁর বয়স ১৮ বছরের কম।', 'They are under 18.'],
+  RESTRICTED: ['তাঁর অ্যাকাউন্টে এখন ট্যুরে যোগ দেওয়া বন্ধ আছে।', 'Their account may not join tours right now.'],
+  POLICY_NOT_MET: ['এই ট্যুরের দলের শর্ত তাঁর সঙ্গে মেলে না।', "They don't meet this tour's group rules."],
+  DATE_OVERLAP: ['এই তারিখে তাঁর আরেকটি ট্যুর আছে।', 'They have another tour on these dates.'],
+  NO_SEATS: ['এত আসন খালি নেই।', "There aren't enough free seats."],
+};
+
 type T = (bn: string, en: string) => string;
 
 /** A code from the server as words; an unknown future code reads as words too, never as SHOUTED_CODE (#153). */

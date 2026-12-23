@@ -1483,6 +1483,7 @@ answers `404` for a stranger, a removed member, a moderator of another community
 | `POST /communities/{slug}/share-link` | owner | `201 { share_token, rotated_at }`, shown **once**. A retry with the same key does not return it again; rotate instead |
 | `GET`/`POST /communities/{slug}/invitations` | owner, moderators | Only for someone the inviter already shares a community with; every refusal is the same `409 INVITATION_NOT_ALLOWED` |
 | `GET /community-invitations`, `POST /community-invitations/{invitation_id}/accept`, `/community-invitations/{invitation_id}/decline`, `/community-invitations/{invitation_id}/revoke` | invitee; sender's side for revoke | Expire after 14 days |
+| `POST /communities/{slug}/share-link/preview` | Verified Member with the link | `{ share_token }` -> what the link opens: names, descriptions, destination, `member_count`, `owner {display_name, verified_member}`, `my_status` (`MEMBER`, `PENDING`, `null`). Any dead link is `404`; wrong guesses count with those of join requests (#210) |
 | `POST`/`GET /communities/{slug}/join-requests`, `GET /community-join-requests/mine`, `POST /community-join-requests/{request_id}/withdraw`, `POST /community-join-requests/{request_id}/decisions` | share-link holder; owner and moderators decide | `APPROVE_JOIN`, `REJECT_JOIN` |
 | `GET`/`POST /communities/{slug}/posts`, `GET /communities/{slug}/my-posts` | reader; member | First 3 posts, and every post with photos, start `PENDING`. `client_id` retry: `200` with the earlier post |
 | `GET /community-posts/{post_id}`, `PATCH /community-posts/{post_id}/pending`, `POST /community-posts/{post_id}/withdraw`, `PUT /community-posts/{post_id}/accepted-reply` | reader; author | `freshness` is set on field reports only. Every post carries `community: { slug, name_bn, name_en }` |
@@ -1630,6 +1631,11 @@ Verification application paths:
 `/verifications/{case_id}/student-email/send-code`, `/verifications/{case_id}/student-email/verify`,
 `/verifications/{case_id}/liveness-challenge`, and `/verifications/{case_id}/submit`.
 
+`DELETE /verifications/{case_id}/phone` clears the number of a case that can still be edited and returns the case
+(`422 TRANSITION_NOT_ALLOWED` when there is none or it was sent) (#200). A first application lists `emergency` in
+`required_steps`; `steps.emergency` is `true` only when a contact is saved, and `{ "skip": true }` is then refused with
+`422` on `emergency_name` (#198, #203).
+
 The staff review additions are `/admin/verification-cases/{case_id}/evidence/{evidence_id}/content`,
 `/admin/verification-cases/{case_id}/reopen`, `/admin/verification-bans`, and `/admin/verification-bans/{ban_id}/lift`.
 
@@ -1637,6 +1643,11 @@ Tours discovery and account paths:
 
 `/tours/access`, `/me/tours`, `/me/travel-preferences`, `/me/discovery`, `/me/blocks`, `/me/blocks/{user_id}`,
 `/tours/search`, `/people/search`, `/tours/by-code/{code}`, and `/tours`.
+
+`pending_requests` of a tour and `requests.to_review` of `/me/tours` say who is asking: `first_name`, `verified`,
+`age_band`, `gender` (Women only and Men only tours, else `null`), `home_division` (only if they let this organiser find
+them, else `null`), `shared_communities` (private ones both are in), `seats`, `companions`, `answer`, `message`,
+`completed_tours`, `match`, `can_be_approved`, `problem` and `created_at` (#222).
 
 Tour lifecycle and membership paths:
 

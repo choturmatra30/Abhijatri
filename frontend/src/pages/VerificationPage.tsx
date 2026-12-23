@@ -4,6 +4,7 @@ import { BadgeCheck, Camera, Check, FileUp, ShieldCheck } from 'lucide-react';
 import {
   EVIDENCE_MAX_BYTES,
   EVIDENCE_TYPES,
+  clearVerificationPhone,
   getMyVerification,
   getVerificationDistricts,
   getVerificationInstitutions,
@@ -22,13 +23,15 @@ import {
 import { ApiError, NETWORK_ERROR } from '../api/client';
 import { Notice, accountErrorMessage, linkClass, primaryButtonClass } from '../components/auth/AccountUi';
 import { AccountNeedsConnection, LoadingState } from '../components/common/StatusViews';
+import { PhoneField } from '../components/common/PhoneField';
 import { SignInLink } from '../components/common/SignInLink';
 import { TURNSTILE_SITE_KEY, TurnstileWidget } from '../components/reviews/TurnstileWidget';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import type { VerificationEvidenceKind, VerificationMine, VerificationStep } from '../types';
-import { formatCalendarDate, formatDateTime, formatTimestamp, pick } from '../utils/format';
-import { DOC_TYPE_LABEL, EVIDENCE_LABEL, GENDER_LABEL, OCCUPATION_LABEL, labelOf } from '../utils/verificationLabels';
+import { formatCalendarDate, formatDateTime, formatTimestamp, localDigits, pick } from '../utils/format';
+import { EMPTY_PHONE, countdown, joinPhone, phoneProblem, splitPhone } from '../utils/phone';
+import { DOC_TYPE_LABEL, EVIDENCE_LABEL, GENDER_LABEL, OCCUPATION_LABEL, RELATIONSHIP_LABEL, labelOf } from '../utils/verificationLabels';
 
 const STEPS: { key: VerificationStep | 'review'; bn: string; en: string }[] = [
   { key: 'eligibility', bn: 'যোগ্যতা ও সম্মতি', en: 'Eligibility & consent' },
@@ -136,10 +139,27 @@ const FIELD_PROBLEMS: Record<string, [string, string]> = {
   NOT_ACADEMIC: ['শিক্ষাপ্রতিষ্ঠানের ইমেইল দিন (.ac.bd বা .edu.bd)।', 'Use an academic email (.ac.bd or .edu.bd).'],
   OUT_OF_RANGE: ['মানটি অনুমোদিত সীমার বাইরে।', 'The value is outside the allowed range.'],
 };
+/** The last code sent, kept for this tab only, so that reloading the page while waiting for the SMS keeps the box for it.
+ *  Only the masked number is kept. `to` is null once the code is used or the number changed: the wait goes on. */
+interface SentCode { to: string | null; again: number; until: number }
+const codeKey = (caseId: string) => `abhijatri:phone-code:${caseId}`;
+function rememberCode(caseId: string, sent: SentCode | null) {
+  try {
+    if (sent) window.sessionStorage.setItem(codeKey(caseId), JSON.stringify(sent));
+    else window.sessionStorage.removeItem(codeKey(caseId));
+  } catch { /* storage is off: the box is only lost on a reload */ }
+}
+function rememberedCode(caseId: string): SentCode | null {
+  try {
+    const sent = JSON.parse(window.sessionStorage.getItem(codeKey(caseId)) ?? 'null') as SentCode | null;
+    return sent && sent.until > Date.now() ? sent : null;
+  } catch { return null; }
+}
+
 const FIELD_NAMES: Record<string, [string, string]> = {
   legal_name_en: ['ইংরেজিতে নাম', 'Legal name'], legal_name_bn: ['বাংলায় নাম', 'Bangla name'], date_of_birth: ['জন্মতারিখ', 'Date of birth'],
   home_district: ['জেলা', 'Home district'], phone: ['ফোন নম্বর', 'Phone number'], doc_number: ['নথির নম্বর', 'Document number'],
-  doc_expiry: ['মেয়াদ', 'Expiry date'], emergency_phone: ['জরুরি নম্বর', 'Emergency phone'], study_end: ['পড়াশোনা শেষের মাস', 'End of study'],
+  doc_expiry: ['মেয়াদ', 'Expiry date'], emergency_phone: ['জরুরি নম্বর', 'Emergency phone'], emergency_name: ['যোগাযোগের ব্যক্তির নাম', 'Contact name'], emergency_relationship: ['সম্পর্ক', 'Relationship'], study_end: ['পড়াশোনা শেষের মাস', 'End of study'],
 };
 
 /** The server already explains verification errors in the reader's language; show that, plus field problems. */
@@ -200,11 +220,20 @@ export const VerificationPage: React.FC = () => {
   const [institutions, setInstitutions] = useState<{ id: string; name_en: string; name_bn: string | null }[]>([]);
   const [institutionSearch, setInstitutionSearch] = useState('');
   const [personal, setPersonal] = useState({ legal_name_en: '', legal_name_bn: '', date_of_birth: '', gender: 'FEMALE', home_district: '', current_area: '', occupation: 'EMPLOYED' });
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState(EMPTY_PHONE);
+  const [changingNumber, setChangingNumber] = useState(false);
+  // Where the last code went and when another may be asked for (#200).
+  const [codeSent, showCodeSent] = useState<SentCode | null>(null);
+  const caseId = data?.case?.id;
+  const setCodeSent = (sent: SentCode | null) => { showCodeSent(sent); if (caseId) rememberCode(caseId, sent); };
+  const codeDone = () => setCodeSent(codeSent && { to: null, again: codeSent.again, until: codeSent.again });
+  useEffect(() => showCodeSent(caseId ? rememberedCode(caseId) : null), [caseId]);
+  const [now, setNow] = useState(() => Date.now());
   const [phoneCode, setPhoneCode] = useState('');
   const [doc, setDoc] = useState({ doc_type: 'NID', doc_number: '', doc_expiry: '' });
   const [student, setStudent] = useState({ institution_id: '', institution_other: '', study_end: '', email: '', code: '' });
-  const [emergency, setEmergency] = useState({ name: '', relationship: '', phone: '', skip: false });
+  const [emergency, setEmergency] = useState({ name: '', relation: '', otherRelation: '', phone: EMPTY_PHONE });
+  const [emergencySkipped, setEmergencySkipped] = useState(false);
   const [declaration, setDeclaration] = useState(false);
   // Submitting an application needs a Turnstile token when the server has Turnstile on (M1-03). A token
   // is single-use: every attempt gets a fresh challenge.
@@ -250,7 +279,8 @@ export const VerificationPage: React.FC = () => {
     }
     if (mine.emergency_contact) {
       const contact = mine.emergency_contact;
-      setEmergency((current) => ({ ...current, name: contact.name, relationship: contact.relationship, phone: contact.phone }));
+      const listed = contact.relationship in RELATIONSHIP_LABEL;
+      setEmergency({ name: contact.name, relation: listed ? contact.relationship : 'OTHER', otherRelation: listed ? '' : contact.relationship, phone: splitPhone(contact.phone) });
     }
     if (saved.steps.eligibility) {
       setAges(true);
@@ -286,6 +316,16 @@ export const VerificationPage: React.FC = () => {
       })
       .catch((error) => setNotice({ tone: 'error', text: accountErrorMessage(error, tRef.current) }));
   }, [session.kind, load]);
+
+  const waiting = codeSent ? Math.max(0, Math.ceil((codeSent.again - now) / 1000)) : 0;
+  useEffect(() => {
+    if (!codeSent || codeSent.again <= Date.now()) return undefined;
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+      if (Date.now() >= codeSent.again) window.clearInterval(timer);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [codeSent]);
 
   const pending = Boolean(data?.case && PENDING.has(data.case.state));
   useEffect(() => {
@@ -384,6 +424,27 @@ export const VerificationPage: React.FC = () => {
     current.state === 'needs_clarification' && current.clarification_steps.length > 0
       ? [...current.clarification_steps, 'review']
       : [...current.required_steps, ...(current.required_steps.includes('emergency') ? [] : (['emergency'] as const)), 'review'];
+  // #203: a first application needs an emergency contact; a renewal or student update may still skip it.
+  const emergencyRequired = current.required_steps.includes('emergency');
+  const relationship = (emergency.relation === 'OTHER' ? emergency.otherRelation : emergency.relation).trim();
+  const contactBlank = !emergency.name.trim() && !relationship && !emergency.phone.local;
+  const contactReady = emergency.name.trim().length >= 2 && relationship.length >= 2 && phoneProblem(emergency.phone) === null;
+  const sendCode = () => run(async () => {
+    const sent = await sendVerificationPhoneCode(current.id, joinPhone(phone)).catch((error: unknown) => {
+      // Asked too soon (say, from another tab): count down the wait the server gives. The hourly and daily limits are only said.
+      const wait = error instanceof ApiError ? error.retryAfterSeconds ?? 0 : 0;
+      if (wait > 0 && wait <= 120) {
+        const again = Date.now() + wait * 1000;
+        setNow(Date.now());
+        setCodeSent({ to: codeSent?.to ?? null, again, until: Math.max(again, codeSent?.until ?? 0) });
+      }
+      throw error;
+    });
+    setPhoneCode('');
+    setNow(Date.now());
+    setCodeSent(sent.verified ? null : { to: sent.sent_to, again: Date.now() + (sent.resend_after ?? 60) * 1000, until: Date.now() + sent.expires_in * 1000 });
+    return sent;
+  }, (sent) => (sent.verified ? t('ফোন যাচাই হয়েছে।', 'Phone verified.') : t(`${sent.sent_to} নম্বরে কোড পাঠানো হয়েছে।`, `Code sent to ${sent.sent_to}.`)), true);
   const visibleSteps = STEPS.filter((item) => usableKeys.includes(item.key));
   // A step outside the list (a stale index) falls back to the first usable one.
   const active = visibleSteps.some((item) => item.key === STEPS[step]?.key) ? STEPS[step]?.key : visibleSteps[0]?.key;
@@ -396,7 +457,7 @@ export const VerificationPage: React.FC = () => {
     <div className="max-w-3xl flex flex-col gap-5 pb-12">
       <div><h1 className="text-2xl font-bold">{t('যাচাইকৃত সদস্য আবেদন', 'Verified Member application')}</h1><p className="text-sm text-on-surface-variant">{t('খসড়া স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়। পরিচয়পত্র শুধু অনুমোদিত পর্যালোচক দেখবেন।', 'Your draft is saved after every step. Identity images are visible only to authorised reviewers.')}</p></div>
       <ol className="flex gap-2 overflow-x-auto pb-2" aria-label={t('আবেদনের ধাপসমূহ', 'Application progress')}>
-        {visibleSteps.map((item) => { const index = STEPS.findIndex((candidate) => candidate.key === item.key); const done = item.key !== 'review' && current.steps[item.key]; return <li key={item.key}><button type="button" aria-current={item.key === active ? 'step' : undefined} onClick={() => setStep(index)} className={`whitespace-nowrap rounded-full px-3 min-h-11 py-2 text-xs font-bold ${item.key === active ? 'bg-primary text-primary-foreground' : 'bg-surface-container'}`}>{done ? '✓ ' : ''}{t(item.bn, item.en)}</button></li>; })}
+        {visibleSteps.map((item) => { const index = STEPS.findIndex((candidate) => candidate.key === item.key); const done = item.key !== 'review' && (current.steps[item.key] || (item.key === 'emergency' && emergencySkipped)); return <li key={item.key}><button type="button" aria-current={item.key === active ? 'step' : undefined} onClick={() => setStep(index)} className={`whitespace-nowrap rounded-full px-3 min-h-11 py-2 text-xs font-bold ${item.key === active ? 'bg-primary text-primary-foreground' : 'bg-surface-container'}`}>{done ? '✓ ' : ''}{t(item.bn, item.en)}</button></li>; })}
       </ol>
       {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
 
@@ -453,15 +514,27 @@ export const VerificationPage: React.FC = () => {
 
         {active === 'phone' && <>
           <h2 className="text-xl font-bold">{t('ফোন যাচাই', 'Verify phone')}</h2>
-          {current.phone?.verified ? <Notice tone="success">•••• {current.phone.last4} {t('যাচাইকৃত', 'verified')}</Notice> : <>
-            <LabeledField id="ver-phone" label={t('মোবাইল নম্বর', 'Mobile number')}>
-              <input id="ver-phone" className={field} inputMode="tel" placeholder="01XXXXXXXXX" value={phone} onChange={(e) => setPhone(e.target.value)} />
-            </LabeledField>
-            <button disabled={busy || !phone} className={`${primaryButtonClass} px-5 self-start`} onClick={() => void run(() => sendVerificationPhoneCode(current.id, phone), (sent) => (sent.verified ? t('ফোন যাচাই হয়েছে।', 'Phone verified.') : t('কোড পাঠানো হয়েছে।', 'Code sent.')), true)}>{t('কোড পাঠান', 'Send code')}</button>
-            <LabeledField id="ver-phone-code" label={t('৬ অঙ্কের যাচাই কোড', '6-digit verification code')}>
-              <input id="ver-phone-code" className={field} inputMode="numeric" maxLength={6} placeholder={t('৬ অঙ্কের কোড', '6-digit code')} value={phoneCode} onChange={(e) => setPhoneCode(e.target.value.replace(/\D/g, ''))} />
-            </LabeledField>
-            <button disabled={busy || phoneCode.length !== 6} className={`${primaryButtonClass} px-5 self-start`} onClick={() => void run(() => verifyVerificationPhoneCode(current.id, phoneCode), t('ফোন যাচাই হয়েছে।', 'Phone verified.'), true)}>{t('যাচাই করুন', 'Verify')}</button>
+          {current.phone?.verified ? <>
+            <Notice tone="success">•••• {current.phone.last4} {t('যাচাইকৃত', 'verified')}</Notice>
+            {!changingNumber ? <button type="button" disabled={busy} className={`${linkClass} min-h-11 self-start`} onClick={() => setChangingNumber(true)}>{t('নম্বর বদলান', 'Change number')}</button>
+              : <div role="group" aria-labelledby="ver-change-h" className="rounded-xl border border-border p-4 flex flex-col gap-3">
+                <p id="ver-change-h" className="text-sm font-semibold">{t(`•••• ${current.phone.last4} নম্বরটি সরে যাবে, আর নতুন নম্বরটি আবার যাচাই করতে হবে।`, `•••• ${current.phone.last4} will be removed, and you'll verify the new number with a code.`)}</p>
+                <div className="flex flex-wrap gap-3">
+                  <button type="button" disabled={busy} className={`${primaryButtonClass} px-5`} onClick={() => void run(async () => { await clearVerificationPhone(current.id); setPhone(EMPTY_PHONE); setPhoneCode(''); codeDone(); setChangingNumber(false); }, t('আগের নম্বরটি সরানো হয়েছে। নতুন নম্বর দিন।', 'The old number was removed. Enter the new one.'))}>{t('হ্যাঁ, বদলান', 'Yes, change it')}</button>
+                  <button type="button" disabled={busy} className="underline min-h-11 px-2" onClick={() => setChangingNumber(false)}>{t('এই নম্বরই রাখুন', 'Keep this number')}</button>
+                </div>
+              </div>}
+          </> : <>
+            <PhoneField id="ver-phone" label={t('মোবাইল নম্বর', 'Mobile number')} value={phone} onChange={setPhone} bangladeshOnly autoComplete="tel-national" />
+            <button type="button" disabled={busy || waiting > 0 || phoneProblem(phone) !== null} className={`${primaryButtonClass} px-5 self-start`} onClick={() => void sendCode()}>
+              {waiting > 0 ? t(`আবার পাঠানো যাবে ${localDigits(countdown(waiting), 'bn')} পরে`, `Resend in ${countdown(waiting)}`) : codeSent?.to ? t('আবার কোড পাঠান', 'Send again') : t('কোড পাঠান', 'Send code')}
+            </button>
+            {codeSent?.to && <>
+              <LabeledField id="ver-phone-code" label={t(`${codeSent.to} নম্বরে পাঠানো ৬ অঙ্কের কোড`, `6-digit code sent to ${codeSent.to}`)}>
+                <input id="ver-phone-code" className={field} inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder={t('৬ অঙ্কের কোড', '6-digit code')} value={phoneCode} onChange={(e) => setPhoneCode(e.target.value.replace(/\D/g, ''))} />
+              </LabeledField>
+              <button type="button" disabled={busy || phoneCode.length !== 6} className={`${primaryButtonClass} px-5 self-start`} onClick={() => void run(async () => { await verifyVerificationPhoneCode(current.id, phoneCode); codeDone(); }, t('ফোন যাচাই হয়েছে।', 'Phone verified.'), true)}>{t('যাচাই করুন', 'Verify')}</button>
+            </>}
           </>}
         </>}
 
@@ -526,24 +599,30 @@ export const VerificationPage: React.FC = () => {
         </>}
 
         {active === 'emergency' && <>
-          <h2 className="text-xl font-bold">{t('জরুরি যোগাযোগ (ঐচ্ছিক)', 'Emergency contact (optional)')}</h2>
-          <p className="text-sm">{t('ট্যুর নিশ্চিত হলে এই যোগাযোগটি সুরক্ষা (Safety) অংশে যোগ করা যাবে।', 'This contact can be copied to the Safety module when a tour is confirmed.')}</p>
+          <h2 className="text-xl font-bold">{emergencyRequired ? t('জরুরি যোগাযোগ', 'Emergency contact') : t('জরুরি যোগাযোগ (ঐচ্ছিক)', 'Emergency contact (optional)')}</h2>
+          <p className="text-sm">{t('ট্যুরে কোনো বিপদ হলে কাকে জানাতে হবে, তা জানা দরকার। তথ্যটি এনক্রিপ্ট করে রাখা হয়। ট্যুরের আয়োজকরা এটি দেখেন শুধু ট্যুর চলাকালে বা আপনি SOS দিলে, আর অভিযাত্রীর নিরাপত্তা কর্মীরা শুধু জরুরি অবস্থায়।', 'So we know who to call if something goes wrong on a tour. It is stored encrypted. Tour organisers see it only while a tour is under way or if you raise an SOS, and Abhijatri safety staff only in an emergency.')}</p>
           <LabeledField id="ver-emergency-name" label={t('যোগাযোগের ব্যক্তির নাম', 'Contact name')}>
-            <input id="ver-emergency-name" className={field} placeholder={t('পূর্ণ নাম লিখুন', 'Enter full name')} value={emergency.name} onChange={(e) => setEmergency({ ...emergency, name: e.target.value, skip: false })} />
+            <input id="ver-emergency-name" className={field} maxLength={80} placeholder={t('পূর্ণ নাম লিখুন', 'Enter full name')} value={emergency.name} onChange={(e) => setEmergency({ ...emergency, name: e.target.value })} />
           </LabeledField>
           <LabeledField id="ver-emergency-rel" label={t('সম্পর্ক', 'Relationship')}>
-            <input id="ver-emergency-rel" className={field} placeholder={t('যেমন: মা, বাবা, ভাই', 'e.g. Mother, Father, Sibling')} value={emergency.relationship} onChange={(e) => setEmergency({ ...emergency, relationship: e.target.value, skip: false })} />
+            <select id="ver-emergency-rel" className={field} value={emergency.relation} onChange={(e) => setEmergency({ ...emergency, relation: e.target.value })}>
+              <option value="">{t('বেছে নিন', 'Choose')}</option>
+              {Object.entries(RELATIONSHIP_LABEL).map(([value, pair]) => <option key={value} value={value}>{t(...pair)}</option>)}
+              <option value="OTHER">{t('অন্য', 'Other')}</option>
+            </select>
           </LabeledField>
-          <LabeledField id="ver-emergency-phone" label={t('ফোন নম্বর', 'Phone number')}>
-            <input id="ver-emergency-phone" className={field} inputMode="tel" placeholder="01XXXXXXXXX" value={emergency.phone} onChange={(e) => setEmergency({ ...emergency, phone: e.target.value, skip: false })} />
-          </LabeledField>
-          <button disabled={busy} className={`${primaryButtonClass} px-5 self-start`} onClick={() => {
-            // M1-07: skip only when nothing was typed; a partly filled contact is sent as typed so the
-            // server can point at the missing field instead of the page dropping it.
-            const blank = !emergency.name.trim() && !emergency.relationship.trim() && !emergency.phone.trim();
+          {emergency.relation === 'OTHER' && <LabeledField id="ver-emergency-rel-other" label={t('সম্পর্কটি লিখুন', 'Which relationship?')}>
+            <input id="ver-emergency-rel-other" className={field} maxLength={40} placeholder={t('যেমন: চাচা, সহকর্মী', 'e.g. uncle, colleague')} value={emergency.otherRelation} onChange={(e) => setEmergency({ ...emergency, otherRelation: e.target.value })} />
+          </LabeledField>}
+          <PhoneField id="ver-emergency-phone" label={t('ফোন নম্বর', 'Phone number')} value={emergency.phone} onChange={(value) => setEmergency({ ...emergency, phone: value })} />
+          {/* M1-07: where the step may be skipped, only an untouched form skips it; a partly filled one must be finished. */}
+          {(() => { const skip = contactBlank && !emergencyRequired; return <button type="button" disabled={busy || !(skip || contactReady)} className={`${primaryButtonClass} px-5 self-start`} onClick={() => {
             emergencyHandled.current = true;
-            void run(() => saveVerificationStep(current.id, 'emergency', blank ? { skip: true } : { name: emergency.name, relationship: emergency.relationship, phone: emergency.phone }), t('জরুরি যোগাযোগ ধাপ সম্পন্ন।', 'Emergency contact step complete.'), true);
-          }}>{emergency.name.trim() || emergency.relationship.trim() || emergency.phone.trim() ? t('সংরক্ষণ ও পরবর্তী', 'Save and continue') : t('এখন বাদ দিন', 'Skip for now')}</button>
+            void run(async () => {
+              await saveVerificationStep(current.id, 'emergency', skip ? { skip: true } : { name: emergency.name.trim(), relationship, phone: joinPhone(emergency.phone) });
+              setEmergencySkipped(skip);
+            }, skip ? t('জরুরি যোগাযোগ বাদ দেওয়া হয়েছে।', 'Emergency contact skipped.') : t('জরুরি যোগাযোগ সংরক্ষিত হয়েছে।', 'Emergency contact saved.'), true);
+          }}>{skip ? t('এখন বাদ দিন', 'Skip for now') : t('সংরক্ষণ ও পরবর্তী', 'Save and continue')}</button>; })()}
         </>}
 
         {active === 'review' && <>
@@ -559,10 +638,10 @@ export const VerificationPage: React.FC = () => {
                 : name === 'document' ? (current.document ? `${labelOf(DOC_TYPE_LABEL, current.document.doc_type, t)} •••• ${current.document.last4}${current.evidence.DOC_FRONT ? ` · ${t('ছবি', 'photos')} ✓` : ''}` : '')
                 : name === 'student' ? (current.student?.institution_name ?? '')
                 : name === 'selfie' ? (current.evidence.SELFIE ? t('সেলফি জমা হয়েছে ✓', 'Selfie received ✓') : '')
-                : name === 'emergency' ? (data?.emergency_contact ? `${data.emergency_contact.name} (${data.emergency_contact.relationship})` : t('বাদ দেওয়া', 'Skipped'))
+                : name === 'emergency' ? (data?.emergency_contact ? `${data.emergency_contact.name} (${labelOf(RELATIONSHIP_LABEL, data.emergency_contact.relationship, t)})` : emergencySkipped && !emergencyRequired ? t('বাদ দেওয়া', 'Skipped') : emergencyRequired ? t('এখনও দেওয়া হয়নি। জমা দিতে এটি লাগবে।', 'Not added yet. You need it to submit.') : t('এখনও দেওয়া হয়নি', 'Not added'))
                 : '';
               return <div key={name} className="tonal-card p-3 flex flex-col gap-1">
-                <dt className="font-bold flex gap-2"><span aria-hidden="true">{current.steps[name] ? '✓' : '○'}</span>{meta ? t(meta.bn, meta.en) : name}</dt>
+                <dt className="font-bold flex gap-2"><span aria-hidden="true">{current.steps[name] || (name === 'emergency' && emergencySkipped) ? '✓' : '○'}</span>{meta ? t(meta.bn, meta.en) : name}</dt>
                 {detail && <dd className="text-on-surface-variant break-words">{detail}</dd>}
                 <dd><button type="button" className={`${linkClass} min-h-11 inline-flex items-center`} aria-label={t(`${meta ? meta.bn : name} সম্পাদনা`, `Edit ${meta ? meta.en : name}`)} onClick={() => setStep(index)}>{t('সম্পাদনা', 'Edit')}</button></dd>
               </div>;
