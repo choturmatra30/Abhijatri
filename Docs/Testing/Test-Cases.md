@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 23 Dec 2026 15:05 (Dhaka), run R0107.
+**Last updated:** 23 Dec 2026 15:12 (Dhaka), run R0108.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 87 | 747 | R0107, 23 Dec 2026 15:05 | PASSED: 753 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 88 | 752 | R0108, 23 Dec 2026 15:12 | PASSED: 758 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 4 | 52 | R0092, 23 Dec 2026 14:27 | PASSED: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1784,6 +1784,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-OFFLINE-TOUR-CHAT](#fe-offline-tour-chat) | `frontend/src/offline/tourChat.test.ts` |  | 3 | 3 pass |
 | [FE-OFFLINE-TOUR-CHAT-PRIVACY](#fe-offline-tour-chat-privacy) | `frontend/src/offline/tourChatPrivacy.test.ts` |  | 6 | 6 pass |
 | [FE-PAGES-TOURS-PAGE](#fe-pages-tours-page) | `frontend/src/pages/ToursPage.test.tsx` |  | 13 | 13 pass |
+| [FE-PAGES-VERIFICATION-PAGE-DOCUMENT](#fe-pages-verification-page-document) | `frontend/src/pages/VerificationPage.document.test.ts` |  | 5 | 5 pass |
 | [FE-PAGES-VERIFICATION-PAGE-STEPS](#fe-pages-verification-page-steps) | `frontend/src/pages/VerificationPage.steps.test.ts` |  | 3 | 3 pass |
 | [FE-PAGES-MATCH-INSTITUTIONS](#fe-pages-match-institutions) | `frontend/src/pages/matchInstitutions.test.ts` |  | 4 | 4 pass |
 | [FE-PAGES-NOT-FOUND](#fe-pages-not-found) | `frontend/src/pages/notFound.test.ts` |  | 2 | 2 pass |
@@ -2861,6 +2862,18 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-PAGES-TOURS-PAGE-011 | tour screens (FE-15) > the requests page renders while it waits for the server | 22 Dec 2026 | pass |
 | FE-PAGES-TOURS-PAGE-012 | tour screens (FE-15) > the invitations page renders while it waits for the server | 22 Dec 2026 | pass |
 | FE-PAGES-TOURS-PAGE-013 | Safety tab numbers (#224) > 999 is left to its own button, and a number given twice shows once | 23 Dec 2026 | pass |
+
+#### FE-PAGES-VERIFICATION-PAGE-DOCUMENT
+
+`frontend/src/pages/VerificationPage.document.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-PAGES-VERIFICATION-PAGE-DOCUMENT-001 | documentFormNeeds > a new NID needs the number and both photos | 23 Dec 2026 | pass |
+| FE-PAGES-VERIFICATION-PAGE-DOCUMENT-002 | documentFormNeeds > photos picked in this visit count, before they are sent | 23 Dec 2026 | pass |
+| FE-PAGES-VERIFICATION-PAGE-DOCUMENT-003 | documentFormNeeds > a saved document does not ask for the number again | 23 Dec 2026 | pass |
+| FE-PAGES-VERIFICATION-PAGE-DOCUMENT-004 | documentFormNeeds > a new type needs the number and new photos, because the server drops the old ones | 23 Dec 2026 | pass |
+| FE-PAGES-VERIFICATION-PAGE-DOCUMENT-005 | documentFormNeeds > a passport has no back photo; a changed expiry needs the number again | 23 Dec 2026 | pass |
 
 #### FE-PAGES-VERIFICATION-PAGE-STEPS
 

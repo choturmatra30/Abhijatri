@@ -8734,6 +8734,64 @@
        "last": "passed"
       }
      }
+    },
+    "src/pages/VerificationPage.document.test.ts": {
+     "code": "PAGES-VERIFICATION-PAGE-DOCUMENT",
+     "about": "",
+     "added": "2026-12-23",
+     "removed": null,
+     "cases": {
+      "documentFormNeeds > a new NID needs the number and both photos": {
+       "id": "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-001",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0108",
+       "title": "documentFormNeeds > a new NID needs the number and both photos",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "documentFormNeeds > photos picked in this visit count, before they are sent": {
+       "id": "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-002",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0108",
+       "title": "documentFormNeeds > photos picked in this visit count, before they are sent",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "documentFormNeeds > a saved document does not ask for the number again": {
+       "id": "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-003",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0108",
+       "title": "documentFormNeeds > a saved document does not ask for the number again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "documentFormNeeds > a new type needs the number and new photos, because the server drops the old ones": {
+       "id": "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-004",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0108",
+       "title": "documentFormNeeds > a new type needs the number and new photos, because the server drops the old ones",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "documentFormNeeds > a passport has no back photo; a changed expiry needs the number again": {
+       "id": "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-005",
+       "added": "2026-12-23",
+       "removed": null,
+       "params": 0,
+       "since": "R0108",
+       "title": "documentFormNeeds > a passport has no back photo; a changed expiry needs the number again",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -24540,6 +24598,37 @@
     "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-003",
     "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-004",
     "FE-COMPONENTS-COMMON-INSTITUTION-PICKER-005"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0108",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-23 15:12",
+   "branch": "abd",
+   "commit": "5298878",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 758,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.12,
+   "first_run": false,
+   "new": [
+    "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-001",
+    "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-002",
+    "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-003",
+    "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-004",
+    "FE-PAGES-VERIFICATION-PAGE-DOCUMENT-005"
    ],
    "removed": [],
    "failures": [],

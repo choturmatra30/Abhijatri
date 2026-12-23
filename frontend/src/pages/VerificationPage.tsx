@@ -247,6 +247,60 @@ export function documentStillNeeds(current: VerificationCaseView, adding?: Verif
   return needs;
 }
 
+type DocKind = 'DOC_FRONT' | 'DOC_BACK';
+export const NEEDS_BACK = (docType: string) => docType === 'NID' || docType === 'DRIVING_LICENCE';
+export const NEEDS_EXPIRY = (docType: string) => docType === 'PASSPORT' || docType === 'DRIVING_LICENCE';
+
+/**
+ * #207: what the document form still needs before its one "Save and continue". The server takes photos only after the
+ * document type is saved, and needs the full number on every save (verification/service.py `save_document`), so the
+ * number is asked again only when something about the document changes. A new type drops the photos already sent.
+ */
+export function documentFormNeeds(form: { doc_type: string; doc_number: string; doc_expiry: string }, saved: VerificationCaseView['document'], sent: Partial<Record<DocKind, unknown>>, held: Partial<Record<DocKind, unknown>>): [string, string][] {
+  const typeChanged = Boolean(saved && saved.doc_type !== form.doc_type);
+  const detailsChanged = !saved || typeChanged || (NEEDS_EXPIRY(form.doc_type) && (saved.expiry ?? '') !== form.doc_expiry);
+  const needs: [string, string][] = [];
+  if (detailsChanged && !form.doc_number.trim()) needs.push(['পরিচয়পত্রের পুরো নম্বর', 'the full document number']);
+  if (NEEDS_EXPIRY(form.doc_type) && !form.doc_expiry) needs.push(['মেয়াদ শেষের তারিখ', 'the expiry date']);
+  const has = (kind: DocKind) => Boolean(held[kind] || (!typeChanged && sent[kind]));
+  if (!has('DOC_FRONT')) needs.push(['সামনের দিকের ছবি', 'the front photo']);
+  if (NEEDS_BACK(form.doc_type) && !has('DOC_BACK')) needs.push(['পেছনের দিকের ছবি', 'the back photo']);
+  return needs;
+}
+
+/** #207: one side of the document: tips, a preview of the photo picked in this visit, Replace and Remove; camera on phones. */
+function DocPhoto({ kind, file, sentAt, busy, onPick, onRemove }: { kind: DocKind; file?: File; sentAt?: string; busy: boolean; onPick: (file: File) => void; onRemove: () => void }) {
+  const { t, language } = useLanguage();
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!file) { setUrl(null); return undefined; }
+    const next = URL.createObjectURL(file); setUrl(next);
+    return () => URL.revokeObjectURL(next);
+  }, [file]);
+  const name = t(...EVIDENCE_LABEL[kind]);
+  const picker = (camera: boolean, label: string) => (
+    <label className={`${buttonVariants({ variant: 'outline' })} min-h-11 cursor-pointer focus-within:ring-2 focus-within:ring-ring ${camera ? 'sm:hidden' : ''}`}>
+      {camera ? <Camera size={16} aria-hidden="true" /> : <FileUp size={16} aria-hidden="true" />}{label}
+      <input className="sr-only" type="file" accept={EVIDENCE_TYPES.join(',')} {...(camera ? { capture: 'environment' as const } : {})} disabled={busy}
+        aria-label={`${name}: ${label}`} onChange={(event) => { const picked = event.target.files?.[0]; event.target.value = ''; if (picked) onPick(picked); }} />
+    </label>
+  );
+  const have = Boolean(file || sentAt);
+  return (
+    <div className="rounded-xl border border-dashed border-forest-primary/50 p-3 flex flex-col gap-2">
+      <p className="text-sm font-bold">{name}</p>
+      {url && <img src={url} alt={t(`${name}: বেছে নেওয়া ছবি`, `${name}: the photo you picked`)} className="max-h-48 w-auto self-start rounded-lg border border-border object-contain" />}
+      {file && <p className="text-xs text-on-surface-variant">{t('“সংরক্ষণ করে এগিয়ে যান” চাপলে পাঠানো হবে।', 'Sent when you press “Save and continue”.')}</p>}
+      {!file && sentAt && <p className="text-sm flex items-center gap-1"><Check size={16} className="text-forest-primary" aria-hidden="true" />{t(`পাঠানো হয়েছে, ${formatCalendarDate(sentAt.slice(0, 10), language)}`, `Sent on ${formatCalendarDate(sentAt.slice(0, 10), language)}`)}</p>}
+      <div className="flex flex-wrap gap-2">
+        {picker(true, have ? t('আবার ছবি তুলুন', 'Retake photo') : t('ছবি তুলুন', 'Take photo'))}
+        {picker(false, have ? t('অন্য ছবি দিন', 'Replace') : t('ফাইল বেছে নিন', 'Choose file'))}
+        {file && <button type="button" className={`${linkClass} min-h-11`} onClick={onRemove}>{t('সরান', 'Remove')}</button>}
+      </div>
+    </div>
+  );
+}
+
 export const VerificationPage: React.FC = () => {
   const { language, t } = useLanguage();
   const { session, status, refresh, isVerifiedMember } = useSession();
@@ -277,6 +331,7 @@ export const VerificationPage: React.FC = () => {
   const [now, setNow] = useState(() => Date.now());
   const [phoneCode, setPhoneCode] = useState('');
   const [doc, setDoc] = useState({ doc_type: 'NID', doc_number: '', doc_expiry: '' });
+  const [docPhotos, setDocPhotos] = useState<Partial<Record<DocKind, File>>>({}); // #207: picked, not sent yet
   const [student, setStudent] = useState({ institution_id: '', institution_other: '', study_end: '', email: '', code: '' });
   const [emergency, setEmergency] = useState({ name: '', relation: '', otherRelation: '', phone: EMPTY_PHONE });
   const [emergencySkipped, setEmergencySkipped] = useState(false);
@@ -510,13 +565,6 @@ export const VerificationPage: React.FC = () => {
   const lockedBy = (key: VerificationStep | 'review') => (firstOpen && visibleSteps.findIndex((item) => item.key === key) > visibleSteps.findIndex((item) => item.key === firstOpen.key) ? firstOpen : null);
   // A step outside the list (a stale index) falls back to the first usable one.
   const active = visibleSteps.some((item) => item.key === STEPS[step]?.key) ? STEPS[step]?.key : visibleSteps[0]?.key;
-  const goNext = () => {
-    const at = visibleSteps.findIndex((item) => item.key === active);
-    const following = visibleSteps[at + 1] ?? visibleSteps[visibleSteps.length - 1];
-    // Never into a locked step (#199): the first unfinished one comes first.
-    const next = lockedBy(following.key) && firstOpen ? firstOpen : following;
-    goToStep(STEPS.findIndex((item) => item.key === next.key));
-  };
   // #202: the review's rows and what still stops Submit, in both languages.
   const reviewRows = visibleSteps.flatMap((item) => (item.key === 'review' ? [] : [item.key as VerificationStep])).map((name) => {
     const finished = Boolean(current.steps[name] || (name === 'emergency' && emergencySkipped && !emergencyRequired));
@@ -629,28 +677,62 @@ export const VerificationPage: React.FC = () => {
           </>}
         </>}
 
-        {active === 'document' && <>
-          <h2 className="text-xl font-bold">{t('পরিচয়পত্র', 'Identity document')}</h2>
-          <LabeledField id="ver-doc-type" label={t('পরিচয়পত্রের ধরন', 'Document type')}>
-            <select id="ver-doc-type" className={field} value={doc.doc_type} onChange={(e) => setDoc({ ...doc, doc_type: e.target.value })}>
-              {(['NID', 'PASSPORT', 'DRIVING_LICENCE'] as const).map((code) => (
-                <option key={code} value={code}>{labelOf(DOC_TYPE_LABEL, code, t)}</option>
-              ))}
-            </select>
-          </LabeledField>
-          <LabeledField id="ver-doc-number" label={t('পরিচয়পত্রের নম্বর', 'Document number')}>
-            <input id="ver-doc-number" className={field} placeholder={current.document ? t(`সংরক্ষিত, শেষ ${current.document.last4}; বদলাতে চাইলে পুরো নম্বর লিখুন`, `Saved, ending ${current.document.last4}; enter the full number only to change it`) : t('নম্বর লিখুন', 'Enter document number')} value={doc.doc_number} onChange={(e) => setDoc({ ...doc, doc_number: e.target.value })} />
-          </LabeledField>
-          {(doc.doc_type === 'PASSPORT' || doc.doc_type === 'DRIVING_LICENCE') && (
-            <LabeledField id="ver-doc-expiry" label={t('মেয়াদ উত্তীর্ণের তারিখ', 'Expiry date')}>
-              <input id="ver-doc-expiry" className={field} type="date" value={doc.doc_expiry} onChange={(e) => setDoc({ ...doc, doc_expiry: e.target.value })} />
+        {active === 'document' && (() => {
+          const saved = current.document;
+          const typeChanged = Boolean(saved && saved.doc_type !== doc.doc_type);
+          const needs = documentFormNeeds(doc, saved, current.evidence, docPhotos);
+          const sent = (kind: DocKind) => (typeChanged ? undefined : current.evidence[kind]?.created_at);
+          const pick = (kind: DocKind) => (file: File) => {
+            if (file.size > EVIDENCE_MAX_BYTES || !EVIDENCE_TYPES.includes(file.type || 'image/jpeg')) {
+              setNotice({ tone: 'error', text: t('শুধু JPG/PNG, সর্বোচ্চ ৮ MB।', 'Use a JPG/PNG image up to 8 MB.'), at: step }); return;
+            }
+            setDocPhotos((held) => ({ ...held, [kind]: file }));
+          };
+          const saveAll = async () => {
+            const detailsChanged = !saved || typeChanged || (NEEDS_EXPIRY(doc.doc_type) && (saved.expiry ?? '') !== doc.doc_expiry) || Boolean(doc.doc_number.trim());
+            if (detailsChanged) {
+              await saveVerificationStep(current.id, 'document', { ...doc, doc_expiry: NEEDS_EXPIRY(doc.doc_type) ? doc.doc_expiry || null : null });
+              setDoc((form) => ({ ...form, doc_number: '' })); // the server keeps only the last 4 digits; show those
+            }
+            for (const kind of ['DOC_FRONT', 'DOC_BACK'] as const) {
+              const file = docPhotos[kind];
+              if (!file || (kind === 'DOC_BACK' && !NEEDS_BACK(doc.doc_type))) continue;
+              await uploadEvidence(current.id, kind, file);
+              setDocPhotos((held) => { const rest = { ...held }; delete rest[kind]; return rest; });
+            }
+          };
+          return <>
+            <h2 className="text-xl font-bold">{t('পরিচয়পত্র', 'Identity document')}</h2>
+            <LabeledField id="ver-doc-type" label={t('পরিচয়পত্রের ধরন', 'Document type')}>
+              <select id="ver-doc-type" className={field} value={doc.doc_type} onChange={(e) => setDoc({ ...doc, doc_type: e.target.value })}>
+                {(['NID', 'PASSPORT', 'DRIVING_LICENCE'] as const).map((code) => (
+                  <option key={code} value={code}>{labelOf(DOC_TYPE_LABEL, code, t)}</option>
+                ))}
+              </select>
             </LabeledField>
-          )}
-          <button disabled={busy || !doc.doc_number} className={`${primaryButtonClass} px-5 self-start`} onClick={() => void run(() => saveVerificationStep(current.id, 'document', { ...doc, doc_expiry: doc.doc_expiry || null }), t('পরিচয়পত্রের তথ্য সংরক্ষিত।', 'Document details saved.'))}>{t('তথ্য সংরক্ষণ', 'Save details')}</button>
-          <FilePicker kind="DOC_FRONT" busy={busy} done={Boolean(current.evidence.DOC_FRONT)} onFile={upload} />
-          {(doc.doc_type === 'NID' || doc.doc_type === 'DRIVING_LICENCE') && <FilePicker kind="DOC_BACK" busy={busy} done={Boolean(current.evidence.DOC_BACK)} onFile={(kind, file) => upload(kind, file, true)} />}
-          {doc.doc_type === 'PASSPORT' && current.evidence.DOC_FRONT && <button type="button" className={`${primaryButtonClass} px-5 self-start`} onClick={goNext}>{t('পরবর্তী', 'Continue')}</button>}
-        </>}
+            {typeChanged && (current.evidence.DOC_FRONT || current.evidence.DOC_BACK) && <Notice tone="info">{t('ধরন বদলালে আগে পাঠানো পরিচয়পত্রের ছবিগুলো বাদ যাবে; নতুন ছবি দিন।', 'Changing the type removes the document photos already sent; add new ones.')}</Notice>}
+            <LabeledField id="ver-doc-number" label={saved && !typeChanged ? t(`পরিচয়পত্রের নম্বর (সংরক্ষিত: •••• ${saved.last4})`, `Document number (saved: •••• ${saved.last4})`) : t('পরিচয়পত্রের নম্বর', 'Document number')}>
+              <input id="ver-doc-number" className={field} autoComplete="off" placeholder={saved && !typeChanged ? t('বদলাতে চাইলে পুরো নম্বর লিখুন', 'Enter the full number only to change it') : t('নম্বর লিখুন', 'Enter document number')} value={doc.doc_number} onChange={(e) => setDoc({ ...doc, doc_number: e.target.value })} />
+            </LabeledField>
+            {NEEDS_EXPIRY(doc.doc_type) && (
+              <LabeledField id="ver-doc-expiry" label={t('মেয়াদ উত্তীর্ণের তারিখ', 'Expiry date')}>
+                <input id="ver-doc-expiry" className={field} type="date" value={doc.doc_expiry} onChange={(e) => setDoc({ ...doc, doc_expiry: e.target.value })} />
+              </LabeledField>
+            )}
+            <div className="rounded-xl bg-surface-container p-3 text-sm">
+              <p className="font-bold">{t('ভালো ছবির জন্য', 'For a photo we can read')}</p>
+              <ul className="list-disc ps-5">
+                <li>{t('কার্ডটি সমতল জায়গায় রেখে আলোতে ছবি তুলুন।', 'Lay the card flat in good light.')}</li>
+                <li>{t('চারটি কোণই ফ্রেমে থাকবে।', 'All four corners in the frame.')}</li>
+                <li>{t('আলোর ঝলক নেই, লেখা পড়া যায়।', 'No glare, and the text is readable.')}</li>
+              </ul>
+            </div>
+            <DocPhoto kind="DOC_FRONT" file={docPhotos.DOC_FRONT} sentAt={sent('DOC_FRONT')} busy={busy} onPick={pick('DOC_FRONT')} onRemove={() => setDocPhotos(({ DOC_FRONT: _drop, ...rest }) => rest)} />
+            {NEEDS_BACK(doc.doc_type) && <DocPhoto kind="DOC_BACK" file={docPhotos.DOC_BACK} sentAt={sent('DOC_BACK')} busy={busy} onPick={pick('DOC_BACK')} onRemove={() => setDocPhotos(({ DOC_BACK: _drop, ...rest }) => rest)} />}
+            {needs.length > 0 && <p id="doc-needs" className="text-sm text-on-surface-variant">{t('এখনো দরকার: ', 'Still needed: ')}{needs.map((pair) => t(...pair)).join(', ')}{t('।', '.')}</p>}
+            <button type="button" disabled={busy || needs.length > 0} aria-describedby={needs.length ? 'doc-needs' : undefined} className={`${primaryButtonClass} px-5 self-start`} onClick={() => void run(saveAll, t('পরিচয়পত্রের তথ্য ও ছবি সংরক্ষিত।', 'Document details and photos saved.'), true)}>{t('সংরক্ষণ করে এগিয়ে যান', 'Save and continue')}</button>
+          </>;
+        })()}
 
         {active === 'student' && (() => {
           const needs = studentStillNeeds(student, notListed, Boolean(current.evidence.STUDENT_CARD));
