@@ -179,6 +179,7 @@ export interface MenuAction { label: string; onSelect: () => void; danger?: bool
 export const ActionMenu: React.FC<{ actions: MenuAction[]; label: string }> = ({ actions, label }) => {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!open) return undefined;
     const close = (event: MouseEvent) => {
@@ -189,15 +190,21 @@ export const ActionMenu: React.FC<{ actions: MenuAction[]; label: string }> = ({
   }, [open]);
   if (actions.length === 0) return null;
   return (
-    <div ref={box} className="relative" onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}>
-      <button type="button" aria-expanded={open} aria-label={label} className="inline-flex size-11 items-center justify-center rounded-lg hover:bg-muted" onClick={() => setOpen(!open)}>
+    <div ref={box} className="relative" onKeyDown={(e) => { if (e.key === 'Escape' && open) { setOpen(false); trigger.current?.focus(); } }}>
+      <button ref={trigger} type="button" aria-expanded={open} aria-label={label} className="inline-flex size-11 items-center justify-center rounded-lg hover:bg-muted" onClick={() => setOpen(!open)}>
         <MoreHorizontal aria-hidden="true" className="size-5" />
       </button>
       {open && (
         <ul className="absolute right-0 z-20 mt-1 min-w-52 rounded-xl border bg-background p-1 shadow-lg">
           {actions.map((action) => (
             <li key={action.label}>
-              <button type="button" className={`w-full rounded-lg px-3 min-h-11 text-left text-sm hover:bg-muted ${action.danger ? 'text-error-alert' : ''}`} onClick={() => { setOpen(false); action.onSelect(); }}>
+              <button type="button" className={`w-full rounded-lg px-3 min-h-11 text-left text-sm hover:bg-muted ${action.danger ? 'text-error-alert' : ''}`} onClick={() => {
+                // #239: the chosen item disappears with the menu; focus goes back to the More button first, so a dialog
+                // opened by the action returns focus there when it closes (Escape or Cancel).
+                trigger.current?.focus();
+                setOpen(false);
+                action.onSelect();
+              }}>
                 {action.label}
               </button>
             </li>
