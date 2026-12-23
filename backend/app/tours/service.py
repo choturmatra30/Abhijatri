@@ -9,6 +9,7 @@ closes pending requests at the maximum, and writes the outbox and audit events, 
 
 import json
 import uuid
+from collections.abc import Iterable
 from datetime import date, datetime, timedelta
 from typing import Any
 
@@ -22,7 +23,7 @@ from app.config import get_settings
 from app.errors import ApiError
 from app.models import Destination, DestinationAdvisory, DestinationStatus, User
 from app.notify import events
-from app.tours import policy
+from app.tours import policy, system_text
 from app.tours.models import (
     ACTIVITIES,
     BUDGET_BASES,
@@ -102,8 +103,9 @@ def member_ids(session: Session, tour_id: uuid.UUID) -> list[str]:
     return [str(i) for i in policy.active_member_ids(session, tour_id)]
 
 
-def system_message(session: Session, tour: Tour, body: str) -> None:
-    """A system line in the tour chat ("Rafi joined", "Dates changed"), once the chat exists."""
+def system_message(session: Session, tour: Tour, code: str, *, name: str = "", fields: Iterable[str] = ()) -> None:
+    """A system line in the tour chat ("Rafi joined", "Dates changed"), once the chat exists. ``code``: ``system_text.LINES``."""
+    body = system_text.sentence(code, name=name, fields=fields)
     channel = session.scalar(select(ChatChannel).where(ChatChannel.tour_id == tour.id).with_for_update())
     if channel is None:
         return
@@ -385,7 +387,7 @@ def _key_change(session: Session, viewer: Viewer, tour: Tour, changes: dict[str,
     if _has_tourmates(session, tour):
         tour.change_window_until = now() + timedelta(hours=72)
         _emit(session, "tour.key_details_changed", tour, {"member_ids": member_ids(session, tour.id), "fields": sorted(changes)})
-        system_message(session, tour, "Key details changed: " + ", ".join(sorted(changes)) + ". You can leave within 72 hours without any mark.")
+        system_message(session, tour, "KEY_DETAILS_CHANGED", fields=changes)
 
 
 def publish(session: Session, viewer: Viewer, tour: Tour, *, accept_rules: bool) -> Tour:
@@ -648,7 +650,7 @@ def _join(session: Session, tour: Tour, user_id: uuid.UUID, *, seats: int, compa
 
         safety.copy_default_contact(session, member)
     user = session.get(User, user_id)
-    system_message(session, tour, f"{policy.first_name(user.display_name if user else None)} joined the tour.")
+    system_message(session, tour, "MEMBER_JOINED", name=policy.first_name(user.display_name if user else None))
     return member
 
 
@@ -667,7 +669,7 @@ def confirm(session: Session, tour: Tour, at: datetime | None = None) -> None:
     """RECRUITING -> CONFIRMED with its side effects, in the caller's transaction (7.4; TM-F20 confirm)."""
     tour.lifecycle, tour.confirmed_at, tour.is_at_risk = "CONFIRMED", at or now(), False
     open_modules(session, tour)
-    system_message(session, tour, "The tour is confirmed. Discussion, budget and safety are open.")
+    system_message(session, tour, "CONFIRMED")
     _emit(session, "tour.confirmed", tour, {"member_ids": member_ids(session, tour.id)}, dedupe_key=f"tour.confirmed:{tour.id}")
     audit.record(session, actor=None, action="tour.confirmed", target_type="tour", target_id=tour.id, metadata={"seats": tour.seats_taken})
 
@@ -785,7 +787,7 @@ def leave(session: Session, viewer: Viewer, tour_id: uuid.UUID, *, safe_checkout
     _end_membership(session, tour, member, "LEFT", reason)
     user = session.get(User, viewer.user_id)
     if tour.confirmed_at is not None:
-        system_message(session, tour, f"{policy.first_name(user.display_name if user else None)} left the tour.")
+        system_message(session, tour, "MEMBER_LEFT", name=policy.first_name(user.display_name if user else None))
     _emit(session, "tour.member_left", tour, {"organiser_ids": organiser_ids(session, tour.id)})
     return tour
 
@@ -897,7 +899,7 @@ def cancel(session: Session, tour: Tour, *, by: str, reason: str, actor_id: uuid
     from app.tours.models import TripInviteLink
 
     session.execute(update(TripInviteLink).where(TripInviteLink.tour_id == tour.id, TripInviteLink.revoked_at.is_(None)).values(revoked_at=now()))
-    system_message(session, tour, "The tour was cancelled." + (" Cancelled by Abhijatri." if by == "STAFF" else ""))
+    system_message(session, tour, "CANCELLED_BY_STAFF" if by == "STAFF" else "CANCELLED")
     _emit(session, "tour.cancelled", tour, {"member_ids": member_ids(session, tour.id) + [str(u) for u in pending], "reason": reason, "by": by})
     audit.record(session, actor=None, action="tour.cancelled", target_type="tour", target_id=tour.id, reason=reason, metadata={"by": by, "actor": str(actor_id) if actor_id else ""})
     return tour
@@ -983,12 +985,12 @@ def apply_due(session: Session, tour: Tour, moment: datetime | None = None) -> b
     if tour.lifecycle == "CONFIRMED" and today >= tour.start_date:
         tour.lifecycle, tour.started_at, tour.recruitment = "ONGOING", at, "CLOSED"
         _expire_pending(session, tour)
-        system_message(session, tour, "The tour has started. Have a safe trip!")
+        system_message(session, tour, "STARTED")
         _emit(session, "tour.started", tour, {"member_ids": member_ids(session, tour.id)}, dedupe_key=f"tour.started:{tour.id}")
         changed = True
     if tour.lifecycle == "ONGOING" and today > tour.end_date:
         tour.lifecycle, tour.completed_at = "COMPLETED", at
-        system_message(session, tour, "The tour is complete. The discussion stays readable for 90 days.")
+        system_message(session, tour, "COMPLETED")
         ids = member_ids(session, tour.id)
         _emit(session, "tour.completed", tour, {"member_ids": ids}, dedupe_key=f"tour.completed:{tour.id}")
         for user_id in ids:  # AC-TM-17: exactly one post-trip prompt per member

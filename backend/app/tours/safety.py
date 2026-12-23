@@ -252,7 +252,7 @@ def raise_sos(session: Session, viewer: Viewer, tour: Tour, message: str | None)
     session.flush()
     tasks.ensure_task(session, "tour_safety", report.id, priority=10)
     user = session.get(User, viewer.user_id)
-    service.system_message(session, tour, f"SOS raised by {policy.first_name(user.display_name if user else None)}. Check the Safety tab.")
+    service.system_message(session, tour, "SOS_RAISED", name=policy.first_name(user.display_name if user else None))
     service._emit(session, "tour.sos", tour, {"member_ids": service.member_ids(session, tour.id)})  # noqa: SLF001
     events_staff(session, tour)
     audit.record(session, actor=None, action="tour.sos_raised", target_type="tour", target_id=tour.id, metadata={"by": str(viewer.user_id)})
