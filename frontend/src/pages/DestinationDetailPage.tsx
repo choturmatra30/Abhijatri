@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, Calendar, ExternalLink, Map as MapIcon, MapPin, Phone } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -16,15 +16,19 @@ import { DestinationMap, type MapPoint } from '../components/destination/Destina
 import { MAP_REPORT_URL, openStreetMapUrl } from '../lib/mapTiles';
 import { DestinationBanner } from '../components/destination/DestinationBanner';
 import { PhotoCredits } from '../components/destination/CardBits';
-import { ReviewFeedSection } from '../components/reviews/ReviewFeedSection';
+import { WhenNear } from '../components/common/WhenNear';
+import { PlanCostCard } from '../components/planner/PlanCostCard';
 import { PackBanner } from '../components/offline/PackBanner';
 import { buttonVariants } from '@/components/ui/button';
 import { googleMapsPlaceUrl, googleMapsUrl } from '../utils/destinationSort';
 import { backToDestinations, isPlainClick } from '../utils/pageMorph';
 import { formatCalendarDate, formatNumber, pick, pickLang } from '../utils/format';
-import { PlanCostCard } from '../components/planner/PlanCostCard';
 import { RatingExplainer } from '../components/destination/RatingExplainer';
 import { usePageTitle } from '../utils/pageTitle';
+
+// #233: below the fold; its code loads when it nears the screen, after the guide's name, summary and photo
+// (WhenNear). The service worker precaches it, so it still opens offline.
+const ReviewFeedSection = lazy(() => import('../components/reviews/ReviewFeedSection').then((m) => ({ default: m.ReviewFeedSection })));
 
 /** One-touch links at the top of a guide: safety first (#150). */
 const SECTION_LINKS: [id: string, bn: string, en: string][] = [
@@ -254,7 +258,7 @@ export const DestinationDetailPage: React.FC = () => {
           <div className="flex flex-col gap-6 min-w-0 lg:col-start-1 lg:row-start-3 lg:row-span-2">
             <PlacesCard items={destination.guide_items} className={`${CARD} p-5 sm:p-6 min-w-0`} />
             <div id="reviews" className={`${CARD} p-5 sm:p-6 scroll-mt-20`}>
-              <ReviewFeedSection destinationId={destination.id} />
+              <WhenNear className="min-h-40"><ReviewFeedSection destinationId={destination.id} /></WhenNear>
             </div>
           </div>
 

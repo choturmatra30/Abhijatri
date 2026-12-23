@@ -6,11 +6,36 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0117](#r0117) | 23 Dec 2026 15:44 | `abd` @ `7bdb1c5` (with uncommitted changes) | full suite | **PASSED**: 774 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0120](#r0120) | 23 Dec 2026 21:17 | `abd` @ `4b4c96e` (with uncommitted changes) | full suite | **PASSED**: 777 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0102](#r0102) | 23 Dec 2026 14:48 | `abd` @ `fe2a39b` (with uncommitted changes) | pytest tests/test_tourmate_backend.py tests/test_tours.py -q | **PASSED**: 34 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0092](#r0092) | 23 Dec 2026 14:27 | `abd` @ `081947f` (with uncommitted changes) | full suite | **PASSED**: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0120
+
+**Member app (Vitest)** · 23 Dec 2026 21:17 (Dhaka) · **PASSED**
+
+- **Result:** 777 passed · 0 failed · 0 skipped · 0 errors · 7 s
+- **Code:** `abd` @ `4b4c96e` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0119
+
+**Member app (Vitest)** · 23 Dec 2026 21:08 (Dhaka) · **PASSED**
+
+- **Result:** 777 passed · 0 failed · 0 skipped · 0 errors · 7 s
+- **Code:** `abd` @ `4b4c96e` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-COMPONENTS-DESTINATION-DESTINATION-BANNER-001, FE-COMPONENTS-DESTINATION-DESTINATION-BANNER-002, FE-COMPONENTS-DESTINATION-DESTINATION-BANNER-003
+
+### R0118
+
+**Member app (Vitest)** · 23 Dec 2026 15:49 (Dhaka) · **PASSED**
+
+- **Result:** 774 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `8fce6c8` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
 
 ### R0117
 
