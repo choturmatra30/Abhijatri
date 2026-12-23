@@ -11176,6 +11176,22 @@
         "title": "SettlementCreate",
         "type": "object"
       },
+      "SharePreviewIn": {
+        "additionalProperties": false,
+        "properties": {
+          "share_token": {
+            "maxLength": 64,
+            "minLength": 20,
+            "title": "Share Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "share_token"
+        ],
+        "title": "SharePreviewIn",
+        "type": "object"
+      },
       "SosIn": {
         "properties": {
           "message": {
@@ -20858,6 +20874,77 @@
           }
         },
         "summary": "Rotate Share Link",
+        "tags": [
+          "community"
+        ]
+      }
+    },
+    "/api/v1/communities/{slug}/share-link/preview": {
+      "post": {
+        "description": "Reads only. It is a POST so the token stays in the body and out of every log and browser history (CM 6).",
+        "operationId": "preview_share_link_api_v1_communities__slug__share_link_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharePreviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Preview Share Link Api V1 Communities  Slug  Share Link Preview Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Preview Share Link",
         "tags": [
           "community"
         ]
@@ -33173,6 +33260,52 @@
           }
         },
         "summary": "Liveness",
+        "tags": [
+          "verification"
+        ]
+      }
+    },
+    "/api/v1/verifications/{case_id}/phone": {
+      "delete": {
+        "description": "Change number (#200): clears the verified number of an editable case; verify a new one next.",
+        "operationId": "phone_clear_api_v1_verifications__case_id__phone_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Phone Clear Api V1 Verifications  Case Id  Phone Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Phone Clear",
         "tags": [
           "verification"
         ]
