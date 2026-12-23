@@ -10,6 +10,7 @@ import {
 } from '../api/account';
 import { Notice, accountErrorMessage, inputClass, linkClass, primaryButtonClass } from '../components/auth/AccountUi';
 import { EmptyState, ErrorState, LoadingState, SlowNetworkHint, AccountNeedsConnection } from '../components/common/StatusViews';
+import { DecisionDetails } from '../components/common/DecisionDetails';
 import { STAFF_BASE_URL } from '../components/layout/NotificationBell';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
@@ -238,6 +239,7 @@ export const NotificationsPage: React.FC = () => {
                 </div>
                 <p className="text-sm font-bold text-on-surface dark:text-on-dark">{item.title[lang]}</p>
                 <p className="text-sm text-on-surface-variant dark:text-on-dark-muted">{item.body[lang]}</p>
+                {item.about && <div className="text-sm text-on-surface dark:text-on-dark"><DecisionDetails about={item.about} said={item.body[lang]} /></div>}
                 <div className="flex flex-wrap gap-4 text-xs">
                   {target && 'internal' in target && (
                     <Link to={target.internal} onClick={() => opened(item)} className={linkClass}>

@@ -223,7 +223,7 @@ single column, desktop max width `max-w-3xl` for reading columns; guest -> `Comm
 | `/communities`                         | Community list             | `CommunityPages`          |
 | `/communities/new`                     | Create private community   | `CommunityPages`          |
 | `/communities/invitations`             | My invitations and join requests | `CommunityPages`    |
-| `/communities/join`                    | Share-link join request (token in the URL fragment) | `CommunityPages` |
+| `/communities/join`                    | Share-link preview and join request (token in the URL fragment) | `CommunityPages` |
 | `/communities/blocked`                 | Blocked people             | `CommunityPages`          |
 | `/communities/posts/:postId`           | Post page                  | `CommunityPost`           |
 | `/communities/:slug`                   | Community page (feed)      | `CommunityPages`          |

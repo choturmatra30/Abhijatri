@@ -1677,3 +1677,20 @@ appeal against a community decision shows the decided post.
   Bangla announcement; nothing new showed no button; 33 new posts showed "20+" and reloaded; a reply count changed in place.
 
 **Still open:** the items CF section 0 lists as not built; tests with a screen reader and on real phones.
+
+## Screens that explain themselves (23 December 2026; #198, #200, #203, #208, #210, #222)
+
+- **Verify phone (#200):** `PhoneField` (`components/common`, rules in `utils/phone.ts`) has a country list and says a wrong
+  operator prefix while typing. Only Bangladesh can be picked for now. "Send code" waits for a full number, then counts down
+  to the next code (also after a reload, a changed number or a refusal by the server). "Change number" asks once, then calls
+  `DELETE /verifications/{id}/phone`.
+- **Emergency contact (#198, #203):** relationship is a list with "Other", numbers abroad are accepted, Save waits until all
+  three answers are complete, and the page says who sees the contact and when. Review says "Skipped" only after a skip.
+- **Moderators' decisions (#208):** `DecisionDetails` shows the post's title, the reason and the moderator's note in the bell,
+  the inbox, the post page, "My posts here" and the appeal form (which also names the community and the decision date).
+- **Share link (#210):** `/communities/join` shows the community, its owner and its size before anything is sent. A dead link
+  is said at once; a member gets a link to the community, and someone who already asked is told so.
+- **Requests to join a tour (#222):** `RequestCard` is used on the dashboard, `/tours/requests` and the Tourmates tab, where
+  requests now have their own "Requests (n)" section above the members.
+- Evidence: `npm test` 80 files, 719 tests pass; `tsc -b` clean; build passes. Chrome against a local API and database, in
+  Bangla and English, at desktop width and about 380 px, light and dark.

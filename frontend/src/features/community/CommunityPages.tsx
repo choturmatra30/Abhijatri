@@ -5,7 +5,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowUp, Inbox, Lock, Plus, RefreshCw, Shield, Settings } from 'lucide-react';
+import { ArrowUp, BadgeCheck, Inbox, Lock, Plus, RefreshCw, Shield, Settings } from 'lucide-react';
 import { ApiError } from '../../api/client';
 import {
   acceptInvitation,
@@ -20,6 +20,7 @@ import {
   listMyJoinRequests,
   listMyPosts,
   listPosts,
+  previewShareLink,
   requestToJoin,
   unblockPerson,
   withdrawJoinRequest,
@@ -31,6 +32,7 @@ import {
   type Post,
   type PostKind,
   type Reply,
+  type SharePreview,
 } from '../../api/community';
 import { Notice, primaryButtonClass } from '../../components/auth/AccountUi';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StatusViews';
@@ -52,6 +54,7 @@ import {
   OfflineNotice,
   panel,
   PostCard,
+  PostDecision,
   ShowMore,
   Skeleton,
   smallButton,
@@ -337,6 +340,27 @@ const Invitations: React.FC = () => {
 
 const HANDOFF = 'abhijatri:community-join';
 
+/** What a working share link opens (#210): only what the server gives to someone who is not a member yet. */
+export const SharePreviewCard: React.FC<{ preview: SharePreview }> = ({ preview }) => {
+  const { t, language } = useLanguage();
+  const name = communityName(language, preview);
+  const other = language === 'bn' ? preview.name_en : preview.name_bn;
+  const about = pick(language, preview.description_bn, preview.description_en);
+  return (
+    <section aria-label={t('কমিউনিটির পরিচয়', 'About the community')} className="rounded-xl border p-4 flex flex-col gap-2">
+      <h2 className="text-xl font-bold break-words">{name}</h2>
+      {other && other !== name && <p lang={language === 'bn' ? 'en' : 'bn'} className="text-sm text-muted-foreground break-words">{other}</p>}
+      {about && <p className="break-words whitespace-pre-line">{about}</p>}
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+        {preview.destination && <><dt className="font-semibold">{t('গন্তব্য', 'Destination')}</dt><dd>{pick(language, preview.destination.name_bn, preview.destination.name_en)}</dd></>}
+        <dt className="font-semibold">{t('সদস্য', 'Members')}</dt><dd>{formatNumber(preview.member_count, language)}</dd>
+        <dt className="font-semibold">{t('মালিক', 'Owner')}</dt>
+        <dd className="flex flex-wrap items-center gap-x-2">{preview.owner.display_name}{preview.owner.verified_member && <span className="inline-flex items-center gap-1"><BadgeCheck aria-hidden="true" className="size-4 text-primary" />{t('ভেরিফায়েড মেম্বার', 'Verified Member')}</span>}</dd>
+      </dl>
+    </section>
+  );
+};
+
 /**
  * `/communities/join#<slug>.<token>`. The token arrives in the fragment, which browsers never send to a server; the
  * page removes it from the address bar at once. Across a sign-in it waits in sessionStorage under one key and is
@@ -359,13 +383,26 @@ export const JoinCommunityPage: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [sent, setSent] = useState(false);
+  // #210: what the link opens, before anything is asked or written. A dead link is said here, not after sending.
+  const [preview, setPreview] = useState<SharePreview | null>(null);
+  const [linkError, setLinkError] = useState<unknown>(null);
+  const mayLook = session.kind === 'member' && session.verifiedMember;
+  const look = useCallback(() => {
+    if (!link || !mayLook) return;
+    setLinkError(null);
+    previewShareLink(link.slug, link.token).then(setPreview).catch(setLinkError);
+  }, [link, mayLook]);
+  useEffect(look, [look]);
   useEffect(() => {
     if (status !== 'loading' && session.kind !== 'member' && link) window.sessionStorage.setItem(HANDOFF, `${link.slug}.${link.token}`);
   }, [status, session.kind, link]);
   if (status === 'loading') return <LoadingState />;
   if (session.kind !== 'member') return <CommunityGate>{null}</CommunityGate>;
-  if (!link) return <Notice tone="error">{t('এই লিংকটি ঠিক নেই অথবা বদলে গেছে। যিনি পাঠিয়েছেন, তাঁর কাছে নতুন লিংক চান।', 'This link is not valid or has been replaced. Ask the person who shared it for a new link.')}</Notice>;
+  const dead = <Notice tone="error">{t('এই লিংকটি ঠিক নেই অথবা বদলে গেছে। যিনি পাঠিয়েছেন, তাঁর কাছে নতুন লিংক চান।', 'This link is not valid or has been replaced. Ask the person who shared it for a new link.')}</Notice>;
+  if (!link) return dead;
   if (!session.verifiedMember) return <div className="max-w-xl"><VerifiedNotice /></div>;
+  if (linkError !== null) return isNotFound(linkError) ? dead : <div className="max-w-xl"><ErrorState error={linkError} onRetry={look} /></div>;
+  if (!preview) return <LoadingState />;
   const send = async () => {
     if (textLength(message) > LIMITS.message[1]) return;
     const body = { slug: link.slug, message: message.trim() };
@@ -385,16 +422,25 @@ export const JoinCommunityPage: React.FC = () => {
     <div className="max-w-xl flex flex-col gap-4">
       <div className={panel}>
         <h1 className="text-2xl font-bold">{t('একটি প্রাইভেট কমিউনিটিতে যোগ দেওয়ার অনুরোধ', 'Request to join a private community')}</h1>
-        {sent ? (
+        <SharePreviewCard preview={preview} />
+        {preview.my_status === 'MEMBER' ? (
+          <Link to={`/communities/${link.slug}`} className="underline font-semibold">{t('আপনি ইতিমধ্যে সদস্য। কমিউনিটি খুলুন', 'You are already a member. Open the community')}</Link>
+        ) : preview.my_status === 'PENDING' && !sent ? (
+          <>
+            <Notice tone="info">{t('আপনার অনুরোধ আগেই পাঠানো হয়েছে, একজন মডারেটরের উত্তরের অপেক্ষায়।', 'You have already asked to join. Your request is waiting for a moderator.')}</Notice>
+            <Link to="/communities/invitations" className="underline">{t('আমার অনুরোধ দেখুন', 'See my requests')}</Link>
+          </>
+        ) : sent ? (
           <>
             <Notice tone="success">{t('অনুরোধ পাঠানো হয়েছে। একজন মডারেটর অনুমোদন করলে কমিউনিটিটি দেখতে পাবেন।', "Request sent. You'll see the community once a moderator approves it.")}</Notice>
             <Link to="/communities/invitations" className="underline">{t('আমার অনুরোধ দেখুন', 'See my requests')}</Link>
           </>
         ) : (
           <>
+            <p id="join-who" className="text-sm">{t('কমিউনিটির মালিক বা একজন মডারেটর আপনার নাম ও এই বার্তা দেখবেন, তারপর সিদ্ধান্ত নেবেন।', "The community's owner or a moderator will see your name and this message, then decide.")}</p>
             <label className="flex flex-col gap-1">
               <span>{t('ছোট একটি বার্তা (ঐচ্ছিক)', 'A short message (optional)')}</span>
-              <textarea className={field} rows={3} value={message} onChange={(e) => setMessage(e.target.value)} aria-describedby="join-count" />
+              <textarea className={field} rows={3} value={message} onChange={(e) => setMessage(e.target.value)} aria-describedby="join-who join-count" />
               <span id="join-count" className="text-xs text-muted-foreground">{textLength(message)}/{LIMITS.message[1]}</span>
             </label>
             {already && <Link to={`/communities/${link.slug}`} className="underline font-semibold">{t('আপনি ইতিমধ্যে সদস্য। কমিউনিটি খুলুন', 'You are already a member. Open the community')}</Link>}
@@ -698,6 +744,7 @@ const MyPosts: React.FC<{ slug: string }> = ({ slug }) => {
               <span className="rounded-full border px-2 py-0.5 text-xs">{t(STATUS_LABEL[post.status][0], STATUS_LABEL[post.status][1])}</span>
             </span>
             <span className="text-sm text-muted-foreground">{formatTimestamp(post.created_at, language)}</span>
+            {post.decision && <span className="text-sm"><PostDecision post={post} /></span>}
             {post.decision?.appeal_until && <span className="text-sm">{t(`${formatTimestamp(post.decision.appeal_until, language)} পর্যন্ত আপিল করা যাবে।`, `You can appeal until ${formatTimestamp(post.decision.appeal_until, language)}.`)} <Link to="/account/appeals" className="underline">{t('আপিল', 'Appeal')}</Link></span>}
             {post.actions.includes('edit') && <Link to={`/communities/posts/${post.id}/edit`} className={`${smallButton} self-start`}>{t('সম্পাদনা', 'Edit')}</Link>}
           </li>

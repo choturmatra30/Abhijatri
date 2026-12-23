@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import { BadgeCheck, CheckCircle2, ChevronDown, ImageIcon, Lock, MessageSquare, MoreHorizontal } from 'lucide-react';
 import { getPhoto, isPost, type Author, type CommunitySummary, type Freshness, type Post, type PostMedia, type Reply } from '../../api/community';
 import { Notice, primaryButtonClass } from '../../components/auth/AccountUi';
+import { DecisionDetails } from '../../components/common/DecisionDetails';
 import { SignInLink } from '../../components/common/SignInLink';
 import { LoadingState } from '../../components/common/StatusViews';
 import { useLanguage } from '../../context/LanguageContext';
@@ -251,6 +252,10 @@ export const ReplyItem = memo(function ReplyItem({ reply, menu, accept }: { repl
   );
 });
 
+/** The reason and the moderator's note, in words (#208). Nothing when no decision stands. */
+export const PostDecision: React.FC<{ post: Post }> = ({ post: { decision } }) =>
+  decision ? <DecisionDetails about={{ decision: decision.decision, reason: decision.reason ?? null, note: decision.note ?? null }} /> : null;
+
 /** The author's own post that is not public: why, and what can be done (CF 3.4). */
 export const StatusBanner: React.FC<{ post: Post }> = ({ post }) => {
   const { t, language } = useLanguage();
@@ -268,7 +273,7 @@ export const StatusBanner: React.FC<{ post: Post }> = ({ post }) => {
     DELETED: <>{t('মডারেটর এটি সরিয়ে দিয়েছেন।', 'A moderator removed this.')}{appeal}</>,
     WITHDRAWN: t('আপনি এটি প্রত্যাহার করেছেন।', 'You withdrew this.'),
   };
-  return <Notice tone={post.status === 'PENDING' || post.status === 'WITHDRAWN' ? 'info' : 'error'}>{words[post.status]}</Notice>;
+  return <Notice tone={post.status === 'PENDING' || post.status === 'WITHDRAWN' ? 'info' : 'error'}>{words[post.status]}<PostDecision post={post} /></Notice>;
 };
 
 /* ---------- photos: text first; photos only when wanted (CF 7.3) ---------- */
