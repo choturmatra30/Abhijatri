@@ -6,11 +6,19 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0097](#r0097) | 23 Dec 2026 14:38 | `abd` @ `c42f167` (with uncommitted changes) | full suite | **PASSED**: 738 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0098](#r0098) | 23 Dec 2026 14:40 | `abd` @ `b0b6944` (with uncommitted changes) | full suite | **PASSED**: 738 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0092](#r0092) | 23 Dec 2026 14:27 | `abd` @ `081947f` (with uncommitted changes) | full suite | **PASSED**: 52 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0088](#r0088) | 23 Dec 2026 00:31 | `abd` @ `06b5a47` (with uncommitted changes) | pytest -q -p no:cacheprovider tests/test_community_content.py tests/test_destination_postgres.py tests/test_pack_postgres.py | **PASSED**: 79 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0098
+
+**Member app (Vitest)** · 23 Dec 2026 14:40 (Dhaka) · **PASSED**
+
+- **Result:** 738 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `b0b6944` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
 
 ### R0097
 

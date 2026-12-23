@@ -767,6 +767,23 @@ function ChatTab({ tour }: { tour: TourWorkspace }) {
   // Waiting messages belong to the member who wrote them (#146); the Tours pages are for members only.
   const userId = session.kind === 'member' ? session.userId : '';
   const [data, setData] = useState<ChatView | null>(null); const [body, setBody] = useState(''); const [error, setError] = useState(''); const [queued, setQueued] = useState(0);
+  // #242: the list opens at the newest message and follows new ones while the reader is at the bottom; scrolled up, a
+  // "New messages" button appears instead. Sending always goes to the bottom, and Send says so while it works.
+  const list = useRef<HTMLDivElement>(null);
+  const atBottom = useRef(true);
+  const [newBelow, setNewBelow] = useState(false);
+  const [sending, setSending] = useState(false);
+  const lastSeq = data?.items[data.items.length - 1]?.seq ?? 0;
+  const toBottom = () => { const box = list.current; if (box) box.scrollTop = box.scrollHeight; atBottom.current = true; setNewBelow(false); };
+  useEffect(() => {
+    if (!lastSeq) return;
+    if (atBottom.current) toBottom(); else setNewBelow(true);
+  }, [lastSeq]);
+  const onScroll = () => {
+    const box = list.current; if (!box) return;
+    atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
+    if (atBottom.current) setNewBelow(false);
+  };
   const load = useCallback(async () => {
     let refused = '';
     if (navigator.onLine) {
@@ -790,6 +807,10 @@ function ChatTab({ tour }: { tour: TourWorkspace }) {
   useEffect(() => startPolling(() => void load(), 5000), [load]);
   const send = async (text: string) => {
     if (!userId) return;
+    setSending(true); atBottom.current = true;
+    try { await deliver(text); } finally { setSending(false); toBottom(); }
+  };
+  const deliver = async (text: string) => {
     const row = await queueChat(tour.public_id, userId, text);
     if (navigator.onLine) {
       try { await flushChatOutbox(tour.public_id, userId); } catch (reason) { if (reason instanceof ApiError) { setQueued((await pendingChat(tour.public_id, userId)).length); setError(`${t('পাঠানো যায়নি', 'Not sent')}: ${accountErrorMessage(reason, t)}`); return; } }
@@ -798,7 +819,7 @@ function ChatTab({ tour }: { tour: TourWorkspace }) {
     if (navigator.onLine) await load();
     else setError(t(`অফলাইন: “${row.body.slice(0, 30)}” পাঠানোর অপেক্ষায় আছে।`, `Offline: “${row.body.slice(0, 30)}” is queued.`));
   };
-  return <section className={panel}><h2 className="text-xl font-bold flex gap-2"><MessageCircle />{t('আলোচনা', 'Discussion')}</h2>{queued > 0 && <Notice tone="info">{t(`${formatNumber(queued, language)}টি বার্তা পাঠানোর অপেক্ষায়।`, `${queued} message${queued === 1 ? '' : 's'} waiting to send.`)}</Notice>}{error && <Notice tone={error.startsWith(t('পাঠানো যায়নি', 'Not sent')) ? 'error' : 'info'}>{error}</Notice>}<div tabIndex={0} role="region" aria-label={t('বার্তাগুলো', 'Messages')} className="max-h-96 overflow-y-auto flex flex-col gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-primary">{data?.items.map((message) => <div key={message.seq} className={`rounded-xl p-3 ${message.is_you ? 'bg-forest-primary/10 ml-8' : 'bg-surface-container mr-8'}`}><strong>{message.sender || label(MESSAGE_SENDER, message.kind, t)}</strong><p>{message.body || t('[বার্তাটি সরানো হয়েছে]', '[message removed]')}</p><small>{formatDateTime(message.created_at, language)} · {t(`${formatNumber(message.seen_by, language)} জন দেখেছেন`, `seen by ${message.seen_by}`)}</small></div>)}</div><form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); if (!body.trim()) return; const text = body; setBody(''); void send(text); }}><input className={field} aria-label={t('বার্তা', 'Message')} value={body} onChange={(e) => setBody(e.target.value)} placeholder={data?.writable ? t('ট্যুরের সবাইকে লিখুন', 'Message the tour') : t('আলোচনা এখন শুধু পড়া যাবে', 'Discussion is read only')} disabled={!data?.writable} /><button className={`${primaryButtonClass} px-5`} disabled={!data?.writable}>{t('পাঠান', 'Send')}</button></form></section>;
+  return <section className={panel}><h2 className="text-xl font-bold flex gap-2"><MessageCircle />{t('আলোচনা', 'Discussion')}</h2>{queued > 0 && <Notice tone="info">{t(`${formatNumber(queued, language)}টি বার্তা পাঠানোর অপেক্ষায়।`, `${queued} message${queued === 1 ? '' : 's'} waiting to send.`)}</Notice>}{error && <Notice tone={error.startsWith(t('পাঠানো যায়নি', 'Not sent')) ? 'error' : 'info'}>{error}</Notice>}<div className="relative"><div ref={list} onScroll={onScroll} tabIndex={0} role="region" aria-label={t('বার্তাগুলো', 'Messages')} className="max-h-96 overflow-y-auto flex flex-col gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-primary">{data?.items.map((message) => <div key={message.seq} className={`rounded-xl p-3 ${message.is_you ? 'bg-forest-primary/10 ml-8' : 'bg-surface-container mr-8'}`}><strong>{message.sender || label(MESSAGE_SENDER, message.kind, t)}</strong><p>{message.body || t('[বার্তাটি সরানো হয়েছে]', '[message removed]')}</p><small>{formatDateTime(message.created_at, language)} · {t(`${formatNumber(message.seen_by, language)} জন দেখেছেন`, `seen by ${message.seen_by}`)}</small></div>)}</div>{newBelow && <button type="button" onClick={toBottom} className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-forest-primary text-primary-foreground px-4 min-h-11 text-sm font-bold shadow-lg">{t('নতুন বার্তা', 'New messages')} <span aria-hidden="true">↓</span></button>}</div><form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); if (!body.trim()) return; const text = body; setBody(''); void send(text); }}><input className={field} aria-label={t('বার্তা', 'Message')} value={body} onChange={(e) => setBody(e.target.value)} placeholder={data?.writable ? t('ট্যুরের সবাইকে লিখুন', 'Message the tour') : t('আলোচনা এখন শুধু পড়া যাবে', 'Discussion is read only')} disabled={!data?.writable} /><button className={`${primaryButtonClass} px-5`} disabled={!data?.writable || sending}>{sending ? t('পাঠানো হচ্ছে…', 'Sending…') : t('পাঠান', 'Send')}</button></form></section>;
 }
 
 /**
