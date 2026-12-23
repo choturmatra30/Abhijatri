@@ -99,7 +99,7 @@ export const listCommunities = (p: { kind?: CommunityKind | null; mine?: boolean
 export const getCommunity = (slug: string, signal?: AbortSignal) => get<CommunityDetail>(`/communities/${id(slug)}`, signal);
 export const listPosts = (slug: string, p: { kind?: PostKind | null; after?: string | null; limit?: number }, signal?: AbortSignal) =>
   get<Page<Post>>(`/communities/${id(slug)}/posts${query(p)}`, signal);
-export const listMyPosts = (slug: string, after: string | null, signal?: AbortSignal) => get<Page<Post>>(`/communities/${id(slug)}/my-posts${query({ after })}`, signal);
+export const listMyPosts = (slug: string, after: string | null, signal?: AbortSignal, limit?: number) => get<Page<Post>>(`/communities/${id(slug)}/my-posts${query({ after, limit })}`, signal);
 export const getPost = (postId: string, signal?: AbortSignal) => get<Post>(`/community-posts/${id(postId)}`, signal);
 export const listReplies = (postId: string, after: string | null, signal?: AbortSignal) => get<Page<Reply>>(`/community-posts/${id(postId)}/replies${query({ after, limit: 50 })}`, signal);
 export const getPhoto = (postId: string, mediaId: string, signal?: AbortSignal) => get<{ url: string; expires_at: string }>(`/community-posts/${id(postId)}/media/${id(mediaId)}`, signal);

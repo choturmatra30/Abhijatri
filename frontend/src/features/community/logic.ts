@@ -184,4 +184,11 @@ export function newAtTop<X extends Identified>(shown: readonly X[], firstPage: P
 }
 
 /** A post or community id from the address: the server only knows UUIDs, so anything else is Not found (#134). */
+/** #211: how many of my own posts here still wait for a moderator, from the newest page of "My posts here". */
+export const WAITING_PAGE = 50;
+export function waitingMine(page: Page<Post>): { count: number; more: boolean } {
+  const count = page.items.filter((post) => post.status === 'PENDING').length;
+  return { count, more: count === page.items.length && page.next_cursor !== null };
+}
+
 export const isUuid = (value: string): boolean => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);

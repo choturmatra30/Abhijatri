@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 23 Dec 2026 15:20 (Dhaka), run R0110.
+**Last updated:** 23 Dec 2026 15:23 (Dhaka), run R0111.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 89 | 758 | R0110, 23 Dec 2026 15:20 | PASSED: 764 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 90 | 761 | R0111, 23 Dec 2026 15:23 | PASSED: 767 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 4 | 52 | R0092, 23 Dec 2026 14:27 | PASSED: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1746,6 +1746,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD](#fe-features-community-composer-upload) | `frontend/src/features/community/composer-upload.test.ts` |  | 7 | 7 pass |
 | [FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE](#fe-features-community-post-address-page) | `frontend/src/features/community/post-address-page.test.tsx` |  | 3 | 3 pass |
 | [FE-FEATURES-COMMUNITY-POST-ADDRESS](#fe-features-community-post-address) | `frontend/src/features/community/post-address.test.ts` |  | 7 | 7 pass |
+| [FE-FEATURES-COMMUNITY-WAITING-MINE](#fe-features-community-waiting-mine) | `frontend/src/features/community/waiting-mine.test.ts` |  | 3 | 3 pass |
 | [FE-FEATURES-EXPLAIN-SCREENS](#fe-features-explain-screens) | `frontend/src/features/explain-screens.test.tsx` |  | 8 | 8 pass |
 | [FE-FEATURES-LEDGERS-BUDGET](#fe-features-ledgers-budget) | `frontend/src/features/ledgers/budget.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-CHANGES](#fe-features-ledgers-changes) | `frontend/src/features/ledgers/changes.test.ts` |  | 5 | 5 pass |
@@ -2235,6 +2236,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-COMMUNITY-POST-ADDRESS-005 | isUuid (#134) > refuses "3f2b8c1e-9d4a-4b7e-8f21-0c5d6e7a8b90x" | 22 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-POST-ADDRESS-006 | isUuid (#134) > refuses "3f2b8c1e9d4a4b7e8f210c5d6e7a8b90" | 22 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-POST-ADDRESS-007 | isUuid (#134) > refuses "../edit" | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-COMMUNITY-WAITING-MINE
+
+`frontend/src/features/community/waiting-mine.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-COMMUNITY-WAITING-MINE-001 | waitingMine > counts only posts still waiting | 23 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-WAITING-MINE-002 | waitingMine > says "more" when a full page is all waiting and there is another page | 23 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-WAITING-MINE-003 | waitingMine > is zero with nothing waiting | 23 Dec 2026 | pass |
 
 #### FE-FEATURES-EXPLAIN-SCREENS
 
