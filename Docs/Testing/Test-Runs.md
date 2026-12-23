@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0109](#r0109) | 23 Dec 2026 15:14 | `abd` @ `c042eac` (with uncommitted changes) | full suite | **PASSED**: 758 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0110](#r0110) | 23 Dec 2026 15:20 | `abd` @ `939dbcf` (with uncommitted changes) | full suite | **PASSED**: 764 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0102](#r0102) | 23 Dec 2026 14:48 | `abd` @ `fe2a39b` (with uncommitted changes) | pytest tests/test_tourmate_backend.py tests/test_tours.py -q | **PASSED**: 34 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0092](#r0092) | 23 Dec 2026 14:27 | `abd` @ `081947f` (with uncommitted changes) | full suite | **PASSED**: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0110
+
+**Member app (Vitest)** · 23 Dec 2026 15:20 (Dhaka) · **PASSED**
+
+- **Result:** 764 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `939dbcf` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (6):** FE-COMPONENTS-COMMON-VERIFY-INVITE-001, FE-COMPONENTS-COMMON-VERIFY-INVITE-002, FE-COMPONENTS-COMMON-VERIFY-INVITE-003, FE-COMPONENTS-COMMON-VERIFY-INVITE-004, FE-COMPONENTS-COMMON-VERIFY-INVITE-005, FE-COMPONENTS-COMMON-VERIFY-INVITE-006
 
 ### R0109
 

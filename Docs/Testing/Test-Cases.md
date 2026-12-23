@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 23 Dec 2026 15:14 (Dhaka), run R0109.
+**Last updated:** 23 Dec 2026 15:20 (Dhaka), run R0110.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 88 | 752 | R0109, 23 Dec 2026 15:14 | PASSED: 758 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 89 | 758 | R0110, 23 Dec 2026 15:20 | PASSED: 764 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 4 | 52 | R0092, 23 Dec 2026 14:27 | PASSED: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1736,6 +1736,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY](#fe-components-common-route-error-boundary) | `frontend/src/components/common/RouteErrorBoundary.test.ts` |  | 9 | 9 pass |
 | [FE-COMPONENTS-COMMON-STAFF-ONLY](#fe-components-common-staff-only) | `frontend/src/components/common/StaffOnly.test.ts` |  | 5 | 5 pass |
 | [FE-COMPONENTS-COMMON-UPDATE-PROMPT](#fe-components-common-update-prompt) | `frontend/src/components/common/UpdatePrompt.test.tsx` |  | 3 | 3 pass |
+| [FE-COMPONENTS-COMMON-VERIFY-INVITE](#fe-components-common-verify-invite) | `frontend/src/components/common/VerifyInvite.test.ts` |  | 6 | 6 pass |
 | [FE-COMPONENTS-DESTINATION-RATING-SUMMARY](#fe-components-destination-rating-summary) | `frontend/src/components/destination/RatingSummary.test.ts` |  | 4 | 4 pass |
 | [FE-COMPONENTS-DESTINATION-MAP-ZOOM](#fe-components-destination-map-zoom) | `frontend/src/components/destination/mapZoom.test.ts` |  | 2 | 2 pass |
 | [FE-COMPONENTS-LAYOUT-SKIP-LINK](#fe-components-layout-skip-link) | `frontend/src/components/layout/skipLink.test.ts` |  | 2 | 2 pass |
@@ -2100,6 +2101,19 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-COMPONENTS-COMMON-UPDATE-PROMPT-001 | UpdatePrompt > the offline-ready note lets taps through and has no button, so it is never a Tab stop (#231) | 23 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-UPDATE-PROMPT-002 | UpdatePrompt > a new version still offers Reload and Later | 23 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-UPDATE-PROMPT-003 | UpdatePrompt > shows nothing when there is nothing to say | 23 Dec 2026 | pass |
+
+#### FE-COMPONENTS-COMMON-VERIFY-INVITE
+
+`frontend/src/components/common/VerifyInvite.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-VERIFY-INVITE-001 | inviteCard > invites an unverified member with no application | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-VERIFY-INVITE-002 | inviteCard > shows nothing to a Verified Member, or while a ban, cooldown or revocation stands | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-VERIFY-INVITE-003 | inviteCard > shows an open application's state instead of the invitation | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-VERIFY-INVITE-004 | snooze > a close hides it for 7 days, then it returns | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-VERIFY-INVITE-005 | snooze > after the third close it stays hidden | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-VERIFY-INVITE-006 | snooze > ignores broken stored values | 23 Dec 2026 | pass |
 
 #### FE-COMPONENTS-DESTINATION-RATING-SUMMARY
 

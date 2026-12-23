@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, Compass } from 'lucide-react';
+import { ChevronDown, Compass, Lock } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSession } from '../../context/SessionContext';
 import { buttonVariants } from '@/components/ui/button';
@@ -18,7 +18,7 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts = 0 }) => {
   const { language, t } = useLanguage();
-  const { session, status } = useSession();
+  const { session, status, isVerifiedMember } = useSession();
   // Warns first when a member has unsent review drafts on this device (guideline 6.7).
   const guardedSignOut = useGuardedSignOut();
   const navigate = useNavigate();
@@ -66,7 +66,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
 
   // Text-only menu: the icons beside every item were decoration (owner's UI checks, 30 Nov 2026).
   type NavChild = { to: string; labelBn: string; labelEn: string; count?: number };
-  const navItems: { to: string; labelBn: string; labelEn: string; soon?: boolean; children?: NavChild[] }[] = [
+  const navItems: { to: string; labelBn: string; labelEn: string; soon?: boolean; verifiedOnly?: boolean; children?: NavChild[] }[] = [
     {
       to: '/overview',
       labelBn: 'সারসংক্ষেপ',
@@ -96,11 +96,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
       to: '/tours',
       labelBn: 'ট্যুর ও ট্যুরমেটস',
       labelEn: 'Tours & TourMates',
+      verifiedOnly: true, // #197: browsing is open; creating and joining need a Verified Member check
     },
     // Cost Splitter: signed-in Members only (design 8.2).
     ...(session.kind === 'member' ? [{ to: '/ledgers', labelBn: 'খরচের খাতা', labelEn: 'Ledgers' }] : []),
     // Community: signed-in Members only; guests can read nothing there (Community-Frontend 4.2, CM 3).
-    ...(session.kind === 'member' ? [{ to: '/communities', labelBn: 'কমিউনিটি', labelEn: 'Community' }] : []),
+    ...(session.kind === 'member' ? [{ to: '/communities', labelBn: 'কমিউনিটি', labelEn: 'Community', verifiedOnly: true }] : []),
     {
       to: '/reviews',
       labelBn: 'রিভিউ',
@@ -240,6 +241,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
                   <span className="font-title text-[15px]">
                     {t(item.labelBn, item.labelEn)}
                   </span>
+                  {/* #197: a quiet, permanent hint for a signed-in member who is not verified yet. */}
+                  {item.verifiedOnly && session.kind === 'member' && !isVerifiedMember && (
+                    <span className="ml-auto inline-flex items-center" title={t('পোস্ট করা ও যোগ দেওয়ার জন্য যাচাইকৃত সদস্য হতে হয়', 'Posting and joining need a Verified Member check')}>
+                      <Lock size={13} aria-hidden="true" />
+                      <span className="sr-only">{t(' (পোস্ট ও যোগ দিতে যাচাই দরকার)', ' (verification needed to post and join)')}</span>
+                    </span>
+                  )}
                   {item.soon && (
                     <span className="ml-auto px-1.5 py-0.5 rounded bg-muted text-muted-foreground text-[10px] font-bold">
                       {t('শীঘ্রই', 'Soon')}
