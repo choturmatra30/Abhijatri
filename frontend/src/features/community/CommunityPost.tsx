@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiError, newIdempotencyKey } from '../../api/client';
-import { createReply, getPost, listReplies, setAcceptedReply, type Post, type Reply } from '../../api/community';
+import { createReply, getCommunity, getPost, joinCommunity, listReplies, setAcceptedReply, type CommunityDetail, type Post, type Reply } from '../../api/community';
 import { Notice, primaryButtonClass } from '../../components/auth/AccountUi';
 import { EmptyState, ErrorState } from '../../components/common/StatusViews';
 import { useLanguage } from '../../context/LanguageContext';
@@ -54,12 +54,28 @@ const PostView: React.FC<{ postId: string }> = ({ postId }) => {
   const [accepting, setAccepting] = useState(false);
   const [acceptError, setAcceptError] = useState<string | null>(null);
   const acceptKeys = useIdempotencyKeys();
+  // #214: a Verified Member who hasn't joined sees "Join {community} to reply" where the reply box would be.
+  const [joinable, setJoinable] = useState<CommunityDetail | null>(null);
+  const [joining, setJoining] = useState(false);
+  const [joinError, setJoinError] = useState<string | null>(null);
+  const [focusReply, setFocusReply] = useState(false);
+  const joinKeys = useIdempotencyKeys();
   useEffect(() => {
     const controller = new AbortController();
     setError(null);
     getPost(postId, controller.signal).then(setPost).catch((problem) => { if (!controller.signal.aborted) setError(problem); });
     return () => controller.abort();
   }, [postId, attempt]);
+  // #214: only when the post can't be replied to and the reader is verified: ask the community whether joining is open.
+  const canReply = post?.actions.includes('reply') ?? true;
+  const verifiedReader = session.kind === 'member' && session.verifiedMember;
+  const postSlug = post?.status === 'PUBLISHED' ? post.community.slug : null;
+  useEffect(() => {
+    if (!postSlug || canReply || !verifiedReader) { setJoinable(null); return undefined; }
+    const controller = new AbortController();
+    getCommunity(postSlug, controller.signal).then((detail) => setJoinable(detail.permissions.includes('community.join') ? detail : null)).catch(() => undefined);
+    return () => controller.abort();
+  }, [postSlug, canReply, verifiedReader]);
   const replies = useCursorList(`replies:${postId}`, (after, signal) => listReplies(postId, after, signal));
   const { update } = replies;
   // #213: while the post is open and the tab visible, new replies arrive on their own every 25 s (and on coming back
@@ -139,6 +155,18 @@ const PostView: React.FC<{ postId: string }> = ({ postId }) => {
   const canAccept = post.actions.includes('accept_answer');
   const acceptedReply = replies.items.find((r) => r.id === post.accepted_reply_id && r.is_accepted);
   const verified = session.kind === 'member' && session.verifiedMember;
+  const join = async () => {
+    setJoining(true); setJoinError(null);
+    try {
+      await joinCommunity(post.community.slug, joinKeys.keyFor(['join', post.community.slug]));
+      cacheDrop('list:');
+      const fresh = await getPost(post.id);
+      setPost(fresh); setJoinable(null); setFocusReply(true);
+      setLive(t(`আপনি ${communityName(language, post.community)}-এ যোগ দিয়েছেন। এখন উত্তর লিখতে পারেন।`, `You joined ${communityName(language, post.community)}. You can reply now.`));
+    } catch (problem) {
+      setJoinError(communityError(t, problem));
+    } finally { setJoining(false); }
+  };
   // #212: the accepted answer is pinned once above the replies, with its own menu and Unaccept, and left out of the list.
   const others = acceptedReply ? replies.items.filter((reply) => reply.id !== acceptedReply.id) : replies.items;
   const replyItem = (reply: Reply, pinned = false) => (
@@ -192,16 +220,23 @@ const PostView: React.FC<{ postId: string }> = ({ postId }) => {
         <ShowMore visible={replies.nextCursor !== null} busy={replies.loadingMore} error={replies.moreError} onMore={replies.loadMore} shown={replies.items.length} />
       </section>
       {post.actions.includes('reply') ? (
-        <ReplyForm postId={post.id} onCreated={(reply) => { update((items) => [...items, reply]); setPost({ ...post, reply_count: post.reply_count + 1 }); setLive(t('উত্তর পাঠানো হয়েছে।', 'Reply posted.')); }} />
+        <ReplyForm postId={post.id} autoFocus={focusReply} onCreated={(reply) => { update((items) => [...items, reply]); setPost({ ...post, reply_count: post.reply_count + 1 }); setLive(t('উত্তর পাঠানো হয়েছে।', 'Reply posted.')); }} />
       ) : post.status === 'PUBLISHED' && !verified ? (
         <VerifiedNotice />
+      ) : post.status === 'PUBLISHED' && joinable ? (
+        <section aria-labelledby="join-to-reply-h" className={`${panel} flex flex-col gap-2`}>
+          <h2 id="join-to-reply-h" className="font-semibold">{t(`উত্তর দিতে ${communityName(language, post.community)}-এ যোগ দিন`, `Join ${communityName(language, post.community)} to reply`)}</h2>
+          <p className="text-sm text-muted-foreground">{t('সদস্যরা উত্তর দিতে পারেন। যোগ দিলে আপনি এই পাতাতেই থাকবেন।', 'Members can reply. You stay on this post after joining.')}</p>
+          {joinError && <Notice tone="error">{joinError}</Notice>}
+          <button type="button" disabled={joining} className={`${primaryButtonClass} px-4 self-start`} onClick={() => void join()}>{joining ? t('যোগ দেওয়া হচ্ছে…', 'Joining…') : t('যোগ দিন', 'Join')}</button>
+        </section>
       ) : null}
       {dialog}
     </div>
   );
 };
 
-const ReplyForm: React.FC<{ postId: string; onCreated: (reply: Reply) => void }> = ({ postId, onCreated }) => {
+const ReplyForm: React.FC<{ postId: string; autoFocus?: boolean; onCreated: (reply: Reply) => void }> = ({ postId, autoFocus = false, onCreated }) => {
   const { t } = useLanguage();
   const online = useOnlineStatus();
   const keys = useIdempotencyKeys();
@@ -236,7 +271,7 @@ const ReplyForm: React.FC<{ postId: string; onCreated: (reply: Reply) => void }>
     <form className={panel} onSubmit={(e) => void send(e)} noValidate>
       <label className="flex flex-col gap-1">
         <span className="font-semibold">{t('আপনার উত্তর', 'Your reply')}</span>
-        <textarea className={field} rows={4} value={text} aria-invalid={Boolean(problem)} aria-describedby="reply-count" onChange={(e) => setText(e.target.value)} />
+        <textarea autoFocus={autoFocus} className={field} rows={4} value={text} aria-invalid={Boolean(problem)} aria-describedby="reply-count" onChange={(e) => setText(e.target.value)} />
         <span id="reply-count" className="text-xs text-muted-foreground">{textLength(text)}/{LIMITS.reply[1]}</span>
       </label>
       {problem && <Notice tone="error">{problem}</Notice>}
