@@ -4,7 +4,7 @@
  * Every limit mirrors `_apply_fields` and `publish` in backend/app/tours/service.py, so a mistake is shown next to
  * its box before anything is sent. The server still checks everything; these only save a round trip.
  */
-import type { TourFieldsInput } from '../../api/tours';
+import type { TourFieldsInput, TourWorkspace } from '../../api/tours';
 import { DISPLAY_TIME_ZONE } from '../../utils/format';
 
 export const MAX_DESTINATIONS = 10;
@@ -90,7 +90,7 @@ export interface FormProblem { field: keyof CreateTourForm; code: string; messag
 
 /** The boxes in the order the form shows them: problems are listed, and the first is focused, in this order. */
 export const FIELD_ORDER: readonly (keyof CreateTourForm)[] = [
-  'title', 'destinations', 'start_date', 'end_date', 'recruit_deadline', 'min_members', 'max_members', 'join_question', 'budget_min', 'budget_max',
+  'title', 'destinations', 'start_date', 'end_date', 'recruit_deadline', 'min_members', 'max_members', 'policy', 'join_question', 'budget_min', 'budget_max',
 ];
 const byFormOrder = (a: FormProblem, b: FormProblem) => FIELD_ORDER.indexOf(a.field) - FIELD_ORDER.indexOf(b.field);
 
@@ -176,4 +176,75 @@ export function tourBody(form: CreateTourForm): TourFieldsInput {
     Object.assign(body, { budget_min_bdt: low ?? undefined, budget_max_bdt: high ?? undefined, budget_basis: form.budget_basis, budget_includes: [...form.budget_includes] });
   }
   return Object.fromEntries(Object.entries(body).filter(([, value]) => value !== undefined)) as TourFieldsInput;
+}
+
+/* ---------- editing a saved tour (#220) ---------- */
+
+/** The form filled from a saved tour; the deadline is shown as a Bangladesh wall time, as the form takes it. */
+export function formFromTour(tour: TourWorkspace & { itinerary_outline?: string | null }): CreateTourForm {
+  const taka = (value: number | null | undefined) => (value === null || value === undefined ? '' : String(value));
+  return {
+    title: tour.title, destinations: tour.destinations.map((item) => item.id), start_date: tour.start_date, end_date: tour.end_date,
+    recruit_deadline: tour.recruit_deadline ? dhakaNow(new Date(tour.recruit_deadline)) : '',
+    min_members: tour.members.minimum, max_members: tour.members.maximum, policy: tour.policy, join_question: tour.join_question ?? '',
+    budget_min: taka(tour.budget?.min), budget_max: taka(tour.budget?.max),
+    budget_basis: (BUDGET_BASES as readonly string[]).includes(tour.budget?.basis ?? '') ? tour.budget.basis as CreateTourForm['budget_basis'] : 'PER_PERSON_PER_DAY',
+    budget_includes: [...(tour.budget_includes ?? [])], style: tour.style ?? '', pace: tour.pace ?? '', transport: tour.transport ?? '',
+    activities: [...(tour.activities ?? [])], departure_city: tour.departure_city ?? '', description: tour.description ?? '',
+  };
+}
+
+/** Every field as `PATCH /tours/{id}` takes it; an emptied optional box is `null`, so the server clears it. */
+export function editBody(form: CreateTourForm): TourFieldsInput {
+  const low = wholeTaka(form.budget_min);
+  const high = wholeTaka(form.budget_max);
+  const text = (value: string) => value.trim() || null;
+  return {
+    title: form.title.trim(), destinations: [...form.destinations], start_date: form.start_date, end_date: form.end_date,
+    recruit_deadline: form.recruit_deadline || null, min_members: form.min_members, max_members: form.max_members, policy: form.policy,
+    description: form.description.trim(), departure_city: text(form.departure_city), join_question: text(form.join_question),
+    style: form.style || null, pace: form.pace || null, transport: form.transport || null, activities: [...form.activities],
+    budget_min_bdt: low, budget_max_bdt: high, budget_basis: form.budget_basis, budget_includes: [...form.budget_includes],
+  };
+}
+
+/** Only what the organiser changed: an unchanged date or size is not sent, so it is never reported as a key change. */
+export function changedBody(before: CreateTourForm, after: CreateTourForm): TourFieldsInput {
+  const was = editBody(before) as Record<string, unknown>;
+  const now = editBody(after) as Record<string, unknown>;
+  return Object.fromEntries(Object.entries(now).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(was[key]))) as TourFieldsInput;
+}
+
+/** Boxes the server would refuse to change, and why (service.py `update_draft`, spec 13.2 and 7.6.5). */
+export type LockReason = 'CREATOR_ONLY' | 'STARTED';
+export function lockedFields(tour: Pick<TourWorkspace, 'lifecycle' | 'your_role'>): Partial<Record<keyof CreateTourForm, LockReason>> {
+  const locks: Partial<Record<keyof CreateTourForm, LockReason>> = {};
+  if (tour.lifecycle === 'DRAFT') return locks;
+  if (tour.your_role !== 'CREATOR') {
+    for (const key of ['destinations', 'start_date', 'end_date', 'recruit_deadline', 'min_members', 'max_members', 'policy'] as const) locks[key] = 'CREATOR_ONLY';
+  }
+  if (tour.lifecycle === 'ONGOING') { locks.start_date = 'STARTED'; locks.end_date = 'STARTED'; }
+  return locks;
+}
+
+/**
+ * The problems an edit would meet (#220): the create checks, but only for what changed and the boxes tied to it. A
+ * live tour may move its start to any later day (the 3-day rule is for publishing a draft), and keeps a deadline that
+ * has already passed as long as it is not changed.
+ */
+export function checkTourEdit(before: CreateTourForm, after: CreateTourForm, live: boolean, now: Date = new Date()): FormProblem[] {
+  const changed = new Set(Object.keys(changedBody(before, after)));
+  const budget = changed.has('budget_min_bdt') || changed.has('budget_max_bdt');
+  const related: Partial<Record<keyof CreateTourForm, boolean>> = {
+    end_date: changed.has('start_date'), max_members: changed.has('min_members'), min_members: changed.has('max_members'),
+    recruit_deadline: changed.has('start_date'), budget_min: budget, budget_max: budget,
+  };
+  const today = dhakaNow(now).slice(0, 10);
+  return checkTourForm(after, now)
+    .filter((item) => changed.has(item.field) || related[item.field])
+    .filter((item) => !(item.field === 'recruit_deadline' && item.code === 'IN_THE_PAST' && !changed.has('recruit_deadline')))
+    .map((item) => (live && item.field === 'start_date' && item.code === 'TOO_SOON'
+      ? (after.start_date > today ? null : { field: item.field, code: 'NOT_FUTURE' })
+      : item))
+    .filter((item): item is FormProblem => item !== null);
 }

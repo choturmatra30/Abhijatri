@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 23 Dec 2026 13:20 (Dhaka), run R0089.
+**Last updated:** 23 Dec 2026 21:17 (Dhaka), run R0120.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -10,9 +10,9 @@
 
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
-| Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,029 | R0088, 23 Dec 2026 00:31 | PASSED: 79 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 81 | 723 | R0089, 23 Dec 2026 13:20 | PASSED: 729 passed · 0 failed · 0 skipped · 0 errors |
-| Staff app (Vitest) | `cd staff && npm test` | 3 | 46 | R0001, 2 Dec 2026 22:32 | PASSED: 46 passed · 0 failed · 0 skipped · 0 errors |
+| Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 92 | 771 | R0120, 23 Dec 2026 21:17 | PASSED: 777 passed · 0 failed · 0 skipped · 0 errors |
+| Staff app (Vitest) | `cd staff && npm test` | 4 | 52 | R0092, 23 Dec 2026 14:27 | PASSED: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
 
@@ -97,9 +97,9 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 | [BE-SEED-CONTENT](#be-seed-content) | `backend/tests/test_seed_content.py` | The destination seed content satisfies the database constraints and PF 17 provenance rules. | 4 | 4 pass |
 | [BE-SMTP-PROVIDER](#be-smtp-provider) | `backend/tests/test_smtp_provider.py` | The SMTP email provider (Gmail and others), against a fake SMTP server. | 4 | 4 pass |
 | [BE-STAFF-SITE](#be-staff-site) | `backend/tests/test_staff_site.py` | The staff dashboard at its secret address, the gate in front of the staff API, and the same-host Origin check. | 10 | 10 pass |
-| [BE-TOURMATE-BACKEND](#be-tourmate-backend) | `backend/tests/test_tourmate_backend.py` | TourMate backend completion against real PostgreSQL (Docs/Backend/Tourmate-Backend.md 3, 5.6, 15). | 25 | 25 skip |
+| [BE-TOURMATE-BACKEND](#be-tourmate-backend) | `backend/tests/test_tourmate_backend.py` | TourMate backend completion against real PostgreSQL (Docs/Backend/Tourmate-Backend.md 3, 5.6, 15). | 26 | 26 pass |
 | [BE-TOURMATE-UNITS](#be-tourmate-units) | `backend/tests/test_tourmate_units.py` | TourMate completion: pure checks that need no database (Docs/Backend/Tourmate-Backend.md 15). | 15 | 15 pass |
-| [BE-TOURS](#be-tours) | `backend/tests/test_tours.py` | Tours P0/P1 acceptance paths against real PostgreSQL. | 8 | 1 pass, 7 skip |
+| [BE-TOURS](#be-tours) | `backend/tests/test_tours.py` | Tours P0/P1 acceptance paths against real PostgreSQL. | 8 | 8 pass |
 | [BE-TRIP-BRIEFS](#be-trip-briefs) | `backend/tests/test_trip_briefs.py` | E09: Saved Trip Briefs (Docs/api/API.md 5.24.3). Test IDs PLN-E09-01 to PLN-E09-10. | 10 | 10 skip |
 | [BE-TURNSTILE](#be-turnstile) | `backend/tests/test_turnstile.py` | Server-side Turnstile validation against a mocked siteverify endpoint (PF 14.1). | 8 | 8 pass |
 | [BE-VERIFICATION-APPLICATION](#be-verification-application) | `backend/tests/test_verification_application.py` | The Verified Member application (Features/Verified user sign-up form.md): acceptance criteria VF-01 to VF-11 | 17 | 17 skip |
@@ -1570,31 +1570,32 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-TOURMATE-BACKEND-001 | C01 malformed bodies are 422 with field errors never 500 | `test_c01_malformed_bodies_are_422_with_field_errors_never_500` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-002 | C02 expected version in body or if match and stale details | `test_c02_expected_version_in_body_or_if_match_and_stale_details` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-003 | C02 two edits from the same version cannot both win | `test_c02_two_edits_from_the_same_version_cannot_both_win` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-004 | Ac07 twenty concurrent approvals fill exactly the free seats | `test_ac07_twenty_concurrent_approvals_fill_exactly_the_free_seats` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-005 | Moving a live tour keeps its deadline and checks it | `test_moving_a_live_tour_keeps_its_deadline_and_checks_it` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-006 | Invitation refused after recruitment closed is recorded and never replayed as success | `test_invitation_refused_after_recruitment_closed_is_recorded_and_never_replayed_as_success` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-007 | Expired invitation is marked expired | `test_expired_invitation_is_marked_expired` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-008 | One way in closes the other | `test_one_way_in_closes_the_other` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-009 | Ac tm 04 a retried write with the same key changes the server once | `test_ac_tm_04_a_retried_write_with_the_same_key_changes_the_server_once` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-010 | Meeting time without offset is dhaka time | `test_meeting_time_without_offset_is_dhaka_time` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-011 | Chat read position is clamped and finished chat is read only | `test_chat_read_position_is_clamped_and_finished_chat_is_read_only` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-012 | C04 every module sits under tours core and invitations need only core | `test_c04_every_module_sits_under_tours_core_and_invitations_need_only_core` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-013 | B03 at risk warnings fire once each then the tour is cancelled | `test_b03_at_risk_warnings_fire_once_each_then_the_tour_is_cancelled` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-014 | B03 suspended tour still starts and completes with one post trip prompt each | `test_b03_suspended_tour_still_starts_and_completes_with_one_post_trip_prompt_each` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-015 | Ac17 safety purge reaches due tours behind many that are not due | `test_ac17_safety_purge_reaches_due_tours_behind_many_that_are_not_due` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-016 | B01 every find tours filter works and pages do not repeat | `test_b01_every_find_tours_filter_works_and_pages_do_not_repeat` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-017 | Ac tm 11 a member without identity verification creates a private trip and invites by link | `test_ac_tm_11_a_member_without_identity_verification_creates_a_private_trip_and_invites_by_link` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-018 | Private trip creators must be adults and unverified email is refused | `test_private_trip_creators_must_be_adults_and_unverified_email_is_refused` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-019 | Link use limits and rate limit on failures | `test_link_use_limits_and_rate_limit_on_failures` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-020 | Ac tm 12 a trip becomes an open tour only when every member is a verified adult | `test_ac_tm_12_a_trip_becomes_an_open_tour_only_when_every_member_is_a_verified_adult` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-021 | Private trip confirm and scheduler rules | `test_private_trip_confirm_and_scheduler_rules` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-022 | Ac tm 13 16 estimate snapshot keeps until recalculated and itinerary marks it stale | `test_ac_tm_13_16_estimate_snapshot_keeps_until_recalculated_and_itinerary_marks_it_stale` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-023 | Ac tm 14 date poll applies through the key detail rules | `test_ac_tm_14_date_poll_applies_through_the_key_detail_rules` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-024 | Ac tm 19 bookings and checklist refuse payment numbers and keep own items private | `test_ac_tm_19_bookings_and_checklist_refuse_payment_numbers_and_keep_own_items_private` | integration | 22 Dec 2026 | skip |
-| BE-TOURMATE-BACKEND-025 | Ac tm 20 calendar file is valid rfc5545 in dhaka time | `test_ac_tm_20_calendar_file_is_valid_rfc5545_in_dhaka_time` | integration | 22 Dec 2026 | skip |
+| BE-TOURMATE-BACKEND-001 | C01 malformed bodies are 422 with field errors never 500 | `test_c01_malformed_bodies_are_422_with_field_errors_never_500` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-002 | C02 expected version in body or if match and stale details | `test_c02_expected_version_in_body_or_if_match_and_stale_details` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-003 | C02 two edits from the same version cannot both win | `test_c02_two_edits_from_the_same_version_cannot_both_win` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-004 | Ac07 twenty concurrent approvals fill exactly the free seats | `test_ac07_twenty_concurrent_approvals_fill_exactly_the_free_seats` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-005 | Moving a live tour keeps its deadline and checks it | `test_moving_a_live_tour_keeps_its_deadline_and_checks_it` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-006 | Invitation refused after recruitment closed is recorded and never replayed as success | `test_invitation_refused_after_recruitment_closed_is_recorded_and_never_replayed_as_success` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-007 | Expired invitation is marked expired | `test_expired_invitation_is_marked_expired` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-008 | One way in closes the other | `test_one_way_in_closes_the_other` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-009 | Ac tm 04 a retried write with the same key changes the server once | `test_ac_tm_04_a_retried_write_with_the_same_key_changes_the_server_once` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-010 | Meeting time without offset is dhaka time | `test_meeting_time_without_offset_is_dhaka_time` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-011 | Chat read position is clamped and finished chat is read only | `test_chat_read_position_is_clamped_and_finished_chat_is_read_only` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-012 | C04 every module sits under tours core and invitations need only core | `test_c04_every_module_sits_under_tours_core_and_invitations_need_only_core` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-013 | B03 at risk warnings fire once each then the tour is cancelled | `test_b03_at_risk_warnings_fire_once_each_then_the_tour_is_cancelled` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-014 | B03 suspended tour still starts and completes with one post trip prompt each | `test_b03_suspended_tour_still_starts_and_completes_with_one_post_trip_prompt_each` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-015 | Ac17 safety purge reaches due tours behind many that are not due | `test_ac17_safety_purge_reaches_due_tours_behind_many_that_are_not_due` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-016 | B01 every find tours filter works and pages do not repeat | `test_b01_every_find_tours_filter_works_and_pages_do_not_repeat` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-017 | Ac tm 11 a member without identity verification creates a private trip and invites by link | `test_ac_tm_11_a_member_without_identity_verification_creates_a_private_trip_and_invites_by_link` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-018 | Private trip creators must be adults and unverified email is refused | `test_private_trip_creators_must_be_adults_and_unverified_email_is_refused` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-019 | Link use limits and rate limit on failures | `test_link_use_limits_and_rate_limit_on_failures` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-020 | Ac tm 12 a trip becomes an open tour only when every member is a verified adult | `test_ac_tm_12_a_trip_becomes_an_open_tour_only_when_every_member_is_a_verified_adult` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-021 | Private trip confirm and scheduler rules | `test_private_trip_confirm_and_scheduler_rules` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-022 | Ac tm 13 16 estimate snapshot keeps until recalculated and itinerary marks it stale | `test_ac_tm_13_16_estimate_snapshot_keeps_until_recalculated_and_itinerary_marks_it_stale` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-023 | Ac tm 14 date poll applies through the key detail rules | `test_ac_tm_14_date_poll_applies_through_the_key_detail_rules` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-024 | Ac tm 19 bookings and checklist refuse payment numbers and keep own items private | `test_ac_tm_19_bookings_and_checklist_refuse_payment_numbers_and_keep_own_items_private` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-025 | Ac tm 20 calendar file is valid rfc5545 in dhaka time | `test_ac_tm_20_calendar_file_is_valid_rfc5545_in_dhaka_time` | integration | 22 Dec 2026 | pass |
+| BE-TOURMATE-BACKEND-026 | #236: "Sajek", "sajek valley" and "সাজেক" find a tour to Sajek Valley whose title names neither. | `test_search_text_finds_the_destination_in_either_language` | integration | 23 Dec 2026 | pass |
 
 #### BE-TOURMATE-UNITS
 
@@ -1624,14 +1625,14 @@ Run with `cd backend && uv run pytest` (folder `backend/`).
 
 | ID | Test case | Test function | Type | Added | Last result |
 |---|---|---|---|---|---|
-| BE-TOURS-001 | Ac01 unverified member sees landing state but no tour data | `test_ac01_unverified_member_sees_landing_state_but_no_tour_data` | integration | 2 Dec 2026 | skip |
-| BE-TOURS-002 | Tour creation idempotency replays and rejects key reuse | `test_tour_creation_idempotency_replays_and_rejects_key_reuse` | integration | 2 Dec 2026 | skip |
-| BE-TOURS-003 | Ac04 policy uses verified attributes not request data | `test_ac04_policy_uses_verified_attributes_not_request_data` | integration | 2 Dec 2026 | skip |
-| BE-TOURS-004 | Ac06 confirmation chat budget and safety are transactional | `test_ac06_confirmation_chat_budget_and_safety_are_transactional` | integration | 2 Dec 2026 | skip |
-| BE-TOURS-005 | Ac13 code rotation and staff suspend restore | `test_ac13_code_rotation_and_staff_suspend_restore` | integration | 2 Dec 2026 | skip |
+| BE-TOURS-001 | Ac01 unverified member sees landing state but no tour data | `test_ac01_unverified_member_sees_landing_state_but_no_tour_data` | integration | 2 Dec 2026 | pass |
+| BE-TOURS-002 | Tour creation idempotency replays and rejects key reuse | `test_tour_creation_idempotency_replays_and_rejects_key_reuse` | integration | 2 Dec 2026 | pass |
+| BE-TOURS-003 | Ac04 policy uses verified attributes not request data | `test_ac04_policy_uses_verified_attributes_not_request_data` | integration | 2 Dec 2026 | pass |
+| BE-TOURS-004 | Ac06 confirmation chat budget and safety are transactional | `test_ac06_confirmation_chat_budget_and_safety_are_transactional` | integration | 2 Dec 2026 | pass |
+| BE-TOURS-005 | Ac13 code rotation and staff suspend restore | `test_ac13_code_rotation_and_staff_suspend_restore` | integration | 2 Dec 2026 | pass |
 | BE-TOURS-006 | Permission matrix matches spec table | `test_permission_matrix_matches_spec_table` | integration | 2 Dec 2026 | pass |
-| BE-TOURS-007 | Chat and tour reports reach the staff queue and resolve under lease | `test_chat_and_tour_reports_reach_the_staff_queue_and_resolve_under_lease` | integration | 2 Dec 2026 | skip |
-| BE-TOURS-008 | The web app must send the code it was opened with: without it an invite-only tour stays hidden (AC-05). | `test_invite_only_join_request_needs_the_tour_code` | integration | 22 Dec 2026 | skip |
+| BE-TOURS-007 | Chat and tour reports reach the staff queue and resolve under lease | `test_chat_and_tour_reports_reach_the_staff_queue_and_resolve_under_lease` | integration | 2 Dec 2026 | pass |
+| BE-TOURS-008 | The web app must send the code it was opened with: without it an invite-only tour stays hidden (AC-05). | `test_invite_only_join_request_needs_the_tour_code` | integration | 22 Dec 2026 | pass |
 
 #### BE-TRIP-BRIEFS
 
@@ -1719,6 +1720,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-CLIENT](#fe-api-client) | `frontend/src/api/client.test.ts` |  | 12 | 12 pass |
 | [FE-API-COMMUNITY](#fe-api-community) | `frontend/src/api/community.test.ts` |  | 6 | 6 pass |
 | [FE-API-GUESTS](#fe-api-guests) | `frontend/src/api/guests.test.ts` |  | 18 | 18 pass |
+| [FE-API-HEALTH-WATCH](#fe-api-health-watch) | `frontend/src/api/healthWatch.test.ts` |  | 3 | 3 pass |
 | [FE-API-IDEMPOTENCY](#fe-api-idempotency) | `frontend/src/api/idempotency.test.ts` |  | 8 | 8 pass |
 | [FE-API-REAUTH-CSRF](#fe-api-reauth-csrf) | `frontend/src/api/reauth-csrf.test.ts` |  | 1 | 1 pass |
 | [FE-API-REPORTS](#fe-api-reports) | `frontend/src/api/reports.test.ts` |  | 11 | 11 pass |
@@ -1729,18 +1731,24 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-TOURS](#fe-api-tours) | `frontend/src/api/tours.test.ts` |  | 5 | 5 pass |
 | [FE-COMPONENTS-A11Y-LABELS](#fe-components-a11y-labels) | `frontend/src/components/a11yLabels.test.ts` |  | 3 | 3 pass |
 | [FE-COMPONENTS-AUTH-ACCOUNT-UI](#fe-components-auth-account-ui) | `frontend/src/components/auth/AccountUi.test.ts` |  | 1 | 1 pass |
+| [FE-COMPONENTS-COMMON-INSTITUTION-PICKER](#fe-components-common-institution-picker) | `frontend/src/components/common/InstitutionPicker.test.tsx` |  | 5 | 5 pass |
 | [FE-COMPONENTS-COMMON-LEGAL-DOCUMENT](#fe-components-common-legal-document) | `frontend/src/components/common/LegalDocument.test.ts` |  | 2 | 2 pass |
 | [FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY](#fe-components-common-route-error-boundary) | `frontend/src/components/common/RouteErrorBoundary.test.ts` |  | 9 | 9 pass |
 | [FE-COMPONENTS-COMMON-STAFF-ONLY](#fe-components-common-staff-only) | `frontend/src/components/common/StaffOnly.test.ts` |  | 5 | 5 pass |
+| [FE-COMPONENTS-COMMON-UPDATE-PROMPT](#fe-components-common-update-prompt) | `frontend/src/components/common/UpdatePrompt.test.tsx` |  | 3 | 3 pass |
+| [FE-COMPONENTS-COMMON-VERIFY-INVITE](#fe-components-common-verify-invite) | `frontend/src/components/common/VerifyInvite.test.ts` |  | 6 | 6 pass |
+| [FE-COMPONENTS-DESTINATION-DESTINATION-BANNER](#fe-components-destination-destination-banner) | `frontend/src/components/destination/DestinationBanner.test.tsx` |  | 3 | 3 pass |
 | [FE-COMPONENTS-DESTINATION-RATING-SUMMARY](#fe-components-destination-rating-summary) | `frontend/src/components/destination/RatingSummary.test.ts` |  | 4 | 4 pass |
 | [FE-COMPONENTS-DESTINATION-MAP-ZOOM](#fe-components-destination-map-zoom) | `frontend/src/components/destination/mapZoom.test.ts` |  | 2 | 2 pass |
 | [FE-COMPONENTS-LAYOUT-SKIP-LINK](#fe-components-layout-skip-link) | `frontend/src/components/layout/skipLink.test.ts` |  | 2 | 2 pass |
 | [FE-COMPONENTS-REVIEWS-REVIEW-LABELS](#fe-components-reviews-review-labels) | `frontend/src/components/reviews/reviewLabels.test.ts` |  | 3 | 3 pass |
 | [FE-DATA-PLACE-IMAGES](#fe-data-place-images) | `frontend/src/data/placeImages.test.ts` |  | 4 | 4 pass |
-| [FE-FEATURES-COMMUNITY-COMMUNITY](#fe-features-community-community) | `frontend/src/features/community/community.test.ts` |  | 25 | 25 pass |
+| [FE-FEATURES-COMMUNITY-COMMUNITY](#fe-features-community-community) | `frontend/src/features/community/community.test.ts` |  | 26 | 26 pass |
 | [FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD](#fe-features-community-composer-upload) | `frontend/src/features/community/composer-upload.test.ts` |  | 7 | 7 pass |
+| [FE-FEATURES-COMMUNITY-HELD-BECAUSE](#fe-features-community-held-because) | `frontend/src/features/community/held-because.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE](#fe-features-community-post-address-page) | `frontend/src/features/community/post-address-page.test.tsx` |  | 3 | 3 pass |
 | [FE-FEATURES-COMMUNITY-POST-ADDRESS](#fe-features-community-post-address) | `frontend/src/features/community/post-address.test.ts` |  | 7 | 7 pass |
+| [FE-FEATURES-COMMUNITY-WAITING-MINE](#fe-features-community-waiting-mine) | `frontend/src/features/community/waiting-mine.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-EXPLAIN-SCREENS](#fe-features-explain-screens) | `frontend/src/features/explain-screens.test.tsx` |  | 8 | 8 pass |
 | [FE-FEATURES-LEDGERS-BUDGET](#fe-features-ledgers-budget) | `frontend/src/features/ledgers/budget.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-LEDGERS-CHANGES](#fe-features-ledgers-changes) | `frontend/src/features/ledgers/changes.test.ts` |  | 5 | 5 pass |
@@ -1748,16 +1756,18 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-LEDGERS-NAMES](#fe-features-ledgers-names) | `frontend/src/features/ledgers/names.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-LEDGERS-OFFLINE-STORE](#fe-features-ledgers-offline-store) | `frontend/src/features/ledgers/offlineStore.test.ts` |  | 9 | 9 pass |
 | [FE-FEATURES-LEDGERS-TEXT](#fe-features-ledgers-text) | `frontend/src/features/ledgers/text.test.ts` |  | 2 | 2 pass |
+| [FE-FEATURES-TOURS-AT-AGLANCE](#fe-features-tours-at-aglance) | `frontend/src/features/tours/AtAGlance.test.tsx` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ACTIONS](#fe-features-tours-actions) | `frontend/src/features/tours/actions.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-CHANGES](#fe-features-tours-changes) | `frontend/src/features/tours/changes.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-CREATE-FORM](#fe-features-tours-create-form) | `frontend/src/features/tours/createForm.test.ts` |  | 28 | 28 pass |
+| [FE-FEATURES-TOURS-EDIT-FORM](#fe-features-tours-edit-form) | `frontend/src/features/tours/editForm.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-FIELD-LABELS](#fe-features-tours-field-labels) | `frontend/src/features/tours/fieldLabels.test.ts` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ITINERARY](#fe-features-tours-itinerary) | `frontend/src/features/tours/itinerary.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-LABELS](#fe-features-tours-labels) | `frontend/src/features/tours/labels.test.ts` |  | 32 | 32 pass |
 | [FE-FEATURES-TOURS-POLLING](#fe-features-tours-polling) | `frontend/src/features/tours/polling.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-RULES](#fe-features-tours-rules) | `frontend/src/features/tours/rules.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-SUMMARY](#fe-features-tours-summary) | `frontend/src/features/tours/summary.test.ts` |  | 4 | 4 pass |
-| [FE-FEATURES-TOURS-TABS](#fe-features-tours-tabs) | `frontend/src/features/tours/tabs.test.ts` |  | 5 | 5 pass |
+| [FE-FEATURES-TOURS-TABS](#fe-features-tours-tabs) | `frontend/src/features/tours/tabs.test.ts` |  | 6 | 6 pass |
 | [FE-FEATURES-TOURS-TEXT](#fe-features-tours-text) | `frontend/src/features/tours/text.test.ts` |  | 10 | 10 pass |
 | [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 8 | 8 pass |
 | [FE-LIB-LINK-CONTRAST](#fe-lib-link-contrast) | `frontend/src/lib/linkContrast.test.ts` |  | 3 | 3 pass |
@@ -1777,7 +1787,9 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-OFFLINE-SUBMIT-DRAFT](#fe-offline-submit-draft) | `frontend/src/offline/submitDraft.test.ts` |  | 34 | 34 pass |
 | [FE-OFFLINE-TOUR-CHAT](#fe-offline-tour-chat) | `frontend/src/offline/tourChat.test.ts` |  | 3 | 3 pass |
 | [FE-OFFLINE-TOUR-CHAT-PRIVACY](#fe-offline-tour-chat-privacy) | `frontend/src/offline/tourChatPrivacy.test.ts` |  | 6 | 6 pass |
-| [FE-PAGES-TOURS-PAGE](#fe-pages-tours-page) | `frontend/src/pages/ToursPage.test.tsx` |  | 12 | 12 pass |
+| [FE-PAGES-TOURS-PAGE](#fe-pages-tours-page) | `frontend/src/pages/ToursPage.test.tsx` |  | 13 | 13 pass |
+| [FE-PAGES-VERIFICATION-PAGE-DOCUMENT](#fe-pages-verification-page-document) | `frontend/src/pages/VerificationPage.document.test.ts` |  | 5 | 5 pass |
+| [FE-PAGES-VERIFICATION-PAGE-STEPS](#fe-pages-verification-page-steps) | `frontend/src/pages/VerificationPage.steps.test.ts` |  | 3 | 3 pass |
 | [FE-PAGES-MATCH-INSTITUTIONS](#fe-pages-match-institutions) | `frontend/src/pages/matchInstitutions.test.ts` |  | 4 | 4 pass |
 | [FE-PAGES-NOT-FOUND](#fe-pages-not-found) | `frontend/src/pages/notFound.test.ts` |  | 2 | 2 pass |
 | [FE-SECURITY-CSP-AND-FONTS](#fe-security-csp-and-fonts) | `frontend/src/security/cspAndFonts.test.ts` |  | 4 | 4 pass |
@@ -1786,7 +1798,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-UTILS-DESTINATION-SORT](#fe-utils-destination-sort) | `frontend/src/utils/destinationSort.test.ts` |  | 16 | 16 pass |
 | [FE-UTILS-FORMAT](#fe-utils-format) | `frontend/src/utils/format.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-NOTIFICATIONS](#fe-utils-notifications) | `frontend/src/utils/notifications.test.ts` |  | 3 | 3 pass |
-| [FE-UTILS-PAGE-TITLE](#fe-utils-page-title) | `frontend/src/utils/pageTitle.test.ts` |  | 63 | 63 pass |
+| [FE-UTILS-PAGE-TITLE](#fe-utils-page-title) | `frontend/src/utils/pageTitle.test.ts` |  | 64 | 64 pass |
 | [FE-UTILS-PHONE](#fe-utils-phone) | `frontend/src/utils/phone.test.ts` |  | 5 | 5 pass |
 | [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 14 | 14 pass |
 | [FE-UTILS-RETURN-TO](#fe-utils-return-to) | `frontend/src/utils/returnTo.test.ts` |  | 4 | 4 pass |
@@ -1880,6 +1892,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-API-GUESTS-016 | recordDailyVisit > still works with storage blocked (counted as new) | 2 Dec 2026 | pass |
 | FE-API-GUESTS-017 | signOutGuest > forgets the name only: tag, visit dates and scope stay, so it is not a new visitor | 2 Dec 2026 | pass |
 | FE-API-GUESTS-018 | signOutGuest > tolerates blocked storage | 2 Dec 2026 | pass |
+
+#### FE-API-HEALTH-WATCH
+
+`frontend/src/api/healthWatch.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-HEALTH-WATCH-001 | watchServerHealth > checks once at start, then on reconnect and when another request finds the server again | 23 Dec 2026 | pass |
+| FE-API-HEALTH-WATCH-002 | watchServerHealth > showing the tab checks only when the last check is a minute old; the timer only while the tab is shown | 23 Dec 2026 | pass |
+| FE-API-HEALTH-WATCH-003 | watchServerHealth > stopping removes every listener and the timer | 23 Dec 2026 | pass |
 
 #### FE-API-IDEMPOTENCY
 
@@ -2024,6 +2046,18 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 |---|---|---|---|
 | FE-COMPONENTS-AUTH-ACCOUNT-UI-001 | problemMessage: a password found in a data breach > names the problem in the reader language, not the generic letter-and-digit rule | 2 Dec 2026 | pass |
 
+#### FE-COMPONENTS-COMMON-INSTITUTION-PICKER
+
+`frontend/src/components/common/InstitutionPicker.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-INSTITUTION-PICKER-001 | InstitutionPicker > is a single combobox whose list ends with "my institution is not listed" | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-INSTITUTION-PICKER-002 | InstitutionPicker > shows the chosen institution, or the not-listed choice, in the box | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-INSTITUTION-PICKER-003 | studentStillNeeds > names every missing part, in form order | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-INSTITUTION-PICKER-004 | studentStillNeeds > asks for the typed name only after "not listed" | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-INSTITUTION-PICKER-005 | studentStillNeeds > wants a whole month and year | 23 Dec 2026 | pass |
+
 #### FE-COMPONENTS-COMMON-LEGAL-DOCUMENT
 
 `frontend/src/components/common/LegalDocument.test.ts`
@@ -2060,6 +2094,39 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-COMPONENTS-COMMON-STAFF-ONLY-003 | staffPageAccess (the /health guard) > sends a member without a staff role away, verified or not | 2 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-STAFF-ONLY-004 | staffPageAccess (the /health guard) > shows the page to a moderator or a superadmin | 2 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-STAFF-ONLY-005 | staffPageAccess (the /health guard) > sends everyone away when the server cannot confirm the session | 2 Dec 2026 | pass |
+
+#### FE-COMPONENTS-COMMON-UPDATE-PROMPT
+
+`frontend/src/components/common/UpdatePrompt.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-UPDATE-PROMPT-001 | UpdatePrompt > the offline-ready note lets taps through and has no button, so it is never a Tab stop (#231) | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-UPDATE-PROMPT-002 | UpdatePrompt > a new version still offers Reload and Later | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-UPDATE-PROMPT-003 | UpdatePrompt > shows nothing when there is nothing to say | 23 Dec 2026 | pass |
+
+#### FE-COMPONENTS-COMMON-VERIFY-INVITE
+
+`frontend/src/components/common/VerifyInvite.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-VERIFY-INVITE-001 | inviteCard > invites an unverified member with no application | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-VERIFY-INVITE-002 | inviteCard > shows nothing to a Verified Member, or while a ban, cooldown or revocation stands | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-VERIFY-INVITE-003 | inviteCard > shows an open application's state instead of the invitation | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-VERIFY-INVITE-004 | snooze > a close hides it for 7 days, then it returns | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-VERIFY-INVITE-005 | snooze > after the third close it stays hidden | 23 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-VERIFY-INVITE-006 | snooze > ignores broken stored values | 23 Dec 2026 | pass |
+
+#### FE-COMPONENTS-DESTINATION-DESTINATION-BANNER
+
+`frontend/src/components/destination/DestinationBanner.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-DESTINATION-DESTINATION-BANNER-001 | destination photo loading (#233) > the guide page hero loads at once, with high priority | 23 Dec 2026 | pass |
+| FE-COMPONENTS-DESTINATION-DESTINATION-BANNER-002 | destination photo loading (#233) > the first card on the list loads at once, with high priority | 23 Dec 2026 | pass |
+| FE-COMPONENTS-DESTINATION-DESTINATION-BANNER-003 | destination photo loading (#233) > later cards wait until they near the screen | 23 Dec 2026 | pass |
 
 #### FE-COMPONENTS-DESTINATION-RATING-SUMMARY
 
@@ -2142,6 +2209,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-COMMUNITY-COMMUNITY-023 | new posts found on return (CF 6.4, 7.6) > offers only the posts above the first one on screen, and updates the rest in place | 20 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-COMMUNITY-024 | new posts found on return (CF 6.4, 7.6) > finds nothing new when the first page starts with what is on screen | 20 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-COMMUNITY-025 | new posts found on return (CF 6.4, 7.6) > marks a gap when more arrived than one page holds | 20 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-COMMUNITY-026 | words > a decision that takes something away names it on its button; the rest stay Confirm (#209) | 23 Dec 2026 | pass |
 
 #### FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD
 
@@ -2156,6 +2224,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-005 | uploadPhotos (#132) > takes off a photo whose upload failed, so it does not use up the limit of three | 22 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-006 | uploadPhotos (#132) > a failed clean-up still reports the photo, not a new error | 22 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-COMPOSER-UPLOAD-007 | uploadPhotos (#132) > tells the intent call when it is a retry, so a new upload address is asked for | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-COMMUNITY-HELD-BECAUSE
+
+`frontend/src/features/community/held-because.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-COMMUNITY-HELD-BECAUSE-001 | heldBecause > names the rule that held a new post | 23 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-HELD-BECAUSE-002 | heldBecause > says "New poster here" only when no other rule applies | 23 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-HELD-BECAUSE-003 | heldBecause > counts reports, for posts and replies | 23 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-HELD-BECAUSE-004 | decidedMessage > says what was done, to which post, and why | 23 Dec 2026 | pass |
 
 #### FE-FEATURES-COMMUNITY-POST-ADDRESS-PAGE
 
@@ -2180,6 +2259,18 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-COMMUNITY-POST-ADDRESS-005 | isUuid (#134) > refuses "3f2b8c1e-9d4a-4b7e-8f21-0c5d6e7a8b90x" | 22 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-POST-ADDRESS-006 | isUuid (#134) > refuses "3f2b8c1e9d4a4b7e8f210c5d6e7a8b90" | 22 Dec 2026 | pass |
 | FE-FEATURES-COMMUNITY-POST-ADDRESS-007 | isUuid (#134) > refuses "../edit" | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-COMMUNITY-WAITING-MINE
+
+`frontend/src/features/community/waiting-mine.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-COMMUNITY-WAITING-MINE-001 | waitingMine > counts only posts still waiting | 23 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-WAITING-MINE-002 | waitingMine > says "more" when a full page is all waiting and there is another page | 23 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-WAITING-MINE-003 | waitingMine > is zero with nothing waiting | 23 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-WAITING-MINE-004 | freshReplies (#213) > finds replies not shown yet | 23 Dec 2026 | pass |
+| FE-FEATURES-COMMUNITY-WAITING-MINE-005 | freshReplies (#213) > leaves it to "Show more" when the thread is longer than one page | 23 Dec 2026 | pass |
 
 #### FE-FEATURES-EXPLAIN-SCREENS
 
@@ -2321,6 +2412,15 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-LEDGERS-TEXT-001 | open-ledger counter (#187) > the server counts only open standalone ledgers | 22 Dec 2026 | pass |
 | FE-FEATURES-LEDGERS-TEXT-002 | open-ledger counter (#187) > names standalone ledgers and says tour ledgers are not counted | 22 Dec 2026 | pass |
 
+#### FE-FEATURES-TOURS-AT-AGLANCE
+
+`frontend/src/features/tours/AtAGlance.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-AT-AGLANCE-001 | TourAtAGlance (#221) > shows departure, budget and its basis, size with the minimum, deadline, style and the advisory | 23 Dec 2026 | pass |
+| FE-FEATURES-TOURS-AT-AGLANCE-002 | TourAtAGlance (#221) > leaves out what the organiser did not set, and the deadline once requests are over | 23 Dec 2026 | pass |
+
 #### FE-FEATURES-TOURS-ACTIONS
 
 `frontend/src/features/tours/actions.test.ts`
@@ -2377,6 +2477,18 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-CREATE-FORM-026 | serverProblems: a refusal that names a box is shown under it (#223) > the sentence is the app's own, else the server's message, else a general one | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-CREATE-FORM-027 | checkTourForm > deadlines are compared as instants with now, to the second, as the server does (PR #226 review) | 23 Dec 2026 | pass |
 | FE-FEATURES-TOURS-CREATE-FORM-028 | serverProblems: a refusal that names a box is shown under it (#223) > create and publish tell the same server refusal with the same sentences, known code or not (PR #226 review) | 23 Dec 2026 | pass |
+
+#### FE-FEATURES-TOURS-EDIT-FORM
+
+`frontend/src/features/tours/editForm.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-EDIT-FORM-001 | editing a saved tour (#220) > fills the form from the tour, with the deadline as Bangladesh time | 23 Dec 2026 | pass |
+| FE-FEATURES-TOURS-EDIT-FORM-002 | editing a saved tour (#220) > sends only what changed, and an emptied box as null | 23 Dec 2026 | pass |
+| FE-FEATURES-TOURS-EDIT-FORM-003 | editing a saved tour (#220) > a co-organiser of a live tour cannot change key details; an ongoing tour keeps its dates; a draft is open | 23 Dec 2026 | pass |
+| FE-FEATURES-TOURS-EDIT-FORM-004 | editing a saved tour (#220) > checks only what changed: a passed deadline left alone is fine, a live tour may start any later day | 23 Dec 2026 | pass |
+| FE-FEATURES-TOURS-EDIT-FORM-005 | editing a saved tour (#220) > Edit is offered to organisers of a draft or live tour that is not suspended | 23 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-FIELD-LABELS
 
@@ -2483,6 +2595,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-TABS-003 | tour tab addresses (#159) > falls back to Overview for a tab this tour does not have | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-TABS-004 | tour tab addresses (#159) > treats all tabs of one tour as one page, so a tab change does not mount the page again | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-TABS-005 | tour tab addresses (#159) > keeps other pages apart | 22 Dec 2026 | pass |
+| FE-FEATURES-TOURS-TABS-006 | tour tab addresses (#159) > treats one ledger's screens as one page (#243) | 23 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-TEXT
 
@@ -2799,6 +2912,29 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-PAGES-TOURS-PAGE-010 | tour screens (FE-15) > the find people page renders while it waits for the server | 22 Dec 2026 | pass |
 | FE-PAGES-TOURS-PAGE-011 | tour screens (FE-15) > the requests page renders while it waits for the server | 22 Dec 2026 | pass |
 | FE-PAGES-TOURS-PAGE-012 | tour screens (FE-15) > the invitations page renders while it waits for the server | 22 Dec 2026 | pass |
+| FE-PAGES-TOURS-PAGE-013 | Safety tab numbers (#224) > 999 is left to its own button, and a number given twice shows once | 23 Dec 2026 | pass |
+
+#### FE-PAGES-VERIFICATION-PAGE-DOCUMENT
+
+`frontend/src/pages/VerificationPage.document.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-PAGES-VERIFICATION-PAGE-DOCUMENT-001 | documentFormNeeds > a new NID needs the number and both photos | 23 Dec 2026 | pass |
+| FE-PAGES-VERIFICATION-PAGE-DOCUMENT-002 | documentFormNeeds > photos picked in this visit count, before they are sent | 23 Dec 2026 | pass |
+| FE-PAGES-VERIFICATION-PAGE-DOCUMENT-003 | documentFormNeeds > a saved document does not ask for the number again | 23 Dec 2026 | pass |
+| FE-PAGES-VERIFICATION-PAGE-DOCUMENT-004 | documentFormNeeds > a new type needs the number and new photos, because the server drops the old ones | 23 Dec 2026 | pass |
+| FE-PAGES-VERIFICATION-PAGE-DOCUMENT-005 | documentFormNeeds > a passport has no back photo; a changed expiry needs the number again | 23 Dec 2026 | pass |
+
+#### FE-PAGES-VERIFICATION-PAGE-STEPS
+
+`frontend/src/pages/VerificationPage.steps.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-PAGES-VERIFICATION-PAGE-STEPS-001 | documentStillNeeds (#199) > a back photo without the front one keeps the member on the step and names the front photo | 23 Dec 2026 | pass |
+| FE-PAGES-VERIFICATION-PAGE-STEPS-002 | documentStillNeeds (#199) > an NID with both photos is complete | 23 Dec 2026 | pass |
+| FE-PAGES-VERIFICATION-PAGE-STEPS-003 | documentStillNeeds (#199) > a driving licence also needs its expiry date; details not saved yet are named first | 23 Dec 2026 | pass |
 
 #### FE-PAGES-MATCH-INSTITUTIONS
 
@@ -2965,6 +3101,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-PAGE-TITLE-061 | page titles (#167) > is in Bangla for a Bangla reader | 22 Dec 2026 | pass |
 | FE-UTILS-PAGE-TITLE-062 | page titles (#167) > leaves guides and tours to name themselves | 22 Dec 2026 | pass |
 | FE-UTILS-PAGE-TITLE-063 | page titles (#167) > names an unknown address | 22 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-064 | page titles (#167) > /tours/x/edit has its own title or names itself | 23 Dec 2026 | pass |
 
 #### FE-UTILS-PHONE
 
@@ -3092,8 +3229,9 @@ Run with `cd staff && npm test` (folder `staff/`).
 
 | Suite ID | Test file | What it covers | Cases | Last results |
 |---|---|---|---|---|
-| [ST-API](#st-api) | `staff/src/api.test.ts` |  | 9 | 9 pass |
-| [ST-LOGIC](#st-logic) | `staff/src/logic.test.ts` |  | 19 | 19 pass |
+| [ST-API](#st-api) | `staff/src/api.test.ts` |  | 10 | 10 pass |
+| [ST-COMMUNITY](#st-community) | `staff/src/community.test.ts` |  | 3 | 3 pass |
+| [ST-LOGIC](#st-logic) | `staff/src/logic.test.ts` |  | 21 | 21 pass |
 | [ST-R11](#st-r11) | `staff/src/r11.test.ts` |  | 18 | 18 pass |
 
 #### ST-API
@@ -3111,6 +3249,17 @@ Run with `cd staff && npm test` (folder `staff/`).
 | ST-API-007 | staff API client > turns API errors into StaffError with the code and field errors | 2 Dec 2026 | pass |
 | ST-API-008 | staff API client > reports an unreachable API as NETWORK_ERROR | 2 Dec 2026 | pass |
 | ST-API-009 | staff API client > notification operations use the right method, carry the CSRF token and never put addresses in the URL | 2 Dec 2026 | pass |
+| ST-API-010 | staff API client > asks for the next queue page with the cursor (#152) | 23 Dec 2026 | pass |
+
+#### ST-COMMUNITY
+
+`staff/src/community.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| ST-COMMUNITY-001 | staff community client > reads the queue and the community list with filters and no CSRF token | 23 Dec 2026 | pass |
+| ST-COMMUNITY-002 | staff community client > decides with the task lease, the version and an idempotency key | 23 Dec 2026 | pass |
+| ST-COMMUNITY-003 | staff community client > manages communities and candidates on the documented paths and methods | 23 Dec 2026 | pass |
 
 #### ST-LOGIC
 
@@ -3137,6 +3286,8 @@ Run with `cd staff && npm test` (folder `staff/`).
 | ST-LOGIC-017 | errorText > falls back to the code for an unknown one, and to a plain line for a non-API error | 2 Dec 2026 | pass |
 | ST-LOGIC-018 | errorText > knows which errors mean "reload" | 2 Dec 2026 | pass |
 | ST-LOGIC-019 | verificationMoves and enforcementActions > mirror the server transition tables | 2 Dec 2026 | pass |
+| ST-LOGIC-020 | waitingFor (#165) > says how long a task has waited, in the staff language | 23 Dec 2026 | pass |
+| ST-LOGIC-021 | waitingFor (#165) > never shows a negative time for a clock slightly ahead | 23 Dec 2026 | pass |
 
 #### ST-R11
 

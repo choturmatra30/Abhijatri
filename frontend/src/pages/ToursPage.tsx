@@ -21,10 +21,11 @@ import { ErrorState, LoadingState } from '../components/common/StatusViews';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import { ACTIVITY, ALERT, blockerText, BUDGET_BASIS, BUDGET_INCLUDES, COMPANION_AGE, DECLINE_REASON, DIVISION, formProblemText, ITEM_KIND, label, LIFECYCLE, MESSAGE_SENDER, PACE, POLICY, RECRUITMENT, REMOVE_REASON, REPORT_REASON, REQUEST_STATE, ROLE, SORT, STYLE, TRANSPORT } from '../features/tours/text';
-import { addDays, checkTourForm, defaultDeadline, dhakaNow, emptyTourForm, JOIN_QUESTION_MAX, latestDeadline, MAX_DESTINATIONS, serverProblems, toggle, tourBody, type CreateTourForm, type FormProblem } from '../features/tours/createForm';
+import { addDays, changedBody, checkTourEdit, checkTourForm, formFromTour, lockedFields, defaultDeadline, dhakaNow, emptyTourForm, JOIN_QUESTION_MAX, latestDeadline, MAX_DESTINATIONS, serverProblems, toggle, tourBody, type CreateTourForm, type FormProblem } from '../features/tours/createForm';
 import { RULE, rulesBody, STANDARD_RULES, tourRules } from '../features/tours/rules';
 import { openTab, tourTabPath } from '../features/tours/tabs';
 import { useTourAction } from '../features/tours/actions';
+import { TourAtAGlance } from '../features/tours/AtAGlance';
 import { isClosedTour, summaryAsWorkspace } from '../features/tours/summary';
 import { keyChangeLines, tourLabel } from '../features/tours/changes';
 import { chatLines } from '../features/tours/chatLines';
@@ -109,15 +110,28 @@ function ToursDashboard() {
   useEffect(() => { void load(); }, [load]);
   const action = useTourAction();
   if (!data && !error) return <LoadingState />;
+  const completion = data?.preferences_completion ?? 0;
+  const firstVisit = !!data && !data.my_tours.length && !data.drafts.length && !data.requests.sent.length && !data.invitations.length;
   return <div className="flex flex-col gap-7 pb-12">
     <div className="flex flex-wrap justify-between gap-3"><div><h1 className="text-3xl font-bold">{t('Tours ও TourMates', 'Tours & TourMates')}</h1><p>{t('পরিকল্পনা করুন, যাচাইকৃত সঙ্গী খুঁজুন, নিরাপদে সমন্বয় করুন।', 'Plan together, find verified companions, and coordinate safely.')}</p></div><div className="flex gap-2"><Link to="/tours/find" className={`${primaryButtonClass} px-4`}><Search size={16} />{t('ট্যুর খুঁজুন', 'Find tours')}</Link><Link to="/tours/new" className={`${primaryButtonClass} px-4`}><Plus size={16} />{t('ট্যুর তৈরি করুন', 'Create')}</Link></div></div>
     {error && <Notice tone="error">{error}</Notice>}
     {data?.alerts.map((item) => <Notice key={`${item.kind}-${item.public_id}`} tone="info"><AlertTriangle size={15} className="inline" /> {item.title}: {label(ALERT, item.kind, t)} {item.count ? `(${formatNumber(item.count, language)})` : ''}</Notice>)}
-    <section><h2 className="text-xl font-bold mb-3">{t('আমার ট্যুর', 'My tours')}</h2><div className="grid md:grid-cols-2 gap-4">{data?.my_tours.map((tour) => <TourCardView key={tour.public_id} tour={tour} />)}{!data?.my_tours.length && <p className="text-sm">{t('এখনো কোনো চলমান ট্যুর নেই।', 'No active tours yet.')}</p>}</div></section>
-    <section><h2 className="text-xl font-bold mb-3">{t('খসড়া', 'Drafts')}</h2><div className="grid md:grid-cols-2 gap-4">{data?.drafts.map((tour) => <TourCardView key={tour.public_id} tour={tour} />)}</div></section>
+    <section><h2 className="text-xl font-bold mb-3">{t('আমার ট্যুর', 'My tours')}</h2><div className="grid md:grid-cols-2 gap-4">{data?.my_tours.map((tour) => <TourCardView key={tour.public_id} tour={tour} />)}{!data?.my_tours.length && (firstVisit
+      // A member with nothing here yet gets how TourMate works and its two ways in (#225).
+      ? <div className="md:col-span-2 flex flex-col gap-2 text-sm"><p>{t('অন্য কারও ট্যুরে যোগ দিন, অথবা নিজের ট্যুর তৈরি করে যাচাইকৃত সঙ্গী খুঁজুন।', "Join someone's tour, or create your own and find verified companions.")}</p><p className="flex flex-wrap gap-x-4"><Link to="/tours/find" className="font-semibold underline underline-offset-2 min-h-11 inline-flex items-center">{t('ট্যুর খুঁজুন', 'Find a tour')}</Link><Link to="/tours/new" className="font-semibold underline underline-offset-2 min-h-11 inline-flex items-center">{t('ট্যুর তৈরি করুন', 'Create a tour')}</Link></p></div>
+      : <p className="text-sm">{t('এখনো কোনো চলমান ট্যুর নেই।', 'No active tours yet.')}</p>)}</div></section>
+    {/* Only when there are drafts: an empty heading looked like content that failed to load (#225). */}
+    {!!data?.drafts.length && <section><h2 className="text-xl font-bold mb-3">{t('খসড়া', 'Drafts')}</h2><div className="grid md:grid-cols-2 gap-4">{data.drafts.map((tour) => <TourCardView key={tour.public_id} tour={tour} />)}</div></section>}
     {!!data?.requests.to_review.length && <section><h2 className="text-xl font-bold mb-3">{t('যোগ দেওয়ার অনুরোধ', 'Join requests')}</h2><div className="grid md:grid-cols-2 gap-3">{data.requests.to_review.map((request) => <RequestCard key={request.id} request={request} tour={<Link to={`/tours/${request.public_id}/tourmates`} className="font-semibold underline underline-offset-2">{request.title}</Link>}><button className={`${primaryButtonClass} px-4`} disabled={!request.can_be_approved || action.busy(`req-${request.id}`)} onClick={() => void action.run(`req-${request.id}`, () => approveJoinRequest(request.public_id!, request.id), load)}>{t('গ্রহণ করুন', 'Approve')}</button><DeclineRequest tourId={request.public_id!} requestId={request.id} after={load} />{action.message(`req-${request.id}`)}</RequestCard>)}</div></section>}
     {!!data?.invitations.length && <section><h2 className="text-xl font-bold mb-3">{t('আমন্ত্রণ', 'Invitations')}</h2>{data.invitations.map((invitation) => <div className={`${panel} mb-3`} key={invitation.id}><strong>{t(`${invitation.from} আপনাকে "${invitation.tour.title}" ট্যুরে আমন্ত্রণ জানিয়েছেন`, `${invitation.from} invited you to ${invitation.tour.title}`)}</strong><div className="flex gap-3"><button className={`${primaryButtonClass} px-4`} disabled={action.busy(`inv-${invitation.id}`)} onClick={() => void action.run(`inv-${invitation.id}`, () => acceptInvitation(invitation.id), load)}>{t('গ্রহণ করুন', 'Accept')}</button><button className="min-h-11 px-2" disabled={action.busy(`inv-${invitation.id}`)} onClick={() => void action.run(`inv-${invitation.id}`, () => declineInvitation(invitation.id), load)}>{t('ফিরিয়ে দিন', 'Decline')}</button></div>{action.message(`inv-${invitation.id}`)}</div>)}</section>}
-    <section><div className="flex justify-between"><h2 className="text-xl font-bold">{t('আপনার জন্য প্রস্তাবিত', 'Suggested')}</h2><Link to="/tours/preferences" className="font-bold text-forest-primary">{t('পছন্দ', 'Preferences')} {formatNumber(data?.preferences_completion ?? 0, language)}%</Link></div><div className="grid md:grid-cols-3 gap-4 mt-3">{data?.suggested.map((tour) => <TourCardView key={tour.public_id} tour={tour} />)}</div></section>
+    <section><div className="flex justify-between"><h2 className="text-xl font-bold">{t('আপনার জন্য প্রস্তাবিত', 'Suggested')}</h2><Link to="/tours/preferences" className="font-bold text-forest-primary min-h-11 inline-flex items-center">{t(`পছন্দ: ${formatNumber(completion, language)}% দেওয়া`, `Preferences: ${completion}% filled in`)}</Link></div>
+      {data?.suggested.length
+        ? <div className="grid md:grid-cols-3 gap-4 mt-3">{data.suggested.map((tour) => <TourCardView key={tour.public_id} tour={tour} />)}</div>
+        // Suggestions come from the preferences, so an empty list says how to get some (#225).
+        : <p className="text-sm mt-2">{completion < 100
+          ? <>{t('বাজেট ও ভ্রমণের গতি জানালে আপনার জন্য ট্যুর প্রস্তাব করা হবে।', 'Tell us your budget and pace to get tour suggestions.')} <Link to="/tours/preferences" className="font-semibold underline underline-offset-2">{t(`পছন্দ দিন (${formatNumber(completion, language)}% দেওয়া)`, `Set preferences (${completion}% done)`)}</Link></>
+          : <>{t('এখন আপনার পছন্দের সাথে মেলে এমন কোনো ট্যুর নেই।', 'No tour matches your preferences right now.')} <Link to="/tours/find" className="font-semibold underline underline-offset-2">{t('সব ট্যুর দেখুন', 'See all tours')}</Link></>}</p>}
+    </section>
   </div>;
 }
 
@@ -134,6 +148,16 @@ function TourFinder() {
   // The filters of the list on screen: "Load more" continues that search, not what is typed since (FE-06).
   const shown = useRef(blank);
   const search = useRef(0);
+  // #237: on a phone the results start below the filters; after Search the count line takes the focus, which brings it
+  // into view and reads it out. The first list on opening the page does not move anything.
+  const count = useRef<HTMLParagraphElement>(null);
+  const jump = useRef(false);
+  useEffect(() => {
+    if (items === null || !jump.current) return;
+    jump.current = false;
+    count.current?.focus({ preventScroll: true });
+    count.current?.scrollIntoView({ block: 'start' });
+  }, [items]);
   const run = useCallback(async (values: typeof blank, offset: number) => {
     const ticket = ++search.current;
     const query: Record<string, string> = Object.fromEntries(Object.entries(values).filter(([, value]) => value !== ''));
@@ -148,7 +172,7 @@ function TourFinder() {
     }
   }, [t]);
   useEffect(() => { void run(blank, 0); }, []); // the first list; the form decides later searches
-  const submit = (event: React.FormEvent) => { event.preventDefault(); shown.current = filters; setItems(null); void run(filters, 0); };
+  const submit = (event: React.FormEvent) => { event.preventDefault(); shown.current = filters; jump.current = true; setItems(null); void run(filters, 0); };
   const more = async () => { if (next === null) return; setLoadingMore(true); await run(shown.current, next); setLoadingMore(false); };
   const set = (key: keyof typeof blank) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setFilters({ ...filters, [key]: event.target.value });
   const fieldLabel = 'flex flex-col gap-1 text-sm font-semibold';
@@ -181,7 +205,7 @@ function TourFinder() {
     </form>
     {error && <Notice tone="error">{error}</Notice>}
     {items === null && !error && <LoadingState />}
-    {items !== null && <p role="status" className="mb-3 text-sm">{t(`${formatNumber(total, language)}টি ট্যুর পাওয়া গেছে`, `${total} tour${total === 1 ? '' : 's'} found`)}</p>}
+    {items !== null && <p ref={count} tabIndex={-1} role="status" className="mb-3 text-sm scroll-mt-20 focus:outline-none">{t(`${formatNumber(total, language)}টি ট্যুর পাওয়া গেছে`, `${total} tour${total === 1 ? '' : 's'} found`)}</p>}
     {items?.length === 0 && <p>{t('এই ফিল্টারে কোনো ট্যুর নেই। কিছু ফিল্টার সরিয়ে দেখুন, বা নিজেই একটি ট্যুর তৈরি করুন।', 'No tours match these filters. Remove some, or create a tour yourself.')} <Link to="/tours/new" className="underline font-semibold">{t('ট্যুর তৈরি করুন', 'Create a tour')}</Link></p>}
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">{items?.map((tour) => <TourCardView key={tour.public_id} tour={tour} />)}</div>
     {next !== null && <button type="button" className={`${primaryButtonClass} px-5 mt-5`} disabled={loadingMore} onClick={() => void more()}>{loadingMore ? t('লোড হচ্ছে…', 'Loading…') : t('আরও ট্যুর দেখুন', 'Show more tours')}</button>}
@@ -190,14 +214,37 @@ function TourFinder() {
 
 
 export const CreateTourPage: React.FC = () => <AccessBoundary><TourCreator /></AccessBoundary>;
-function TourCreator() {
+
+/** #220: an organiser changes a saved tour with the Create form, filled in; only what changed is sent. */
+export const EditTourPage: React.FC = () => <AccessBoundary><TourEditor /></AccessBoundary>;
+function TourEditor() {
+  const { t } = useLanguage();
+  const { publicId = '' } = useParams();
+  const [tour, setTour] = useState<TourWorkspace | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => { void getTourWorkspace(publicId).then(setTour).catch((reason) => setError(accountErrorMessage(reason, t))); }, [publicId, t]);
+  usePageTitle(tour ? t(`বদলান: ${tour.title}`, `Edit: ${tour.title}`) : t('ট্যুর বদলান', 'Edit tour'), t);
+  if (error) return <div className="max-w-2xl"><Notice tone="error">{error}</Notice></div>;
+  if (!tour) return <LoadingState />;
+  if (!canEditTour(tour)) return <div className="max-w-2xl flex flex-col gap-3"><Notice tone="info">{t('এই ট্যুর এখন বদলানো যায় না।', 'This tour cannot be changed now.')}</Notice><Link to={`/tours/${tour.public_id}`} className="underline min-h-11 inline-flex items-center">{t('ট্যুরে ফিরুন', 'Back to the tour')}</Link></div>;
+  return <TourCreator editing={tour} />;
+}
+
+/** Who may open Edit: an organiser of a draft or a live tour that is not suspended (service.py `update_draft`). */
+export const canEditTour = (tour: Pick<TourWorkspace, 'lifecycle' | 'suspended' | 'your_role'>) =>
+  ['CREATOR', 'CO_ORGANIZER'].includes(tour.your_role ?? '') && !tour.suspended && ['DRAFT', 'RECRUITING', 'CONFIRMED', 'ONGOING'].includes(tour.lifecycle);
+
+function TourCreator({ editing }: { editing?: TourWorkspace }) {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
   const [destinations, setDestinations] = useState<DestinationSummary[]>([]);
-  const [form, setForm] = useState<CreateTourForm>(emptyTourForm);
+  const [original] = useState<CreateTourForm>(() => (editing ? formFromTour(editing) : emptyTourForm()));
+  const [form, setForm] = useState<CreateTourForm>(original);
+  const live = Boolean(editing && editing.lifecycle !== 'DRAFT');
+  const locks = editing ? lockedFields(editing) : {};
   // The creator picks the rules; nothing is chosen for them (#155).
-  const [rules, setRules] = useState<string[]>([]);
-  const [customRules, setCustomRules] = useState('');
+  const [rules, setRules] = useState<string[]>(editing?.rules ?? []);
+  const [customRules, setCustomRules] = useState((editing?.custom_rules ?? []).join('\n'));
   const [problems, setProblems] = useState<FormProblem[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -218,26 +265,40 @@ function TourCreator() {
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     // Every problem at once, and the first box is focused (#223).
-    const found = checkTourForm(form, new Date());
+    const found = editing ? checkTourEdit(original, form, live, new Date()) : checkTourForm(form, new Date());
     show(found);
     if (found.length) return;
+    let request: Promise<TourWorkspace>;
+    if (editing) {
+      const before = rulesBody(editing.rules ?? [], (editing.custom_rules ?? []).join('\n'));
+      const after = rulesBody(rules, customRules);
+      const body = { ...changedBody(original, form), ...(JSON.stringify(before) === JSON.stringify(after) ? {} : after) };
+      if (!Object.keys(body).length) { setError(t('কিছুই বদলানো হয়নি।', 'Nothing has changed.')); return; }
+      request = editTour(editing.public_id, editing.version, body);
+    } else request = createTour({ ...tourBody(form), ...rulesBody(rules, customRules) });
     setBusy(true);
     setError('');
-    void createTour({ ...tourBody(form), ...rulesBody(rules, customRules) })
+    void request
       .then((tour) => navigate(`/tours/${tour.public_id}`))
       .catch((reason) => {
         // A refusal that names a box is shown under that box; anything else stays a general message.
         const named = reason instanceof ApiError ? serverProblems(reason.fieldErrors) : [];
-        if (named.length) show(named); else setError(accountErrorMessage(reason, t));
+        if (reason instanceof ApiError && reason.code === 'STALE_VERSION') setError(t('এর মধ্যে ট্যুরটি অন্য কেউ বদলেছেন। পাতা আবার খুলে সর্বশেষ তথ্য দেখে বদলান।', 'Someone changed the tour meanwhile. Open this page again to see the latest details, then make your change.'));
+        else if (reason instanceof ApiError && reason.code === 'POLICY_NOT_MET') show([{ field: 'policy', code: 'POLICY_NOT_MET' }]);
+        else if (named.length) show(named); else setError(accountErrorMessage(reason, t));
       })
       .finally(() => setBusy(false));
   };
+  // Why a box can't be changed, read with the box.
+  const lockNote = (key: keyof CreateTourForm) => locks[key] ? <p id={`tour-${key}-lock`} className="text-xs text-on-surface-variant">{locks[key] === 'STARTED' ? t('ট্যুর শুরু হয়ে গেছে, তাই তারিখ বদলানো যায় না।', 'The tour has started, so its dates cannot change.') : t('শুধু ট্যুরের নির্মাতা এটি বদলাতে পারেন।', 'Only the tour creator can change this.')}</p> : null;
+  const lockProps = (key: keyof CreateTourForm) => locks[key] ? { disabled: true, 'aria-describedby': `tour-${key}-lock` } : {};
   const remaining = destinations.filter((item) => !form.destinations.includes(item.id));
   const deadlineMax = form.start_date ? latestDeadline(form.start_date) : undefined;
   return <div className="max-w-2xl pb-12">
-    <h1 className="text-3xl font-bold mb-5">{t('নতুন ট্যুর তৈরি করুন', 'Create a tour')}</h1>
+    <h1 className="text-3xl font-bold mb-5">{editing ? t('ট্যুরের তথ্য বদলান', 'Edit tour details') : t('নতুন ট্যুর তৈরি করুন', 'Create a tour')}</h1>
     <form className={panel} noValidate onSubmit={submit}>
       {error && <Notice tone="error">{error}</Notice>}
+      {live && editing?.your_role === 'CREATOR' && <Notice tone="info">{t('তারিখ, গন্তব্য, দলের আকার, যোগ দেওয়ার শেষ সময় বা কারা যেতে পারবেন বদলালে সব সদস্যকে জানানো হবে, আলোচনায় একটি বার্তা যাবে, আর তাঁরা ৭২ ঘণ্টার মধ্যে কোনো দাগ ছাড়াই ট্যুর ছাড়তে পারবেন।', 'Changing the dates, destinations, group size, joining deadline or who can join tells every member, posts a note in the discussion, and lets members leave within 72 hours without a mark.')}</Notice>}
       {problems.length > 0 && <div role="alert" aria-labelledby="tour-problems-h" className="rounded-xl border-2 border-error-alert p-3 flex flex-col gap-1">
         <h2 id="tour-problems-h" className="font-bold">{problems.length === 1 ? t('পাঠানোর আগে ১টি বিষয় ঠিক করুন', 'Fix 1 thing before saving') : t(`পাঠানোর আগে ${formatNumber(problems.length, language)}টি বিষয় ঠিক করুন`, `Fix ${problems.length} things before saving`)}</h2>
         <ul className="list-disc ps-5 text-sm">{problems.map((item) => <li key={item.field}><a href={`#tour-${item.field}`} className="underline underline-offset-2 inline-flex min-h-11 items-center" onClick={(event) => { event.preventDefault(); focusBox(item.field); }}>{formProblemText(item, t)}</a></li>)}</ul>
@@ -252,42 +313,44 @@ function TourCreator() {
         {form.destinations.length > 0 && <ol className="flex flex-col gap-1">
           {form.destinations.map((id, index) => <li key={id} className="flex items-center justify-between gap-2 rounded-xl bg-surface-muted/10 px-3 py-2">
             <span>{localDigits(String(index + 1), language)}. {placeName(id)}{index === 0 && <>{' '}<span className="ml-1 text-xs font-bold text-forest-primary">{t('প্রধান', 'Main')}</span></>}</span>
-            <button type="button" className="text-sm font-semibold underline" onClick={() => set('destinations', form.destinations.filter((item) => item !== id))}>{t('সরান', 'Remove')}<span className="sr-only"> {placeName(id)}</span></button>
+            {!locks.destinations && <button type="button" className="text-sm font-semibold underline" onClick={() => set('destinations', form.destinations.filter((item) => item !== id))}>{t('সরান', 'Remove')}<span className="sr-only"> {placeName(id)}</span></button>}
           </li>)}
         </ol>}
-        {form.destinations.length < MAX_DESTINATIONS && <label className={fieldLabel}>{form.destinations.length ? t('আরেকটি গন্তব্য যোগ করুন', 'Add another destination') : t('গন্তব্য বেছে নিন', 'Choose a destination')}
+        {form.destinations.length < MAX_DESTINATIONS && !locks.destinations && <label className={fieldLabel}>{form.destinations.length ? t('আরেকটি গন্তব্য যোগ করুন', 'Add another destination') : t('গন্তব্য বেছে নিন', 'Choose a destination')}
           <select id="tour-destinations" className={field} value="" onChange={(e) => { if (e.target.value) set('destinations', [...form.destinations, e.target.value]); }} {...invalid('destinations')}>
             <option value="">{t('বেছে নিন', 'Choose')}</option>
             {remaining.map((item) => <option value={item.id} key={item.id}>{language === 'bn' ? item.name_bn || item.name_en : item.name_en}</option>)}
           </select>
         </label>}
         <p className="text-xs text-on-surface-variant">{t('প্রথমটি প্রধান গন্তব্য। সর্বোচ্চ ১০টি।', 'The first one is the main destination. Up to 10.')}</p>
+        {lockNote('destinations')}
       </fieldset>
       {note('destinations')}
 
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="flex flex-col gap-1"><label className={fieldLabel}>{t('শুরু', 'Start')}
-          <input id="tour-start_date" className={field} type="date" required min={addDays(today, 3)} value={form.start_date} onChange={(e) => set('start_date', e.target.value)} {...invalid('start_date')} /></label>{note('start_date')}</div>
+          <input id="tour-start_date" className={field} type="date" required min={addDays(today, live ? 1 : 3)} value={form.start_date} onChange={(e) => set('start_date', e.target.value)} {...invalid('start_date')} {...lockProps('start_date')} /></label>{note('start_date')}{lockNote('start_date')}</div>
         <div className="flex flex-col gap-1"><label className={fieldLabel}>{t('শেষ', 'End')}
-          <input id="tour-end_date" className={field} type="date" required min={form.start_date || undefined} max={form.start_date ? addDays(form.start_date, 30) : undefined} value={form.end_date} onChange={(e) => set('end_date', e.target.value)} {...invalid('end_date')} /></label>{note('end_date')}</div>
+          <input id="tour-end_date" className={field} type="date" required min={form.start_date || undefined} max={form.start_date ? addDays(form.start_date, 30) : undefined} value={form.end_date} onChange={(e) => set('end_date', e.target.value)} {...invalid('end_date')} {...lockProps('end_date')} /></label>{note('end_date')}{lockNote('end_date')}</div>
       </div>
       <label className={fieldLabel}>{t('যোগ দেওয়ার শেষ সময় (বাংলাদেশ সময়)', 'Last time to ask to join (Bangladesh time)')}
-        <input id="tour-recruit_deadline" className={field} type="datetime-local" min={now} max={deadlineMax} value={form.recruit_deadline} onChange={(e) => set('recruit_deadline', e.target.value)} aria-describedby={problemOf('recruit_deadline') ? 'tour-recruit_deadline-problem tour-deadline-hint' : 'tour-deadline-hint'} aria-invalid={problemOf('recruit_deadline') ? true : undefined} />
+        <input id="tour-recruit_deadline" className={field} type="datetime-local" min={now} max={deadlineMax} value={form.recruit_deadline} onChange={(e) => set('recruit_deadline', e.target.value)} disabled={Boolean(locks.recruit_deadline)} aria-describedby={[problemOf('recruit_deadline') && 'tour-recruit_deadline-problem', 'tour-deadline-hint', locks.recruit_deadline && 'tour-recruit_deadline-lock'].filter(Boolean).join(' ')} aria-invalid={problemOf('recruit_deadline') ? true : undefined} />
       </label>
       <p id="tour-deadline-hint" className="-mt-2 text-xs text-on-surface-variant">{form.start_date
         ? t(`খালি রাখলে শুরুর ৩ দিন আগে (${formatDateTime(`${defaultDeadline(form.start_date)}:00+06:00`, language)})। শুরুর অন্তত ২৪ ঘণ্টা আগে হতে হবে।`, `Leave empty for 3 days before the start (${formatDateTime(`${defaultDeadline(form.start_date)}:00+06:00`, language)}). It must be at least 24 hours before the start.`)
         : t('খালি রাখলে শুরুর ৩ দিন আগে। শুরুর অন্তত ২৪ ঘণ্টা আগে হতে হবে।', 'Leave empty for 3 days before the start. It must be at least 24 hours before the start.')}</p>
-      {note('recruit_deadline')}
+      {note('recruit_deadline')}{lockNote('recruit_deadline')}
 
       <div className="grid sm:grid-cols-2 gap-3">
         <div className="flex flex-col gap-1"><label className={fieldLabel}>{t('ন্যূনতম সদস্য', 'Minimum members')}
-          <input id="tour-min_members" className={field} type="number" min={2} max={30} value={form.min_members} onChange={(e) => set('min_members', Number(e.target.value))} {...invalid('min_members')} /></label>{note('min_members')}</div>
+          <input id="tour-min_members" className={field} type="number" min={2} max={30} value={form.min_members} onChange={(e) => set('min_members', Number(e.target.value))} {...invalid('min_members')} {...lockProps('min_members')} /></label>{note('min_members')}{lockNote('min_members')}</div>
         <div className="flex flex-col gap-1"><label className={fieldLabel}>{t('সর্বোচ্চ সদস্য', 'Maximum members')}
-          <input id="tour-max_members" className={field} type="number" min={2} max={30} value={form.max_members} onChange={(e) => set('max_members', Number(e.target.value))} {...invalid('max_members')} /></label>{note('max_members')}</div>
+          <input id="tour-max_members" className={field} type="number" min={2} max={30} value={form.max_members} onChange={(e) => set('max_members', Number(e.target.value))} {...invalid('max_members')} {...lockProps('max_members')} /></label>{note('max_members')}{lockNote('max_members')}</div>
       </div>
       <label className={fieldLabel}>{t('কারা যেতে পারবেন', 'Who can join')}
-        <select className={field} value={form.policy} onChange={(e) => set('policy', e.target.value)}>{Object.keys(POLICY).map((code) => <option key={code} value={code}>{label(POLICY, code, t)}</option>)}</select>
+        <select id="tour-policy" className={field} value={form.policy} onChange={(e) => set('policy', e.target.value)} {...invalid('policy')} {...lockProps('policy')}>{Object.keys(POLICY).map((code) => <option key={code} value={code}>{label(POLICY, code, t)}</option>)}</select>
       </label>
+      {note('policy')}{lockNote('policy')}
       <label className={fieldLabel}>{t('যোগ দিতে চাওয়া মানুষদের জন্য প্রশ্ন (ঐচ্ছিক)', 'A question for people who ask to join (optional)')}
         <textarea id="tour-join_question" className={field} rows={2} maxLength={JOIN_QUESTION_MAX} value={form.join_question} onChange={(e) => set('join_question', e.target.value)} {...invalid('join_question')} />
         <span className="text-xs font-normal text-on-surface-variant">{t('যে-ই যোগ দিতে চাইবেন তাঁকে এর উত্তর দিতে হবে। সর্বোচ্চ ২০০ অক্ষর।', 'Everyone who asks to join has to answer it. Up to 200 characters.')}</span>
@@ -338,7 +401,10 @@ function TourCreator() {
       <label className={fieldLabel}>{t('বিবরণ', 'Description')}
         <textarea className={field} rows={4} maxLength={1000} value={form.description} onChange={(e) => set('description', e.target.value)} />
       </label>
-      <button disabled={busy} className={`${primaryButtonClass} px-6 self-start`}>{t('খসড়া সংরক্ষণ করুন', 'Save draft')}</button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button disabled={busy} className={`${primaryButtonClass} px-6`}>{editing ? t('পরিবর্তন সংরক্ষণ করুন', 'Save changes') : t('খসড়া সংরক্ষণ করুন', 'Save draft')}</button>
+        {editing && <Link to={`/tours/${editing.public_id}`} className="underline underline-offset-2 min-h-11 inline-flex items-center px-2">{t('বাতিল', 'Cancel')}</Link>}
+      </div>
     </form>
   </div>;
 }
@@ -394,7 +460,7 @@ function TourDetail() {
   // The open tab comes from the address (#159).
   const tab = openTab(routeTab, tabs);
   const search = params.get('code') ? `?code=${encodeURIComponent(params.get('code')!)}` : '';
-  return <div className="flex flex-col gap-5 pb-12"><div><p className="text-xs font-bold text-forest-primary">{tour.public_id} · {label(LIFECYCLE, tour.lifecycle, t)}</p><h1 className="text-3xl font-bold">{tour.title}</h1><TourLabels labels={tour.labels ?? []} /><p>{dateRange(tour.start_date, tour.end_date, language)} · {label(POLICY, tour.policy, t)} · {formatNumber(tour.members.approved, language)}/{formatNumber(tour.members.maximum, language)}</p></div>{tour.suspended && <Notice tone="error">{t('একটি অভিযোগ যাচাইয়ের সময় অভিযাত্রীর নিরাপত্তা দল এই ট্যুর সাময়িক বন্ধ রেখেছে। আলোচনা এখন শুধু পড়া যাবে এবং নতুন অনুরোধ বন্ধ। সদস্যদের জানানো হয়েছে।', 'This tour is suspended by Abhijatri safety staff while a report is reviewed. The discussion is read-only and new requests are paused. Members have been notified.')}</Notice>}{tour.is_at_risk && !tour.suspended && <Notice tone="info">{t('এই ট্যুরে ন্যূনতম সদস্য হয়নি। পূর্ণ না হলে বাতিল হতে পারে।', 'This tour is below its minimum size. It may be cancelled if it does not fill up.')}</Notice>}{error && <Notice tone="error">{error}</Notice>}<nav ref={tabNav} aria-label={t('ট্যুরের অংশ', 'Tour sections')} className="flex gap-2 overflow-x-auto">{tabs.map((name) => <Link key={name} to={tourTabPath(tour.public_id, name, search)} aria-current={tab === name ? 'page' : undefined} className={`rounded-full px-4 py-2 text-sm font-bold whitespace-nowrap ${tab === name ? 'bg-forest-primary text-primary-foreground' : 'bg-surface-container'}`}>{label(TAB, name, t)}</Link>)}</nav>
+  return <div className="flex flex-col gap-5 pb-12"><div><p className="text-xs font-bold text-forest-primary">{tour.public_id} · {label(LIFECYCLE, tour.lifecycle, t)}</p><h1 className="text-3xl font-bold">{tour.title}</h1><TourLabels labels={tour.labels ?? []} /><p>{dateRange(tour.start_date, tour.end_date, language)} · {label(POLICY, tour.policy, t)} · {t(`${formatNumber(tour.members.maximum, language)} জনের মধ্যে ${formatNumber(tour.members.approved, language)} জন যোগ দিয়েছেন`, `${tour.members.approved} of ${tour.members.maximum} joined`)}</p></div>{tour.suspended && <Notice tone="error">{t('একটি অভিযোগ যাচাইয়ের সময় অভিযাত্রীর নিরাপত্তা দল এই ট্যুর সাময়িক বন্ধ রেখেছে। আলোচনা এখন শুধু পড়া যাবে এবং নতুন অনুরোধ বন্ধ। সদস্যদের জানানো হয়েছে।', 'This tour is suspended by Abhijatri safety staff while a report is reviewed. The discussion is read-only and new requests are paused. Members have been notified.')}</Notice>}{tour.is_at_risk && !tour.suspended && <Notice tone="info">{t('এই ট্যুরে ন্যূনতম সদস্য হয়নি। পূর্ণ না হলে বাতিল হতে পারে।', 'This tour is below its minimum size. It may be cancelled if it does not fill up.')}</Notice>}{error && <Notice tone="error">{error}</Notice>}<nav ref={tabNav} aria-label={t('ট্যুরের অংশ', 'Tour sections')} className="flex gap-2 overflow-x-auto">{tabs.map((name) => <Link key={name} to={tourTabPath(tour.public_id, name, search)} aria-current={tab === name ? 'page' : undefined} className={`rounded-full px-4 py-2 text-sm font-bold whitespace-nowrap ${tab === name ? 'bg-forest-primary text-primary-foreground' : 'bg-surface-container'}`}>{label(TAB, name, t)}</Link>)}</nav>
     {tab === 'overview' && <OverviewTab tour={tour} code={params.get('code')} reload={load} setError={setError} />}{tab === 'tourmates' && <TourmatesTab tour={tour} reload={load} />}{tab === 'itinerary' && <ItineraryTab tour={tour} />}{tab === 'discussion' && <ChatTab tour={tour} />}{tab === 'budget' && <BudgetTab tour={tour} />}{tab === 'safety' && <SafetyTab tour={tour} />}
   </div>;
 }
@@ -436,13 +502,14 @@ function OverviewTab({ tour, code, reload, setError }: { tour: TourWorkspace; co
   // Leaving can't be undone (a member who left may not ask again, backend service.py 7.5): ask first (#148).
   const [leaving, setLeaving] = useState(false);
   const action = useTourAction();
-  return <section className={panel}><KeyChanges tour={tour} />{!!tour.pinned?.length && tour.modules.discussion && <section aria-labelledby="pinned-h" className="rounded-xl border border-border p-3 flex flex-col gap-1"><h3 id="pinned-h" className="font-bold">{t('পিন করা বার্তা', 'Pinned messages')}</h3><ul className="flex flex-col gap-1 text-sm">{tour.pinned.filter((item) => item.body).map((item) => <li key={item.seq}>{item.body}</li>)}</ul><Link to={tourTabPath(tour.public_id, 'discussion')} className="underline font-semibold min-h-11 inline-flex items-center self-start">{t('আলোচনায় যান', 'Go to the discussion')}</Link></section>}<p>{tour.description || t('এখনো কোনো বিবরণ নেই।', 'No description yet.')}</p><p><MapPin size={16} className="inline" /> {tour.destinations.map((item) => t(item.name_bn, item.name_en)).join(' · ')}</p>{tour.match?.score != null && <p><BadgeCheck size={16} className="inline" /> {t(`${formatNumber(tour.match.factors_used, language)}টি বিষয়ে মিল ${formatNumber(tour.match.score, language)}%`, `Match ${tour.match.score}% using ${tour.match.factors_used} factors`)}</p>}{tour.request_blocker && <Notice tone="info">{blockerText(tour.request_blocker, t)}</Notice>}
+  return <section className={panel}><KeyChanges tour={tour} /><TourAtAGlance tour={tour} />{canEditTour(tour) && <Link to={`/tours/${tour.public_id}/edit`} className="self-start rounded-xl border border-border px-4 min-h-11 inline-flex items-center font-semibold">{t('ট্যুরের তথ্য বদলান', 'Edit tour details')}</Link>}{!!tour.pinned?.length && tour.modules.discussion && <section aria-labelledby="pinned-h" className="rounded-xl border border-border p-3 flex flex-col gap-1"><h3 id="pinned-h" className="font-bold">{t('পিন করা বার্তা', 'Pinned messages')}</h3><ul className="flex flex-col gap-1 text-sm">{tour.pinned.filter((item) => item.body).map((item) => <li key={item.seq}>{item.body}</li>)}</ul><Link to={tourTabPath(tour.public_id, 'discussion')} className="underline font-semibold min-h-11 inline-flex items-center self-start">{t('আলোচনায় যান', 'Go to the discussion')}</Link></section>}<p>{tour.description || t('এখনো কোনো বিবরণ নেই।', 'No description yet.')}</p><p><MapPin size={16} className="inline" /> {tour.destinations.map((item) => t(item.name_bn, item.name_en)).join(' · ')}</p>{tour.match?.score != null && <p><BadgeCheck size={16} className="inline" /> {t(`${formatNumber(tour.match.factors_used, language)}টি বিষয়ে মিল ${formatNumber(tour.match.score, language)}%`, `Match ${tour.match.score}% using ${tour.match.factors_used} factors`)}</p>}{tour.request_blocker && <Notice tone="info">{blockerText(tour.request_blocker, t)}</Notice>}
     {!tour.is_member && tour.can_request && <JoinRequestForm tour={tour} code={code} reload={reload} />}
     {tour.your_request && <Notice tone="info">{t(`আপনার অনুরোধ: ${label(REQUEST_STATE, tour.your_request.state, t)}।`, `Your request is ${label(REQUEST_STATE, tour.your_request.state, t)}.`)}</Notice>}
     {organiser && tour.lifecycle === 'DRAFT' && <section aria-labelledby="publish-rules" className="flex flex-col gap-2"><h3 id="publish-rules" className="font-bold">{t('ট্যুরের নিয়ম', 'Tour rules')}</h3>{shownRules.length > 0 ? <ul className="list-disc ps-5 text-sm">{shownRules.map((rule) => <li key={rule}>{rule}</li>)}</ul> : <p className="text-sm">{t('এই ট্যুরে আলাদা কোনো নিয়ম নেই।', 'This tour has no extra rules.')}</p>}{editingRules ? <form className="flex flex-col gap-2" onSubmit={(event) => { event.preventDefault(); saveRules(); }}><RulesFields rules={rules} setRules={setRules} customRules={customRules} setCustomRules={setCustomRules} hideLegend /><div className="flex flex-wrap gap-2"><button type="submit" disabled={savingRules} className={`${primaryButtonClass} px-5`}>{t('নিয়ম সংরক্ষণ করুন', 'Save rules')}</button><button type="button" className="underline min-h-11 px-2" onClick={() => setEditingRules(false)}>{t('বাতিল', 'Cancel')}</button></div></form> : <button type="button" className="underline min-h-11 px-2 self-start text-sm font-semibold" onClick={editRules}>{t('নিয়ম বদলান', 'Change rules')}</button>}<label className="flex items-center gap-2 min-h-11 text-sm font-semibold"><input type="checkbox" className="size-5" checked={publishAccepted} onChange={(e) => setPublishAccepted(e.target.checked)} />{t('আমি নিয়মগুলো দেখেছি এবং ট্যুরটি প্রকাশ করতে চাই', 'I have checked these rules and want to publish the tour')}</label><button className={`${primaryButtonClass} px-5 self-start`} disabled={!publishAccepted || editingRules || action.busy('publish')} onClick={() => void action.run('publish', () => publishTour(tour.public_id, publishAccepted), reload)}>{t('ট্যুর প্রকাশ করুন', 'Publish tour')}</button>{action.message('publish')}</section>}
     {organiser && tour.code && <div className="rounded-xl bg-surface-container p-3"><strong>{t('ব্যক্তিগত কোড', 'Private code')}: {tour.code}</strong><p className="text-xs">{tour.private_link}</p><button className="text-sm font-bold text-foreground underline underline-offset-2 min-h-11 self-start" disabled={action.busy('code')} onClick={() => void action.run('code', () => regenerateTourCode(tour.public_id), reload, t('নতুন কোড তৈরি হয়েছে। পুরোনো কোড ও লিংক আর কাজ করবে না।', 'A new code is ready. The old code and link no longer work.'))}>{t('নতুন কোড বানান', 'Regenerate code')}</button>{action.message('code')}</div>}
     {['RECRUITING', 'CONFIRMED'].includes(tour.lifecycle) && !tour.suspended && (tour.permissions.includes('tour.recruitment') || tour.permissions.includes('tour.edit_key_details')) && <OrganiserControls tour={tour} reload={reload} />}
-    {tour.is_member && <ReportTour tour={tour} />}
+    {/* The creator is not offered a report on their own tour (#220). */}
+    {tour.is_member && tour.your_role !== 'CREATOR' && <ReportTour tour={tour} />}
     {tour.your_role === 'CREATOR' && ['RECRUITING', 'CONFIRMED', 'ONGOING'].includes(tour.lifecycle) && <CancelTour tour={tour} reload={reload} />}
     {tour.is_member && tour.your_role !== 'CREATOR' && <div className="mt-4 border-t border-surface-muted/40 pt-4">
       {!leaving
@@ -754,6 +821,23 @@ function ChatTab({ tour }: { tour: TourWorkspace }) {
   // Waiting messages belong to the member who wrote them (#146); the Tours pages are for members only.
   const userId = session.kind === 'member' ? session.userId : '';
   const [data, setData] = useState<ChatView | null>(null); const [body, setBody] = useState(''); const [error, setError] = useState(''); const [queued, setQueued] = useState(0);
+  // #242: the list opens at the newest message and follows new ones while the reader is at the bottom; scrolled up, a
+  // "New messages" button appears instead. Sending always goes to the bottom, and Send says so while it works.
+  const list = useRef<HTMLDivElement>(null);
+  const atBottom = useRef(true);
+  const [newBelow, setNewBelow] = useState(false);
+  const [sending, setSending] = useState(false);
+  const lastSeq = data?.items[data.items.length - 1]?.seq ?? 0;
+  const toBottom = () => { const box = list.current; if (box) box.scrollTop = box.scrollHeight; atBottom.current = true; setNewBelow(false); };
+  useEffect(() => {
+    if (!lastSeq) return;
+    if (atBottom.current) toBottom(); else setNewBelow(true);
+  }, [lastSeq]);
+  const onScroll = () => {
+    const box = list.current; if (!box) return;
+    atBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
+    if (atBottom.current) setNewBelow(false);
+  };
   const load = useCallback(async () => {
     let refused = '';
     if (navigator.onLine) {
@@ -777,6 +861,10 @@ function ChatTab({ tour }: { tour: TourWorkspace }) {
   useEffect(() => startPolling(() => void load(), 5000), [load]);
   const send = async (text: string) => {
     if (!userId) return;
+    setSending(true); atBottom.current = true;
+    try { await deliver(text); } finally { setSending(false); toBottom(); }
+  };
+  const deliver = async (text: string) => {
     const row = await queueChat(tour.public_id, userId, text);
     if (navigator.onLine) {
       try { await flushChatOutbox(tour.public_id, userId); } catch (reason) { if (reason instanceof ApiError) { setQueued((await pendingChat(tour.public_id, userId)).length); setError(`${t('পাঠানো যায়নি', 'Not sent')}: ${accountErrorMessage(reason, t)}`); return; } }
@@ -785,7 +873,7 @@ function ChatTab({ tour }: { tour: TourWorkspace }) {
     if (navigator.onLine) await load();
     else setError(t(`অফলাইন: “${row.body.slice(0, 30)}” পাঠানোর অপেক্ষায় আছে।`, `Offline: “${row.body.slice(0, 30)}” is queued.`));
   };
-  return <section className={panel}><h2 className="text-xl font-bold flex gap-2"><MessageCircle />{t('আলোচনা', 'Discussion')}</h2>{queued > 0 && <Notice tone="info">{t(`${formatNumber(queued, language)}টি বার্তা পাঠানোর অপেক্ষায়।`, `${queued} message${queued === 1 ? '' : 's'} waiting to send.`)}</Notice>}{error && <Notice tone={error.startsWith(t('পাঠানো যায়নি', 'Not sent')) ? 'error' : 'info'}>{error}</Notice>}<div className="max-h-96 overflow-y-auto flex flex-col gap-2">{data?.items.map((message) => <div key={message.seq} className={`rounded-xl p-3 ${message.is_you ? 'bg-forest-primary/10 ml-8' : 'bg-surface-container mr-8'}`}><strong>{message.sender || label(MESSAGE_SENDER, message.kind, t)}</strong><p>{message.body || t('[বার্তাটি সরানো হয়েছে]', '[message removed]')}</p><small>{formatDateTime(message.created_at, language)} · {t(`${formatNumber(message.seen_by, language)} জন দেখেছেন`, `seen by ${message.seen_by}`)}</small></div>)}</div><form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); if (!body.trim()) return; const text = body; setBody(''); void send(text); }}><input className={field} aria-label={t('বার্তা', 'Message')} value={body} onChange={(e) => setBody(e.target.value)} placeholder={data?.writable ? t('ট্যুরের সবাইকে লিখুন', 'Message the tour') : t('আলোচনা এখন শুধু পড়া যাবে', 'Discussion is read only')} disabled={!data?.writable} /><button className={`${primaryButtonClass} px-5`} disabled={!data?.writable}>{t('পাঠান', 'Send')}</button></form></section>;
+  return <section className={panel}><h2 className="text-xl font-bold flex gap-2"><MessageCircle />{t('আলোচনা', 'Discussion')}</h2>{queued > 0 && <Notice tone="info">{t(`${formatNumber(queued, language)}টি বার্তা পাঠানোর অপেক্ষায়।`, `${queued} message${queued === 1 ? '' : 's'} waiting to send.`)}</Notice>}{error && <Notice tone={error.startsWith(t('পাঠানো যায়নি', 'Not sent')) ? 'error' : 'info'}>{error}</Notice>}<div className="relative"><div ref={list} onScroll={onScroll} tabIndex={0} role="region" aria-label={t('বার্তাগুলো', 'Messages')} className="max-h-96 overflow-y-auto flex flex-col gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-primary">{data?.items.map((message) => <div key={message.seq} className={`rounded-xl p-3 ${message.is_you ? 'bg-forest-primary/10 ml-8' : 'bg-surface-container mr-8'}`}><strong>{message.sender || label(MESSAGE_SENDER, message.kind, t)}</strong><p>{message.body || t('[বার্তাটি সরানো হয়েছে]', '[message removed]')}</p><small>{formatDateTime(message.created_at, language)} · {t(`${formatNumber(message.seen_by, language)} জন দেখেছেন`, `seen by ${message.seen_by}`)}</small></div>)}</div>{newBelow && <button type="button" onClick={toBottom} className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-forest-primary text-primary-foreground px-4 min-h-11 text-sm font-bold shadow-lg">{t('নতুন বার্তা', 'New messages')} <span aria-hidden="true">↓</span></button>}</div><form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); if (!body.trim()) return; const text = body; setBody(''); void send(text); }}><input className={field} aria-label={t('বার্তা', 'Message')} value={body} onChange={(e) => setBody(e.target.value)} placeholder={data?.writable ? t('ট্যুরের সবাইকে লিখুন', 'Message the tour') : t('আলোচনা এখন শুধু পড়া যাবে', 'Discussion is read only')} disabled={!data?.writable} /><button className={`${primaryButtonClass} px-5`} disabled={!data?.writable || sending}>{sending ? t('পাঠানো হচ্ছে…', 'Sending…') : t('পাঠান', 'Send')}</button></form></section>;
 }
 
 /**
@@ -843,6 +931,12 @@ function MeetingPoints({ tourId, view, show }: { tourId: string; view: SafetyVie
   </section>;
 }
 
+/** The SOS contacts without 999 (it has its own button) and without a number given twice (#224). */
+export function otherEmergencyNumbers<T extends { phone: string }>(contacts: T[]): T[] {
+  const seen = new Set(['999']);
+  return contacts.filter((item) => { const digits = item.phone.replace(/\D/g, ''); if (seen.has(digits)) return false; seen.add(digits); return true; });
+}
+
 function SafetyTab({ tour }: { tour: TourWorkspace }) {
   const { t, language } = useLanguage();
   const [data, setData] = useState<SafetyView | null>(null);
@@ -870,9 +964,13 @@ function SafetyTab({ tour }: { tour: TourWorkspace }) {
     }
     void act(() => saveSafety(tour.public_id, { contact: filled ? contact : null, medical_notes: notes }), t('নিরাপত্তা তথ্য সংরক্ষিত।', 'Safety details saved.'));
   };
+  const otherNumbers = otherEmergencyNumbers(data?.sos.contacts ?? []);
   return <section className={panel}>
     <h2 className="text-xl font-bold">{t('নিরাপত্তা', 'Safety')}</h2>
-    <Notice tone="info">{t('জরুরি প্রয়োজনে বাংলাদেশের জাতীয় জরুরি সেবা ', 'Call Bangladesh emergency service at ')}<a href="tel:999" className="font-bold">{localDigits('999', language)}</a>{t('-এ কল করুন। অভিযাত্রী কোনো জরুরি সেবা নয়।', '. Abhijatri is not an emergency service.')}</Notice>
+    {/* #224: 999 once, as the first and biggest action; the other numbers below it once each. */}
+    <a href="tel:999" className="rounded-xl bg-error-alert dark:bg-[oklch(0.577_0.245_27.325)] text-white px-4 py-2 min-h-14 inline-flex items-center justify-center gap-2 text-center text-lg font-bold">{t(`${localDigits('999', language)}-এ কল করুন (পুলিশ, ফায়ার সার্ভিস, অ্যাম্বুলেন্স)`, 'Call 999 (police, fire, ambulance)')}</a>
+    <p className="text-sm text-muted-foreground">{t('অভিযাত্রী কোনো জরুরি সেবা নয়।', 'Abhijatri is not an emergency service.')}</p>
+    {otherNumbers.length > 0 && <section aria-labelledby="other-numbers-h"><h3 id="other-numbers-h" className="font-bold">{t('অন্যান্য জরুরি নম্বর', 'Other emergency numbers')}</h3><ul className="text-sm">{otherNumbers.map((item) => <li key={item.phone}>{t(item.name_bn, item.name_en)}: <a className="font-bold inline-flex min-h-11 items-center" href={`tel:${item.phone}`}>{localDigits(item.phone, language)}</a></li>)}</ul></section>}
     {notice && <Notice tone={notice.tone}>{notice.text}</Notice>}
     {data?.sos.active && <Notice tone="error">{t('এই ট্যুরে SOS চালু আছে।', 'An SOS is active on this tour.')}</Notice>}
     <h3 className="font-bold">{t('আমার জরুরি তথ্য (শুধু আয়োজকেরা, ট্যুর চলাকালীন বা SOS-এ দেখবেন)', 'My emergency details (organisers see them only while the tour is ongoing or during an SOS)')}</h3>
@@ -886,7 +984,6 @@ function SafetyTab({ tour }: { tour: TourWorkspace }) {
     {!sosArmed
       ? <button disabled={busy} className="rounded-xl bg-error-alert dark:bg-[oklch(0.577_0.245_27.325)] text-white p-4 text-lg font-bold" onClick={() => setSosArmed(true)}>{t('SOS — ট্যুরের সবাই ও নিরাপত্তা দলকে জানান', 'SOS — alert tour and safety staff')}</button>
       : <div className="rounded-xl border-2 border-error-alert p-3 flex flex-col gap-2"><strong>{t('SOS পাঠাবেন? তাৎক্ষণিক বিপদে ৯৯৯-এ কল করুন।', 'Send an SOS? For immediate danger, also call 999.')}</strong><div className="flex gap-3"><button disabled={busy} className="rounded-xl bg-error-alert dark:bg-[oklch(0.577_0.245_27.325)] text-white px-4 py-2 font-bold" onClick={() => { setSosArmed(false); void act(() => raiseSos(tour.public_id, t('সদস্য SOS পাঠিয়েছেন', 'Member raised SOS')), t('SOS পাঠানো হয়েছে। আয়োজক ও নিরাপত্তা কর্মীদের জানানো হয়েছে।', 'SOS sent. Organisers and safety staff have been alerted.')); }}>{t('হ্যাঁ, SOS পাঠান', 'Yes, send SOS')}</button><button className="underline" onClick={() => setSosArmed(false)}>{t('বাতিল', 'Cancel')}</button></div></div>}
-    {data && <ul className="text-sm">{data.sos.contacts.map((item) => <li key={`${item.kind}-${item.phone}-${item.name_en}`}>{t(item.name_bn, item.name_en)}: <a className="font-bold" href={`tel:${item.phone}`}>{localDigits(item.phone, language)}</a></li>)}</ul>}
   </section>;
 }
 

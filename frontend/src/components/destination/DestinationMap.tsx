@@ -19,7 +19,7 @@ const MAX_ZOOM = 18;
 /**
  * An interactive OpenStreetMap map (Leaflet) with the destination and its emergency contacts.
  *
- * Leaflet and its stylesheet load only when this card is shown, so the rest of the app stays light; the
+ * Leaflet and its stylesheet load only when this card nears the screen (#233), so the rest of the app stays light; the
  * build precaches that chunk, so the map also opens offline. Markers are drawn as vector circles, so
  * there are no marker images to fetch.
  *
@@ -39,9 +39,21 @@ export const DestinationMap: React.FC<{ points: MapPoint[]; label: string }> = (
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
   const [failed, setFailed] = useState(false);
+  // #233: Leaflet and its tiles wait until the map nears the screen, so they don't compete with the guide's photo.
+  const [near, setNear] = useState(false);
   const key = JSON.stringify(points);
 
   useEffect(() => {
+    const element = container.current;
+    if (near || !element) return undefined;
+    if (typeof IntersectionObserver === 'undefined') { setNear(true); return undefined; }
+    const watcher = new IntersectionObserver((seen) => { if (seen.some((s) => s.isIntersecting)) setNear(true); }, { rootMargin: '300px 0px' });
+    watcher.observe(element);
+    return () => watcher.disconnect();
+  }, [near, points.length]);
+
+  useEffect(() => {
+    if (!near) return undefined;
     let cancelled = false;
     (async () => {
       try {
@@ -97,7 +109,7 @@ export const DestinationMap: React.FC<{ points: MapPoint[]; label: string }> = (
     };
     // Rebuild only when the points change; `key` is their serialised form.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, near]);
 
   // The language can change while the map is open: rename the zoom buttons in place (#169).
   useEffect(() => {

@@ -6,11 +6,280 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0089](#r0089) | 23 Dec 2026 13:20 | `abd` @ `ba3f74c` (with uncommitted changes) | full suite | **PASSED**: 729 passed · 0 failed · 0 skipped · 0 errors |
-| Backend API (pytest) | [R0088](#r0088) | 23 Dec 2026 00:31 | `abd` @ `06b5a47` (with uncommitted changes) | pytest -q -p no:cacheprovider tests/test_community_content.py tests/test_destination_postgres.py tests/test_pack_postgres.py | **PASSED**: 79 passed · 0 failed · 0 skipped · 0 errors |
-| Staff app (Vitest) | [R0001](#r0001) | 2 Dec 2026 22:32 | `backend-dev` @ `c025191` (with uncommitted changes) | full suite | **PASSED**: 46 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0120](#r0120) | 23 Dec 2026 21:17 | `abd` @ `4b4c96e` (with uncommitted changes) | full suite | **PASSED**: 777 passed · 0 failed · 0 skipped · 0 errors |
+| Backend API (pytest) | [R0102](#r0102) | 23 Dec 2026 14:48 | `abd` @ `fe2a39b` (with uncommitted changes) | pytest tests/test_tourmate_backend.py tests/test_tours.py -q | **PASSED**: 34 passed · 0 failed · 0 skipped · 0 errors |
+| Staff app (Vitest) | [R0092](#r0092) | 23 Dec 2026 14:27 | `abd` @ `081947f` (with uncommitted changes) | full suite | **PASSED**: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0120
+
+**Member app (Vitest)** · 23 Dec 2026 21:17 (Dhaka) · **PASSED**
+
+- **Result:** 777 passed · 0 failed · 0 skipped · 0 errors · 7 s
+- **Code:** `abd` @ `4b4c96e` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0119
+
+**Member app (Vitest)** · 23 Dec 2026 21:08 (Dhaka) · **PASSED**
+
+- **Result:** 777 passed · 0 failed · 0 skipped · 0 errors · 7 s
+- **Code:** `abd` @ `4b4c96e` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-COMPONENTS-DESTINATION-DESTINATION-BANNER-001, FE-COMPONENTS-DESTINATION-DESTINATION-BANNER-002, FE-COMPONENTS-DESTINATION-DESTINATION-BANNER-003
+
+### R0118
+
+**Member app (Vitest)** · 23 Dec 2026 15:49 (Dhaka) · **PASSED**
+
+- **Result:** 774 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `8fce6c8` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0117
+
+**Member app (Vitest)** · 23 Dec 2026 15:44 (Dhaka) · **PASSED**
+
+- **Result:** 774 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `7bdb1c5` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (1):** FE-FEATURES-TOURS-TABS-006
+
+### R0116
+
+**Member app (Vitest)** · 23 Dec 2026 15:37 (Dhaka) · **PASSED**
+
+- **Result:** 773 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `dc3e771` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0115
+
+**Member app (Vitest)** · 23 Dec 2026 15:34 (Dhaka) · **PASSED**
+
+- **Result:** 773 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `0df7fed` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (4):** FE-FEATURES-COMMUNITY-HELD-BECAUSE-001, FE-FEATURES-COMMUNITY-HELD-BECAUSE-002, FE-FEATURES-COMMUNITY-HELD-BECAUSE-003, FE-FEATURES-COMMUNITY-HELD-BECAUSE-004
+
+### R0114
+
+**Member app (Vitest)** · 23 Dec 2026 15:30 (Dhaka) · **PASSED**
+
+- **Result:** 769 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `26de131` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0113
+
+**Member app (Vitest)** · 23 Dec 2026 15:29 (Dhaka) · **PASSED**
+
+- **Result:** 769 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `4808e97` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (2):** FE-FEATURES-COMMUNITY-WAITING-MINE-004, FE-FEATURES-COMMUNITY-WAITING-MINE-005
+
+### R0112
+
+**Member app (Vitest)** · 23 Dec 2026 15:24 (Dhaka) · **PASSED**
+
+- **Result:** 767 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `fba012b` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0111
+
+**Member app (Vitest)** · 23 Dec 2026 15:23 (Dhaka) · **PASSED**
+
+- **Result:** 767 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `d75bfd2` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-FEATURES-COMMUNITY-WAITING-MINE-001, FE-FEATURES-COMMUNITY-WAITING-MINE-002, FE-FEATURES-COMMUNITY-WAITING-MINE-003
+
+### R0110
+
+**Member app (Vitest)** · 23 Dec 2026 15:20 (Dhaka) · **PASSED**
+
+- **Result:** 764 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `939dbcf` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (6):** FE-COMPONENTS-COMMON-VERIFY-INVITE-001, FE-COMPONENTS-COMMON-VERIFY-INVITE-002, FE-COMPONENTS-COMMON-VERIFY-INVITE-003, FE-COMPONENTS-COMMON-VERIFY-INVITE-004, FE-COMPONENTS-COMMON-VERIFY-INVITE-005, FE-COMPONENTS-COMMON-VERIFY-INVITE-006
+
+### R0109
+
+**Member app (Vitest)** · 23 Dec 2026 15:14 (Dhaka) · **PASSED**
+
+- **Result:** 758 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `c042eac` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0108
+
+**Member app (Vitest)** · 23 Dec 2026 15:12 (Dhaka) · **PASSED**
+
+- **Result:** 758 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `5298878` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-PAGES-VERIFICATION-PAGE-DOCUMENT-001, FE-PAGES-VERIFICATION-PAGE-DOCUMENT-002, FE-PAGES-VERIFICATION-PAGE-DOCUMENT-003, FE-PAGES-VERIFICATION-PAGE-DOCUMENT-004, FE-PAGES-VERIFICATION-PAGE-DOCUMENT-005
+
+### R0107
+
+**Member app (Vitest)** · 23 Dec 2026 15:05 (Dhaka) · **PASSED**
+
+- **Result:** 753 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `00dc135` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-COMPONENTS-COMMON-INSTITUTION-PICKER-001, FE-COMPONENTS-COMMON-INSTITUTION-PICKER-002, FE-COMPONENTS-COMMON-INSTITUTION-PICKER-003, FE-COMPONENTS-COMMON-INSTITUTION-PICKER-004, FE-COMPONENTS-COMMON-INSTITUTION-PICKER-005
+
+### R0106
+
+**Member app (Vitest)** · 23 Dec 2026 15:01 (Dhaka) · **PASSED**
+
+- **Result:** 748 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `2040204` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0105
+
+**Member app (Vitest)** · 23 Dec 2026 14:59 (Dhaka) · **PASSED**
+
+- **Result:** 748 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `611c904` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-PAGES-VERIFICATION-PAGE-STEPS-001, FE-PAGES-VERIFICATION-PAGE-STEPS-002, FE-PAGES-VERIFICATION-PAGE-STEPS-003
+
+### R0104
+
+**Member app (Vitest)** · 23 Dec 2026 14:55 (Dhaka) · **PASSED**
+
+- **Result:** 745 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `8e1f262` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (6):** FE-UTILS-PAGE-TITLE-064, FE-FEATURES-TOURS-EDIT-FORM-001, FE-FEATURES-TOURS-EDIT-FORM-002, FE-FEATURES-TOURS-EDIT-FORM-003, FE-FEATURES-TOURS-EDIT-FORM-004, FE-FEATURES-TOURS-EDIT-FORM-005
+
+### R0103
+
+**Member app (Vitest)** · 23 Dec 2026 14:50 (Dhaka) · **PASSED**
+
+- **Result:** 739 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `d22a2ab` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (1):** FE-PAGES-TOURS-PAGE-013
+
+### R0102
+
+**Backend API (pytest)** · 23 Dec 2026 14:48 (Dhaka) · **PASSED**
+
+- **Result:** 34 passed · 0 failed · 0 skipped · 0 errors · 1 min 33 s
+- **Code:** `abd` @ `fe2a39b` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_tourmate_backend.py tests/test_tours.py -q`)
+
+### R0101
+
+**Backend API (pytest)** · 23 Dec 2026 14:47 (Dhaka) · **PASSED**
+
+- **Result:** 2 passed · 0 failed · 0 skipped · 0 errors · 7 s
+- **Code:** `abd` @ `fe2a39b` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_tourmate_backend.py -q -k search_text or b01`)
+
+### R0100
+
+**Backend API (pytest)** · 23 Dec 2026 14:46 (Dhaka) · **FAILED**
+
+- **Result:** 0 passed · 0 failed · 0 skipped · 2 errors · 4 min 23 s
+- **Code:** `abd` @ `fe2a39b` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** partial run (`pytest tests/test_tourmate_backend.py -q -k search_text or b01`)
+- **New test cases (1):** BE-TOURMATE-BACKEND-026
+
+| Failed | Test | Message |
+|---|---|---|
+| BE-TOURMATE-BACKEND-026 | `tests/test_tourmate_backend.py::test_search_text_finds_the_destination_in_either_language` | (Background on this error at: https://sqlalche.me/e/21/e3q8) |
+| BE-TOURMATE-BACKEND-016 | `tests/test_tourmate_backend.py::test_b01_every_find_tours_filter_works_and_pages_do_not_repeat` | (Background on this error at: https://sqlalche.me/e/21/e3q8) |
+
+### R0099
+
+**Member app (Vitest)** · 23 Dec 2026 14:41 (Dhaka) · **PASSED**
+
+- **Result:** 738 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `6f92bd6` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0098
+
+**Member app (Vitest)** · 23 Dec 2026 14:40 (Dhaka) · **PASSED**
+
+- **Result:** 738 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `b0b6944` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0097
+
+**Member app (Vitest)** · 23 Dec 2026 14:38 (Dhaka) · **PASSED**
+
+- **Result:** 738 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `c42f167` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (2):** FE-FEATURES-TOURS-AT-AGLANCE-001, FE-FEATURES-TOURS-AT-AGLANCE-002
+
+### R0096
+
+**Member app (Vitest)** · 23 Dec 2026 14:35 (Dhaka) · **PASSED**
+
+- **Result:** 736 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `b86a589` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-COMPONENTS-COMMON-UPDATE-PROMPT-001, FE-COMPONENTS-COMMON-UPDATE-PROMPT-002, FE-COMPONENTS-COMMON-UPDATE-PROMPT-003
+
+### R0095
+
+**Member app (Vitest)** · 23 Dec 2026 14:33 (Dhaka) · **PASSED**
+
+- **Result:** 733 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `2e1f27c` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0094
+
+**Member app (Vitest)** · 23 Dec 2026 14:30 (Dhaka) · **PASSED**
+
+- **Result:** 733 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `d5f8db5` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0093
+
+**Member app (Vitest)** · 23 Dec 2026 14:27 (Dhaka) · **PASSED**
+
+- **Result:** 733 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `081947f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0092
+
+**Staff app (Vitest)** · 23 Dec 2026 14:27 (Dhaka) · **PASSED**
+
+- **Result:** 52 passed · 0 failed · 0 skipped · 0 errors · 0 s
+- **Code:** `abd` @ `081947f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (6):** ST-API-010, ST-COMMUNITY-001, ST-COMMUNITY-002, ST-COMMUNITY-003, ST-LOGIC-020, ST-LOGIC-021
+
+### R0091
+
+**Member app (Vitest)** · 23 Dec 2026 14:10 (Dhaka) · **PASSED**
+
+- **Result:** 733 passed · 0 failed · 0 skipped · 0 errors · 3 s
+- **Code:** `abd` @ `4912394` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0090
+
+**Member app (Vitest)** · 23 Dec 2026 14:06 (Dhaka) · **PASSED**
+
+- **Result:** 733 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `4912394` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (4):** FE-API-HEALTH-WATCH-001, FE-API-HEALTH-WATCH-002, FE-API-HEALTH-WATCH-003, FE-FEATURES-COMMUNITY-COMMUNITY-026
 
 ### R0089
 

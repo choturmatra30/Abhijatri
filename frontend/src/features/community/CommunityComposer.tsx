@@ -26,7 +26,7 @@ import { ErrorState, LoadingState } from '../../components/common/StatusViews';
 import { useLanguage } from '../../context/LanguageContext';
 import { useIdempotencyKeys } from '../../hooks/useIdempotencyKeys';
 import { useOnlineStatus } from '../../hooks/useNetworkState';
-import { buildPost, draftProblems, LIMITS, MAX_PHOTOS, observedWindow, photoProblem, textLength, uploadPhotos, type Draft } from './composer';
+import { addDays, buildPost, draftProblems, LIMITS, MAX_PHOTOS, observedWindow, photoProblem, textLength, uploadPhotos, type Draft } from './composer';
 import { chip, CommunityGate, communityName, field, NotFoundPanel, panel, smallButton, VerifiedNotice } from './components';
 import { useCommunity } from './CommunityPages';
 import { cacheDrop, isUuid } from './logic';
@@ -139,6 +139,9 @@ const PostForm: React.FC<{ slug: string; title: string; editing?: Post }> = ({ s
   }, [dirty]);
   const window_ = observedWindow();
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
+  // Choosing Field report fills in today (Dhaka) when no date is set yet; most reports are about today (#217).
+  const chooseKind = (kind: Draft['kind']) => setDraft((d) => ({ ...d, kind, observed_on: kind === 'FIELD_REPORT' && !d.observed_on ? window_.max : d.observed_on }));
+  const yesterday = addDays(window_.max, -1);
   const validate = () => {
     const found: Record<string, string> = {};
     for (const [key, problem] of Object.entries(draftProblems(draft))) found[key] = problem === 'INVALID' && key === 'observed_on' ? t('তারিখটি আজ অথবা গত ৩০ দিনের মধ্যে হতে হবে।', 'The date must be today or within the last 30 days.') : fieldProblem(t, problem);
@@ -238,7 +241,7 @@ const PostForm: React.FC<{ slug: string; title: string; editing?: Post }> = ({ s
       <div className={panel}>
         <div role="radiogroup" aria-label={t('ধরন', 'Kind')} className="flex flex-wrap gap-2">
           {KINDS.map((k) => (
-            <button key={k} type="button" role="radio" aria-checked={draft.kind === k} disabled={Boolean(editing)} className={chip(draft.kind === k)} onClick={() => set('kind', k)}>
+            <button key={k} type="button" role="radio" aria-checked={draft.kind === k} disabled={Boolean(editing)} className={chip(draft.kind === k)} onClick={() => chooseKind(k)}>
               {t(POST_KIND_LABEL[k][0], POST_KIND_LABEL[k][1])}
             </button>
           ))}
@@ -253,11 +256,18 @@ const PostForm: React.FC<{ slug: string; title: string; editing?: Post }> = ({ s
               </select>
               {shown.report_subject && <span className="text-sm text-error-alert">{shown.report_subject}</span>}
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="font-semibold">{t('যে দিন দেখেছেন', 'Date you saw it')}</span>
-              <input type="date" className={field} value={draft.observed_on} min={window_.min} max={window_.max} aria-invalid={Boolean(shown.observed_on)} onChange={(e) => set('observed_on', e.target.value)} />
+            <div className="flex flex-col gap-1">
+              <label className="flex flex-col gap-1">
+                <span className="font-semibold">{t('যে দিন দেখেছেন', 'Date you saw it')}</span>
+                <input type="date" className={field} value={draft.observed_on} min={window_.min} max={window_.max} aria-invalid={Boolean(shown.observed_on)} onChange={(e) => set('observed_on', e.target.value)} />
+              </label>
+              <span className="flex gap-2">
+                {([[window_.max, t('আজ', 'Today')], [yesterday, t('গতকাল', 'Yesterday')]] as const).map(([day, name]) => (
+                  <button key={day} type="button" aria-pressed={draft.observed_on === day} className={chip(draft.observed_on === day)} onClick={() => set('observed_on', day)}>{name}</button>
+                ))}
+              </span>
               {shown.observed_on && <span className="text-sm text-error-alert">{shown.observed_on}</span>}
-            </label>
+            </div>
           </div>
         )}
         <label className="flex flex-col gap-1">

@@ -11,7 +11,7 @@ import { SessionProvider } from '../context/SessionContext';
 import type { TourWorkspace } from '../api/tours';
 import {
   CreateTourPage, FindPeoplePage, FindToursPage, ItineraryItemForm, KeyChanges, TourDetailPage, TourInvitationsPage, TourLabels,
-  TourPreferencesPage, TourRequestsPage, ToursPage,
+  TourPreferencesPage, TourRequestsPage, ToursPage, otherEmergencyNumbers,
 } from './ToursPage';
 import { draftFrom } from '../features/tours/itinerary';
 
@@ -70,5 +70,18 @@ describe('tour screens (FE-15)', () => {
     const html = render(<SessionProvider>{page()}</SessionProvider>, path);
     expect(html.length).toBeGreaterThan(0);
     expect(html).not.toMatch(/undefined|NaN|\[object Object\]/);
+  });
+});
+
+describe('Safety tab numbers (#224)', () => {
+  it('999 is left to its own button, and a number given twice shows once', () => {
+    const contacts = [
+      { name_bn: 'জাতীয় জরুরি সেবা', name_en: 'National emergency service', phone: '999', kind: 'EMERGENCY' },
+      { name_bn: 'জাতীয় জরুরি সেবা ৯৯৯', name_en: 'National Emergency Service 999 (police, fire, ambulance)', phone: '999', kind: 'EMERGENCY' },
+      { name_bn: 'ট্যুরিস্ট পুলিশ', name_en: 'Tourist Police', phone: '01320-222222', kind: 'POLICE' },
+      { name_bn: 'ট্যুরিস্ট পুলিশ (সাজেক)', name_en: 'Tourist Police (Sajek)', phone: '01320222222', kind: 'POLICE' },
+      { name_bn: 'স্বাস্থ্য বাতায়ন', name_en: 'Health line', phone: '16263', kind: 'HEALTH' },
+    ];
+    expect(otherEmergencyNumbers(contacts).map((item) => item.name_en)).toEqual(['Tourist Police', 'Health line']);
   });
 });

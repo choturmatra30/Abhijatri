@@ -5,7 +5,7 @@ import type { Advisory, AdvisorySeverity, AdvisoryState } from '../../types';
 import { formatCalendarDate, pick, pickLang } from '../../utils/format';
 import { ProvenanceNote } from './ProvenanceNote';
 
-const SEVERITY_STYLE: Record<AdvisorySeverity, { icon: typeof Info; box: string; ink: string }> = {
+export const SEVERITY_STYLE: Record<AdvisorySeverity, { icon: typeof Info; box: string; ink: string }> = {
   INFO: {
     icon: Info,
     box: 'bg-muted border-border',
@@ -28,7 +28,7 @@ const SEVERITY_STYLE: Record<AdvisorySeverity, { icon: typeof Info; box: string;
   },
 };
 
-const SEVERITY_LABEL: Record<AdvisorySeverity, [string, string]> = {
+export const SEVERITY_LABEL: Record<AdvisorySeverity, [string, string]> = {
   INFO: ['তথ্য', 'Information'],
   CAUTION: ['সতর্কতা', 'Caution'],
   WARNING: ['জরুরি সতর্কতা', 'Warning'],

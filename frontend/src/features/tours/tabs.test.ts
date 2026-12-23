@@ -26,4 +26,12 @@ describe('tour tab addresses (#159)', () => {
     expect(pageKey('/communities/hikers/members')).toBe('/communities/hikers/members');
     expect(pageKey('/')).toBe('/');
   });
+  it('treats one ledger\'s screens as one page (#243)', () => {
+    expect(pageKey('/ledgers/l1/expenses/new')).toBe('/ledgers/l1');
+    expect(pageKey('/ledgers/l1/expenses/e9')).toBe(pageKey('/ledgers/l1'));
+    expect(pageKey('/ledgers/l1/people')).not.toBe(pageKey('/ledgers/l2/people'));
+    expect(pageKey('/ledgers')).toBe('/ledgers');
+    expect(pageKey('/ledgers/new')).toBe('/ledgers/new');
+    expect(pageKey('/ledgers/join')).toBe('/ledgers/join');
+  });
 });

@@ -61,7 +61,7 @@ import {
   VerifiedNotice,
 } from './components';
 import { ConfirmDialog } from './dialogs';
-import { cacheDrop, cacheGet, cachePut, mergeById, newAtTop, parseShareFragment, removeAuthor, removeById, replaceById, type NewAtTop } from './logic';
+import { WAITING_PAGE, cacheDrop, cacheGet, cachePut, mergeById, newAtTop, parseShareFragment, removeAuthor, removeById, replaceById, waitingMine, type NewAtTop } from './logic';
 import { communityError, fieldProblem, POST_KIND_LABEL, STATUS_LABEL } from './text';
 import { scrollBackTo, useCursorList } from './useCursorList';
 import { usePageTitle } from '../../utils/pageTitle';
@@ -556,6 +556,16 @@ const CommunityFeed: React.FC<{ slug: string; onName: (name: string) => void }> 
   }, [community, feed.restoredSpot]);
   const [live, setLive] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
+  // #211: my own posts here that still wait for a moderator; the feed shows only published ones.
+  const [mine, setMine] = useState<{ count: number; more: boolean } | null>(null);
+  const [mineTick, setMineTick] = useState(0);
+  const memberHere = Boolean(community?.my_membership && ['ACTIVE', 'MUTED'].includes(community.my_membership.status));
+  useEffect(() => {
+    if (!memberHere) { setMine(null); return undefined; }
+    const controller = new AbortController();
+    listMyPosts(slug, null, controller.signal, WAITING_PAGE).then((page) => setMine(waitingMine(page))).catch(() => undefined); // optional: no strip on failure
+    return () => controller.abort();
+  }, [slug, memberHere, mineTick]);
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const keys = useIdempotencyKeys();
@@ -660,7 +670,7 @@ const CommunityFeed: React.FC<{ slug: string; onName: (name: string) => void }> 
             {community.my_membership && ['ACTIVE', 'MUTED'].includes(community.my_membership.status) && <Link to={`/communities/${slug}/my-posts`} className={smallButton}>{t('আমার পোস্ট', 'My posts here')}</Link>}
             {(community.kind === 'PRIVATE' || can('community.moderate')) && community.my_membership?.status === 'ACTIVE' && <Link to={`/communities/${slug}/members`} className={smallButton}>{t('সদস্য', 'Members')}</Link>}
             {can('community.leave') && <button type="button" className={smallButton} onClick={() => setLeaving(true)}>{t('ছেড়ে দিন', 'Leave')}</button>}
-            <button type="button" className={smallButton} aria-label={t('নতুন করে লোড', 'Refresh')} onClick={() => { reload(); feed.reload(); setWaiting(null); }}><RefreshCw aria-hidden="true" className="size-4" /></button>
+            <button type="button" className={smallButton} aria-label={t('নতুন করে লোড', 'Refresh')} onClick={() => { reload(); feed.reload(); setWaiting(null); setMineTick((tick) => tick + 1); }}><RefreshCw aria-hidden="true" className="size-4" /></button>
           </div>
           {!verified && <VerifiedNotice />}
           {muted && <Notice tone="info">{t(`আপনি ${formatTimestamp(muted, language)} পর্যন্ত এখানে লিখতে পারবেন না।`, `You can't post here until ${formatTimestamp(muted, language)}.`)}</Notice>}
@@ -668,6 +678,12 @@ const CommunityFeed: React.FC<{ slug: string; onName: (name: string) => void }> 
         </header>
       )}
       <OfflineNotice />
+      {mine && mine.count > 0 && (
+        <p className="rounded-xl border border-amber-400 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700 px-4 py-3 text-sm flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span>{t(`আপনার ${formatNumber(mine.count, language)}${mine.more ? '+' : ''}টি পোস্ট পর্যালোচনার অপেক্ষায়। মডারেটর অনুমোদন দিলে সবাই দেখতে পাবেন; ততক্ষণ শুধু আপনি দেখছেন।`, `${mine.count}${mine.more ? '+' : ''} of your posts ${mine.count === 1 && !mine.more ? 'is' : 'are'} waiting for review. Everyone sees ${mine.count === 1 && !mine.more ? 'it' : 'them'} once a moderator approves; until then only you can.`)}</span>
+          <Link to={`/communities/${slug}/my-posts`} className="underline font-semibold min-h-11 inline-flex items-center">{t('দেখুন →', 'See them →')}</Link>
+        </p>
+      )}
       <div role="radiogroup" aria-label={t('ধরন', 'Kind')} className="flex gap-2 overflow-x-auto pb-1">
         {FILTERS.map((k) => (
           <button key={k || 'all'} type="button" role="radio" aria-checked={kind === k} className={chip(kind === k)}
@@ -690,7 +706,8 @@ const CommunityFeed: React.FC<{ slug: string; onName: (name: string) => void }> 
         {feed.error !== null && !feed.loading && <ErrorState error={feed.error} onRetry={feed.reload} />}
         {!feed.loading && !feed.error && feed.items.length === 0 && (
           kind ? <EmptyState variant="no-results" title={t('এই ধরনের পোস্ট এখনো নেই', 'No posts of this kind yet')} action={<button type="button" className="underline" onClick={() => setParams(new URLSearchParams())}>{t('সব পোস্ট দেখুন', 'Show all posts')}</button>} />
-            : <EmptyState title={t('এখনো কোনো পোস্ট নেই', 'No posts yet')} hint={can('community.post') ? t('প্রথম প্রশ্নটি করুন।', 'Ask the first question.') : undefined} />
+            // #211: with my own posts waiting, don't invite me to post again; say where they will appear.
+            : <EmptyState title={t('এখনো কোনো প্রকাশিত পোস্ট নেই', 'No published posts yet')} hint={mine && mine.count > 0 ? t('অনুমোদনের পর আপনার পোস্টগুলো এখানে দেখা যাবে।', 'Your posts appear here once a moderator approves them.') : can('community.post') ? t('প্রথম প্রশ্নটি করুন।', 'Ask the first question.') : undefined} />
         )}
         <ol className="flex flex-col gap-3">
           {feed.items.map((post) => <li key={post.id} data-keep-id={post.id}><PostCard post={post} menu={menuFor(post)} /></li>)}

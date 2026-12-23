@@ -24,7 +24,7 @@ from test_tours import create_and_publish, destination, draft_body, join_and_app
 from app import scheduler
 from app.config import get_settings
 from app.errors import ApiError
-from app.models import Destination, OutboxEvent, User
+from app.models import Destination, DestinationStatus, OutboxEvent, User
 from app.tours import policy, safety, service
 from app.tours.models import (
     ChatRead,
@@ -478,6 +478,31 @@ def test_ac17_safety_purge_reaches_due_tours_behind_many_that_are_not_due(postgr
 
 
 # ---------------------------------------------------------------- B-01, B-02, B-04: Find Tours
+
+
+def test_search_text_finds_the_destination_in_either_language(client: TestClient, postgres_session: Session, fake: support.FakeGoTrue) -> None:
+    """#236: "Sajek", "sajek valley" and "সাজেক" find a tour to Sajek Valley whose title names neither."""
+    sajek = Destination(status=DestinationStatus.PUBLISHED, name_bn="সাজেক ভ্যালি", name_en="Sajek Valley", region_bn="খাগড়াছড়ি", region_en="Khagrachari")
+    sylhet = Destination(status=DestinationStatus.PUBLISHED, name_bn="রাতারগুল", name_en="Ratargul", region_en="Sylhet")
+    postgres_session.add_all([sajek, sylhet])
+    postgres_session.commit()
+    owner = verified(client, postgres_session, fake, "place-search-1@example.com", "203.0.113.46")
+    other = verified(client, postgres_session, fake, "place-search-2@example.com", "203.0.113.47")
+    seeker = verified(client, postgres_session, fake, "place-search-3@example.com", "203.0.113.48")
+    hills = _publish(owner, _body(sajek, offset=12, title="Weekend in the clouds", description="Three slow days."))
+    swamp = _publish(other, _body(sylhet, offset=15, title="Boats and trees", description="A quiet trip."))
+    ids = {hills["public_id"]: "hills", swamp["public_id"]: "swamp"}
+
+    def found(q: str) -> list[str]:
+        result = seeker.get("/api/v1/tours/search", params={"q": q})
+        assert result.status_code == 200, result.text
+        return sorted(ids[item["public_id"]] for item in result.json()["items"] if item["public_id"] in ids)
+
+    for q in ("Sajek", "sajek valley", "SAJEK", "সাজেক", "khagrachari", "খাগড়াছড়ি"):
+        assert found(q) == ["hills"], q
+    assert found("sylhet") == ["swamp"]
+    assert found("clouds") == ["hills"]  # the title still counts
+    assert found("Bandarban") == []
 
 
 def test_b01_every_find_tours_filter_works_and_pages_do_not_repeat(client: TestClient, postgres_session: Session, fake: support.FakeGoTrue) -> None:
