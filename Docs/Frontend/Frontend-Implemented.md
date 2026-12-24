@@ -1892,6 +1892,32 @@ the verdict 331 px below the heading and on screen (the detailed box 1,974–2,1
 over", then "Cannot say yet · ৳7,200 left at the expected cost" (some costs have no price), then gone; the heading's
 description named the total and the verdict, then only the total.
 
+## 5z.45 Cost planner: a compact summary beside the form on wide windows (#291) (25 December 2026)
+
+- **Before:** the planner was one 768 px column at every width, so a desktop window left a wide empty area on the
+  right, and checking the cost while changing choices meant scrolling between the form and the result.
+- **Now:** from 1280 px the page has two columns: the form and results, and `PlanSummary`, a narrow card that stays
+  in view (sticky) with the total, per person, the likely range, the budget verdict and "See the full breakdown".
+  Before the first estimate it says the total will stay there. After an edit it says "Previous estimate. You changed
+  the trip; calculate again to update it." and dims its figures (the verdict goes, as beside the total). On those
+  windows Calculate focuses the summary and leaves the page where it is; "See the full breakdown" focuses the result
+  and scrolls to it. Narrower windows keep one column and the scroll of 5z.43; the summary is not shown there.
+
+Files: `frontend/src/components/planner/PlanSummary.tsx`, `DecisionHelp.tsx`, `pages/PlannerPage.tsx`; tests
+`components/planner/PlanSummary.test.tsx`.
+
+Evidence (25 Dec 2026): Chromium, production build with the real API; Bandarban, 2 travellers, 3 days, ৳25,000
+budget, Calculate from the bottom of the form, then travellers changed to 3:
+
+| Window | Form | Summary | After Calculate |
+| --- | --- | --- | --- |
+| 1440 × 900 | 768 px | beside it, in view at 101 px after scrolling | summary focused, page not moved; ৳32,800, ৳16,400, range, "Over budget" |
+| 1280 × 800 | 635 px | beside it | same |
+| 1024 × 768, 390 × 844 | as before | not shown | the result scrolled into view and focused (5z.43) |
+
+After the edit the summary read "Previous estimate…"; "See the full breakdown" focused the result heading (174 px from
+the top at 1440). No sideways scrolling at any width.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

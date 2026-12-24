@@ -988,3 +988,9 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | Decision | Choice | Reason | Source |
 | --- | --- | --- | --- |
 | Budget verdict placement (#288) | A one-line verdict with the amount left or over sits under the totals in the result summary; the detailed budget box stays below the breakdown. | The verdict was over two screens below the total on a phone, so budget edits changed something out of sight. | Issue #288; Frontend-Implemented 5z.44 |
+
+## 2026-12-25 (Planner summary on wide windows, #291)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Wide-window summary (#291) | From 1280 px a sticky summary card beside the form (total, per person, range, verdict, link to the breakdown); Calculate focuses it without scrolling. Below 1280 px one column, unchanged. | The form left the right of a desktop window empty and the cost out of view while choices changed. Below 1280 px there is no room for a second column beside a usable form. | Issue #291; Frontend-Implemented 5z.45 |

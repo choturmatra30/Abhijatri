@@ -10,6 +10,7 @@ import { EmptyState, ErrorState, LoadingState, PlannerSkeleton, SlowNetworkHint,
 import { EstimateResult } from '../components/planner/EstimateResult';
 import { SaveBriefPanel } from '../components/planner/SaveBriefPanel';
 import { BudgetCheck, BudgetVerdict, ComparePanel } from '../components/planner/DecisionHelp';
+import { PlanSummary } from '../components/planner/PlanSummary';
 import { TripLinks } from '../components/planner/TripLinks';
 import { NumberField } from '../components/common/NumberField';
 import { KeptEstimates, useEstimateOwner } from '../components/planner/KeptEstimates';
@@ -211,7 +212,7 @@ function seasonDatesInTrip(options: PlannerOptions | null, form: PlannerForm) {
  * into view when it is not fully on screen. Focusing alone scrolled only as far as the heading's top edge, so on a
  * desktop the heading sat at the bottom of the window with the total below it. Smooth only when motion is allowed.
  */
-function revealResult(heading: HTMLElement | null): void {
+function revealResult(heading: HTMLElement | null, always = false): void {
   if (!heading) return;
   heading.focus({ preventScroll: true });
   const results = document.getElementById('planner-results');
@@ -223,7 +224,7 @@ function revealResult(heading: HTMLElement | null): void {
     (total ?? heading).getBoundingClientRect().bottom,
     window.innerHeight,
   );
-  if (where === 'none') return;
+  if (where === 'none' && !always) return;
   const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   (where === 'results' ? results : heading.closest('section'))?.scrollIntoView({ block: 'start', behavior });
 }
@@ -250,6 +251,7 @@ export const PlannerPage: React.FC = () => {
   const [estimateRequest, setEstimateRequest] = useState<EstimateRequest | null>(null);
   const [focusRequest, setFocusRequest] = useState(0);
   const resultHeading = useRef<HTMLHeadingElement>(null);
+  const summaryHeading = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const calculation = useRef<AbortController | null>(null);
   const owner = useEstimateOwner();
@@ -372,7 +374,12 @@ export const PlannerPage: React.FC = () => {
       // A copy stays on this phone so it opens without internet, for guests too (#181).
       setKept(null);
       if (owner) void keepEstimate(owner, result, request).then((ok) => { setKept(ok ? 'saved' : 'failed'); setKeptRefresh((n) => n + 1); });
-      requestAnimationFrame(() => revealResult(resultHeading.current));
+      // #291: on a wide window the summary beside the form shows the result; focus goes there and the page stays put.
+      requestAnimationFrame(() => {
+        const summary = summaryHeading.current;
+        if (summary && summary.offsetParent !== null) summary.focus({ preventScroll: true });
+        else revealResult(resultHeading.current);
+      });
     } catch (error) {
       if (controller.signal.aborted) return;
       if (error instanceof ApiError && error.status === 422) {
@@ -411,9 +418,13 @@ export const PlannerPage: React.FC = () => {
   const required = opts?.groups.find((g) => g.group === 'required');
   const selectedDestination = destinations.data?.find((d) => d.id === form.destinationId) ?? null;
 
+  const verdictFor = (inSummary: boolean) =>
+    estimate && budgetAmount(form) !== null && !outdated ? <BudgetVerdict budget={budgetAmount(form) as number} basis={form.budgetBasis} estimate={estimate} inSummary={inSummary} /> : null;
+
   return (
-    <div className="flex flex-col gap-6 pb-12 max-w-3xl">
-      <div>
+    // #291: from 1280 px a compact summary (PlanSummary) stays beside the form; narrower windows keep one column.
+    <div className="flex flex-col gap-6 pb-12 max-w-3xl xl:max-w-[calc(48rem+1.5rem+18rem)]">
+      <div className="max-w-3xl">
         <div className={`flex items-center gap-2 text-forest-primary dark:text-neon-lime text-xs font-bold mb-1${language === 'en' ? ' uppercase tracking-wider' : ''}`}>
           <Calculator size={16} aria-hidden="true" />
           <span>{t('খরচ পরিকল্পনা', 'Cost planner')}</span>
@@ -427,6 +438,8 @@ export const PlannerPage: React.FC = () => {
         </p>
       </div>
 
+      <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,48rem)_18rem] xl:items-start">
+      <div className="flex flex-col gap-6 min-w-0">
       {destinations.loading ? (
         <PlannerSkeleton heading={false} />
       ) : destinations.error ? (
@@ -808,7 +821,7 @@ export const PlannerPage: React.FC = () => {
             ref={resultHeading}
             estimate={estimate}
             outdated={outdated}
-            besideTotal={budgetAmount(form) !== null && !outdated ? <BudgetVerdict budget={budgetAmount(form) as number} basis={form.budgetBasis} estimate={estimate} /> : null}
+            besideTotal={verdictFor(false)}
           />
           {budgetAmount(form) !== null && !outdated && <BudgetCheck budget={budgetAmount(form) as number} basis={form.budgetBasis} estimate={estimate} />}
           {estimateRequest && estimate.lines.length > 0 && <ComparePanel request={estimateRequest} outdated={outdated} />}
@@ -822,6 +835,15 @@ export const PlannerPage: React.FC = () => {
         </div>
       )}
       {!estimate && <KeptEstimates refresh={keptRefresh} />}
+      </div>
+      <PlanSummary
+        ref={summaryHeading}
+        estimate={estimate}
+        outdated={outdated}
+        verdict={verdictFor(true)}
+        onShowDetails={() => revealResult(resultHeading.current, true)}
+      />
+      </div>
     </div>
   );
 };
