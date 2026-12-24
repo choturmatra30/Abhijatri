@@ -116,7 +116,7 @@ export const EstimateResult = forwardRef<HTMLHeadingElement, { estimate: Estimat
           </h2>
           <p className={`text-sm ${muted}`}>
             {formatCalendarDate(trip.start_date, language)} – {formatCalendarDate(trip.end_date, language)} ·{' '}
-            {t(`${formatNumber(trip.days, language)} দিন, ${formatNumber(trip.nights, language)} রাত`, `${trip.days} days, ${trip.nights} nights`)} ·{' '}
+            {t(`${formatNumber(trip.days, language)} দিন, ${formatNumber(trip.nights, language)} রাত`, `${trip.days} ${trip.days === 1 ? 'day' : 'days'}, ${trip.nights} ${trip.nights === 1 ? 'night' : 'nights'}`)} ·{' '}
             {t(`${formatNumber(trip.party, language)} জন`, `${trip.party} ${trip.party === 1 ? 'traveller' : 'travellers'}`)} · <Text value={trip.tier_label} />
           </p>
         </div>
@@ -168,6 +168,15 @@ export const EstimateResult = forwardRef<HTMLHeadingElement, { estimate: Estimat
           <p className={`text-sm ${muted}`}>
             <Text value={estimate.confidence.text} />
           </p>
+          {estimate.no_data.length > 0 && Number(estimate.confidence.score) >= 0.8 && (
+            // #250: D7 caps the label at Medium while any cost has no price, so the score alone looks contradictory.
+            <p className={`text-sm ${muted}`}>
+              {t(
+                'স্কোর বেশি হলেও কিছু খরচের দাম আমাদের তালিকায় নেই, তাই নির্ভরযোগ্যতা "মাঝারি" দেখানো হয়েছে।',
+                'The score is high, but some costs have no price in our list, so confidence is shown as Medium.',
+              )}
+            </p>
+          )}
         </div>
       </div>
 

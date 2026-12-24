@@ -120,6 +120,19 @@ def test_a_tier_without_a_record_is_no_data_never_another_tier(client: TestClien
     assert [n["item_key"] for n in body["no_data"]] == ["entry", "meals", "room"]
     assert "incomplete" in [w["code"] for w in body["warnings"]]
     assert body["confidence"]["label"] == "Medium"  # 1.0 would be High, capped because the estimate is incomplete (D7)
+    codes = [a["code"] for a in body["assumptions"]]
+    assert "meals_per_day" not in codes and "vehicle_days" not in codes  # #257: no meal or vehicle line, no such note
+    assert "rounding" in codes
+
+
+# #257: the meals assumption is listed when a meal line is priced, with the number used.
+def test_meal_assumption_only_with_a_meal_line(client: TestClient, postgres_session: Session) -> None:
+    cat = P.build(postgres_session)
+    body = estimate(client, P.trip(cat)).json()
+    assert "meals" in [ln["item_key"] for ln in body["lines"]]
+    meals = next(a for a in body["assumptions"] if a["code"] == "meals_per_day")
+    assert meals["text"]["en"] == "3 meals a day"
+    assert "vehicle_days" not in [a["code"] for a in body["assumptions"]]
 
 
 # PLN-E07-26: activities, meals off, and the stale and expired paths.

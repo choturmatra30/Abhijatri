@@ -38,10 +38,10 @@ export interface PlannerForm {
   party: string;
   tier: PlannerTier;
   meals: string;
-  /** '' means the default: every day of the trip. */
+  /** '' means the server default (every day of the trip); the page fills in 1 when a vehicle is chosen (#251). */
   vehicleDays: string;
-  /** '' means "not needed" for that group. */
-  choices: Record<PlannerChoiceGroup, string>;
+  /** An item key, '' for "not needed", or null while the traveller has not chosen yet (#246). */
+  choices: Record<PlannerChoiceGroup, string | null>;
   activities: string[];
   /** Optional and for the record only: never changes a price (Cost-Planner.md D2). */
   travellers: { adults: string; students: string; children: string };
@@ -79,7 +79,7 @@ export function emptyPlannerForm(destinationId = ''): PlannerForm {
     tier: 'standard',
     meals: String(PLANNER_LIMITS.defaultMeals),
     vehicleDays: '',
-    choices: { intercity_transport: '', accommodation: '', local_transport: '' },
+    choices: { intercity_transport: null, accommodation: null, local_transport: null },
     activities: [],
     travellers: { adults: '', students: '', children: '' },
   };
@@ -95,9 +95,16 @@ function travellerTypes(form: PlannerForm): TravellerTypes | null {
   return types.adults + types.students + types.children === 0 ? null : types;
 }
 
-/** Problems the page can tell before asking the server. `today` is the Asia/Dhaka date. */
-export function validatePlannerForm(form: PlannerForm, today: string, t: Translate): PlannerErrors {
+/**
+ * Problems the page can tell before asking the server. `today` is the Asia/Dhaka date. `groups` are the
+ * choice groups the destination offers: each needs an explicit answer, an option or "not needed" (#246),
+ * so a first estimate never leaves travel or a stay out without the traveller saying so.
+ */
+export function validatePlannerForm(form: PlannerForm, today: string, t: Translate, groups: PlannerChoiceGroup[] = []): PlannerErrors {
   const errors: PlannerErrors = {};
+  for (const group of groups) {
+    if (form.choices[group] === null) errors[group] = t('একটি বিকল্প বা "লাগবে না" বেছে নিন।', 'Choose an option, or "Not needed".');
+  }
   const range = (field: PlannerField, text: string, [min, max]: readonly [number, number], label: [string, string]) => {
     if (!isWhole(text) || num(text) < min || num(text) > max) {
       errors[field] = t(`${label[0]} ${min} থেকে ${max} এর মধ্যে দিন।`, `Enter ${label[1]} from ${min} to ${max}.`);
@@ -198,6 +205,25 @@ function codeMessage(code: string, t: Translate): string {
     default:
       return t('এই তথ্যটি দেখে আবার চেষ্টা করুন।', 'Check this value and try again.');
   }
+}
+
+/**
+ * Choices and activities that have no price in `tier` (D8: no fallback). When the tier changes, these are
+ * cleared so an unpriced option is never sent and an estimate cannot come back empty (#248).
+ */
+export function dropUnpriced(form: PlannerForm, items: Record<string, PlannerOptionItem>, tier: PlannerTier): Pick<PlannerForm, 'choices' | 'activities'> {
+  const priced = (key: string) => Boolean(items[key] && optionTier(items[key], tier));
+  const choices = { ...form.choices };
+  for (const group of CHOICE_GROUPS) {
+    const key = choices[group];
+    if (key && !priced(key)) choices[group] = null;
+  }
+  return { choices, activities: form.activities.filter(priced) };
+}
+
+/** Choice groups the traveller answered "not needed", for the "not included" note on the result (#246). */
+export function notIncludedGroups(request: EstimateRequest, groups: PlannerChoiceGroup[]): PlannerChoiceGroup[] {
+  return groups.filter((group) => !request.choices?.[group]);
 }
 
 /** The price of an option for the chosen tier, or null when the catalogue has none (no fallback, D8). */

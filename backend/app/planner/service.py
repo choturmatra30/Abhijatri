@@ -150,16 +150,20 @@ def present(result: E.Estimate, catalogue: C.Catalogue, request: S.EstimateReque
     assumptions = [
         S.Notice(code="tier", text=S.Bilingual(bn=f"মান: {T.TIER[tier]['bn']}", en=f"Comfort tier: {T.TIER[tier]['en']}")),
         S.Notice(code="eligible_travellers", text=_bi(T.TRAVELLER_TYPES_NOTE)),
-        S.Notice(
-            code="meals_per_day",
-            text=S.Bilingual(bn=f"দিনে {result.trip.meals_per_day} বেলা খাবার", en=f"{result.trip.meals_per_day} meals a day"),
-        ),
-        S.Notice(
-            code="vehicle_days",
-            text=S.Bilingual(bn=f"গাড়ি {result.trip.vehicle_days} দিন", en=f"Vehicle for {result.trip.vehicle_days} days"),
-        ),
-        S.Notice(code="rounding", text=_bi(T.ROUNDING_NOTE)),
     ]
+    # #257: an assumption is listed only when a priced line used it (no vehicle or meal line, no note).
+    units_used = {line.unit for line in lines}
+    if "per_meal" in units_used:
+        meals = result.trip.meals_per_day
+        assumptions.append(
+            S.Notice(code="meals_per_day", text=S.Bilingual(bn=f"দিনে {meals} বেলা খাবার", en=f"{meals} {'meal' if meals == 1 else 'meals'} a day"))
+        )
+    if "per_vehicle" in units_used:
+        vdays = result.trip.vehicle_days
+        assumptions.append(
+            S.Notice(code="vehicle_days", text=S.Bilingual(bn=f"গাড়ি {vdays} দিন", en=f"Vehicle for {vdays} {'day' if vdays == 1 else 'days'}"))
+        )
+    assumptions.append(S.Notice(code="rounding", text=_bi(T.ROUNDING_NOTE)))
     for band in result.bands_used:
         assumptions.append(S.Notice(code=f"band:{band.value}", text=_bi(T.BAND[band])))
     if is_demo:

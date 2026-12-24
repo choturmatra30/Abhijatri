@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../api/client';
-import { addDays, buildEstimateRequest, emptyPlannerForm, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
+import { addDays, buildEstimateRequest, dropUnpriced, emptyPlannerForm, notIncludedGroups, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
 import type { EstimateLine, PlannerOptionItem } from '../types/planner';
 
 const en = (_bn: string, english: string) => english;
@@ -133,5 +133,36 @@ describe('optionTier and noticeLine', () => {
     const lines = [{ record_id: 'r1', item_key: 'meals' }] as unknown as EstimateLine[];
     expect(noticeLine({ code: 'stale', record_id: 'r1', text: { bn: '', en: '' } }, lines)?.item_key).toBe('meals');
     expect(noticeLine({ code: 'incomplete', record_id: null, text: { bn: '', en: '' } }, lines)).toBeNull();
+  });
+});
+
+describe('explicit choices (#246) and unpriced options (#248)', () => {
+  it('asks for a choice in every offered group until one is made, "not needed" counts as a choice', () => {
+    const form = filled();
+    const errors = validatePlannerForm(form, TODAY, en, ['intercity_transport', 'accommodation']);
+    expect(Object.keys(errors).sort()).toEqual(['accommodation', 'intercity_transport']);
+    const answered = filled({ choices: { intercity_transport: '', accommodation: 'hotel', local_transport: null } });
+    expect(validatePlannerForm(answered, TODAY, en, ['intercity_transport', 'accommodation'])).toEqual({});
+  });
+
+  it('does not ask about groups the destination does not offer', () => {
+    expect(validatePlannerForm(filled(), TODAY, en)).toEqual({});
+  });
+
+  it('clears choices and activities that have no price in the new tier', () => {
+    const priced = (key: string, tiers: string[]) =>
+      ({ item_key: key, tiers: tiers.map((tier) => ({ tier, unit: 'per_person', display: { low: 1, expected: 1, high: 1 } })) }) as unknown as PlannerOptionItem;
+    const items = { bus: priced('bus', ['economy', 'premium']), meals: priced('meals', ['economy']), boat: priced('boat', ['economy']) };
+    const form = filled({ choices: { intercity_transport: 'bus', accommodation: '', local_transport: 'meals' }, activities: ['boat'] });
+    expect(dropUnpriced(form, items, 'premium')).toEqual({
+      choices: { intercity_transport: 'bus', accommodation: '', local_transport: null },
+      activities: [],
+    });
+    expect(dropUnpriced(form, items, 'economy')).toEqual({ choices: form.choices, activities: ['boat'] });
+  });
+
+  it('lists the offered groups the traveller left out', () => {
+    const request = buildEstimateRequest(filled({ choices: { intercity_transport: 'bus', accommodation: '', local_transport: '' } }));
+    expect(notIncludedGroups(request, ['intercity_transport', 'accommodation'])).toEqual(['accommodation']);
   });
 });
