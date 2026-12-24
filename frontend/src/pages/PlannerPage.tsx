@@ -414,17 +414,23 @@ export const PlannerPage: React.FC = () => {
                 value={form.destinationId}
                 onChange={(e) => chooseDestination(e.target.value)}
                 aria-invalid={Boolean(errors.destination_id)}
-                aria-describedby={describedBy('destination_id')}
-                className={inputClass}
+                aria-describedby={describedBy('destination_id', selectedDestination?.region ? 'planner-destination-region' : undefined)}
+                // #284: one line inside the control; a long name ends in "…" instead of spilling over the labels.
+                className={`${inputClass} truncate`}
               >
                 <option value="">{t('বেছে নিন…', 'Choose…')}</option>
+                {/* #284: only the name here; the district shows under the control, so it fits a 320 px phone. */}
                 {destinations.data.map((d) => (
                   <option key={d.id} value={d.id}>
                     {pick(language, d.name.bn, d.name.en)}
-                    {d.region ? ` — ${pick(language, d.region.bn, d.region.en)}` : ''}
                   </option>
                 ))}
               </select>
+              {selectedDestination?.region && (
+                <p id="planner-destination-region" lang={pickLang(language, selectedDestination.region.bn, selectedDestination.region.en)} className={`text-[11px] ${muted}`}>
+                  {pick(language, selectedDestination.region.bn, selectedDestination.region.en)}
+                </p>
+              )}
               <FieldError id="planner-destination_id" message={errors.destination_id} />
               {selectedDestination?.is_demo && (
                 <p className="flex gap-2 items-start text-xs font-semibold text-amber-800 dark:text-amber-200">

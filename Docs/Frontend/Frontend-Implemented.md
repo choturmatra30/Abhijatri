@@ -1622,6 +1622,21 @@ Evidence (24 Dec 2026): Chromium, 390 × 844, Bangla page, production build with
 25000: every field showed the Bangla digits, both sent the same request (`party` 4, `days` 3, `nights` 2), no field
 error, and both showed the same budget check ("বাজেট ৳২৫,০০০ পুরো দলের: বাজেটের বেশি", ৳২১,৪০০ over).
 
+## 5z.34 Cost planner: destination selector on narrow phones (#284) (24 December 2026)
+
+- **Before:** each option read "name — district" ("Sajek Valley — Baghaichhari Upazila, Rangamati (access via
+  Khagrachhari)"). On a phone the selected text wrapped to 57 px at 390 px and 69 px at 320 px inside the 44 px control,
+  covering the Destination and Start date labels.
+- **Now:** the options show only the name; the selected destination's district is a hint line under the control
+  (`planner-destination-region`, linked by `aria-describedby`). The control keeps one line (`truncate`), so a longer
+  name would end in "…" instead of spilling over.
+
+Files: `frontend/src/pages/PlannerPage.tsx`.
+
+Evidence (24 Dec 2026): Chromium, production build with the real API, Sajek Valley selected, English and Bangla at
+320, 360 and 390 px: the control stayed 44 px on one line, the name took 91 px (English) or 83 px (Bangla) of at
+least 207 px, both labels were clear of it, and the district line stayed inside the screen.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

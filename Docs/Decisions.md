@@ -921,8 +921,9 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | When a saved pack says Ready | Only when the pack is stored **and** the app's service worker has finished activating (`offline/appShellReady.ts`). Until then: "Saved · finishing offline setup…" and a note to stay connected; a failed install offers Try again. Followed through the worker's events, never a fixed delay. | On a first visit the pack can be stored before the app shell is; Ready then promised an offline reload that failed. | Issue #303; Frontend-Implemented 5z.31 |
 | A pack's photos (#299) | Tracked apart from its text: the text is readable at once, the row says "saving photos" and then Ready; photos missing from the cache are counted (read from the cache, so true after a restart) with **Save photos** to fetch them again; a photo that fails offline draws the no-photo tile. | Ready used to come before the photos were stored, and a quick disconnect left broken images. | Issue #299; Frontend-Implemented 5z.32 |
 
-## 2026-12-24 (Bangla digits in the cost planner, #285)
+## 2026-12-24 (Cost planner on phones, #285, #284)
 
 | Decision | Choice | Reason | Source |
 | --- | --- | --- | --- |
 | Number fields | Text fields with the numeric keyboard (`NumberField`), not `type="number"`. Either digit set is accepted and stored as Western digits; shown in the page's language; ranges are checked by the form. | Chromium drops Bangla digits from `type="number"`, so a Bangla reader's numbers were lost. | Issue #285; Frontend-Implemented 5z.33 |
+| Destination selector (#284) | Options show only the destination's name; the selected one's district is a line under the control, which never wraps. | "Name — district" wrapped inside the 44 px control on phones and covered the labels around it. | Issue #284; Frontend-Implemented 5z.34 |
