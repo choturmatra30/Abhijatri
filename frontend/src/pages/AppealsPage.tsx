@@ -8,7 +8,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import type { AppealView, AppealableDecision } from '../types';
 import { formatNumber, formatTimestamp, pick } from '../utils/format';
-import { SignInLink } from '../components/common/SignInLink';
+import { SignInRequired } from '../components/common/SignInRequired';
 
 /**
  * The API's `label` for an appealable decision is a machine string ("review rejected", "enforcement
@@ -85,13 +85,7 @@ export const AppealsPage: React.FC = () => {
 
   if (status === 'unreachable') return <AccountNeedsConnection onRetry={() => void refresh()} />;
   if (session.kind !== 'member') {
-    return (
-      <div className="max-w-xl py-6">
-        <Notice tone="info">
-          {t('আপিল করতে সাইন ইন করুন।', 'Sign in to appeal a decision.')} <SignInLink className={linkClass}>{t('সাইন ইন', 'Sign in')}</SignInLink>
-        </Notice>
-      </div>
-    );
+    return <SignInRequired title={['আপিল', 'Appeals']} message={['আপিল করতে সাইন ইন করুন।', 'Sign in to appeal a decision.']} />;
   }
 
   const openDecisions = data?.appealable.filter((d) => d.open) ?? [];

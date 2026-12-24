@@ -16,7 +16,7 @@ import { useSession } from '../context/SessionContext';
 import type { ReviewAppealState, ReviewCategory, ReviewDetail } from '../types';
 import { formatCalendarDate, formatNumber, formatTimestamp, pick } from '../utils/format';
 import { canEdit, canWithdraw } from '../utils/reviewAuthor';
-import { SignInLink } from '../components/common/SignInLink';
+import { SignInRequired } from '../components/common/SignInRequired';
 
 const APPEAL_TEXT: Record<ReviewAppealState, [string, string]> = {
   received: ['আপিল গৃহীত', 'Appeal received'],
@@ -86,11 +86,7 @@ export const ReviewDetailPage: React.FC = () => {
   if (sessionStatus === 'loading') return <LoadingState />;
   if (status === 'unreachable') return <AccountNeedsConnection onRetry={() => void refresh()} />;
   if (session.kind !== 'member') {
-    return (
-      <div className="max-w-xl py-6">
-        <Notice tone="info">{t('রিভিউ দেখতে সাইন ইন করুন।', 'Sign in to see this review.')} <SignInLink className={linkClass}>{t('সাইন ইন', 'Sign in')}</SignInLink></Notice>
-      </div>
-    );
+    return <SignInRequired title={['রিভিউ', 'Review']} message={['রিভিউ দেখতে সাইন ইন করুন।', 'Sign in to see this review.']} />;
   }
   if (loading) return <LoadingState />;
   if (error instanceof ApiError && error.status === 404) {

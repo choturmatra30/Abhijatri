@@ -10338,6 +10338,44 @@
        "last": "passed"
       }
      }
+    },
+    "src/components/common/SignInRequired.test.tsx": {
+     "code": "COMPONENTS-COMMON-SIGN-IN-REQUIRED",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "SignInRequired (#300) > draws a page heading (what the boot screen waits for), the reason and a sign-in link": {
+       "id": "FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0133",
+       "title": "SignInRequired (#300) > draws a page heading (what the boot screen waits for), the reason and a sign-in link",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "SignInRequired (#300) > in Bangla too": {
+       "id": "FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0133",
+       "title": "SignInRequired (#300) > in Bangla too",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "SignInRequired (#300) > shows nothing that is still loading, so the boot screen does not keep waiting": {
+       "id": "FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0133",
+       "title": "SignInRequired (#300) > shows nothing that is still loading, so the boot screen does not keep waiting",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -26928,6 +26966,35 @@
     "FE-UTILS-PLANNER-041",
     "FE-UTILS-PLANNER-042",
     "FE-UTILS-PLANNER-043"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0133",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 22:58",
+   "branch": "abd",
+   "commit": "0283f4c",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 890,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 6.781,
+   "first_run": false,
+   "new": [
+    "FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-001",
+    "FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-002",
+    "FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-003"
    ],
    "removed": [],
    "failures": [],

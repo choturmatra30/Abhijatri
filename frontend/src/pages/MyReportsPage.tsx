@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { REPORT_REASONS, getMyReports, type MyReport } from '../api/reports';
 import { EmptyState, ErrorState, LoadingState, AccountNeedsConnection } from '../components/common/StatusViews';
-import { linkClass } from '../components/auth/AccountUi';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import { formatTimestamp, pick } from '../utils/format';
-import { SignInLink } from '../components/common/SignInLink';
+import { SignInRequired } from '../components/common/SignInRequired';
 
 const STATE_LABEL: Record<MyReport['state'], { bn: string; en: string }> = {
   open: { bn: 'জমা হয়েছে', en: 'Received' },
@@ -56,16 +55,7 @@ export const MyReportsPage: React.FC = () => {
   if (status === 'loading') return <LoadingState />;
   if (status === 'unreachable') return <AccountNeedsConnection onRetry={() => void refresh()} />;
   if (session.kind !== 'member') {
-    return (
-      <EmptyState
-        title={t('রিপোর্ট দেখতে সাইন ইন করুন', 'Sign in to see your reports')}
-        action={
-          <SignInLink className={linkClass}>
-            {t('সাইন ইন', 'Sign in')}
-          </SignInLink>
-        }
-      />
-    );
+    return <SignInRequired title={['আমার রিপোর্ট', 'My reports']} message={['রিপোর্ট দেখতে সাইন ইন করুন।', 'Sign in to see your reports.']} />;
   }
   if (loadedFor !== memberId) return <LoadingState />;
   if (error !== null) return <ErrorState error={error} onRetry={() => void load()} />;

@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 24 Dec 2026 22:38 (Dhaka), run R0132.
+**Last updated:** 24 Dec 2026 22:58 (Dhaka), run R0133.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 108 | 881 | R0132, 24 Dec 2026 22:38 | PASSED: 887 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 109 | 884 | R0133, 24 Dec 2026 22:58 | PASSED: 890 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1740,6 +1740,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-COMPONENTS-COMMON-MEMBERS-ONLY](#fe-components-common-members-only) | `frontend/src/components/common/MembersOnly.test.ts` |  | 4 | 4 pass |
 | [FE-COMPONENTS-COMMON-NUMBER-FIELD](#fe-components-common-number-field) | `frontend/src/components/common/NumberField.test.tsx` |  | 2 | 2 pass |
 | [FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY](#fe-components-common-route-error-boundary) | `frontend/src/components/common/RouteErrorBoundary.test.ts` |  | 9 | 9 pass |
+| [FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED](#fe-components-common-sign-in-required) | `frontend/src/components/common/SignInRequired.test.tsx` |  | 3 | 3 pass |
 | [FE-COMPONENTS-COMMON-STAFF-ONLY](#fe-components-common-staff-only) | `frontend/src/components/common/StaffOnly.test.ts` |  | 5 | 5 pass |
 | [FE-COMPONENTS-COMMON-UPDATE-PROMPT](#fe-components-common-update-prompt) | `frontend/src/components/common/UpdatePrompt.test.tsx` |  | 3 | 3 pass |
 | [FE-COMPONENTS-COMMON-VERIFY-INVITE](#fe-components-common-verify-invite) | `frontend/src/components/common/VerifyInvite.test.ts` |  | 6 | 6 pass |
@@ -2165,6 +2166,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-007 | classifyRouteError > returns stale-chunk when a chunk fails while online | 17 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-008 | classifyRouteError > returns unexpected for non-chunk errors regardless of connection state | 17 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-009 | BoundaryCore > captures a thrown error in getDerivedStateFromError | 17 Dec 2026 | pass |
+
+#### FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED
+
+`frontend/src/components/common/SignInRequired.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-001 | SignInRequired (#300) > draws a page heading (what the boot screen waits for), the reason and a sign-in link | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-002 | SignInRequired (#300) > in Bangla too | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-003 | SignInRequired (#300) > shows nothing that is still loading, so the boot screen does not keep waiting | 24 Dec 2026 | pass |
 
 #### FE-COMPONENTS-COMMON-STAFF-ONLY
 

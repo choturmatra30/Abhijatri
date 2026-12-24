@@ -952,3 +952,9 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | Decision | Choice | Reason | Source |
 | --- | --- | --- | --- |
 | Trip links after a change (#287) | Once the trip has changed, the guide and review links follow the destination chosen now; hidden while none is chosen. Save stays blocked until the next Calculate. | The links are about the place, not the cost, so the chosen destination's links stay useful; the old destination's links led to the wrong trip. | Issue #287; Frontend-Implemented 5z.38 |
+
+## 2026-12-24 (Guest sign-in states on members-only pages, #300)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Guest sign-in state (#300) | Every members-only page shows a guest the same view (`SignInRequired`): a page heading, a reason and the sign-in button, after the session check. | The boot screen waits for a page heading; a headingless sign-in box held the link for 2.5 s. One view keeps every page's guest state the same and never shows account content early. | Issue #300; Frontend-Implemented 5z.39 |

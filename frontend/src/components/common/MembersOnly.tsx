@@ -1,10 +1,8 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
-import { LogIn, Shield } from 'lucide-react';
-import { useLanguage } from '../../context/LanguageContext';
+import { Shield } from 'lucide-react';
 import { useSession, type Session } from '../../context/SessionContext';
-import { SignInLink } from './SignInLink';
-import { buttonVariants } from '@/components/ui/button';
+import { SignInRequired } from './SignInRequired';
 
 /**
  * What a members-only area does for this visitor (#292). Only a session the server has answered as a guest gets the
@@ -22,18 +20,13 @@ export function membersOnlyAccess(session: Session, status: 'loading' | 'ready' 
  * this decides nothing the server does not decide again.
  */
 export const ToursMembersOnly: React.FC = () => {
-  const { t } = useLanguage();
   const { session, status } = useSession();
   if (membersOnlyAccess(session, status) === 'page') return <Outlet />;
   return (
-    <div className="max-w-xl py-6 flex flex-col gap-4">
-      <Shield size={34} aria-hidden="true" />
-      <h1 className="text-2xl font-bold">{t('Tours শুধু যাচাইকৃত প্রাপ্তবয়স্ক সদস্যদের জন্য', 'Tours is for verified adult members')}</h1>
-      <p>{t('ট্যুর তৈরি করতে ও যাচাইকৃত ভ্রমণসঙ্গী খুঁজতে সাইন ইন করুন।', 'Sign in to create tours and find verified travel companions.')}</p>
-      <SignInLink className={buttonVariants({ className: 'self-start' })}>
-        <LogIn aria-hidden="true" />
-        {t('সাইন ইন', 'Sign in')}
-      </SignInLink>
-    </div>
+    <SignInRequired
+      icon={Shield}
+      title={['Tours শুধু যাচাইকৃত প্রাপ্তবয়স্ক সদস্যদের জন্য', 'Tours is for verified adult members']}
+      message={['ট্যুর তৈরি করতে ও যাচাইকৃত ভ্রমণসঙ্গী খুঁজতে সাইন ইন করুন।', 'Sign in to create tours and find verified travel companions.']}
+    />
   );
 };

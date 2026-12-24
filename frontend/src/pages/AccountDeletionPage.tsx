@@ -8,7 +8,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { confirmPassword, deleteMyAccount, getDeletionStatus, type DeletionBlocker } from '../api/community';
 import { Notice, inputClass } from '../components/auth/AccountUi';
-import { SignInLink } from '../components/common/SignInLink';
+import { SignInRequired } from '../components/common/SignInRequired';
 import { ErrorState, LoadingState } from '../components/common/StatusViews';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
@@ -40,7 +40,7 @@ export const AccountDeletionPage: React.FC = () => {
   }, [session.kind, load]);
   if (status === 'loading') return <LoadingState />;
   if (session.kind !== 'member') {
-    return <div className="tonal-card p-5 max-w-xl"><SignInLink className="underline font-semibold">{t('সাইন ইন করুন', 'Sign in')}</SignInLink></div>;
+    return <SignInRequired title={['অ্যাকাউন্ট মুছুন', 'Delete my account']} message={['অ্যাকাউন্ট মুছতে আগে সাইন ইন করুন।', 'Sign in to delete your account.']} />;
   }
   const remove = async (event: React.FormEvent) => {
     event.preventDefault();

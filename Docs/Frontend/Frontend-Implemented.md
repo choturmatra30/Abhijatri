@@ -1731,6 +1731,37 @@ travellers, 3 days, Calculate: links to Bandarban, Save enabled. Destination cha
 "Sajek Valley: before you go", both links to Sajek Valley, the previous-details notice shown, Save disabled. No
 destination: the links section hidden. Back to Bandarban: Bandarban's links again, Save still disabled.
 
+## 5z.39 Members-only pages: a guest's sign-in link is usable at once (#300) (24 December 2026)
+
+- **Before:** the boot screen lifts once the page behind has drawn an `h1` and nothing is loading (`BootCurtain`), at
+  most 2.5 s after the start. The guest states of Ledgers, a ledger invitation, Verification, Notifications, Appeals,
+  My reports, Delete my account and a review (view and edit) were a bare "Sign in" box with no heading, so a
+  signed-out visitor saw the link but could not use it until the 2.5 s limit.
+- **Now:** one shared view, `components/common/SignInRequired.tsx`: a page heading naming the page, one line on why
+  to sign in, and the sign-in button (it returns to the page afterwards). It shows only after the session check has
+  answered "guest", as before, so no account content is drawn first; the server still decides access. The Tours
+  prompt from 5z.35 uses it too (same heading and text).
+
+Files: `frontend/src/components/common/SignInRequired.tsx`, `MembersOnly.tsx`; `features/ledgers/LedgerPages.tsx`;
+`pages/VerificationPage.tsx`, `NotificationsPage.tsx`, `AppealsPage.tsx`, `MyReportsPage.tsx`,
+`AccountDeletionPage.tsx`, `ReviewDetailPage.tsx`, `ReviewEditPage.tsx`; tests
+`components/common/SignInRequired.test.tsx`.
+
+Evidence (24 Dec 2026): production build with the real API, signed out, 390 × 844, unthrottled; the time a pointer
+hit test at the sign-in link's centre first reaches it, from the start of the load (control: /trips).
+
+| Browser | Before (9 pages) | After (9 pages) | /trips |
+| --- | --- | --- | --- |
+| Chromium | 2,545–2,560 ms (link drawn about 2.34 s earlier) | 196–293 ms (23–78 ms after the link) | 186 ms |
+| WebKit | (QA: 2.5–2.6 s) | 327–619 ms (47–117 ms after the link) | 428 ms |
+| Firefox | (QA: 2.5–2.6 s) | 343–554 ms (9–78 ms after the link) | 348 ms |
+
+Keyboard: on /ledgers, /verify and /account/notifications, six Tabs reach the sign-in link and Enter opens /login
+within 0.3–0.5 s of the start in Chromium and Firefox. WebKit's Tab skips links on every page (/trips too; the
+"Tab to links" setting is off by default); there the focused link opens /login with Enter. Before, /tours already had
+a heading (5z.35) and was usable at once. Firefox was measured with the preview server on 127.0.0.1: served on `::1`
+only, Firefox's `localhost` connection waited 2.09 s first (a local set-up effect, not the app).
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
