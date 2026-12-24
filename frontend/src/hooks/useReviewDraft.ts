@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CONSENT_VERSION, getGuestScopeSecret } from '../api/reviews';
-import { useSession } from '../context/SessionContext';
+import { useDraftViewer, viewerKeyOf } from './useDraftViewer';
 import type { StorageFailure } from '../offline/db';
 import {
   authorFor,
@@ -50,16 +50,6 @@ const sendStatus = (draft: StoredDraft) => ({
   needsAttention: draft.state === 'NEEDS_ATTENTION',
 });
 
-/** Who the drafts belong to right now; null while the sign-in is still being checked. */
-export function useDraftViewer(): DraftViewer | null {
-  const { session, status } = useSession();
-  if (status === 'loading') return null;
-  if (status === 'unreachable') return { kind: 'unknown' };
-  return session.kind === 'member' ? { kind: 'member', userId: session.userId } : { kind: 'guest' };
-}
-
-export const viewerKeyOf = (viewer: DraftViewer | null) =>
-  viewer ? (viewer.kind === 'member' ? `member:${viewer.userId}` : viewer.kind) : 'none';
 
 type Snapshot = { destinationId: string; fields: DraftFields; identity: DraftIdentity };
 const signatureOf = (id: string, destinationId: string, fields: DraftFields) => JSON.stringify([id, destinationId, fields]);

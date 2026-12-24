@@ -4,6 +4,7 @@ import { Bed, Compass, Landmark, Utensils } from 'lucide-react';
 import { ApiError } from '../../api/client';
 import { useLanguage } from '../../context/LanguageContext';
 import { useApiResource } from '../../hooks/useApiResource';
+import { useBrokenImage } from '../../hooks/useBrokenImage';
 import { PLACES_NOT_IN_PACK, loadPlaces } from '../../offline/placesSource';
 import type { PlaceCard as PlaceCardData } from '../../types/places';
 import { formatNumber, pick, pickLang } from '../../utils/format';
@@ -56,6 +57,8 @@ export const PlacesSection: React.FC<{ destinationId: string; className?: string
 
 const Card: React.FC<{ place: PlaceCardData; today: string }> = ({ place, today }) => {
   const { language, t } = useLanguage();
+  // #299: a photo not saved with an offline pack shows the no-photo drawing instead of a broken image.
+  const { broken, imgProps } = useBrokenImage(place.photo?.src);
   const counts = [
     { icon: Bed, count: place.stay_count, label: t('থাকা', 'Stay') },
     { icon: Utensils, count: place.eat_count, label: t('খাওয়া', 'Eat') },
@@ -64,8 +67,8 @@ const Card: React.FC<{ place: PlaceCardData; today: string }> = ({ place, today 
   return (
     <li className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card focus-within:ring-2 focus-within:ring-ring">
       <div className="relative h-36 bg-muted">
-        {place.photo ? (
-          <img src={place.photo.src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+        {place.photo && !broken ? (
+          <img {...imgProps} src={place.photo.src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
         ) : (
           <Landmark aria-hidden="true" size={56} strokeWidth={1.25} className="absolute inset-0 m-auto text-muted-foreground/40" />
         )}

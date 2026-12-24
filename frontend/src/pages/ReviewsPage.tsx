@@ -71,7 +71,8 @@ export const WriteReviewPage: React.FC = () => {
   const destinations = catalog?.items ?? null;
   const savedOnly = catalog?.saved ?? false;
   const online = useOnlineStatus();
-  const isMember = useSession().session.kind === 'member';
+  const { session, status: sessionStatus } = useSession();
+  const isMember = session.kind === 'member';
   // Once the form is on screen it stays there while the page is open, with every destination it has offered, even
   // when the connection drops and the list shrinks to the guides saved on this device (#149).
   const offered = useRef<DestinationSummary[]>([]);
@@ -88,7 +89,8 @@ export const WriteReviewPage: React.FC = () => {
   const unconfirmed = submitted ? null : (drafts.unconfirmed[0] ?? null);
 
   return (
-    <div className="flex flex-col gap-6 pb-12 max-w-3xl">
+    // #293: a member's review goes under their account, a guest's does not, so the boot screen waits for the sign-in check here.
+    <div className="flex flex-col gap-6 pb-12 max-w-3xl" aria-busy={sessionStatus === 'loading' || undefined}>
       <PageHeader
         icon={MessageSquareText}
         eyebrow={['রিভিউ লিখুন', 'Write a review']}

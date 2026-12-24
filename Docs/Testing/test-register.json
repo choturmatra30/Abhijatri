@@ -3848,6 +3848,16 @@
        "title": "fallback text keeps its own language (M1-27) > names the fallback language only when the other one is shown",
        "kind": "unit",
        "last": "passed"
+      },
+      "westernDigits (#285) > turns every Bangla digit into its Western one and leaves the rest": {
+       "id": "FE-UTILS-FORMAT-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0126",
+       "title": "westernDigits (#285) > turns every Bangla digit into its Western one and leaves the rest",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -4194,6 +4204,186 @@
        "params": 0,
        "since": "R0122",
        "title": "fixed-length packages (#249) > clears a chosen package when the trip length changes",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "Bangla digits in the planner (#285) > validates ৪ travellers, ৩ days and ২ nights as it does 4, 3 and 2": {
+       "id": "FE-UTILS-PLANNER-035",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0126",
+       "title": "Bangla digits in the planner (#285) > validates ৪ travellers, ৩ days and ২ nights as it does 4, 3 and 2",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "Bangla digits in the planner (#285) > sends the same estimate request and reads the same budget": {
+       "id": "FE-UTILS-PLANNER-036",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0126",
+       "title": "Bangla digits in the planner (#285) > sends the same estimate request and reads the same budget",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "Bangla digits in the planner (#285) > a link with Bangla digits fills the form with Western ones": {
+       "id": "FE-UTILS-PLANNER-037",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0126",
+       "title": "Bangla digits in the planner (#285) > a link with Bangla digits fills the form with Western ones",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "errors kept in both languages (#286) > validation can return each message as its Bangla and English text, to be put into words when shown": {
+       "id": "FE-UTILS-PLANNER-038",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0130",
+       "title": "errors kept in both languages (#286) > validation can return each message as its Bangla and English text, to be put into words when shown",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "errors kept in both languages (#286) > the same check in one language gives the same words": {
+       "id": "FE-UTILS-PLANNER-039",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0130",
+       "title": "errors kept in both languages (#286) > the same check in one language gives the same words",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "range messages in Bangla use Bangla digits (#286) > \"১ থেকে ৩০\", not \"1 থেকে 30\"": {
+       "id": "FE-UTILS-PLANNER-040",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0130",
+       "title": "range messages in Bangla use Bangla digits (#286) > \"১ থেকে ৩০\", not \"1 থেকে 30\"",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tripLinksDestination (#287) > links the estimated destination while the estimate is current": {
+       "id": "FE-UTILS-PLANNER-041",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0132",
+       "title": "tripLinksDestination (#287) > links the estimated destination while the estimate is current",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tripLinksDestination (#287) > links the destination chosen now once the trip has changed": {
+       "id": "FE-UTILS-PLANNER-042",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0132",
+       "title": "tripLinksDestination (#287) > links the destination chosen now once the trip has changed",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "tripLinksDestination (#287) > shows no links while no destination is chosen": {
+       "id": "FE-UTILS-PLANNER-043",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0132",
+       "title": "tripLinksDestination (#287) > shows no links while no destination is chosen",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "revealTarget (#289) > leaves the page alone when the heading and total are already on screen below the header": {
+       "id": "FE-UTILS-PLANNER-044",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0137",
+       "title": "revealTarget (#289) > leaves the page alone when the heading and total are already on screen below the header",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "revealTarget (#289) > scrolls when the result arrives below the fold (the issue: heading at 869 px of 900)": {
+       "id": "FE-UTILS-PLANNER-045",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0137",
+       "title": "revealTarget (#289) > scrolls when the result arrives below the fold (the issue: heading at 869 px of 900)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "revealTarget (#289) > scrolls when the heading is hidden under the sticky header": {
+       "id": "FE-UTILS-PLANNER-046",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0137",
+       "title": "revealTarget (#289) > scrolls when the heading is hidden under the sticky header",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "revealTarget (#289) > shows the results' start (a 'not included' note too) when that and the summary fit, else the summary": {
+       "id": "FE-UTILS-PLANNER-047",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0137",
+       "title": "revealTarget (#289) > shows the results' start (a 'not included' note too) when that and the summary fit, else the summary",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "roundingGap (#290) > is the total minus travellers × the shown per-person amount (the issue: ৳31,450 vs 2 × ৳15,720)": {
+       "id": "FE-UTILS-PLANNER-048",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0140",
+       "title": "roundingGap (#290) > is the total minus travellers × the shown per-person amount (the issue: ৳31,450 vs 2 × ৳15,720)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "roundingGap (#290) > is zero when they agree, and negative when the shares add up to more": {
+       "id": "FE-UTILS-PLANNER-049",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0140",
+       "title": "roundingGap (#290) > is zero when they agree, and negative when the shares add up to more",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "vehicle days default (#251) > fills in one day when a vehicle is chosen, and sends it": {
+       "id": "FE-UTILS-PLANNER-050",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0145",
+       "title": "vehicle days default (#251) > fills in one day when a vehicle is chosen, and sends it",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "vehicle days default (#251) > keeps the number of days the traveller entered": {
+       "id": "FE-UTILS-PLANNER-051",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0145",
+       "title": "vehicle days default (#251) > keeps the number of days the traveller entered",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "vehicle days default (#251) > clears the days when no vehicle is needed": {
+       "id": "FE-UTILS-PLANNER-052",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0145",
+       "title": "vehicle days default (#251) > clears the days when no vehicle is needed",
        "kind": "unit",
        "last": "passed"
       }
@@ -5852,6 +6042,36 @@
        "params": 0,
        "since": "R0045",
        "title": "prerendered guide (#156) > shows one loading line, not the plain boot screen's as well",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "deferred code stays out of the first download (#233) > follows static imports only": {
+       "id": "FE-LIB-PERFORMANCE-BUDGET-010",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "deferred code stays out of the first download (#233) > follows static imports only",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "deferred code stays out of the first download (#233) > flags a deferred file that the first download imports": {
+       "id": "FE-LIB-PERFORMANCE-BUDGET-011",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "deferred code stays out of the first download (#233) > flags a deferred file that the first download imports",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "deferred code stays out of the first download (#233) > flags a deferred file the build no longer writes (#262: it went into the first file)": {
+       "id": "FE-LIB-PERFORMANCE-BUDGET-012",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0143",
+       "title": "deferred code stays out of the first download (#233) > flags a deferred file the build no longer writes (#262: it went into the first file)",
        "kind": "unit",
        "last": "passed"
       }
@@ -9766,6 +9986,864 @@
        "params": 0,
        "since": "R0122",
        "title": "reviews of a place > keep the two ratings apart and show no score below five",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/api/earlyGuide.test.ts": {
+     "code": "API-EARLY-GUIDE",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "takeEarlyGuide > gives the answer for the same guide once, then nothing": {
+       "id": "FE-API-EARLY-GUIDE-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "takeEarlyGuide > gives the answer for the same guide once, then nothing",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "takeEarlyGuide > refuses another guide, an old answer, or an API on another address, and still clears it": {
+       "id": "FE-API-EARLY-GUIDE-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "takeEarlyGuide > refuses another guide, an old answer, or an API on another address, and still clears it",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "takeEarlyGuide > does nothing when boot.js sent nothing": {
+       "id": "FE-API-EARLY-GUIDE-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "takeEarlyGuide > does nothing when boot.js sent nothing",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "apiRequest with an early answer > uses it instead of sending the request again": {
+       "id": "FE-API-EARLY-GUIDE-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "apiRequest with an early answer > uses it instead of sending the request again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "apiRequest with an early answer > sends the request itself when the early one never reached the server": {
+       "id": "FE-API-EARLY-GUIDE-005",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "apiRequest with an early answer > sends the request itself when the early one never reached the server",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "apiRequest with an early answer > reports a server error in the early answer like any other (no second request)": {
+       "id": "FE-API-EARLY-GUIDE-006",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "apiRequest with an early answer > reports a server error in the early answer like any other (no second request)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "apiRequest with an early answer > stops waiting when the page goes away": {
+       "id": "FE-API-EARLY-GUIDE-007",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "apiRequest with an early answer > stops waiting when the page goes away",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "apiRequest with an early answer > turns a failed fallback into the usual network error": {
+       "id": "FE-API-EARLY-GUIDE-008",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "apiRequest with an early answer > turns a failed fallback into the usual network error",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/common/WhenNear.test.tsx": {
+     "code": "COMPONENTS-COMMON-WHEN-NEAR",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "WhenNear (#233) > renders only its placeholder at first and does not start loading the code": {
+       "id": "FE-COMPONENTS-COMMON-WHEN-NEAR-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "WhenNear (#233) > renders only its placeholder at first and does not start loading the code",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/offline/appShellReady.test.ts": {
+     "code": "OFFLINE-APP-SHELL-READY",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "appShellReady (#303) > stays installing while the first worker downloads the app, and is ready only once it has activated": {
+       "id": "FE-OFFLINE-APP-SHELL-READY-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "appShellReady (#303) > stays installing while the first worker downloads the app, and is ready only once it has activated",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "appShellReady (#303) > is failed when the install is thrown away, and Try again registers the worker anew": {
+       "id": "FE-OFFLINE-APP-SHELL-READY-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "appShellReady (#303) > is failed when the install is thrown away, and Try again registers the worker anew",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "appShellReady (#303) > counts an active worker as ready even if this page is not controlled (a hard reload)": {
+       "id": "FE-OFFLINE-APP-SHELL-READY-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "appShellReady (#303) > counts an active worker as ready even if this page is not controlled (a hard reload)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "appShellReady (#303) > a later update does not take Ready away": {
+       "id": "FE-OFFLINE-APP-SHELL-READY-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "appShellReady (#303) > a later update does not take Ready away",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "appShellReady (#303) > a registration error is failed only while the app cannot reopen offline": {
+       "id": "FE-OFFLINE-APP-SHELL-READY-005",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "appShellReady (#303) > a registration error is failed only while the app cannot reopen offline",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "appShellReady (#303) > tells subscribers when it changes": {
+       "id": "FE-OFFLINE-APP-SHELL-READY-006",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "appShellReady (#303) > tells subscribers when it changes",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/offline/ShellReadyNotice.test.tsx": {
+     "code": "COMPONENTS-OFFLINE-SHELL-READY-NOTICE",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "ShellReadyNotice (#303) > while installing, asks the traveller to stay connected until packs say Ready": {
+       "id": "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "ShellReadyNotice (#303) > while installing, asks the traveller to stay connected until packs say Ready",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "ShellReadyNotice (#303) > a failed install is an alert with Try again": {
+       "id": "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "ShellReadyNotice (#303) > a failed install is an alert with Try again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "ShellReadyNotice (#303) > says when this browser cannot reopen the app offline at all": {
+       "id": "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "ShellReadyNotice (#303) > says when this browser cannot reopen the app offline at all",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "ShellReadyNotice (#303) > when the app was ready from the start, shows nothing but keeps the status region for later announcements": {
+       "id": "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "ShellReadyNotice (#303) > when the app was ready from the start, shows nothing but keeps the status region for later announcements",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/hooks/useBrokenImage.test.tsx": {
+     "code": "HOOKS-USE-BROKEN-IMAGE",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "useBrokenImage (#299) > shows the photo until it fails": {
+       "id": "FE-HOOKS-USE-BROKEN-IMAGE-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0125",
+       "title": "useBrokenImage (#299) > shows the photo until it fails",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "useBrokenImage (#299) > a missing photo is the fallback": {
+       "id": "FE-HOOKS-USE-BROKEN-IMAGE-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0125",
+       "title": "useBrokenImage (#299) > a missing photo is the fallback",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/offline/packPhotos.test.ts": {
+     "code": "OFFLINE-PACK-PHOTOS",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "pack photos (#299) > after the text is stored, the pack is \"saving photos\" until they are stored, then has no photo entry (Ready)": {
+       "id": "FE-OFFLINE-PACK-PHOTOS-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0125",
+       "title": "pack photos (#299) > after the text is stored, the pack is \"saving photos\" until they are stored, then has no photo entry (Ready)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "pack photos (#299) > photos that could not be saved are counted, and Save photos fetches them again": {
+       "id": "FE-OFFLINE-PACK-PHOTOS-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0125",
+       "title": "pack photos (#299) > photos that could not be saved are counted, and Save photos fetches them again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "pack photos (#299) > reads missing photos from the cache on a fresh start, in the same update as the packs": {
+       "id": "FE-OFFLINE-PACK-PHOTOS-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0125",
+       "title": "pack photos (#299) > reads missing photos from the cache on a fresh start, in the same update as the packs",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/common/NumberField.test.tsx": {
+     "code": "COMPONENTS-COMMON-NUMBER-FIELD",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "NumberField (#285) > stores Western digits for either digit set, without spaces or thousands commas": {
+       "id": "FE-COMPONENTS-COMMON-NUMBER-FIELD-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0126",
+       "title": "NumberField (#285) > stores Western digits for either digit set, without spaces or thousands commas",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "NumberField (#285) > is a text field with the numeric keyboard, showing the number in Bangla on a Bangla page": {
+       "id": "FE-COMPONENTS-COMMON-NUMBER-FIELD-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0126",
+       "title": "NumberField (#285) > is a text field with the numeric keyboard, showing the number in Bangla on a Bangla page",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/api/earlySession.test.ts": {
+     "code": "API-EARLY-SESSION",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "takeEarlySession (#292) > gives the answer once, then nothing": {
+       "id": "FE-API-EARLY-SESSION-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "takeEarlySession (#292) > gives the answer once, then nothing",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "takeEarlySession (#292) > refuses an old answer or an API on another address, and still clears it": {
+       "id": "FE-API-EARLY-SESSION-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "takeEarlySession (#292) > refuses an old answer or an API on another address, and still clears it",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/api/sessionEarly.test.ts": {
+     "code": "API-SESSION-EARLY",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "getSession and the early answer (#292) > the first check uses it instead of asking again": {
+       "id": "FE-API-SESSION-EARLY-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "getSession and the early answer (#292) > the first check uses it instead of asking again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "getSession and the early answer (#292) > a later check (refresh, after sign-in) never takes it and asks the server": {
+       "id": "FE-API-SESSION-EARLY-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "getSession and the early answer (#292) > a later check (refresh, after sign-in) never takes it and asks the server",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/common/MembersOnly.test.ts": {
+     "code": "COMPONENTS-COMMON-MEMBERS-ONLY",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "membersOnlyAccess (#292) > shows the sign-in prompt only once the server has answered \"guest\"": {
+       "id": "FE-COMPONENTS-COMMON-MEMBERS-ONLY-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "membersOnlyAccess (#292) > shows the sign-in prompt only once the server has answered \"guest\"",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "membersOnlyAccess (#292) > loads the page while the session is still being asked, so a member never waits for it": {
+       "id": "FE-COMPONENTS-COMMON-MEMBERS-ONLY-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "membersOnlyAccess (#292) > loads the page while the session is still being asked, so a member never waits for it",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "membersOnlyAccess (#292) > an unreachable server keeps the page and its own offline message": {
+       "id": "FE-COMPONENTS-COMMON-MEMBERS-ONLY-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "membersOnlyAccess (#292) > an unreachable server keeps the page and its own offline message",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "membersOnlyAccess (#292) > every signed-in member gets the page; its access check still decides verified, adult and feature on": {
+       "id": "FE-COMPONENTS-COMMON-MEMBERS-ONLY-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "membersOnlyAccess (#292) > every signed-in member gets the page; its access check still decides verified, adult and feature on",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/hooks/useMessages.test.tsx": {
+     "code": "HOOKS-USE-MESSAGES",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "useMessage and useFieldMessages (#301) > the same stored messages read in Bangla on a Bangla page": {
+       "id": "FE-HOOKS-USE-MESSAGES-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0131",
+       "title": "useMessage and useFieldMessages (#301) > the same stored messages read in Bangla on a Bangla page",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "useMessage and useFieldMessages (#301) > and in English on an English page": {
+       "id": "FE-HOOKS-USE-MESSAGES-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0131",
+       "title": "useMessage and useFieldMessages (#301) > and in English on an English page",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/common/SignInRequired.test.tsx": {
+     "code": "COMPONENTS-COMMON-SIGN-IN-REQUIRED",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "SignInRequired (#300) > draws a page heading (what the boot screen waits for), the reason and a sign-in link": {
+       "id": "FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0133",
+       "title": "SignInRequired (#300) > draws a page heading (what the boot screen waits for), the reason and a sign-in link",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "SignInRequired (#300) > in Bangla too": {
+       "id": "FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0133",
+       "title": "SignInRequired (#300) > in Bangla too",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "SignInRequired (#300) > shows nothing that is still loading, so the boot screen does not keep waiting": {
+       "id": "FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0133",
+       "title": "SignInRequired (#300) > shows nothing that is still loading, so the boot screen does not keep waiting",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/api/earlyLedgers.test.ts": {
+     "code": "API-EARLY-LEDGERS",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "takeEarlyLedgers (#295) > gives the answer to the member it was asked for, once": {
+       "id": "FE-API-EARLY-LEDGERS-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0134",
+       "title": "takeEarlyLedgers (#295) > gives the answer to the member it was asked for, once",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "takeEarlyLedgers (#295) > never gives another member's list: it rejects, so the list is asked for again": {
+       "id": "FE-API-EARLY-LEDGERS-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0134",
+       "title": "takeEarlyLedgers (#295) > never gives another member's list: it rejects, so the list is asked for again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "takeEarlyLedgers (#295) > rejects when the early session was not a member (nothing was asked for)": {
+       "id": "FE-API-EARLY-LEDGERS-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0134",
+       "title": "takeEarlyLedgers (#295) > rejects when the early session was not a member (nothing was asked for)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "takeEarlyLedgers (#295) > refuses an old answer or an API on another address, and still clears it": {
+       "id": "FE-API-EARLY-LEDGERS-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0134",
+       "title": "takeEarlyLedgers (#295) > refuses an old answer or an API on another address, and still clears it",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "takeEarlyLedgers (#295) > gives nothing when boot.js asked for nothing (another page, or no fetch)": {
+       "id": "FE-API-EARLY-LEDGERS-005",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0134",
+       "title": "takeEarlyLedgers (#295) > gives nothing when boot.js asked for nothing (another page, or no fetch)",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/common/PlannerSkeleton.test.tsx": {
+     "code": "COMPONENTS-COMMON-PLANNER-SKELETON",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "PlannerSkeleton (#296) > has one busy live region with the same words in both waits": {
+       "id": "FE-COMPONENTS-COMMON-PLANNER-SKELETON-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0136",
+       "title": "PlannerSkeleton (#296) > has one busy live region with the same words in both waits",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "PlannerSkeleton (#296) > holds the heading's place only while the page's code loads (the page draws its own heading)": {
+       "id": "FE-COMPONENTS-COMMON-PLANNER-SKELETON-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0136",
+       "title": "PlannerSkeleton (#296) > holds the heading's place only while the page's code loads (the page draws its own heading)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "PlannerSkeleton (#296) > turns the spinner only when motion is allowed": {
+       "id": "FE-COMPONENTS-COMMON-PLANNER-SKELETON-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0136",
+       "title": "PlannerSkeleton (#296) > turns the spinner only when motion is allowed",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/planner/estimateOwner.test.tsx": {
+     "code": "COMPONENTS-PLANNER-ESTIMATE-OWNER",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "useEstimateOwner during the sign-in check (#293) > is nobody while the check runs, even with a guest tag on the device": {
+       "id": "FE-COMPONENTS-PLANNER-ESTIMATE-OWNER-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0136",
+       "title": "useEstimateOwner during the sign-in check (#293) > is nobody while the check runs, even with a guest tag on the device",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "useEstimateOwner during the sign-in check (#293) > is the member once the check answers, and the guest's tag for a guest": {
+       "id": "FE-COMPONENTS-PLANNER-ESTIMATE-OWNER-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0136",
+       "title": "useEstimateOwner during the sign-in check (#293) > is the member once the check answers, and the guest's tag for a guest",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/planner/BudgetVerdict.test.tsx": {
+     "code": "COMPONENTS-PLANNER-BUDGET-VERDICT",
+     "about": "",
+     "added": "2026-12-25",
+     "removed": null,
+     "cases": {
+      "BudgetVerdict (#288) > says over and by how much": {
+       "id": "FE-COMPONENTS-PLANNER-BUDGET-VERDICT-001",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0138",
+       "title": "BudgetVerdict (#288) > says over and by how much",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "BudgetVerdict (#288) > says how much is left when the expected cost fits, and follows a budget edit": {
+       "id": "FE-COMPONENTS-PLANNER-BUDGET-VERDICT-002",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0138",
+       "title": "BudgetVerdict (#288) > says how much is left when the expected cost fits, and follows a budget edit",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "BudgetVerdict (#288) > compares a per-person budget with the per-person cost, in Bangla too": {
+       "id": "FE-COMPONENTS-PLANNER-BUDGET-VERDICT-003",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0138",
+       "title": "BudgetVerdict (#288) > compares a per-person budget with the per-person cost, in Bangla too",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/planner/PlanSummary.test.tsx": {
+     "code": "COMPONENTS-PLANNER-PLAN-SUMMARY",
+     "about": "",
+     "added": "2026-12-25",
+     "removed": null,
+     "cases": {
+      "PlanSummary (#291) > shows only on a wide window; narrower windows keep one column": {
+       "id": "FE-COMPONENTS-PLANNER-PLAN-SUMMARY-001",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0139",
+       "title": "PlanSummary (#291) > shows only on a wide window; narrower windows keep one column",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "PlanSummary (#291) > before the first estimate, says the total will stay here": {
+       "id": "FE-COMPONENTS-PLANNER-PLAN-SUMMARY-002",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0139",
+       "title": "PlanSummary (#291) > before the first estimate, says the total will stay here",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "PlanSummary (#291) > shows the total, per person, range and the verdict for a current estimate": {
+       "id": "FE-COMPONENTS-PLANNER-PLAN-SUMMARY-003",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0141",
+       "title": "PlanSummary (#291) > shows the total, per person, range and the verdict for a current estimate",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "PlanSummary (#291) > marks a previous estimate after an edit and drops the verdict": {
+       "id": "FE-COMPONENTS-PLANNER-PLAN-SUMMARY-004",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0141",
+       "title": "PlanSummary (#291) > marks a previous estimate after an edit and drops the verdict",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/planner/RoundingNote.test.tsx": {
+     "code": "COMPONENTS-PLANNER-ROUNDING-NOTE",
+     "about": "",
+     "added": "2026-12-25",
+     "removed": null,
+     "cases": {
+      "RoundingNote (#290) > explains the issue's case: 2 × ৳15,720 is ৳10 less than ৳31,450": {
+       "id": "FE-COMPONENTS-PLANNER-ROUNDING-NOTE-001",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0140",
+       "title": "RoundingNote (#290) > explains the issue's case: 2 × ৳15,720 is ৳10 less than ৳31,450",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "RoundingNote (#290) > says more when the shares add up to more, in Bangla too": {
+       "id": "FE-COMPONENTS-PLANNER-ROUNDING-NOTE-002",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0140",
+       "title": "RoundingNote (#290) > says more when the shares add up to more, in Bangla too",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "RoundingNote (#290) > says nothing when they agree or for one traveller": {
+       "id": "FE-COMPONENTS-PLANNER-ROUNDING-NOTE-003",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0140",
+       "title": "RoundingNote (#290) > says nothing when they agree or for one traveller",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/utils/pageDescription.test.ts": {
+     "code": "UTILS-PAGE-DESCRIPTION",
+     "about": "",
+     "added": "2026-12-25",
+     "removed": null,
+     "cases": {
+      "routeDescription (#264) > gives every address a non-empty description in both languages": {
+       "id": "FE-UTILS-PAGE-DESCRIPTION-001",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0142",
+       "title": "routeDescription (#264) > gives every address a non-empty description in both languages",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "routeDescription (#264) > describes the page where there is one, and the app elsewhere": {
+       "id": "FE-UTILS-PAGE-DESCRIPTION-002",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0142",
+       "title": "routeDescription (#264) > describes the page where there is one, and the app elsewhere",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "routeDescription (#264) > index.html has a bilingual description and the Open Graph tags link previews read": {
+       "id": "FE-UTILS-PAGE-DESCRIPTION-003",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0142",
+       "title": "routeDescription (#264) > index.html has a bilingual description and the Open Graph tags link previews read",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/api/earlyPlanner.test.ts": {
+     "code": "API-EARLY-PLANNER",
+     "about": "",
+     "added": "2026-12-25",
+     "removed": null,
+     "cases": {
+      "takeEarlyPlanner > gives the answer once, then nothing": {
+       "id": "FE-API-EARLY-PLANNER-001",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0143",
+       "title": "takeEarlyPlanner > gives the answer once, then nothing",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "takeEarlyPlanner > refuses an old answer or an API on another address, and still clears it": {
+       "id": "FE-API-EARLY-PLANNER-002",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0143",
+       "title": "takeEarlyPlanner > refuses an old answer or an API on another address, and still clears it",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "takeEarlyPlanner > does nothing when boot.js sent nothing": {
+       "id": "FE-API-EARLY-PLANNER-003",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0143",
+       "title": "takeEarlyPlanner > does nothing when boot.js sent nothing",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/planner/EstimateResult.test.tsx": {
+     "code": "COMPONENTS-PLANNER-ESTIMATE-RESULT",
+     "about": "",
+     "added": "2026-12-25",
+     "removed": null,
+     "cases": {
+      "capped confidence (#250) > says why a high score is shown as Medium (en)": {
+       "id": "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-001",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0145",
+       "title": "capped confidence (#250) > says why a high score is shown as Medium (en)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "capped confidence (#250) > says why a high score is shown as Medium (bn)": {
+       "id": "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-002",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0145",
+       "title": "capped confidence (#250) > says why a high score is shown as Medium (bn)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "capped confidence (#250) > counts a score of exactly 80% as capped": {
+       "id": "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-003",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0145",
+       "title": "capped confidence (#250) > counts a score of exactly 80% as capped",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "capped confidence (#250) > adds no reason when nothing was capped": {
+       "id": "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-004",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0145",
+       "title": "capped confidence (#250) > adds no reason when nothing was capped",
        "kind": "unit",
        "last": "passed"
       }
@@ -26054,6 +27132,701 @@
     "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-010",
     "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-011",
     "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-012"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0123",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 18:21",
+   "branch": "HEAD",
+   "commit": "693bb2a",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 850,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.828,
+   "first_run": false,
+   "new": [
+    "FE-API-EARLY-GUIDE-001",
+    "FE-API-EARLY-GUIDE-002",
+    "FE-API-EARLY-GUIDE-003",
+    "FE-API-EARLY-GUIDE-004",
+    "FE-API-EARLY-GUIDE-005",
+    "FE-API-EARLY-GUIDE-006",
+    "FE-API-EARLY-GUIDE-007",
+    "FE-API-EARLY-GUIDE-008",
+    "FE-LIB-PERFORMANCE-BUDGET-010",
+    "FE-LIB-PERFORMANCE-BUDGET-011",
+    "FE-COMPONENTS-COMMON-WHEN-NEAR-001"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0124",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 18:48",
+   "branch": "abd",
+   "commit": "0518ce2",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 860,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.306,
+   "first_run": false,
+   "new": [
+    "FE-OFFLINE-APP-SHELL-READY-001",
+    "FE-OFFLINE-APP-SHELL-READY-002",
+    "FE-OFFLINE-APP-SHELL-READY-003",
+    "FE-OFFLINE-APP-SHELL-READY-004",
+    "FE-OFFLINE-APP-SHELL-READY-005",
+    "FE-OFFLINE-APP-SHELL-READY-006",
+    "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-001",
+    "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-002",
+    "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-003",
+    "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-004"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0125",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 19:14",
+   "branch": "abd",
+   "commit": "7a6eb1d",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 865,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.898,
+   "first_run": false,
+   "new": [
+    "FE-HOOKS-USE-BROKEN-IMAGE-001",
+    "FE-HOOKS-USE-BROKEN-IMAGE-002",
+    "FE-OFFLINE-PACK-PHOTOS-001",
+    "FE-OFFLINE-PACK-PHOTOS-002",
+    "FE-OFFLINE-PACK-PHOTOS-003"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0126",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 19:18",
+   "branch": "abd",
+   "commit": "48d4ce0",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 871,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.466,
+   "first_run": false,
+   "new": [
+    "FE-UTILS-FORMAT-004",
+    "FE-UTILS-PLANNER-035",
+    "FE-UTILS-PLANNER-036",
+    "FE-UTILS-PLANNER-037",
+    "FE-COMPONENTS-COMMON-NUMBER-FIELD-001",
+    "FE-COMPONENTS-COMMON-NUMBER-FIELD-002"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0127",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 19:22",
+   "branch": "abd",
+   "commit": "b1dd111",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 871,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.476,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0128",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 19:36",
+   "branch": "abd",
+   "commit": "050709f",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 879,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.934,
+   "first_run": false,
+   "new": [
+    "FE-API-EARLY-SESSION-001",
+    "FE-API-EARLY-SESSION-002",
+    "FE-API-SESSION-EARLY-001",
+    "FE-API-SESSION-EARLY-002",
+    "FE-COMPONENTS-COMMON-MEMBERS-ONLY-001",
+    "FE-COMPONENTS-COMMON-MEMBERS-ONLY-002",
+    "FE-COMPONENTS-COMMON-MEMBERS-ONLY-003",
+    "FE-COMPONENTS-COMMON-MEMBERS-ONLY-004"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0129",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 19:40",
+   "branch": "abd",
+   "commit": "fce3d02",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 879,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.607,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0130",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 19:44",
+   "branch": "abd",
+   "commit": "d69b3e1",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 882,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.569,
+   "first_run": false,
+   "new": [
+    "FE-UTILS-PLANNER-038",
+    "FE-UTILS-PLANNER-039",
+    "FE-UTILS-PLANNER-040"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0131",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 20:06",
+   "branch": "abd",
+   "commit": "0925663",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 884,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.371,
+   "first_run": false,
+   "new": [
+    "FE-HOOKS-USE-MESSAGES-001",
+    "FE-HOOKS-USE-MESSAGES-002"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0132",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 22:38",
+   "branch": "abd",
+   "commit": "a46f1ca",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 887,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 6.919,
+   "first_run": false,
+   "new": [
+    "FE-UTILS-PLANNER-041",
+    "FE-UTILS-PLANNER-042",
+    "FE-UTILS-PLANNER-043"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0133",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 22:58",
+   "branch": "abd",
+   "commit": "0283f4c",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 890,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 6.781,
+   "first_run": false,
+   "new": [
+    "FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-001",
+    "FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-002",
+    "FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-003"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0134",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 23:16",
+   "branch": "abd",
+   "commit": "3ed3f65",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 895,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 8.554,
+   "first_run": false,
+   "new": [
+    "FE-API-EARLY-LEDGERS-001",
+    "FE-API-EARLY-LEDGERS-002",
+    "FE-API-EARLY-LEDGERS-003",
+    "FE-API-EARLY-LEDGERS-004",
+    "FE-API-EARLY-LEDGERS-005"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0135",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 23:34",
+   "branch": "abd",
+   "commit": "1327cb0",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 895,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.065,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0136",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 23:47",
+   "branch": "abd",
+   "commit": "7c2f8d4",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 900,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.127,
+   "first_run": false,
+   "new": [
+    "FE-COMPONENTS-COMMON-PLANNER-SKELETON-001",
+    "FE-COMPONENTS-COMMON-PLANNER-SKELETON-002",
+    "FE-COMPONENTS-COMMON-PLANNER-SKELETON-003",
+    "FE-COMPONENTS-PLANNER-ESTIMATE-OWNER-001",
+    "FE-COMPONENTS-PLANNER-ESTIMATE-OWNER-002"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0137",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 23:51",
+   "branch": "abd",
+   "commit": "7720fc1",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 904,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.602,
+   "first_run": false,
+   "new": [
+    "FE-UTILS-PLANNER-044",
+    "FE-UTILS-PLANNER-045",
+    "FE-UTILS-PLANNER-046",
+    "FE-UTILS-PLANNER-047"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0138",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-25 00:18",
+   "branch": "abd",
+   "commit": "d99b8ce",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 907,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.312,
+   "first_run": false,
+   "new": [
+    "FE-COMPONENTS-PLANNER-BUDGET-VERDICT-001",
+    "FE-COMPONENTS-PLANNER-BUDGET-VERDICT-002",
+    "FE-COMPONENTS-PLANNER-BUDGET-VERDICT-003"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0139",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-25 01:04",
+   "branch": "abd",
+   "commit": "7039298",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 911,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.344,
+   "first_run": false,
+   "new": [
+    "FE-COMPONENTS-PLANNER-PLAN-SUMMARY-001",
+    "FE-COMPONENTS-PLANNER-PLAN-SUMMARY-002",
+    "FE-COMPONENTS-PLANNER-PLAN-SUMMARY-003",
+    "FE-COMPONENTS-PLANNER-PLAN-SUMMARY-004"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0140",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-25 01:07",
+   "branch": "abd",
+   "commit": "d154e78",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "FAILED",
+   "counts": {
+    "passed": 914,
+    "failed": 2,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.331,
+   "first_run": false,
+   "new": [
+    "FE-UTILS-PLANNER-048",
+    "FE-UTILS-PLANNER-049",
+    "FE-COMPONENTS-PLANNER-ROUNDING-NOTE-001",
+    "FE-COMPONENTS-PLANNER-ROUNDING-NOTE-002",
+    "FE-COMPONENTS-PLANNER-ROUNDING-NOTE-003"
+   ],
+   "removed": [],
+   "failures": [
+    {
+     "id": "FE-COMPONENTS-PLANNER-PLAN-SUMMARY-003",
+     "test": "src/components/planner/PlanSummary.test.tsx::PlanSummary (#291) > shows the total, per person, range and the verdict for a current estimate",
+     "message": "Cannot read properties of undefined (reading 'party')"
+    },
+    {
+     "id": "FE-COMPONENTS-PLANNER-PLAN-SUMMARY-004",
+     "test": "src/components/planner/PlanSummary.test.tsx::PlanSummary (#291) > marks a previous estimate after an edit and drops the verdict",
+     "message": "Cannot read properties of undefined (reading 'party')"
+    }
+   ],
+   "errors": []
+  },
+  {
+   "id": "R0141",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-25 01:07",
+   "branch": "abd",
+   "commit": "d154e78",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 916,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.332,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0142",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-25 01:47",
+   "branch": "abd",
+   "commit": "91f346f",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 919,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.011,
+   "first_run": false,
+   "new": [
+    "FE-UTILS-PAGE-DESCRIPTION-001",
+    "FE-UTILS-PAGE-DESCRIPTION-002",
+    "FE-UTILS-PAGE-DESCRIPTION-003"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0143",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-25 03:19",
+   "branch": "abd",
+   "commit": "39c1b76",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 923,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.464,
+   "first_run": false,
+   "new": [
+    "FE-API-EARLY-PLANNER-001",
+    "FE-API-EARLY-PLANNER-002",
+    "FE-API-EARLY-PLANNER-003",
+    "FE-LIB-PERFORMANCE-BUDGET-012"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0144",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-25 03:38",
+   "branch": "abd",
+   "commit": "cb1786f",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 923,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 6.45,
+   "first_run": false,
+   "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0145",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-25 03:54",
+   "branch": "abd",
+   "commit": "50dc462",
+   "dirty": false,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 930,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.079,
+   "first_run": false,
+   "new": [
+    "FE-UTILS-PLANNER-050",
+    "FE-UTILS-PLANNER-051",
+    "FE-UTILS-PLANNER-052",
+    "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-001",
+    "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-002",
+    "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-003",
+    "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-004"
    ],
    "removed": [],
    "failures": [],

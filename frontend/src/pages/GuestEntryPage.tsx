@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useMessage } from '../hooks/useMessages';
 import { playHandoff, useEnterApp } from '../components/common/HandoffCurtain';
 import { sharedDestinationList } from '../hooks/useDestinationCatalog';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
@@ -33,13 +34,14 @@ export const GuestEntryPage: React.FC = () => {
   const guestTag = session.kind === 'guest' ? session.guestTag : null;
 
   const [name, setName] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  // #301: kept as how to say it, so it follows a language switch without another submit.
+  const [error, setError] = useMessage();
   const [leaving, setLeaving] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!normalizeGuestName(name)) {
-      setError(t('আপনার নাম লিখুন।', 'Please enter your name.'));
+      setError((say) => say('আপনার নাম লিখুন।', 'Please enter your name.'));
       return;
     }
     setError(null);

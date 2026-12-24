@@ -6,11 +6,13 @@ import { useApiResource } from '../hooks/useApiResource';
 import { useOnlineStatus } from '../hooks/useNetworkState';
 import { ApiError } from '../api/client';
 import { createEstimate, getPlannerOptions, listPlannerDestinations } from '../api/planner';
-import { EmptyState, ErrorState, LoadingState, SlowNetworkHint, describeError } from '../components/common/StatusViews';
+import { EmptyState, ErrorState, LoadingState, PlannerSkeleton, SlowNetworkHint, describeError } from '../components/common/StatusViews';
 import { EstimateResult } from '../components/planner/EstimateResult';
 import { SaveBriefPanel } from '../components/planner/SaveBriefPanel';
-import { BudgetCheck, ComparePanel } from '../components/planner/DecisionHelp';
+import { BudgetCheck, BudgetVerdict, ComparePanel } from '../components/planner/DecisionHelp';
+import { PlanSummary } from '../components/planner/PlanSummary';
 import { TripLinks } from '../components/planner/TripLinks';
+import { NumberField } from '../components/common/NumberField';
 import { KeptEstimates, useEstimateOwner } from '../components/planner/KeptEstimates';
 import { keepEstimate } from '../offline/estimateStore';
 import { currentDisplayDate, formatCalendarDate, formatNumber, localDigits, pick, pickLang } from '../utils/format';
@@ -20,6 +22,8 @@ import {
   TIER_NAMES,
   addDays,
   budgetAmount,
+  tripLinksDestination,
+  revealTarget,
   buildEstimateRequest,
   chooseOption,
   dropMisfits,
@@ -32,6 +36,7 @@ import {
   formatTaka,
   optionTier,
   plannerFieldErrors,
+  type Say,
   validatePlannerForm,
   type PlannerErrors,
   type PlannerField,
@@ -44,6 +49,11 @@ const inputClass =
   'w-full min-w-0 h-11 rounded-md border border-input bg-transparent px-3 py-1 text-base md:text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30 disabled:opacity-50';
 const labelClass = 'text-xs font-bold text-on-surface-variant dark:text-on-dark-muted';
 const muted = 'text-on-surface-variant dark:text-on-dark-muted';
+
+type Pair = [bn: string, en: string];
+type Problem = (say: (bn: string, en: string) => string) => string;
+/** #286: a message in both languages, put into words when it is shown. */
+const pair: Say<Pair> = (bn, en) => [bn, en];
 
 const TIER_TEXT: Record<PlannerTier, { name: [string, string]; hint: [string, string] }> = {
   economy: { name: TIER_NAMES.economy, hint: ['কম খরচে, সাধারণ ব্যবস্থা', 'Lower cost, basic options'] },
@@ -197,20 +207,51 @@ function seasonDatesInTrip(options: PlannerOptions | null, form: PlannerForm) {
 }
 
 /** Cost planner (E08): trip details in, an itemised, source-dated BDT estimate out (API.md 5.24). */
+/**
+ * After Calculate (#289): focus moves to the result's heading (its total is read with it), and the summary is brought
+ * into view when it is not fully on screen. Focusing alone scrolled only as far as the heading's top edge, so on a
+ * desktop the heading sat at the bottom of the window with the total below it. Smooth only when motion is allowed.
+ */
+function revealResult(heading: HTMLElement | null, always = false): void {
+  if (!heading) return;
+  heading.focus({ preventScroll: true });
+  const results = document.getElementById('planner-results');
+  // #288: with a budget the summary ends with its verdict, just under the total.
+  const total = document.getElementById('planner-budget-verdict') ?? document.getElementById('estimate-total');
+  const where = revealTarget(
+    (results ?? heading).getBoundingClientRect().top,
+    heading.getBoundingClientRect().top,
+    (total ?? heading).getBoundingClientRect().bottom,
+    window.innerHeight,
+  );
+  if (where === 'none' && !always) return;
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  (where === 'results' ? results : heading.closest('section'))?.scrollIntoView({ block: 'start', behavior });
+}
+
 export const PlannerPage: React.FC = () => {
   const { language, t } = useLanguage();
   const online = useOnlineStatus();
   const [searchParams, setSearchParams] = useSearchParams();
   const today = currentDisplayDate();
   const [form, setForm] = useState<PlannerForm>(() => plannerFormFromParams(searchParams));
-  const [errors, setErrors] = useState<PlannerErrors>({});
-  const [formProblem, setFormProblem] = useState<string | null>(null);
+  // #286: errors and the form's problem are kept in both languages and put into words when shown, so a language
+  // switch changes them in place (no new Calculate, inputs and focus untouched).
+  const [errorText, setErrors] = useState<PlannerErrors<Pair>>({});
+  const errors = useMemo(
+    () => Object.fromEntries(Object.entries(errorText).map(([field, text]) => [field, t(...(text as Pair))])) as PlannerErrors,
+    [errorText, t],
+  );
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const formProblem = problem ? problem(t) : null;
+  const setFormProblem = (next: Problem | null) => setProblem(() => next);
   const [busy, setBusy] = useState(false);
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [estimateFor, setEstimateFor] = useState<string | null>(null);
   const [estimateRequest, setEstimateRequest] = useState<EstimateRequest | null>(null);
   const [focusRequest, setFocusRequest] = useState(0);
   const resultHeading = useRef<HTMLHeadingElement>(null);
+  const summaryHeading = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const calculation = useRef<AbortController | null>(null);
   const owner = useEstimateOwner();
@@ -301,7 +342,7 @@ export const PlannerPage: React.FC = () => {
   const calculate = async (event: React.FormEvent) => {
     event.preventDefault();
     if (busy) return;
-    const found = validatePlannerForm(form, today, t, offeredGroups(opts));
+    const found = validatePlannerForm(form, today, pair, offeredGroups(opts));
     setErrors(found);
     setFormProblem(null);
     if (Object.keys(found).length > 0) {
@@ -319,8 +360,8 @@ export const PlannerPage: React.FC = () => {
       if (controller.signal.aborted) return;
       if (result.lines.length === 0) {
         // #248: nothing could be priced. A ৳0 total is not an estimate: say so, and keep or save nothing.
-        setFormProblem(
-          t(
+        setFormProblem((say) =>
+          say(
             'আপনার বেছে নেওয়া কোনো খরচের দাম এই ধরনে আমাদের তালিকায় নেই, তাই হিসাব করা গেল না। অন্য খরচের ধরন বা বিকল্প বেছে নিন।',
             'None of the costs you chose has a price in this comfort tier, so no estimate could be made. Choose another tier or other options.',
           ),
@@ -333,27 +374,32 @@ export const PlannerPage: React.FC = () => {
       // A copy stays on this phone so it opens without internet, for guests too (#181).
       setKept(null);
       if (owner) void keepEstimate(owner, result, request).then((ok) => { setKept(ok ? 'saved' : 'failed'); setKeptRefresh((n) => n + 1); });
-      requestAnimationFrame(() => resultHeading.current?.focus());
+      // #291: on a wide window the summary beside the form shows the result; focus goes there and the page stays put.
+      requestAnimationFrame(() => {
+        const summary = summaryHeading.current;
+        if (summary && summary.offsetParent !== null) summary.focus({ preventScroll: true });
+        else revealResult(resultHeading.current);
+      });
     } catch (error) {
       if (controller.signal.aborted) return;
       if (error instanceof ApiError && error.status === 422) {
-        const { fields, rest } = plannerFieldErrors(error, t);
+        const { fields, rest } = plannerFieldErrors(error, pair);
         setErrors(fields);
-        setFormProblem(rest.length ? rest.join(' ') : Object.keys(fields).length ? null : describeError(error, t));
+        setFormProblem(rest.length ? (say) => rest.map((text) => say(...text)).join(' ') : Object.keys(fields).length ? null : (say) => describeError(error, say));
         setFocusRequest((n) => n + 1);
       } else if (error instanceof ApiError && error.status === 429) {
         const wait = error.retryAfterSeconds ?? 60;
-        setFormProblem(
-          t(
-            `এক মিনিটে অনেকবার হিসাব করা হয়েছে। ${formatNumber(wait, language)} সেকেন্ড পরে আবার চেষ্টা করুন।`,
+        setFormProblem((say) =>
+          say(
+            `এক মিনিটে অনেকবার হিসাব করা হয়েছে। ${formatNumber(wait, 'bn')} সেকেন্ড পরে আবার চেষ্টা করুন।`,
             `Too many calculations in a minute. Try again in ${wait} seconds.`,
           ),
         );
       } else if (error instanceof ApiError && error.code === 'PLANNER_NO_CATALOGUE') {
-        setFormProblem(t('এই গন্তব্যের দামের তালিকা এখন নেই। অন্য গন্তব্য বেছে নিন।', 'This destination has no price list now. Choose another destination.'));
+        setFormProblem((say) => say('এই গন্তব্যের দামের তালিকা এখন নেই। অন্য গন্তব্য বেছে নিন।', 'This destination has no price list now. Choose another destination.'));
         destinations.reload();
       } else {
-        setFormProblem(describeError(error, t));
+        setFormProblem((say) => describeError(error, say));
       }
     } finally {
       if (calculation.current === controller) {
@@ -372,9 +418,13 @@ export const PlannerPage: React.FC = () => {
   const required = opts?.groups.find((g) => g.group === 'required');
   const selectedDestination = destinations.data?.find((d) => d.id === form.destinationId) ?? null;
 
+  const verdictFor = (inSummary: boolean) =>
+    estimate && budgetAmount(form) !== null && !outdated ? <BudgetVerdict budget={budgetAmount(form) as number} basis={form.budgetBasis} estimate={estimate} inSummary={inSummary} /> : null;
+
   return (
-    <div className="flex flex-col gap-6 pb-12 max-w-3xl">
-      <div>
+    // #291: from 1280 px a compact summary (PlanSummary) stays beside the form; narrower windows keep one column.
+    <div className="flex flex-col gap-6 pb-12 max-w-3xl xl:max-w-[calc(48rem+1.5rem+18rem)]">
+      <div className="max-w-3xl">
         <div className={`flex items-center gap-2 text-forest-primary dark:text-neon-lime text-xs font-bold mb-1${language === 'en' ? ' uppercase tracking-wider' : ''}`}>
           <Calculator size={16} aria-hidden="true" />
           <span>{t('খরচ পরিকল্পনা', 'Cost planner')}</span>
@@ -388,8 +438,10 @@ export const PlannerPage: React.FC = () => {
         </p>
       </div>
 
+      <div className="flex flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,48rem)_18rem] xl:items-start">
+      <div className="flex flex-col gap-6 min-w-0">
       {destinations.loading ? (
-        <LoadingState label={t('দামের তালিকা আনা হচ্ছে…', 'Loading the price list…')} />
+        <PlannerSkeleton heading={false} />
       ) : destinations.error ? (
         <ErrorState
           error={destinations.error}
@@ -413,17 +465,23 @@ export const PlannerPage: React.FC = () => {
                 value={form.destinationId}
                 onChange={(e) => chooseDestination(e.target.value)}
                 aria-invalid={Boolean(errors.destination_id)}
-                aria-describedby={describedBy('destination_id')}
-                className={inputClass}
+                aria-describedby={describedBy('destination_id', selectedDestination?.region ? 'planner-destination-region' : undefined)}
+                // #284: one line inside the control; a long name ends in "…" instead of spilling over the labels.
+                className={`${inputClass} truncate`}
               >
                 <option value="">{t('বেছে নিন…', 'Choose…')}</option>
+                {/* #284: only the name here; the district shows under the control, so it fits a 320 px phone. */}
                 {destinations.data.map((d) => (
                   <option key={d.id} value={d.id}>
                     {pick(language, d.name.bn, d.name.en)}
-                    {d.region ? ` — ${pick(language, d.region.bn, d.region.en)}` : ''}
                   </option>
                 ))}
               </select>
+              {selectedDestination?.region && (
+                <p id="planner-destination-region" lang={pickLang(language, selectedDestination.region.bn, selectedDestination.region.en)} className={`text-[11px] ${muted}`}>
+                  {pick(language, selectedDestination.region.bn, selectedDestination.region.en)}
+                </p>
+              )}
               <FieldError id="planner-destination_id" message={errors.destination_id} />
               {selectedDestination?.is_demo && (
                 <p className="flex gap-2 items-start text-xs font-semibold text-amber-800 dark:text-amber-200">
@@ -455,14 +513,10 @@ export const PlannerPage: React.FC = () => {
               <label htmlFor="planner-party" className={labelClass}>
                 {t('কতজন যাবেন', 'Number of travellers')}
               </label>
-              <input
+              <NumberField
                 id="planner-party"
-                type="number"
-                inputMode="numeric"
-                min={PLANNER_LIMITS.party[0]}
-                max={PLANNER_LIMITS.party[1]}
                 value={form.party}
-                onChange={(e) => update({ party: e.target.value }, ['party', 'traveller_types'])}
+                onValueChange={(value) => update({ party: value }, ['party', 'traveller_types'])}
                 aria-invalid={Boolean(errors.party)}
                 aria-describedby={describedBy('party')}
                 className={inputClass}
@@ -474,14 +528,10 @@ export const PlannerPage: React.FC = () => {
               <label htmlFor="planner-days" className={labelClass}>
                 {t('কত দিন', 'Days')}
               </label>
-              <input
+              <NumberField
                 id="planner-days"
-                type="number"
-                inputMode="numeric"
-                min={PLANNER_LIMITS.days[0]}
-                max={PLANNER_LIMITS.days[1]}
                 value={form.days}
-                onChange={(e) => update({ days: e.target.value }, ['days', 'nights', 'vehicle_days'])}
+                onValueChange={(value) => update({ days: value }, ['days', 'nights', 'vehicle_days'])}
                 aria-invalid={Boolean(errors.days)}
                 aria-describedby={describedBy('days')}
                 className={inputClass}
@@ -493,15 +543,11 @@ export const PlannerPage: React.FC = () => {
               <label htmlFor="planner-nights" className={labelClass}>
                 {t('কত রাত', 'Nights')}
               </label>
-              <input
+              <NumberField
                 id="planner-nights"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={days ?? PLANNER_LIMITS.days[1]}
                 value={form.nights}
                 placeholder={days ? formatNumber(Math.max(0, days - 1), language) : ''}
-                onChange={(e) => update({ nights: e.target.value }, ['nights'])}
+                onValueChange={(value) => update({ nights: value }, ['nights'])}
                 aria-invalid={Boolean(errors.nights)}
                 aria-describedby={describedBy('nights', 'planner-nights-hint')}
                 className={inputClass}
@@ -657,15 +703,11 @@ export const PlannerPage: React.FC = () => {
                 <label htmlFor="planner-vehicle_days" className={labelClass}>
                   {t('কত দিন গাড়ি লাগবে', 'Days you need the vehicle')}
                 </label>
-                <input
+                <NumberField
                   id="planner-vehicle_days"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={days ?? PLANNER_LIMITS.days[1]}
                   value={form.vehicleDays}
                   placeholder={days ? formatNumber(days, language) : ''}
-                  onChange={(e) => update({ vehicleDays: e.target.value }, ['vehicle_days'])}
+                  onValueChange={(value) => update({ vehicleDays: value }, ['vehicle_days'])}
                   aria-invalid={Boolean(errors.vehicle_days)}
                   aria-describedby={describedBy('vehicle_days', 'planner-vehicle_days-hint')}
                   className={inputClass}
@@ -686,14 +728,10 @@ export const PlannerPage: React.FC = () => {
               <label htmlFor="planner-budget" className={labelClass}>
                 {t('আপনার বাজেট, টাকায় (ঐচ্ছিক)', 'Your budget in taka (optional)')}
               </label>
-              <input
+              <NumberField
                 id="planner-budget"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step={1}
                 value={form.budget}
-                onChange={(e) => update({ budget: e.target.value })}
+                onValueChange={(value) => update({ budget: value })}
                 aria-describedby="planner-budget-hint"
                 className={inputClass}
               />
@@ -736,14 +774,10 @@ export const PlannerPage: React.FC = () => {
                     <label htmlFor={`planner-traveller-${key}`} className={labelClass}>
                       {t(label[0], label[1])}
                     </label>
-                    <input
+                    <NumberField
                       id={`planner-traveller-${key}`}
-                      type="number"
-                      inputMode="numeric"
-                      min={0}
-                      max={PLANNER_LIMITS.party[1]}
                       value={form.travellers[key]}
-                      onChange={(e) => update({ travellers: { ...form.travellers, [key]: e.target.value } }, ['traveller_types'])}
+                      onValueChange={(value) => update({ travellers: { ...form.travellers, [key]: value } }, ['traveller_types'])}
                       aria-invalid={Boolean(errors.traveller_types)}
                       className={inputClass}
                     />
@@ -776,23 +810,40 @@ export const PlannerPage: React.FC = () => {
       )}
 
       {estimate && (
-        <>
+        <div id="planner-results" className="flex flex-col gap-6 scroll-mt-20">
           {outdated && (
             <p id="planner-outdated" role="status" className="rounded-xl border p-3 text-sm bg-muted border-border">
               {t('আপনি তথ্য বদলেছেন। নিচের হিসাবটি আগের তথ্যের; নতুন হিসাবের জন্য আবার হিসাব করুন।', 'You changed the trip. The estimate below is for the previous details; calculate again to update it.')}
             </p>
           )}
           {estimateRequest && <NotIncluded request={estimateRequest} opts={opts} />}
-          <EstimateResult ref={resultHeading} estimate={estimate} outdated={outdated} />
+          <EstimateResult
+            ref={resultHeading}
+            estimate={estimate}
+            outdated={outdated}
+            besideTotal={verdictFor(false)}
+          />
           {budgetAmount(form) !== null && !outdated && <BudgetCheck budget={budgetAmount(form) as number} basis={form.budgetBasis} estimate={estimate} />}
           {estimateRequest && estimate.lines.length > 0 && <ComparePanel request={estimateRequest} outdated={outdated} />}
           {kept === 'saved' && !outdated && <p className={`text-sm ${muted}`}>{t('এই হিসাবের একটি কপি এই ডিভাইসে রাখা হয়েছে; ইন্টারনেট ছাড়াও খরচ পরিকল্পনা পাতায় খোলা যাবে।', 'A copy of this estimate is kept on this device; it opens on the cost planner page without internet.')}</p>}
           {kept === 'failed' && <p className={`text-sm ${muted}`}>{t('এই ডিভাইসে জায়গা না থাকায় হিসাবটি অফলাইনের জন্য রাখা যায়নি।', 'This device has no room to keep the estimate for offline use.')}</p>}
           {estimateRequest && <SaveBriefPanel estimate={estimate} request={estimateRequest} outdated={outdated} />}
-          <TripLinks destination={estimate.destination} />
-        </>
+          {(() => {
+            const linked = tripLinksDestination(estimate.destination, selectedDestination, outdated);
+            return linked && <TripLinks destination={linked} />;
+          })()}
+        </div>
       )}
       {!estimate && <KeptEstimates refresh={keptRefresh} />}
+      </div>
+      <PlanSummary
+        ref={summaryHeading}
+        estimate={estimate}
+        outdated={outdated}
+        verdict={verdictFor(true)}
+        onShowDetails={() => revealResult(resultHeading.current, true)}
+      />
+      </div>
     </div>
   );
 };

@@ -1,7 +1,7 @@
-import React, { lazy } from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
-import { routeTitle, usePageTitle } from './utils/pageTitle';
+import { routeDescription, routeTitle, usePageDescription, usePageTitle } from './utils/pageTitle';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ThemeProvider } from './context/ThemeContext';
 import { SessionProvider } from './context/SessionContext';
@@ -9,21 +9,25 @@ import { UpdatePrompt } from './components/common/UpdatePrompt';
 import { useReconnectPackCheck } from './hooks/useOfflinePacks';
 import { AppLayout } from './components/layout/AppLayout';
 import { StaffOnly } from './components/common/StaffOnly';
+import { ToursMembersOnly } from './components/common/MembersOnly';
 import { HandoffCurtain } from './components/common/HandoffCurtain';
 import { BootCurtain } from './components/common/BootCurtain';
-import { EntryLayout } from './components/layout/EntryLayout';
-import { GuestEntryPage } from './pages/GuestEntryPage';
-import { OverviewPage } from './pages/OverviewPage';
-import { DestinationsPage } from './pages/DestinationsPage';
+import { RouteErrorBoundary } from './components/common/RouteErrorBoundary';
+import { LoadingState } from './components/common/StatusViews';
 import { DestinationDetailPage } from './pages/DestinationDetailPage';
 
 /*
- * Code splitting (Frontend-Implemented 5i): the landing, guest entry, overview and destination pages
- * are in the first download; every other page loads when first opened. The service worker precaches
- * all of them in the background, so later visits and offline use do not wait.
+ * Code splitting (Frontend-Implemented 5i, #233): the first download holds the app frame and the destination
+ * guide, the page people open from a shared link on a slow phone. Every other page, the landing, guest
+ * entry, overview and Destinations list included, loads when first opened. The service worker precaches
+ * the offline pages in the background (scripts/shell.mjs), so later visits and offline use do not wait.
  */
 const page = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
   lazy(() => load().then((m) => ({ default: m[name] })));
+const EntryLayout = page(() => import('./components/layout/EntryLayout'), 'EntryLayout');
+const GuestEntryPage = page(() => import('./pages/GuestEntryPage'), 'GuestEntryPage');
+const OverviewPage = page(() => import('./pages/OverviewPage'), 'OverviewPage');
+const DestinationsPage = page(() => import('./pages/DestinationsPage'), 'DestinationsPage');
 const SignInPage = page(() => import('./pages/SignInPage'), 'SignInPage');
 const PrivacyPage = page(() => import('./pages/PrivacyPage'), 'PrivacyPage');
 const TermsPage = page(() => import('./pages/TermsPage'), 'TermsPage');
@@ -94,10 +98,26 @@ const ReviewsRedirect: React.FC = () => {
 };
 
 /** The browser title of the current address, in the reader's language (#167). */
+/**
+ * The front page's frame, loaded on demand (#233). It sits above the pages' own boundaries, so it brings its
+ * own: a spinner while it loads (the boot screen stays up meanwhile) and the recovery screen if it cannot.
+ */
+const EntryFrame: React.FC = () => {
+  const { pathname } = useLocation();
+  return (
+    <RouteErrorBoundary resetKey={pathname} showDestinationsLink>
+      <Suspense fallback={<LoadingState />}>
+        <EntryLayout />
+      </Suspense>
+    </RouteErrorBoundary>
+  );
+};
+
 const RouteTitle: React.FC = () => {
   const { pathname } = useLocation();
   const { t } = useLanguage();
   usePageTitle(routeTitle(pathname, t), t);
+  usePageDescription(routeDescription(pathname, t));
   return null;
 };
 
@@ -115,7 +135,7 @@ export const App: React.FC = () => {
               {/* Public entry: choose guest or sign in. It is an entry point, never a gate:
                   every app route below opens directly for guests (Execution.md rule 1). */}
               {/* Front page and account pages share one frame so they slide into each other (owner, 22 Nov 2026). */}
-              <Route element={<EntryLayout />}>
+              <Route element={<EntryFrame />}>
                 <Route index element={null} />
                 <Route path="guest" element={<GuestEntryPage />} />
                 <Route path="login" element={<SignInPage />} />
@@ -164,17 +184,20 @@ export const App: React.FC = () => {
                 <Route path="verify" element={<VerificationPage />} />
                 <Route path="verify/status" element={<VerificationPage />} />
                 <Route path="account/verification" element={<Navigate to="/verify" replace />} />
-                <Route path="tours" element={<ToursPage />} />
-                <Route path="tours/find" element={<FindToursPage />} />
-                <Route path="tours/find/people" element={<FindPeoplePage />} />
-                <Route path="tours/new" element={<CreateTourPage />} />
-                <Route path="tours/preferences" element={<TourPreferencesPage />} />
-                <Route path="tours/requests" element={<TourRequestsPage />} />
-                <Route path="tours/invitations" element={<TourInvitationsPage />} />
-                <Route path="tours/:publicId/edit" element={<EditTourPage />} />
-                <Route path="tours/:publicId" element={<TourDetailPage />} />
-                <Route path="tours/:publicId/:tab" element={<TourDetailPage />} />
-                <Route path="t/:code" element={<TourCodePage />} />
+                {/* #292: a guest sees how to sign in as soon as the session is known, without the Tours code. */}
+                <Route element={<ToursMembersOnly />}>
+                  <Route path="tours" element={<ToursPage />} />
+                  <Route path="tours/find" element={<FindToursPage />} />
+                  <Route path="tours/find/people" element={<FindPeoplePage />} />
+                  <Route path="tours/new" element={<CreateTourPage />} />
+                  <Route path="tours/preferences" element={<TourPreferencesPage />} />
+                  <Route path="tours/requests" element={<TourRequestsPage />} />
+                  <Route path="tours/invitations" element={<TourInvitationsPage />} />
+                  <Route path="tours/:publicId/edit" element={<EditTourPage />} />
+                  <Route path="tours/:publicId" element={<TourDetailPage />} />
+                  <Route path="tours/:publicId/:tab" element={<TourDetailPage />} />
+                  <Route path="t/:code" element={<TourCodePage />} />
+                </Route>
                 <Route path="account" element={<Navigate to="/account/reviews" replace />} />
                 <Route path="account/reviews" element={<MyReviewsPage />} />
                 <Route path="account/reviews/:id" element={<ReviewDetailPage />} />

@@ -5,6 +5,7 @@
  */
 
 import { ApiError } from '../api/client';
+import { formatNumber, westernDigits } from './format';
 import type {
   Estimate,
   EstimateLine,
@@ -67,7 +68,10 @@ export type PlannerField =
   | PlannerChoiceGroup
   | 'activities';
 
-export type PlannerErrors = Partial<Record<PlannerField, string>>;
+/** #286: `T` is the message: text in one language, or (the page) both, so errors follow a language switch. */
+export type PlannerErrors<T = string> = Partial<Record<PlannerField, T>>;
+/** Builds a message from its Bangla and English text: `t` for text now, or a pair to translate when shown (#286). */
+export type Say<T> = (bn: string, en: string) => T;
 
 /** `YYYY-MM-DD` plus `days` calendar days, with no time-zone drift. */
 export function addDays(isoDate: string, days: number): string {
@@ -94,8 +98,9 @@ export function emptyPlannerForm(destinationId = ''): PlannerForm {
   };
 }
 
-const isWhole = (text: string) => /^\d+$/.test(text.trim());
-const num = (text: string) => Number(text.trim());
+// #285: either digit set; the fields store Western digits, and these read both in case a value comes another way.
+const isWhole = (text: string) => /^\d+$/.test(westernDigits(text).trim());
+const num = (text: string) => Number(westernDigits(text).trim());
 
 function travellerTypes(form: PlannerForm): TravellerTypes | null {
   const { adults, students, children } = form.travellers;
@@ -109,14 +114,14 @@ function travellerTypes(form: PlannerForm): TravellerTypes | null {
  * choice groups the destination offers: each needs an explicit answer, an option or "not needed" (#246),
  * so a first estimate never leaves travel or a stay out without the traveller saying so.
  */
-export function validatePlannerForm(form: PlannerForm, today: string, t: Translate, groups: PlannerChoiceGroup[] = []): PlannerErrors {
-  const errors: PlannerErrors = {};
+export function validatePlannerForm<T = string>(form: PlannerForm, today: string, t: Say<T>, groups: PlannerChoiceGroup[] = []): PlannerErrors<T> {
+  const errors: PlannerErrors<T> = {};
   for (const group of groups) {
     if (form.choices[group] === null) errors[group] = t('একটি বিকল্প বা "লাগবে না" বেছে নিন।', 'Choose an option, or "Not needed".');
   }
   const range = (field: PlannerField, text: string, [min, max]: readonly [number, number], label: [string, string]) => {
     if (!isWhole(text) || num(text) < min || num(text) > max) {
-      errors[field] = t(`${label[0]} ${min} থেকে ${max} এর মধ্যে দিন।`, `Enter ${label[1]} from ${min} to ${max}.`);
+      errors[field] = t(`${label[0]} ${formatNumber(min, 'bn')} থেকে ${formatNumber(max, 'bn')} এর মধ্যে দিন।`, `Enter ${label[1]} from ${min} to ${max}.`);
     }
   };
   if (!form.destinationId) errors.destination_id = t('একটি গন্তব্য বেছে নিন।', 'Choose a destination.');
@@ -181,9 +186,9 @@ function formField(apiField: string): PlannerField | null {
  * form-wide check of the API, traveller types adding up to the party, arrives as field `body`.
  * Anything else that names no form field is returned as `rest` for the banner.
  */
-export function plannerFieldErrors(error: unknown, t: Translate): { fields: PlannerErrors; rest: string[] } {
-  const fields: PlannerErrors = {};
-  const rest: string[] = [];
+export function plannerFieldErrors<T = string>(error: unknown, t: Say<T>): { fields: PlannerErrors<T>; rest: T[] } {
+  const fields: PlannerErrors<T> = {};
+  const rest: T[] = [];
   if (!(error instanceof ApiError)) return { fields, rest };
   for (const fe of error.fieldErrors) {
     const field = fe.field === 'body' ? 'traveller_types' : formField(fe.field);
@@ -197,7 +202,7 @@ export function plannerFieldErrors(error: unknown, t: Translate): { fields: Plan
   return { fields, rest };
 }
 
-function codeMessage(code: string, t: Translate): string {
+function codeMessage<T>(code: string, t: Say<T>): T {
   switch (code) {
     case 'IN_PAST':
       return t('আজ বা পরের কোনো তারিখ দিন।', 'Choose today or a later date.');
@@ -352,7 +357,7 @@ export function plannerFormFromParams(params: URLSearchParams): PlannerForm {
   const form = emptyPlannerForm(params.get('destination') ?? '');
   const whole = (key: string, fallback: string) => {
     const value = params.get(key);
-    return value !== null && isWhole(value) ? value.trim() : fallback;
+    return value !== null && isWhole(value) ? westernDigits(value).trim() : fallback;
   };
   const start = params.get('start') ?? '';
   form.startDate = /^\d{4}-\d{2}-\d{2}$/.test(start) ? start : '';
@@ -415,6 +420,34 @@ export function budgetFit(budget: number, basis: BudgetBasis, estimate: Pick<Est
 }
 
 /** A budget the form can use: a whole number of taka above zero, or null. */
+/**
+ * The destination the guide and review links point at (#287): the estimate's while it is current; once the trip has
+ * changed, the destination chosen now (the links are about the place, not the cost), or none while none is chosen.
+ */
+export function tripLinksDestination<D extends { id: string }>(estimated: D, selected: D | null, outdated: boolean): D | null {
+  return outdated ? selected : estimated;
+}
+
+/**
+ * Where to scroll once an estimate arrives (#289). The summary is the result's heading down to its total. Nothing
+ * when it is already fully on screen below the sticky header; otherwise the start of the results (with any "not
+ * included" note above the result) when that and the summary fit on screen together, else the summary itself.
+ * Positions are viewport pixels (getBoundingClientRect).
+ */
+export function revealTarget(resultsTop: number, headingTop: number, totalBottom: number, viewport: number, header = 64): 'none' | 'results' | 'summary' {
+  if (headingTop >= header && totalBottom <= viewport) return 'none';
+  return totalBottom - resultsTop <= viewport - header - 16 ? 'results' : 'summary';
+}
+
+/**
+ * #290: how far the shown total is from party × the shown per-person amount. Both are rounded to the nearest ৳10 on
+ * their own from the exact sums (the engine rounds for display only), so they can differ by a few tens of taka.
+ * Positive when the total is more. Display only; nothing is recalculated.
+ */
+export function roundingGap(perPerson: number, party: number, total: number): number {
+  return total - perPerson * party;
+}
+
 export function budgetAmount(form: PlannerForm): number | null {
   const text = form.budget.trim();
   return isWhole(text) && num(text) > 0 ? num(text) : null;

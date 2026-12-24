@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useMessage } from '../hooks/useMessages';
 import { Link, useLocation } from 'react-router-dom';
 import { MailCheck, Send } from 'lucide-react';
 import { requestPasswordReset } from '../api/auth';
@@ -15,8 +16,9 @@ export const ForgotPasswordPage: React.FC = () => {
   const location = useLocation();
   const { t } = useLanguage();
   const [email, setEmail] = useState('');
-  const [error, setError] = useState<string | undefined>();
-  const [formError, setFormError] = useState<string | null>(null);
+  // #301: kept as how to say them, so they follow a language switch without another submit.
+  const [error, setError] = useMessage();
+  const [formError, setFormError] = useMessage();
   const [turnstile, setTurnstile] = useState<string | null>(null);
   const [challengeKey, setChallengeKey] = useState(0);
   const [sent, setSent] = useState(false);
@@ -25,11 +27,11 @@ export const ForgotPasswordPage: React.FC = () => {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     const issue = emailProblem(email);
-    setError(issue ? problemMessage('email', issue, t) : undefined);
+    setError(issue ? (say) => problemMessage('email', issue, say) : null);
     setFormError(null);
     if (issue) return;
     if (TURNSTILE_SITE_KEY && !turnstile) {
-      setFormError(t('নিরাপত্তা যাচাই শেষ হওয়া পর্যন্ত অপেক্ষা করুন।', 'Wait for the security check to finish.'));
+      setFormError((say) => say('নিরাপত্তা যাচাই শেষ হওয়া পর্যন্ত অপেক্ষা করুন।', 'Wait for the security check to finish.'));
       return;
     }
     setBusy(true);
@@ -37,7 +39,7 @@ export const ForgotPasswordPage: React.FC = () => {
       await requestPasswordReset(normalizeEmail(email), turnstile);
       setSent(true);
     } catch (failure) {
-      setFormError(accountErrorMessage(failure, t));
+      setFormError((say) => accountErrorMessage(failure, say));
     } finally {
       setTurnstile(null);
       setChallengeKey((key) => key + 1);
@@ -73,7 +75,7 @@ export const ForgotPasswordPage: React.FC = () => {
       </div>
       {formError && <Notice tone="error">{formError}</Notice>}
       <form className="tonal-card p-6 flex flex-col gap-4" onSubmit={submit} noValidate>
-        <Field id="forgot-email" label={t('ইমেইল', 'Email')} error={error}>
+        <Field id="forgot-email" label={t('ইমেইল', 'Email')} error={error ?? undefined}>
           {(a) => <input {...a} type="email" autoComplete="email" inputMode="email" value={email} disabled={busy} onChange={(e) => setEmail(e.target.value)} className={inputClass} />}
         </Field>
         <TurnstileWidget key={challengeKey} action="auth-reset" onToken={setTurnstile} />

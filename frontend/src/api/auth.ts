@@ -9,6 +9,7 @@
 
 import type { AuthSession } from '../types';
 import { ApiError, apiRequest } from './client';
+import { takeEarlySession } from './earlySession';
 
 const BASE = '/api/v1/auth';
 
@@ -53,11 +54,13 @@ interface CallOptions {
   timeoutMs?: number;
   /** Cancels a read when the page that asked for it goes away. */
   signal?: AbortSignal;
+  /** An answer to this same request already on its way (boot.js; earlySession.ts). */
+  prefetched?: Promise<Response>;
 }
 
 export async function call<T>(
   path: string,
-  { method = 'POST', body, session = false, idempotencyKey, headers, timeoutMs, signal }: CallOptions = {},
+  { method = 'POST', body, session = false, idempotencyKey, headers, timeoutMs, signal, prefetched }: CallOptions = {},
 ): Promise<T> {
   const needsToken = session && method !== 'GET'; // the server checks the token on writes only (#294)
   const attempt = async (): Promise<T> =>
@@ -69,6 +72,7 @@ export async function call<T>(
       idempotencyKey,
       timeoutMs,
       signal,
+      prefetched,
     });
   try {
     return await attempt();
@@ -82,7 +86,9 @@ export async function call<T>(
 }
 
 /** Never a 401: an anonymous visitor gets `{ authenticated: false }`. */
-export const getSession = (): Promise<AuthSession> => call<AuthSession>('/session', { method: 'GET' });
+/** `early`: the first check of a page load, which takes the answer boot.js already asked for (#292). */
+export const getSession = ({ early = false }: { early?: boolean } = {}): Promise<AuthSession> =>
+  call<AuthSession>('/session', { method: 'GET', prefetched: early ? takeEarlySession() : undefined });
 
 export const register = (input: { email: string; password: string; display_name: string; turnstile_token?: string | null }) =>
   call<{ status: string }>('/register', {

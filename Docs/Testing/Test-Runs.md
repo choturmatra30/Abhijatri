@@ -6,11 +6,218 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0122](#r0122) | 24 Dec 2026 12:23 | `backend-dev` @ `ce5beb1` (with uncommitted changes) | full suite | **PASSED**: 839 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0145](#r0145) | 25 Dec 2026 03:54 | `abd` @ `50dc462` | full suite | **PASSED**: 930 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0121](#r0121) | 24 Dec 2026 12:22 | `backend-dev` @ `ce5beb1` (with uncommitted changes) | full suite | **PASSED**: 60 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0102](#r0102) | 23 Dec 2026 14:48 | `abd` @ `fe2a39b` (with uncommitted changes) | pytest tests/test_tourmate_backend.py tests/test_tours.py -q | **PASSED**: 34 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0145
+
+**Member app (Vitest)** · 25 Dec 2026 03:54 (Dhaka) · **PASSED**
+
+- **Result:** 930 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `50dc462` · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (7):** FE-UTILS-PLANNER-050, FE-UTILS-PLANNER-051, FE-UTILS-PLANNER-052, FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-001, FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-002, FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-003, FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-004
+
+### R0144
+
+**Member app (Vitest)** · 25 Dec 2026 03:38 (Dhaka) · **PASSED**
+
+- **Result:** 923 passed · 0 failed · 0 skipped · 0 errors · 6 s
+- **Code:** `abd` @ `cb1786f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0143
+
+**Member app (Vitest)** · 25 Dec 2026 03:19 (Dhaka) · **PASSED**
+
+- **Result:** 923 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `39c1b76` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (4):** FE-API-EARLY-PLANNER-001, FE-API-EARLY-PLANNER-002, FE-API-EARLY-PLANNER-003, FE-LIB-PERFORMANCE-BUDGET-012
+
+### R0142
+
+**Member app (Vitest)** · 25 Dec 2026 01:47 (Dhaka) · **PASSED**
+
+- **Result:** 919 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `91f346f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-UTILS-PAGE-DESCRIPTION-001, FE-UTILS-PAGE-DESCRIPTION-002, FE-UTILS-PAGE-DESCRIPTION-003
+
+### R0141
+
+**Member app (Vitest)** · 25 Dec 2026 01:07 (Dhaka) · **PASSED**
+
+- **Result:** 916 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `d154e78` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0140
+
+**Member app (Vitest)** · 25 Dec 2026 01:07 (Dhaka) · **FAILED**
+
+- **Result:** 914 passed · 2 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `d154e78` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-UTILS-PLANNER-048, FE-UTILS-PLANNER-049, FE-COMPONENTS-PLANNER-ROUNDING-NOTE-001, FE-COMPONENTS-PLANNER-ROUNDING-NOTE-002, FE-COMPONENTS-PLANNER-ROUNDING-NOTE-003
+
+| Failed | Test | Message |
+|---|---|---|
+| FE-COMPONENTS-PLANNER-PLAN-SUMMARY-003 | `src/components/planner/PlanSummary.test.tsx::PlanSummary (#291) > shows the total, per person, range and the verdict for a current estimate` | Cannot read properties of undefined (reading 'party') |
+| FE-COMPONENTS-PLANNER-PLAN-SUMMARY-004 | `src/components/planner/PlanSummary.test.tsx::PlanSummary (#291) > marks a previous estimate after an edit and drops the verdict` | Cannot read properties of undefined (reading 'party') |
+
+### R0139
+
+**Member app (Vitest)** · 25 Dec 2026 01:04 (Dhaka) · **PASSED**
+
+- **Result:** 911 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `7039298` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (4):** FE-COMPONENTS-PLANNER-PLAN-SUMMARY-001, FE-COMPONENTS-PLANNER-PLAN-SUMMARY-002, FE-COMPONENTS-PLANNER-PLAN-SUMMARY-003, FE-COMPONENTS-PLANNER-PLAN-SUMMARY-004
+
+### R0138
+
+**Member app (Vitest)** · 25 Dec 2026 00:18 (Dhaka) · **PASSED**
+
+- **Result:** 907 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `d99b8ce` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-COMPONENTS-PLANNER-BUDGET-VERDICT-001, FE-COMPONENTS-PLANNER-BUDGET-VERDICT-002, FE-COMPONENTS-PLANNER-BUDGET-VERDICT-003
+
+### R0137
+
+**Member app (Vitest)** · 24 Dec 2026 23:51 (Dhaka) · **PASSED**
+
+- **Result:** 904 passed · 0 failed · 0 skipped · 0 errors · 6 s
+- **Code:** `abd` @ `7720fc1` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (4):** FE-UTILS-PLANNER-044, FE-UTILS-PLANNER-045, FE-UTILS-PLANNER-046, FE-UTILS-PLANNER-047
+
+### R0136
+
+**Member app (Vitest)** · 24 Dec 2026 23:47 (Dhaka) · **PASSED**
+
+- **Result:** 900 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `7c2f8d4` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-COMPONENTS-COMMON-PLANNER-SKELETON-001, FE-COMPONENTS-COMMON-PLANNER-SKELETON-002, FE-COMPONENTS-COMMON-PLANNER-SKELETON-003, FE-COMPONENTS-PLANNER-ESTIMATE-OWNER-001, FE-COMPONENTS-PLANNER-ESTIMATE-OWNER-002
+
+### R0135
+
+**Member app (Vitest)** · 24 Dec 2026 23:34 (Dhaka) · **PASSED**
+
+- **Result:** 895 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `1327cb0` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0134
+
+**Member app (Vitest)** · 24 Dec 2026 23:16 (Dhaka) · **PASSED**
+
+- **Result:** 895 passed · 0 failed · 0 skipped · 0 errors · 9 s
+- **Code:** `abd` @ `3ed3f65` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-API-EARLY-LEDGERS-001, FE-API-EARLY-LEDGERS-002, FE-API-EARLY-LEDGERS-003, FE-API-EARLY-LEDGERS-004, FE-API-EARLY-LEDGERS-005
+
+### R0133
+
+**Member app (Vitest)** · 24 Dec 2026 22:58 (Dhaka) · **PASSED**
+
+- **Result:** 890 passed · 0 failed · 0 skipped · 0 errors · 7 s
+- **Code:** `abd` @ `0283f4c` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-001, FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-002, FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-003
+
+### R0132
+
+**Member app (Vitest)** · 24 Dec 2026 22:38 (Dhaka) · **PASSED**
+
+- **Result:** 887 passed · 0 failed · 0 skipped · 0 errors · 7 s
+- **Code:** `abd` @ `a46f1ca` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-UTILS-PLANNER-041, FE-UTILS-PLANNER-042, FE-UTILS-PLANNER-043
+
+### R0131
+
+**Member app (Vitest)** · 24 Dec 2026 20:06 (Dhaka) · **PASSED**
+
+- **Result:** 884 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `0925663` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (2):** FE-HOOKS-USE-MESSAGES-001, FE-HOOKS-USE-MESSAGES-002
+
+### R0130
+
+**Member app (Vitest)** · 24 Dec 2026 19:44 (Dhaka) · **PASSED**
+
+- **Result:** 882 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `d69b3e1` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (3):** FE-UTILS-PLANNER-038, FE-UTILS-PLANNER-039, FE-UTILS-PLANNER-040
+
+### R0129
+
+**Member app (Vitest)** · 24 Dec 2026 19:40 (Dhaka) · **PASSED**
+
+- **Result:** 879 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `fce3d02` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0128
+
+**Member app (Vitest)** · 24 Dec 2026 19:36 (Dhaka) · **PASSED**
+
+- **Result:** 879 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `050709f` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (8):** FE-API-EARLY-SESSION-001, FE-API-EARLY-SESSION-002, FE-API-SESSION-EARLY-001, FE-API-SESSION-EARLY-002, FE-COMPONENTS-COMMON-MEMBERS-ONLY-001, FE-COMPONENTS-COMMON-MEMBERS-ONLY-002, FE-COMPONENTS-COMMON-MEMBERS-ONLY-003, FE-COMPONENTS-COMMON-MEMBERS-ONLY-004
+
+### R0127
+
+**Member app (Vitest)** · 24 Dec 2026 19:22 (Dhaka) · **PASSED**
+
+- **Result:** 871 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `b1dd111` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0126
+
+**Member app (Vitest)** · 24 Dec 2026 19:18 (Dhaka) · **PASSED**
+
+- **Result:** 871 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `48d4ce0` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (6):** FE-UTILS-FORMAT-004, FE-UTILS-PLANNER-035, FE-UTILS-PLANNER-036, FE-UTILS-PLANNER-037, FE-COMPONENTS-COMMON-NUMBER-FIELD-001, FE-COMPONENTS-COMMON-NUMBER-FIELD-002
+
+### R0125
+
+**Member app (Vitest)** · 24 Dec 2026 19:14 (Dhaka) · **PASSED**
+
+- **Result:** 865 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `7a6eb1d` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-HOOKS-USE-BROKEN-IMAGE-001, FE-HOOKS-USE-BROKEN-IMAGE-002, FE-OFFLINE-PACK-PHOTOS-001, FE-OFFLINE-PACK-PHOTOS-002, FE-OFFLINE-PACK-PHOTOS-003
+
+### R0124
+
+**Member app (Vitest)** · 24 Dec 2026 18:48 (Dhaka) · **PASSED**
+
+- **Result:** 860 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `0518ce2` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (10):** FE-OFFLINE-APP-SHELL-READY-001, FE-OFFLINE-APP-SHELL-READY-002, FE-OFFLINE-APP-SHELL-READY-003, FE-OFFLINE-APP-SHELL-READY-004, FE-OFFLINE-APP-SHELL-READY-005, FE-OFFLINE-APP-SHELL-READY-006, FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-001, FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-002, FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-003, FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-004
+
+### R0123
+
+**Member app (Vitest)** · 24 Dec 2026 18:21 (Dhaka) · **PASSED**
+
+- **Result:** 850 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `HEAD` @ `693bb2a` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (11):** FE-API-EARLY-GUIDE-001, FE-API-EARLY-GUIDE-002, FE-API-EARLY-GUIDE-003, FE-API-EARLY-GUIDE-004, FE-API-EARLY-GUIDE-005, FE-API-EARLY-GUIDE-006, FE-API-EARLY-GUIDE-007, FE-API-EARLY-GUIDE-008, FE-LIB-PERFORMANCE-BUDGET-010, FE-LIB-PERFORMANCE-BUDGET-011, FE-COMPONENTS-COMMON-WHEN-NEAR-001
 
 ### R0122
 

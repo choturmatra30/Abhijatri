@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { AlertTriangle, FileDown, FolderOpen, HardDrive, Trash2 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useOnlineStatus } from '../../hooks/useNetworkState';
-import { useDraftViewer } from '../../hooks/useReviewDraft';
+import { useDraftViewer } from '../../hooks/useDraftViewer';
 import { buildDraftExport, clearUnsentDrafts, deleteDraft, type StoredDraft } from '../../offline/draftStore';
 import { readStorageStatus, type Persistence } from '../../offline/storageStatus';
 import type { DestinationSummary } from '../../types';

@@ -8,10 +8,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { ApiError } from '../../api/client';
 import { acceptInvitation, createLedger, listLedgers, previewInvitation, type LedgerListItem } from '../../api/ledgers';
+import { takeEarlyLedgers } from '../../api/earlyLedgers';
 import { checkBudget, type BudgetBasis } from './budget';
 import { repeatedNames } from './names';
 import { Notice, primaryButtonClass } from '../../components/auth/AccountUi';
-import { SignInLink } from '../../components/common/SignInLink';
+import { SignInRequired } from '../../components/common/SignInRequired';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StatusViews';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSession } from '../../context/SessionContext';
@@ -23,10 +24,9 @@ import { NEVER_MOVES_MONEY, fieldMessage, ledgerError, openLimitText, term } fro
 
 export const MemberOnly: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { session, status } = useSession();
-  const { t } = useLanguage();
   if (status === 'loading') return <LoadingState />;
   if (session.kind !== 'member') {
-    return <div className={panel}><p>{t('খরচের খাতা ব্যবহার করতে সাইন ইন করুন।', 'Sign in to use ledgers.')}</p><SignInLink className="underline font-semibold">{t('সাইন ইন করুন', 'Sign in')}</SignInLink></div>;
+    return <SignInRequired title={['খরচের খাতা', 'Ledgers']} message={['খরচের খাতা ব্যবহার করতে সাইন ইন করুন।', 'Sign in to use ledgers.']} />;
   }
   return <>{children}</>;
 };
@@ -42,7 +42,9 @@ const LedgerList: React.FC = () => {
   const [state, setState] = useState<'OPEN' | 'CLOSED' | ''>('OPEN');
   useEffect(() => {
     setData(null);
-    listLedgers(state || undefined).then(setData).catch(async (reason) => {
+    // #295: the first open list of this page load may already be on its way (boot.js), asked for this same member.
+    const early = state === 'OPEN' && session.kind === 'member' ? takeEarlyLedgers(session.userId) : undefined;
+    listLedgers(state || undefined, null, early).then(setData).catch(async (reason) => {
       setError(reason);
       // Offline: list the copies kept on this phone (15.1).
       if (session.kind === 'member') {
@@ -209,7 +211,7 @@ export const JoinLedgerPage: React.FC = () => {
   }, [session.kind, token, t]);
   if (status === 'loading') return <LoadingState />;
   if (session.kind !== 'member') {
-    return <div className={`${panel} max-w-xl`}><p>{t('আমন্ত্রণ গ্রহণ করতে সাইন ইন করুন; তারপর আবার এই লিংক খুলুন।', 'Sign in to accept the invitation, then open this link again.')}</p><SignInLink className="underline font-semibold">{t('সাইন ইন করুন', 'Sign in')}</SignInLink></div>;
+    return <SignInRequired title={['খরচের খাতায় আমন্ত্রণ', 'Ledger invitation']} message={['আমন্ত্রণ গ্রহণ করতে সাইন ইন করুন; তারপর আবার এই লিংক খুলুন।', 'Sign in to accept the invitation, then open this link again.']} />;
   }
   if (token.length < 20) return <Notice tone="error">{ledgerError(t, new ApiError(404, 'INVITATION_INVALID', ''))}</Notice>;
   const accept = async () => {

@@ -86,6 +86,11 @@ export interface RequestOptions extends Omit<RequestInit, 'body'> {
    * when a downloaded pack can answer instead (Offline-Frontend-Guideline 10; Handoff F2).
    */
   refuseSavedCopy?: boolean;
+  /**
+   * An answer to this same request that is already on its way (api/earlyGuide.ts, #233). It is used instead of
+   * a new request and goes through the same checks; if it failed to reach the server, a new request is sent.
+   */
+  prefetched?: Promise<Response>;
 }
 
 /** A fresh key for one user action (one draft, one withdraw, one edit, one appeal). */
@@ -105,7 +110,7 @@ function isErrorBody(value: unknown): value is ApiErrorBody {
  *   preflight round trip on slow networks (Platform Foundation 16.1).
  */
 export async function apiRequest<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
-  const { params, headers, body, idempotencyKey, refuseSavedCopy, ...rest } = options;
+  const { params, headers, body, idempotencyKey, refuseSavedCopy, prefetched, ...rest } = options;
 
   let url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint}`;
   if (params) {
@@ -147,14 +152,18 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
           controller.abort();
         }, timeoutMs);
 
-  let response: Response;
-  try {
-    response = await fetch(url, {
+  const send = () =>
+    fetch(url, {
       ...fetchOptions,
       signal: controller.signal,
       headers: { ...requestHeaders, ...(headers as Record<string, string> | undefined) },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+
+  let response: Response;
+  try {
+    // The early answer cannot see this request's signal, so the deadline and the caller's abort race it here.
+    response = await (prefetched ? untilAborted(prefetched.catch(send), controller.signal) : send());
   } catch (error) {
     if (timedOut) {
       reportServerUnreachable();
@@ -187,6 +196,16 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
 
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
+}
+
+/** `pending`, or an AbortError as soon as `signal` aborts. */
+function untilAborted<T>(pending: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const abort = () => reject(new DOMException('Aborted', 'AbortError'));
+    if (signal.aborted) return abort();
+    signal.addEventListener('abort', abort, { once: true });
+    pending.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
+  });
 }
 
 /**

@@ -1,6 +1,6 @@
-import React, { lazy, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ChevronRight, Clock, ExternalLink, Ticket } from 'lucide-react';
+import { ChevronRight, Clock, ExternalLink, Landmark, Ticket } from 'lucide-react';
 import { ApiError } from '../api/client';
 import { EmptyState, ErrorState } from '../components/common/StatusViews';
 import { WhenNear } from '../components/common/WhenNear';
@@ -12,13 +12,14 @@ import { ReportWrongInfo } from '../components/places/ReportWrongInfo';
 import { PLACE_TYPE, feeText, licenceUrl } from '../components/places/placeText';
 import { useLanguage } from '../context/LanguageContext';
 import { useApiResource } from '../hooks/useApiResource';
+import { useBrokenImage } from '../hooks/useBrokenImage';
 import { openStreetMapUrl } from '../lib/mapTiles';
 import { PLACES_NOT_IN_PACK, loadPlace } from '../offline/placesSource';
 import type { ListingKind, PlaceDetail } from '../types/places';
 import { formatNumber, pick, pickLang } from '../utils/format';
 import { usePageTitle } from '../utils/pageTitle';
 
-const PlaceReviews = lazy(() => import('../components/places/PlaceReviews').then((m) => ({ default: m.PlaceReviews })));
+const loadPlaceReviews = () => import('../components/places/PlaceReviews').then((m) => m.PlaceReviews);
 
 const CARD = 'tonal-card [--card-radius:0.75rem] shadow-[0_6px_20px_rgb(0_0_0/0.08)] dark:shadow-[0_6px_20px_rgb(0_0_0/0.45)]';
 
@@ -89,6 +90,8 @@ const PlaceView: React.FC<{ place: PlaceDetail; online: boolean }> = ({ place, o
   const fee = visit ? feeText(visit, language) : null;
   const hours = visit ? pick(language, visit.hours_bn, visit.hours_en) : '';
   const licence = place.photo ? licenceUrl(place.photo.licence) : null;
+  // #299: offline without the saved photo, the same space shows a drawing (the credit stays: it names the photo).
+  const { broken, imgProps } = useBrokenImage(place.photo?.src);
   const points: MapPoint[] = [
     { latitude: place.latitude, longitude: place.longitude, label: name, kind: 'destination' },
     ...[...place.stays, ...place.eats, ...place.activities].flatMap((item) =>
@@ -103,7 +106,13 @@ const PlaceView: React.FC<{ place: PlaceDetail; online: boolean }> = ({ place, o
         <article className={`${CARD} flex flex-col gap-4 overflow-hidden`}>
           {place.photo && (
             <figure>
-              <img src={place.photo.src} alt={pick(language, place.photo.alt_bn, place.photo.alt_en)} className="h-56 w-full object-cover sm:h-80" />
+              {broken ? (
+                <div className="relative h-56 w-full bg-muted sm:h-80">
+                  <Landmark aria-hidden="true" size={72} strokeWidth={1.25} className="absolute inset-0 m-auto text-muted-foreground/40" />
+                </div>
+              ) : (
+                <img {...imgProps} src={place.photo.src} alt={pick(language, place.photo.alt_bn, place.photo.alt_en)} className="h-56 w-full object-cover sm:h-80" />
+              )}
               <figcaption className="px-5 pt-2 text-[11px] text-muted-foreground sm:px-6">
                 {t('ছবি', 'Photo')}:{' '}
                 <a href={place.photo.source_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{place.photo.credit}</a>
@@ -159,9 +168,7 @@ const PlaceView: React.FC<{ place: PlaceDetail; online: boolean }> = ({ place, o
         <ListingTabs place={place} />
         {/* Below the first view: its code, its requests and every photo wait until the reader scrolls near it (#268 R4). */}
         {online ? (
-          <WhenNear className="min-h-40">
-            <PlaceReviews destinationId={place.destination_id} placeId={place.id} className={CARD} />
-          </WhenNear>
+          <WhenNear className="min-h-40" load={loadPlaceReviews} props={{ destinationId: place.destination_id, placeId: place.id, className: CARD }} />
         ) : (
           <p className="text-xs text-muted-foreground">
             {t('এই জায়গার রিভিউ ও ছবি সংযোগ ফিরলে দেখা যাবে।', 'Reviews and photos of this place show when you are back online.')}

@@ -387,8 +387,47 @@ Evidence (6 Nov 2026): `tsc -b` clean, 123 tests pass, build clean (145 KB JS gz
 | Registration, "new version" prompt, first-install note, persistent-storage request                     | `components/common/UpdatePrompt.tsx`, `offline/savedDestinations.ts`                                           |
 | Saved-destination list read straight from the cache                                                    | `offline/savedDestinations.ts`, `offline/cacheNames.ts`, `hooks/useDestinationCatalog.ts`                      |
 | Image policy (offline / low-data / full)                                                               | `hooks/useNetworkState.ts` (`useImagePolicy`), `ui/interactive-selector.tsx`, `reviews/ReviewMediaGallery.tsx` |
-| Route code splitting                                                                                   | `App.tsx` (`lazy`), `Suspense` in `AppLayout.tsx` and `PublicLayout.tsx`                                       |
-| Guide page first paint (#233): first photo eager with high priority; map and reviews load near the screen | `DestinationBanner.tsx` (`priority`), `DestinationMap.tsx`, `common/WhenNear.tsx`, `DestinationDetailPage.tsx` |
+| Route code splitting (first download: app frame and guide; every other page on demand, #233)           | `App.tsx` (`lazy`, `EntryFrame`), `Suspense` in `AppLayout.tsx` and `PublicLayout.tsx`                         |
+| Guide page first paint (#233): first photo eager with high priority; map, reviews and cost card load near the screen | `DestinationBanner.tsx` (`priority`), `DestinationMap.tsx`, `common/WhenNear.tsx`, `DestinationDetailPage.tsx` |
+| Early guide request and page preloads (#233)                                                           | `public/boot.js`, `api/earlyGuide.ts`, `api/client.ts` (`prefetched`), `vite.config.ts` (`routePreloads`)      |
+| Budgets (#156, #233)                                                                                   | `scripts/check-performance.mjs`, `scripts/shell.mjs` (`ONLINE_ONLY_CHUNKS`, `DEFERRED_CHUNKS`)                 |
+
+**Code splitting (updated 24 December 2026, #233).** The rule is now: the first download holds only what a guide
+opened from a link needs, because that is the page people open on a slow phone. Everything else loads when needed.
+
+- **First download** (`index.html`'s module script and what it imports): the app frame (`AppLayout`, header, sidebar,
+  session, language, router) and `DestinationDetailPage`. Since #262 all of it travels in the first file itself
+  (`AppStart` group in `vite.config.ts`, 5z.48), not as the first file plus thirteen small ones.
+- **Pages on demand:** the landing frame (`EntryLayout`), guest entry, overview and Destinations list joined the
+  pages that were already on demand. Opened directly, their address starts their files at once beside the first
+  download (`boot.js` reads the list the build writes into `index.html`), so there is no extra round trip. Opened from
+  inside the app, they load on the first visit (a spinner meanwhile) and come from memory afterwards.
+- **Guide parts on demand:** the map (Leaflet), the reviews and the cost card load when they come within 300 px of
+  the screen (`WhenNear`). The cost card's own code travels as one file (`PlanCostCard`). If a part cannot load, only
+  that part says so, with Try again.
+- **Early guide request:** on a guide address `boot.js` starts the guide's data request while the code downloads;
+  the page takes that answer once (`api/earlyGuide.ts`). There is still one request per visit: a later visit, another
+  guide or an answer older than 30 s asks the server again.
+- **Offline:** all of the above, except the online-only pages and the map library, is still stored by the service
+  worker (`scripts/shell.mjs`), so nothing here changes what opens offline.
+- **Budgets (CI):** stored shell at most 1,280 KiB (Decisions.md, #298; was 1,032), first JavaScript at most
+  200 KiB and CSS 50 KiB (gzip), and no code listed in `DEFERRED_CHUNKS` may be imported by the first download.
+
+Measured for #233 on the production build: 390×844, Bangla, Slow 3G (400 ms, 400 kbps, CPU ×4), cold cache.
+The API was a local mock answering after 500 ms. Median of 5 runs, before → after:
+
+| Measurement                         | Before (`4fda871`) | After      |
+| ----------------------------------- | ------------------ | ---------- |
+| Guide name and summary visible      | 5,857 ms           | 4,900 ms   |
+| Guide data request starts           | 5,263 ms           | 942 ms     |
+| Destinations list visible           | 5,831 ms           | 5,464 ms   |
+| Landing page visible                | 5,086 ms           | 5,001 ms   |
+| First download (gzip, 12 files)     | 163.3 KiB          | 140.5 KiB  |
+| Stored shell                        | 1,022.4 KiB        | 1,031.1 KiB|
+
+A prerendered guide page (#156) shows the name and summary from its HTML, at about 0.9 s on the same profile. `vite
+preview` serves it only at `/destinations/<id>/` (with the slash), and the app links without it. Whether Vercel
+serves it at the plain address is still to be checked on a deploy that sets `PRERENDER_API_URL`.
 
 **What is cached (Platform Foundation 18.1, Security.md 7.4).** Precache: the built JavaScript, CSS, `index.html`,
 manifest and icons (40 files, 605 KiB, under the 1 MiB shell budget). Runtime, network first with a 4-second timeout:
@@ -1503,6 +1542,485 @@ server with the API mocked and an old-format pack written into IndexedDB: online
 text said it updates when back online; Delete asked for confirmation; on reconnect the pack was downloaded again
 (stored format 1, new content) and the row showed "প্রস্তুত". The destination page with an old-format pack was not
 opened in the browser; `readPack` returning nothing for it is covered by a test.
+
+## 5z.31 Offline packs say Ready only when the app reopens offline (#303) (24 December 2026)
+
+- **Before:** a saved pack's row said "প্রস্তুত" (Ready) as soon as its data was stored. On a first visit the service
+  worker can still be downloading the app shell then; a reload without internet found nothing
+  (`ERR_INTERNET_DISCONNECTED`), as reported on the live site.
+- **Now:** `offline/appShellReady.ts` follows the worker through the browser's own events (no fixed delay): ready is an
+  active worker that has finished activating, since its install stores the whole shell first. A worker already
+  controlling the page is ready at once; an active worker on a hard-reloaded page counts too; a later update never
+  takes Ready away. `UpdatePrompt` passes it the registration (and a registration error).
+- **What the reader sees:** until then a saved pack's row says "সংরক্ষিত · অফলাইন প্রস্তুতি চলছে…" (Saved · finishing
+  offline setup…), and a note above the packs asks to stay connected until they say Ready. A failed install is an alert
+  with Try again (registers the worker anew); offline it says to try when back online. A browser without service
+  workers (some private windows) is told the packs show only while the tab stays open. When the install finishes
+  during the visit, the status region says so. The planner's saved-pack box shows the same note.
+
+Files: `frontend/src/offline/appShellReady.ts` (new), `components/offline/ShellReadyNotice.tsx` (new),
+`components/offline/packText.ts`, `pages/OfflinePacksPage.tsx`, `components/offline/PackDownloadButton.tsx`,
+`components/common/UpdatePrompt.tsx`; tests `offline/appShellReady.test.ts`, `components/offline/ShellReadyNotice.test.tsx`.
+
+Evidence (24 Dec 2026): Chromium, a new profile each run, 390 × 844, production build with the real API and a local
+database, link throttled (150 ms, 120 KB/s); Bandarban saved from `/offline-packs`, then offline and reload the moment
+Ready shows:
+
+| Run | What happened |
+| --- | --- |
+| Worker held back 8 s | Pack stored at 4.1 s with no controller: the row said "finishing offline setup" with the note (before the fix: Ready). Ready at 10.8 s with a controller, then "Offline setup finished". Offline reload opened the page and the saved guide (বান্দরবান). |
+| First install fails (a precached file refused) | Row "the app does not open offline yet", alert with Try again; Try again → Ready 0.15 s later; offline reload and the guide opened. |
+| Worker installed before saving | Ready at once, no note; offline reload and the guide opened. |
+
+## 5z.32 Offline packs: photos apart from the text (#299) (24 December 2026)
+
+- **Before:** after a download the row said Ready while the pack's photos were still being saved in the background
+  (`packManager.download` did not wait for them). Disconnecting at once left the saved guide with broken images.
+- **Now:** `packManager` keeps each pack's photos apart (`photos`: saving, or N of M missing; no entry = all stored).
+  The guide text is readable offline as soon as it is stored; the row says "সংরক্ষিত · ছবি সংরক্ষণ হচ্ছে…" (Saved ·
+  saving photos…) until the photos are stored, then Ready (after #303's app check). Missing photos are read from the
+  photo cache itself (`missingImages`) whenever the packs are read, so the count stays true after a restart, a failed
+  download or eviction; the row then says "Saved · N of M photos missing", the guide still opens, and **Save photos**
+  (online) fetches them again. The planner's saved-pack box says the same. The row's state line is announced.
+- **Fallback:** the guide's heading photo, Places to see slides, place cards and a place's own photo use
+  `hooks/useBrokenImage.ts`: a photo that fails (offline and not saved) draws the existing no-photo tile instead of a
+  broken image.
+
+Files: `frontend/src/offline/packManager.ts`, `offline/offlineImages.ts`, `hooks/useBrokenImage.ts` (new),
+`pages/OfflinePacksPage.tsx`, `components/offline/PackDownloadButton.tsx`, `components/offline/packText.ts`,
+`components/destination/DestinationBanner.tsx`, `components/destination/PlacesCard.tsx`,
+`components/places/PlacesSection.tsx`, `pages/PlacePage.tsx`; tests `offline/packPhotos.test.ts`,
+`hooks/useBrokenImage.test.tsx` (new).
+
+Evidence (24 Dec 2026): Chromium, a new profile each run, 390 × 844, production build with the real API and a local
+database, throttled link; Sylhet saved from `/offline-packs`, offline the moment the row settled, then the guide
+scrolled through, then a new tab (a restart) offline:
+
+| Run | Row | Guide offline | After restart |
+| --- | --- | --- | --- |
+| Photos reachable | saving photos → Ready | 14 of 14 photos decoded | 14 of 14 |
+| Place photos refused while saving | saving photos → "১০টির মধ্যে ৮টি ছবি নেই" (8 of 10 missing) | heading photo shown; the 8 missing drawn as tiles, 0 broken images | the same |
+| Then online, Save photos | → Ready | | |
+
+## 5z.33 Cost planner: Bangla digits in number fields (#285) (24 December 2026)
+
+- **Before:** the planner's travellers, days, nights, vehicle days, budget and traveller-type fields were
+  `type="number"`. Chromium drops Bangla digits there, so "৪" left the field empty (and the travellers field showed a
+  range error); a budget typed in Bangla was lost, so no budget check showed.
+- **Now:** `components/common/NumberField.tsx`, a text field with the numeric keyboard. What is typed is stored with
+  Western digits, spaces and thousands commas dropped (`numberFieldText`; "২৫,০০০" → "25000"), and shown in the page's
+  language. Anything else (such as "৪.৫") is kept, so the form's own check says it is not a whole number. The planner
+  helpers also read either digit set (`westernDigits` in `utils/format.ts`, used by `isWhole`, `num` and links).
+- **Tours too (24 Dec 2026, after #285):** the Tours page's number fields use `NumberField` as well: the Find tours
+  budget filters, a tour's minimum and maximum group size (anything but digits is ignored there, since the form keeps
+  numbers), lowering the minimum, and the daily budgets in travel preferences. Checked in Chromium with a signed-in
+  session and the Tours answers stubbed: ২০০০ and ৫০০০ searched `budget_min=2000&budget_max=5000`; ৩ and ৬ showed as
+  the group size; ১৫০০ and ৪০০০ saved preferences of 1500 and 4000.
+
+Files: `frontend/src/components/common/NumberField.tsx` (new), `utils/format.ts`, `utils/planner.ts`,
+`pages/PlannerPage.tsx`; tests `components/common/NumberField.test.tsx` (new), `utils/planner.test.ts`,
+`utils/format.test.ts`.
+
+Evidence (24 Dec 2026): Chromium, 390 × 844, Bangla page, production build with the real API and a local database
+(research prices), Bandarban with bus, hotel and chander gari. Typing ৪, ৩, ২ and ২৫০০০ and, in a new tab, 4, 3, 2 and
+25000: every field showed the Bangla digits, both sent the same request (`party` 4, `days` 3, `nights` 2), no field
+error, and both showed the same budget check ("বাজেট ৳২৫,০০০ পুরো দলের: বাজেটের বেশি", ৳২১,৪০০ over).
+
+## 5z.34 Cost planner: destination selector on narrow phones (#284) (24 December 2026)
+
+- **Before:** each option read "name — district" ("Sajek Valley — Baghaichhari Upazila, Rangamati (access via
+  Khagrachhari)"). On a phone the selected text wrapped to 57 px at 390 px and 69 px at 320 px inside the 44 px control,
+  covering the Destination and Start date labels.
+- **Now:** the options show only the name; the selected destination's district is a hint line under the control
+  (`planner-destination-region`, linked by `aria-describedby`). The control keeps one line (`truncate`), so a longer
+  name would end in "…" instead of spilling over.
+
+Files: `frontend/src/pages/PlannerPage.tsx`.
+
+Evidence (24 Dec 2026): Chromium, production build with the real API, Sajek Valley selected, English and Bangla at
+320, 360 and 390 px: the control stayed 44 px on one line, the name took 91 px (English) or 83 px (Bangla) of at
+least 207 px, both labels were clear of it, and the district line stayed inside the screen.
+
+## 5z.35 Tours: guests get the sign-in prompt without the Tours code (#292) (24 December 2026)
+
+- **Before:** a guest opening `/tours` waited for the session check, the whole Tours code (with the ledger view) and the
+  Tours access check, which answered 401, before the sign-in prompt showed: 8.9 s on the issue's 400 kbps, 400 ms
+  profile. The session check itself left only after the app's main code (4.7 s) and then shared the link with the
+  Tours code and the fonts, so it answered at 8.2 s.
+- **Now:**
+  - `public/boot.js` sends `GET /auth/session` from the page head on every page; the first session check of the load
+    takes that answer once (`api/earlySession.ts`, `getSession({ early: true })`), as #233 does for a guide. Same
+    request, cookies and headers; still one request per load; a later check (refresh, after sign-in) always asks again.
+    Unused when the app calls the API on another address, or when older than 30 s.
+  - The Tours routes (and `/t/:code`) sit under `ToursMembersOnly` (`components/common/MembersOnly.tsx`): once the
+    server has answered "guest", the prompt shows ("Tours is for verified adult members", Sign in, returning to the
+    page) without waiting for the Tours code or its access check. While the session is still being asked, or cannot be
+    asked, the page loads as before, so members never wait longer and offline keeps its own message. Members get the
+    page and the server's access check (verified, adult, feature on) unchanged.
+
+Files: `frontend/public/boot.js`, `src/api/earlySession.ts` (new), `src/api/auth.ts`, `src/context/SessionContext.tsx`,
+`src/components/common/MembersOnly.tsx` (new), `src/App.tsx`; tests `api/earlySession.test.ts`,
+`api/sessionEarly.test.ts`, `components/common/MembersOnly.test.ts` (new).
+
+Evidence (24 Dec 2026): Chromium, production builds of `050709f` (before) and this change (after), the real API with the
+test suite's fake sign-in and a local database, 390 × 844, 400 kbps and 400 ms latency, service workers off, five
+cold visits to `/tours` each:
+
+| Visit | Before (median, runs) | After (median, runs) |
+| --- | --- | --- |
+| Guest, until the Sign in link is visible and uncovered | 8.88 s (8.80–8.93) | 4.74 s (4.71–4.74) |
+| Signed-in member (not verified), until the page heading | 8.83 s (8.73–8.86) | 8.85 s (8.84–8.91) |
+
+In every run there was exactly one session request. After the change no guest run made the Tours access check before
+the prompt. The Tours code still starts downloading before the session answer is read (the page renders once while
+the session is still loading); the prompt does not wait for it.
+
+## 5z.36 Cost planner: errors follow a language switch (#286) (24 December 2026)
+
+- **Before:** the planner translated each error when it checked the form and kept the finished text, so after a
+  language switch the errors stayed in the old language until the next Calculate.
+- **Now:** `validatePlannerForm` and `plannerFieldErrors` build each message through a given function (`Say<T>`): `t`
+  gives text as before (tests and other callers unchanged); the page passes `pair` and keeps both languages. The page
+  puts the errors into words on every render, and keeps the form's problem line (server answers, rate limit, no price
+  list) as a function of the language, so a switch changes them in place: no new Calculate, inputs kept, the same
+  error links (`aria-describedby`) and focus.
+- Also: the Bangla range messages use Bangla digits ("যাত্রীর সংখ্যা ১ থেকে ৩০ এর মধ্যে দিন।", was "1 থেকে 30").
+
+Files: `frontend/src/utils/planner.ts`, `pages/PlannerPage.tsx`; tests `utils/planner.test.ts`.
+
+Evidence (24 Dec 2026): Chromium, production build with the real API; Sajek Valley with no choices, no travellers and
+"৪" days, Calculate, then the language button twice, starting in Bangla and again starting in English. Every switch
+changed all four errors (travellers and the three choice groups) to the new language; the days field kept its value
+(shown as ৪ or 4); the travellers field stayed linked to its error; the focused field kept focus through the re-render.
+
+## 5z.37 Account and community forms: errors follow a language switch (#301) (24 December 2026)
+
+- **Before:** the guest name form, sign-in, register, forgot password, reset password and new community forms
+  translated each error when the form was checked (or the server answered) and kept the finished text, so after a
+  language switch the errors stayed in the old language until the next submit.
+- **Now:** these forms keep each message as a function of the language (`hooks/useMessages.ts`: `useMessage` for one
+  message, `useFieldMessages` for per-field errors) and put it into words on every render, with the same rule as the
+  planner (5z.36). A switch changes field errors, the form's problem line and server refusals in place: no new submit,
+  values kept, the same error links (`aria-describedby`).
+
+Files: `frontend/src/hooks/useMessages.ts`; `pages/GuestEntryPage.tsx`, `SignInPage.tsx`, `RegisterPage.tsx`,
+`ForgotPasswordPage.tsx`, `ResetPasswordPage.tsx`; `features/community/CommunityPages.tsx`; tests
+`hooks/useMessages.test.tsx`.
+
+Evidence (24 Dec 2026): Chromium, production build with the real API. On /guest, /login, /register and
+/forgot-password, an invalid submit, then the language button twice, starting in Bangla and again starting in English:
+every switch changed every error to the new language (for example "সঠিক ইমেইল ঠিকানা দিন।" ↔ "Enter a valid email
+address."), typed values stayed, and each field stayed linked to its error. A wrong password on /login ("ইমেইল বা
+পাসওয়ার্ড সঠিক নয়।" ↔ "The email or password is not correct.") and the empty name on /communities/new, as a verified
+member ("অন্তত একটি নাম দিন।" ↔ "Give at least one name."), switched the same way.
+
+## 5z.38 Cost planner: trip links follow the chosen destination (#287) (24 December 2026)
+
+- **Before:** after a destination change without recalculating, the estimate was marked as previous and Save was
+  blocked, but "Open the guide and reviews" and "Write a review after your trip" at the bottom still pointed at the
+  estimated destination, so a traveller could follow a link for the wrong trip.
+- **Now:** while the estimate is current the links point at its destination; once the trip has changed they point at
+  the destination chosen now (heading included), and they are hidden while none is chosen (`tripLinksDestination`).
+  The links are about the place, not the cost, so updating them is kept over hiding them. Save is still blocked
+  until the next Calculate.
+
+Files: `frontend/src/utils/planner.ts`, `pages/PlannerPage.tsx`; tests `utils/planner.test.ts`.
+
+Evidence (24 Dec 2026): Chromium at 390 × 844, production build with the real API, signed in. Bandarban, two
+travellers, 3 days, Calculate: links to Bandarban, Save enabled. Destination changed to Sajek Valley: heading
+"Sajek Valley: before you go", both links to Sajek Valley, the previous-details notice shown, Save disabled. No
+destination: the links section hidden. Back to Bandarban: Bandarban's links again, Save still disabled.
+
+## 5z.39 Members-only pages: a guest's sign-in link is usable at once (#300) (24 December 2026)
+
+- **Before:** the boot screen lifts once the page behind has drawn an `h1` and nothing is loading (`BootCurtain`), at
+  most 2.5 s after the start. The guest states of Ledgers, a ledger invitation, Verification, Notifications, Appeals,
+  My reports, Delete my account and a review (view and edit) were a bare "Sign in" box with no heading, so a
+  signed-out visitor saw the link but could not use it until the 2.5 s limit.
+- **Now:** one shared view, `components/common/SignInRequired.tsx`: a page heading naming the page, one line on why
+  to sign in, and the sign-in button (it returns to the page afterwards). It shows only after the session check has
+  answered "guest", as before, so no account content is drawn first; the server still decides access. The Tours
+  prompt from 5z.35 uses it too (same heading and text).
+
+Files: `frontend/src/components/common/SignInRequired.tsx`, `MembersOnly.tsx`; `features/ledgers/LedgerPages.tsx`;
+`pages/VerificationPage.tsx`, `NotificationsPage.tsx`, `AppealsPage.tsx`, `MyReportsPage.tsx`,
+`AccountDeletionPage.tsx`, `ReviewDetailPage.tsx`, `ReviewEditPage.tsx`; tests
+`components/common/SignInRequired.test.tsx`.
+
+Evidence (24 Dec 2026): production build with the real API, signed out, 390 × 844, unthrottled; the time a pointer
+hit test at the sign-in link's centre first reaches it, from the start of the load (control: /trips).
+
+| Browser | Before (9 pages) | After (9 pages) | /trips |
+| --- | --- | --- | --- |
+| Chromium | 2,545–2,560 ms (link drawn about 2.34 s earlier) | 196–293 ms (23–78 ms after the link) | 186 ms |
+| WebKit | (QA: 2.5–2.6 s) | 327–619 ms (47–117 ms after the link) | 428 ms |
+| Firefox | (QA: 2.5–2.6 s) | 343–554 ms (9–78 ms after the link) | 348 ms |
+
+Keyboard: on /ledgers, /verify and /account/notifications, six Tabs reach the sign-in link and Enter opens /login
+within 0.3–0.5 s of the start in Chromium and Firefox. WebKit's Tab skips links on every page (/trips too; the
+"Tab to links" setting is off by default); there the focused link opens /login with Enter. Before, /tours already had
+a heading (5z.35) and was usable at once. Firefox was measured with the preview server on 127.0.0.1: served on `::1`
+only, Firefox's `localhost` connection waited 2.09 s first (a local set-up effect, not the app).
+
+## 5z.40 Ledgers: the list is asked for as soon as the session is known (#295) (24 December 2026)
+
+- **Before:** on a reload of `/ledgers` the list request left only after the session check had answered, the app's
+  code had arrived and the page had mounted: about 0.9 s after the session was known, on a phone link.
+- **Now:** on `/ledgers`, `public/boot.js` asks for the open ledgers as soon as its early session answer (5z.35) says
+  a member is signed in; guests never send it. The list takes that answer once (`api/earlyLedgers.ts`), and only if
+  it was asked for the same user id, the API is on the site's own address and it is younger than 30 s; otherwise it
+  is refused and the list asks again with the current cookies, so another account's ledgers can never show. The
+  server still checks every request. One list request per load, as before; the Open, Closed and All filters ask as
+  before.
+
+Files: `frontend/public/boot.js`, `src/api/earlyLedgers.ts`, `api/ledgers.ts`, `features/ledgers/LedgerPages.tsx`;
+tests `api/earlyLedgers.test.ts`.
+
+Evidence (24 Dec 2026): Chromium, production build with the real API and three ledgers, signed in, 390 × 844, 400 ms
+latency and 1.6 Mbps, service workers off; five reloads of `/ledgers` each:
+
+| | Before (median, runs) | After (median, runs) |
+| --- | --- | --- |
+| List request starts | 3.02 s (3.01–3.03) | 2.22 s (2.14–2.23) |
+| First ledger row shown and reachable by a pointer | 3.55 s (3.51–3.58) | 3.10 s (3.07–3.12) |
+
+The session check answered at 2.13–2.17 s in both; what is left is the page's own code arriving. Also checked: a
+guest on `/ledgers` sends no ledger request; a member sends one (`?state=OPEN`); `/ledgers/new` does not set up the
+early request; a guest who signs in from the `/ledgers` prompt and comes back gets a fresh list (the early answer,
+asked for nobody, is refused).
+
+## 5z.41 Boot screen: public pages no longer wait for the sign-in check (#293) (24 December 2026)
+
+- **Before:** the boot screen lifted only once the sign-in check had answered (owner, 1 Dec 2026: the header must not
+  change after it lifts). On the planner the destination selector had its options long before that, but stayed
+  covered until the check answered: 0.5–0.8 s on the live link.
+- **Now (owner, 24 Dec 2026):** the boot screen waits for the page's heading, nothing still loading (`aria-busy`) and
+  the fonts, not for the sign-in check. What depends on the session says so instead:
+  - members-only pages already show their loading view until the check answers, so they still wait;
+  - the front page's guest-or-member choice and the write-review page mark themselves `aria-busy` meanwhile;
+  - the header's account parts are neutral meanwhile: the sidebar holds the two member rows as same-size blanks and
+    shows neither "Sign in" nor "Sign out", the notification bell's place is held, and the account card names nobody;
+  - whose kept estimates to show (`useEstimateOwner`) is unknown until the check answers, so no one's estimates show
+    early; Save is unchanged (members only, after a result).
+
+Files: `frontend/src/components/common/BootCurtain.tsx`, `components/layout/Sidebar.tsx`, `NotificationBell.tsx`,
+`UserMenu.tsx`, `EntryLayout.tsx`, `components/planner/KeptEstimates.tsx`, `pages/ReviewsPage.tsx`; tests
+`components/planner/estimateOwner.test.tsx`.
+
+Evidence (24 Dec 2026): Chromium, production build with the real API, signed in, app shell cached (service worker),
+300 ms latency, the sign-in check slowed by 700 ms (as on the live link); four reloads of `/planner` per width:
+
+| Width | Options in the selector | Selector reachable by a pointer, before | After |
+| --- | --- | --- | --- |
+| 1440 × 900 | 0.39–0.42 s | 1.09–1.12 s | 0.45–0.47 s |
+| 390 × 844 | 0.38–0.43 s | 1.10–1.13 s | 0.39–0.46 s |
+
+With the check slowed by 1.5 s: Tab reaches the selector at 0.35 s (1440) and 0.29 s (390) while the check is still
+running; typing "Sajek" chooses Sajek Valley and three travellers are entered; both are kept after the check answers.
+During the check the sidebar shows two blank rows and no Sign in, Sign out or bell; afterwards a member gets Ledgers,
+Sign out and the bell, a guest gets Sign in. `/ledgers` (member and guest), `/`, `/reviews/write` and `/trips` still
+lift only after the check (1.58–1.69 s, check answered at 1.55–1.57 s).
+
+## 5z.42 Cost planner: one loading shape on a slow first visit (#296) (24 December 2026)
+
+- **Before:** on a slow link the boot screen lifted onto a generic "Loading…" card (the planner's code still
+  downloading), which then gave way to the planner's heading and a second card, "Loading the price list…", lower on
+  the page, then to the form: two loading surfaces in two places, like a second page load.
+- **Now:** `PlannerSkeleton` (in `StatusViews`, so it is there before the planner's code): the heading's place, sized
+  to the real heading (eyebrow, title, and the summary's lines: 2 from 640 px; on a phone 4 in English, 3 in
+  Bangla), and a form card with one status line, "Loading the cost planner…", where the form will be. The app shows it
+  for `/planner` while the planner's code downloads; the planner shows the card under its real heading while the
+  price list loads. One live region, the same words in both waits; nothing pulses and the spinner turns only when
+  motion is allowed. A failed price list shows the error in the same place; Try again returns to the same card.
+
+Files: `frontend/src/components/common/StatusViews.tsx`, `components/layout/AppLayout.tsx`, `pages/PlannerPage.tsx`;
+tests `components/common/PlannerSkeleton.test.tsx`.
+
+Evidence (24 Dec 2026): Chromium, production build with the real API, fresh guest, `/planner` opened directly, 400
+kbps and 400 ms latency, service workers off. Before (390 × 844, English): boot screen fading at 4.69 s onto
+"Loading…" at 80 px, "Loading the price list…" at 240 px at 5.93 s, form at 6.56 s. After:
+
+| Run | Status card | Form | Error and retry |
+| --- | --- | --- | --- |
+| 390 × 844, English | 240 px from 4.75 s | 240 px at 6.59 s | |
+| 390 × 844, Bangla | 220 px from 4.72 s | 220 px at 6.69 s | |
+| 1440 × 900, English | 220 px from 4.69 s | 220 px at 6.56 s | |
+| 390 × 844, reduced motion | 240 px; spinner animation `none` | 240 px at 6.60 s | |
+| 390 × 844, price list fails once | 240 px | 240 px at 6.99 s | error at 240 px (5.91 s); Try again: the card, then the form |
+
+## 5z.43 Cost planner: the new estimate comes into view after Calculate (#289) (24 December 2026)
+
+- **Before:** after Calculate the planner focused the result's heading, and focusing scrolls only as far as needed,
+  so on a desktop the heading sat at the bottom edge of the window (or below it) with the total out of sight.
+- **Now:** the heading takes focus without the browser's own scroll, and its total is read with it
+  (`aria-describedby="estimate-total"`). If the heading and the total are not both on screen below the sticky
+  header, the page scrolls (`revealTarget`): to the start of the results, with any "not included" note above the
+  result, when that and the summary fit together; else to the result itself. Smooth only when motion is allowed. A
+  form with errors still moves focus to its first error and shows no result.
+
+Files: `frontend/src/utils/planner.ts`, `pages/PlannerPage.tsx`, `components/planner/EstimateResult.tsx`; tests
+`utils/planner.test.ts`.
+
+Evidence (24 Dec 2026): Chromium, production builds before and after, the real API, signed in; Bandarban with bus,
+hotel and a local day, 2 travellers, 3 days, ৳25,000 group budget; the page scrolled just far enough to show Calculate:
+
+| Window | Before | After (settled) |
+| --- | --- | --- |
+| 1440 × 900 | heading at 969 px (below the window), not focused | heading at 105 px, total ends at 278 px; heading focused |
+| 390 × 844 | heading at 408 px, total further down | heading at 105 px, total ends at 298 px; heading focused |
+
+With reduced motion the page is already in place 60 ms after the result. With no travellers, Calculate moved focus to
+the travellers field and showed no result.
+
+## 5z.44 Cost planner: the budget verdict beside the total (#288) (25 December 2026)
+
+- **Before:** the budget verdict (5z.26, #252) came after the whole breakdown, about 2,100 px below the result's
+  heading on a phone, so a budget edit changed a verdict the traveller could not see.
+- **Now:** a one-line verdict (`BudgetVerdict`) sits in the summary just under the totals: the budget and its basis,
+  the verdict, and how much is left or over at the expected cost ("Budget ৳25,000 for the whole group: Over budget ·
+  ৳7,800 over"). The detailed box (`BudgetCheck`, with the high end and the reason) stays where it was. Both follow a
+  budget edit at once (the budget is never sent, so the estimate stays current); both are hidden while the estimate
+  is out of date. The verdict is read with the result's heading, and the scroll after Calculate (5z.43) brings it
+  into view with the total.
+
+Files: `frontend/src/components/planner/DecisionHelp.tsx`, `EstimateResult.tsx`, `pages/PlannerPage.tsx`; tests
+`components/planner/BudgetVerdict.test.tsx`.
+
+Evidence (25 Dec 2026): Chromium at 360 × 844, production build with the real API; Bandarban, bus, hotel, a local
+day, 2 travellers, 3 days; ৳25,000 group budget, Calculate, then ৳40,000, then no budget, in English and Bangla:
+the verdict 331 px below the heading and on screen (the detailed box 1,974–2,118 px below); "Over budget · ৳7,800
+over", then "Cannot say yet · ৳7,200 left at the expected cost" (some costs have no price), then gone; the heading's
+description named the total and the verdict, then only the total.
+
+## 5z.45 Cost planner: a compact summary beside the form on wide windows (#291) (25 December 2026)
+
+- **Before:** the planner was one 768 px column at every width, so a desktop window left a wide empty area on the
+  right, and checking the cost while changing choices meant scrolling between the form and the result.
+- **Now:** from 1280 px the page has two columns: the form and results, and `PlanSummary`, a narrow card that stays
+  in view (sticky) with the total, per person, the likely range, the budget verdict and "See the full breakdown".
+  Before the first estimate it says the total will stay there. After an edit it says "Previous estimate. You changed
+  the trip; calculate again to update it." and dims its figures (the verdict goes, as beside the total). On those
+  windows Calculate focuses the summary and leaves the page where it is; "See the full breakdown" focuses the result
+  and scrolls to it. Narrower windows keep one column and the scroll of 5z.43; the summary is not shown there.
+
+Files: `frontend/src/components/planner/PlanSummary.tsx`, `DecisionHelp.tsx`, `pages/PlannerPage.tsx`; tests
+`components/planner/PlanSummary.test.tsx`.
+
+Evidence (25 Dec 2026): Chromium, production build with the real API; Bandarban, 2 travellers, 3 days, ৳25,000
+budget, Calculate from the bottom of the form, then travellers changed to 3:
+
+| Window | Form | Summary | After Calculate |
+| --- | --- | --- | --- |
+| 1440 × 900 | 768 px | beside it, in view at 101 px after scrolling | summary focused, page not moved; ৳32,800, ৳16,400, range, "Over budget" |
+| 1280 × 800 | 635 px | beside it | same |
+| 1024 × 768, 390 × 844 | as before | not shown | the result scrolled into view and focused (5z.43) |
+
+After the edit the summary read "Previous estimate…"; "See the full breakdown" focused the result heading (174 px from
+the top at 1440). No sideways scrolling at any width.
+
+## 5z.46 Cost planner: a rounding note beside the figures (#290) (25 December 2026)
+
+- **Before:** the shown total and per-person amounts are each rounded to the nearest ৳10 from the exact sums (display
+  only), so travellers × per person could miss the total by a few tens of taka (৳31,450 against 2 × ৳15,720); the
+  reason was only under Assumptions, far below.
+- **Now:** when they differ, a short note sits under the two figures (`RoundingNote`; `roundingGap` in
+  `utils/planner.ts`): "Each amount is rounded to the nearest ৳10 on its own, so 3 × ৳14,720 = ৳44,160, ৳10 more than
+  the total. The total is the exact sum, rounded once." Nothing shows when they agree or for one traveller. The wide
+  summary (5z.45) shows it too. The calculation and the Assumptions note are unchanged.
+
+Files: `frontend/src/utils/planner.ts`, `components/planner/EstimateResult.tsx`, `PlanSummary.tsx`; tests
+`components/planner/RoundingNote.test.tsx`, `utils/planner.test.ts`.
+
+Evidence (25 Dec 2026): Chromium at 1440 × 900, production build with the real API; Bandarban, bus, hotel, a local
+day, 3 days, 2 to 6 travellers: 2 (৳32,800, ৳16,400), 5 and 6 showed no note; 3 (৳44,150, ৳14,720) said "3 ×
+৳14,720 = ৳44,160, ৳10 more"; 4 (৳47,450, ৳11,860) said "4 × ৳11,860 = ৳47,440, ৳10 less"; the summary beside the
+form showed the same note; the Bangla text for 3 travellers used Bangla digits.
+
+## 5z.47 Page descriptions and link previews (#264) (25 December 2026)
+
+- **Before:** no page had a `<meta name="description">` (Lighthouse SEO `meta-description` 0); search results and
+  shared links showed random page text or nothing.
+- **Now:** `index.html` has a bilingual description and Open Graph tags (`og:type`, `og:site_name`, `og:title`,
+  `og:description`, `og:image` with the 512 px icon at `https://abhijatri.vercel.app/icons/icon-512.png`, `og:locale`
+  `bn_BD` with `en_US`, `twitter:card`): link previews (WhatsApp, Facebook) read only this file. The app keeps the
+  description on the page's own in the reader's language (`routeDescription` and `usePageDescription` in
+  `utils/pageTitle.ts`, beside the page titles), by area: guides, a place, the planner, offline packs, saved trips,
+  trip costs, ledgers, communities, reviews, tours, verification, sign-in pages and legal pages; anything else gets
+  the app's description. A language switch changes it in place. The texts load with the app: shell +6 KiB, startup
+  script +1 KiB gzip.
+
+Files: `frontend/index.html`, `src/utils/pageTitle.ts`, `src/App.tsx`; tests `utils/pageDescription.test.ts`.
+
+Evidence (25 Dec 2026): Chromium, production build: one description tag on `/`, `/destinations`, `/planner`,
+`/ledgers`, `/tours` and an unknown address, each with its own Bangla text (the app's description on `/` and the
+unknown address); on `/planner` the language button changed it to "Estimate a trip's cost in taka from your dates,
+group size and choices, with the source and date of every price." with the title "Cost planner | Abhijatri". The
+built `dist/index.html` carries the description. Lighthouse itself was not run here (not installed); its
+`meta-description` audit checks for a non-empty description, which every page now has.
+
+## 5z.48 Lighter start on slow phones (#262) (25 December 2026)
+
+- **Before:** on `/planner` the paragraph Lighthouse takes as the largest paint showed only when the boot screen
+  lifted, and by then the three web fonts (190 KB) had started downloading, so on simulated slow 4G they counted
+  toward it. The first download was the first file plus thirteen small files, each its own request. The planner's
+  own code and its destination list were asked for only after the first file had downloaded and run (on a 400 kbps
+  phone: script at 4.7 s, list at 6.6 s). The ledger and tour chat stores and the review form's draft hook were in
+  the first file, though only a member's sign-in or sign-out uses the stores.
+- **Now:**
+  - The web fonts start once the boot screen is gone, when the browser is idle (`curtainGone` in `BootCurtain.tsx`,
+    `main.tsx`). Text shows in the system font until then, as before (`font-display: swap`).
+  - Everything the first download needs travels in one file (`AppStart` group, `tags: ['$initial']`, in
+    `vite.config.ts`). It replaces #233's `GuideCore` and `StatusViews` groups. Nothing loaded later goes into it.
+  - On `/planner`, `boot.js` starts the planner's files beside the first file (a `routePreloads` entry) and asks for
+    the destination list at once (`window.__abjEarlyPlanner`). The planner takes that answer once
+    (`api/earlyPlanner.ts`, `prefetched` in `listPlannerDestinations`). An answer older than 30 s, or an API on
+    another address, is not used, and the planner asks again.
+  - The ledger and tour chat stores load when a member is known or signs out (`SessionContext`,
+    `useGuardedSignOut`). The drafts banner's viewer hook has its own file (`hooks/useDraftViewer.ts`). Both stores
+    are in the stored app shell, so this works offline.
+  - `check-performance.mjs` also fails when a deferred file (`DEFERRED_CHUNKS`, now including the two stores) was not
+    built. With one first file, deferred code that became a static import would vanish into it instead of showing up
+    as an import.
+  - The guide stays in the first download (#233; owner, 25 Dec 2026). Moving it out made `/planner` usable 0.26 s
+    sooner on the 400 kbps profile, but Lighthouse scored it slightly worse.
+
+Files: `frontend/public/boot.js`, `vite.config.ts`, `scripts/check-performance.mjs` (+ `.d.mts`),
+`scripts/shell.mjs`, `src/main.tsx`, `src/components/common/BootCurtain.tsx`, `src/api/earlyPlanner.ts`,
+`src/api/planner.ts`, `src/context/SessionContext.tsx`, `src/components/reviews/useGuardedSignOut.tsx`,
+`src/hooks/useDraftViewer.ts`, `src/hooks/useDrafts.ts`, `src/hooks/useReviewDraft.ts`,
+`src/components/reviews/SavedDrafts.tsx`; tests `api/earlyPlanner.test.ts`, `lib/performanceBudget.test.ts`.
+
+Evidence (25 Dec 2026). Local production build served with gzip, `/api` proxied to the local backend, HTTP/1.1.
+Before = `abd` at `39c1b76` built the same way. Lighthouse 12.8, mobile preset (simulated slow 4G, 4× CPU), 3 runs
+each, Chrome headless:
+
+| | Before | After |
+| --- | --- | --- |
+| First-load JavaScript (gzip) | 148.2 KB in 14 files (first file 100.7 KB) | 134.1 KB in 2 files (first file 135.1 KB, runtime 0.5 KB) |
+| `/planner` LCP | 3.09, 3.99, 3.10 s | 2.66, 2.65, 2.66 s |
+| `/planner` FCP | 2.52 s | 2.22 s |
+| `/planner` performance score | 0.84–0.90 | 0.94 |
+| Guide (`/destinations/<id>`) LCP | 3.61, 4.66, 4.66 s | 3.24, 3.24, 3.24 s |
+| Guide FCP | 2.37 s | 1.96 s |
+| Stored app shell | 1,076 KiB | 1,069 KiB (budget then 1,032; 1,280 since #298) |
+| Guide name on the boot screen, Slow 3G (check-performance) | 2.48 s | 2.48 s |
+
+Lighthouse's "unused JavaScript" for the first file rose from 42 to 49 KiB on `/planner`, because the thirteen files
+it used to list apart are now inside that file. The total first download is smaller. The issue's 2.2 s line was not
+reached on this setup: the issue's runs proxied `/api` to the live backend, which is not reproducible here.
+
+PERF-02 profile (390 × 844, 400 kbps, 400 ms, cold, service worker blocked; median of 3) on `/planner`:
+
+| | Before | After |
+| --- | --- | --- |
+| First file downloaded | 4.63 s | 4.92 s |
+| Planner script starts | 4.68 s | 1.05 s |
+| Destination list answered | 6.60 s | 1.74 s |
+| Destination selector usable (boot screen gone) | 6.60 s | 5.07 s |
+
+Chromium, production build (vite preview): `/planner` lists 6 destinations with one destination request, and the
+fonts load after the boot screen. A member signs in, sees 4 ledgers (the ledger and chat store files load then) and
+signs out (the session then reads `authenticated: false`). No page errors.
 
 ## 6. Defects found, reported to their owners, not fixed here
 

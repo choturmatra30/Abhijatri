@@ -93,6 +93,11 @@ export function currentDisplayMonth(now: Date = new Date()): string {
   return `${year}-${month}`;
 }
 
+/** #285: Bangla digits (০–৯) as Western ones, so "৪" and "4" are the same number everywhere the app reads one. */
+export function westernDigits(text: string): string {
+  return text.replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6));
+}
+
 /** Digits in a fixed-form string ("1:05") in the page language's numerals (M1-26). */
 export function localDigits(text: string, language: Language): string {
   return language === 'bn' ? text.replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : text;

@@ -4,6 +4,7 @@ import { CloudOff, RefreshCw, X } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { buttonVariants } from '@/components/ui/button';
 import { requestPersistentStorage } from '../../offline/savedDestinations';
+import { markShellFailed, watchShellRegistration } from '../../offline/appShellReady';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -21,12 +22,15 @@ export const UpdatePrompt: React.FC = () => {
     offlineReady: [offlineReady, setOfflineReady],
     updateServiceWorker,
   } = useRegisterSW({
-    onRegisteredSW(_url, registration) {
+    onRegisteredSW(url, registration) {
+      // #303: Offline packs say Ready only once the app itself reopens without internet.
+      watchShellRegistration(registration, url);
       // Long-open tabs still learn about new deploys.
       if (registration) window.setInterval(() => void registration.update(), HOUR);
       // Saved destinations should survive storage pressure; a refusal is fine (PF 18.2).
       void requestPersistentStorage();
     },
+    onRegisterError: markShellFailed,
   });
 
   useEffect(() => {

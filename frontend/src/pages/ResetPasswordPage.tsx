@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useFieldMessages, useMessage, type Words } from '../hooks/useMessages';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, KeyRound } from 'lucide-react';
 import { ApiError } from '../api/client';
@@ -17,8 +18,9 @@ export const ResetPasswordPage: React.FC = () => {
   const tokenHash = params.get('token_hash');
   const [password, setPassword] = useState('');
   const [again, setAgain] = useState('');
-  const [errors, setErrors] = useState<{ password?: string; again?: string }>({});
-  const [formError, setFormError] = useState<string | null>(null);
+  // #301: kept as how to say them, so they follow a language switch without another submit.
+  const [errors, setErrors] = useFieldMessages<'password' | 'again'>();
+  const [formError, setFormError] = useMessage();
   const [linkDead, setLinkDead] = useState(false);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -26,10 +28,10 @@ export const ResetPasswordPage: React.FC = () => {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!tokenHash) return;
-    const next: { password?: string; again?: string } = {};
+    const next: Partial<Record<'password' | 'again', Words>> = {};
     const issue = passwordProblem(password);
-    if (issue) next.password = problemMessage('password', issue, t);
-    if (!issue && password !== again) next.again = t('দুটি পাসওয়ার্ড মেলেনি।', 'The two passwords do not match.');
+    if (issue) next.password = (say) => problemMessage('password', issue, say);
+    if (!issue && password !== again) next.again = (say) => say('দুটি পাসওয়ার্ড মেলেনি।', 'The two passwords do not match.');
     setErrors(next);
     setFormError(null);
     if (Object.keys(next).length > 0) return;
@@ -44,10 +46,10 @@ export const ResetPasswordPage: React.FC = () => {
       const same = error instanceof ApiError && error.fieldErrors.some((f) => f.field === 'password' && f.code === 'SAME_PASSWORD');
       if (same) {
         // Supabase spends the link before it compares passwords, so a new link is needed for the next try.
-        setErrors({ password: problemMessage('password', 'SAME_PASSWORD', t) });
+        setErrors({ password: (say) => problemMessage('password', 'SAME_PASSWORD', say) });
         setLinkDead(true);
-        setFormError(
-          t(
+        setFormError((say) =>
+          say(
             'নতুন পাসওয়ার্ড বর্তমানটির মতোই ছিল। এই লিংকটি ব্যবহার হয়ে গেছে: নতুন লিংক চেয়ে অন্য একটি পাসওয়ার্ড দিন।',
             'The new password was the same as your current one. This link has now been used: ask for a new link and choose a different password.',
           ),
@@ -57,11 +59,11 @@ export const ResetPasswordPage: React.FC = () => {
       // Refused before the link is used, so the same link still works with a different password.
       const breached = error instanceof ApiError && error.fieldErrors.some((f) => f.field === 'password' && f.code === 'BREACHED');
       if (breached) {
-        setErrors({ password: problemMessage('password', 'BREACHED', t) });
+        setErrors({ password: (say) => problemMessage('password', 'BREACHED', say) });
         return;
       }
       if (error instanceof ApiError && error.code === 'TOKEN_INVALID_OR_EXPIRED') setLinkDead(true);
-      setFormError(accountErrorMessage(error, t));
+      setFormError((say) => accountErrorMessage(error, say));
     } finally {
       setBusy(false);
     }

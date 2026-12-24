@@ -99,8 +99,8 @@ const write = <T>(path: string, body: unknown, idempotencyKey?: string, method: 
   call<T>(path, { method, body, session: true, idempotencyKey, timeoutMs: 30_000 });
 
 // ---------------------------------------------------------------- ledgers
-export const listLedgers = (state?: string, after?: string | null) =>
-  call<{ items: LedgerListItem[]; next: string | null; open_count: number; open_limit: number }>(`${BASE}${q({ state, after })}`, { method: 'GET' });
+export const listLedgers = (state?: string, after?: string | null, prefetched?: Promise<Response>) =>
+  call<{ items: LedgerListItem[]; next: string | null; open_count: number; open_limit: number }>(`${BASE}${q({ state, after })}`, { method: 'GET', prefetched });
 export const getLedger = (ledgerId: string) => call<LedgerSummary>(`${BASE}/${id(ledgerId)}`, { method: 'GET' });
 export const createLedger = (body: { client_id: string; title: string; start_date?: string | null; end_date?: string | null; placeholders?: { label: string }[]; plan?: ManualPlan | null }, key: string) =>
   write<LedgerSummary>(BASE, body, key);

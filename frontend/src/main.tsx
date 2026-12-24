@@ -3,13 +3,20 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { syncGuestScope } from './offline/guestScope';
 import { maintainDraftsOnce } from './offline/draftStore';
+import { curtainGone } from './components/common/BootCurtain';
 import './global.css';
 
-/** The web fonts start once the first content is on screen (#156). */
+/**
+ * The web fonts start once the first content is on screen (#156): after the boot screen is gone, when the browser is
+ * idle (#262). The page is drawn with the system fonts until then (font-display: swap).
+ */
 function loadFontsLater(): void {
   const load = () => void import('./fonts.css');
-  if ('requestIdleCallback' in window) window.requestIdleCallback(load, { timeout: 1500 });
-  else setTimeout(load, 200);
+  const later = () => {
+    if ('requestIdleCallback' in window) window.requestIdleCallback(load, { timeout: 1500 });
+    else setTimeout(load, 200);
+  };
+  void curtainGone.then(later);
 }
 
 const render = () =>

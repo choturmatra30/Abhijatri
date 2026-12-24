@@ -18,7 +18,9 @@ export const UserMenu: React.FC = () => {
   const panelId = useId();
 
   const member = session.kind === 'member';
-  const name = session.displayName ?? t('অতিথি', 'Guest');
+  // #293: while the sign-in check runs the card names nobody (the boot screen no longer hides it meanwhile).
+  const checking = status === 'loading';
+  const name = checking ? t('অ্যাকাউন্ট', 'Account') : session.displayName ?? t('অতিথি', 'Guest');
   const links: [string, string, string][] = member
     ? [
         ['/verify', ...(isVerifiedMember ? (['যাচাইয়ের অবস্থা', 'Verification status'] as const) : (['যাচাইকৃত সদস্য হোন', 'Become a Verified Member'] as const))],
@@ -30,11 +32,11 @@ export const UserMenu: React.FC = () => {
       ]
     : [];
   // Who this is, under the name (owner, 30 Nov 2026): Guest, Member, or Member with the verified badge.
-  const role = member ? t('সদস্য', 'Member') : t('অতিথি', 'Guest');
+  const role = checking ? t('যাচাই হচ্ছে…', 'Checking…') : member ? t('সদস্য', 'Member') : t('অতিথি', 'Guest');
   const verified = member && isVerifiedMember;
   const unreachable = status === 'unreachable';
 
-  const rows = 1 + (member ? links.length : session.guestTag ? 1 : 0);
+  const rows = 1 + (checking ? 0 : member ? links.length : session.guestTag ? 1 : 0);
   // Opens and closes like every reveal card (useRevealCard; owner, 30 Nov 2026).
   const card = useRevealCard(rows);
   const ROW = card.rowClass;
@@ -84,7 +86,7 @@ export const UserMenu: React.FC = () => {
             </span>
           </div>
 
-          {member ? (
+          {checking ? null : member ? (
             <ul className="mt-5 flex flex-col">
               {links.map(([to, bn, en]) => (
                 <li key={to} className={ROW} style={rowDelay(row++)}>

@@ -4,7 +4,7 @@ import type { StoredPack } from './db';
 import { batches, planFreshness } from './freshness';
 import { downloadPack, type DownloadFailure } from './packs';
 import { deletePack, listStoredPacks, markChecked, type OutdatedPack } from './packStore';
-import { forgetImages, offlineImageUrls, saveImagesForOffline } from './offlineImages';
+import { forgetImages, missingImages, offlineImageUrls, saveImagesForOffline } from './offlineImages';
 import { reportServerUnreachable } from './serverReachability';
 
 /*
@@ -14,6 +14,12 @@ import { reportServerUnreachable } from './serverReachability';
  */
 
 export type PackJob = { status: 'downloading' } | { status: 'failed'; reason: DownloadFailure };
+
+/**
+ * #299: a pack's photos, kept apart from its text. No entry: every photo is stored. The text is readable offline as
+ * soon as the pack is stored; the row says Ready only when its photos are too.
+ */
+export type PackPhotos = { status: 'saving' } | { status: 'missing'; missing: number; total: number };
 
 /** Shown once, then dismissed: the server said a destination is gone, so its pack was removed. */
 export interface PackNotice {
@@ -31,11 +37,13 @@ export interface PacksState {
   /** Whether this device can store packs at all. */
   storage: 'ok' | 'quota' | 'unavailable';
   jobs: Record<string, PackJob>;
+  /** #299: packs whose photos are being saved or are not all stored. */
+  photos: Record<string, PackPhotos>;
   notices: PackNotice[];
   checking: boolean;
 }
 
-let state: PacksState = { packs: null, outdated: [], storage: 'ok', jobs: {}, notices: [], checking: false };
+let state: PacksState = { packs: null, outdated: [], storage: 'ok', jobs: {}, photos: {}, notices: [], checking: false };
 const listeners = new Set<() => void>();
 const controllers = new Map<string, AbortController>();
 
@@ -52,10 +60,57 @@ export const packsStore = {
   getSnapshot: () => state,
 };
 
+function photoUrls(stored: StoredPack): string[] {
+  const { pack } = stored;
+  return offlineImageUrls(pack.destination.name_en, pack.guide_items, pack.places);
+}
+
+/** #299: what the photo cache holds for one pack: nothing missing → no entry. */
+async function photoState(stored: StoredPack): Promise<PackPhotos | null> {
+  const urls = photoUrls(stored);
+  const missing = await missingImages(urls);
+  return missing.length === 0 ? null : { status: 'missing', missing: missing.length, total: urls.length };
+}
+
+/** The packs, with their photos read from the cache in the same update, so a row never shows Ready and then changes. */
 export async function refreshPacks(): Promise<void> {
   const result = await listStoredPacks();
-  if (result.ok) set({ packs: result.value.readable, outdated: result.value.outdated, storage: 'ok' });
-  else set({ packs: [], outdated: [], storage: result.reason });
+  if (!result.ok) {
+    set({ packs: [], outdated: [], photos: {}, storage: result.reason });
+    return;
+  }
+  const photos: Record<string, PackPhotos> = {};
+  for (const stored of result.value.readable) {
+    const id = stored.destination_id;
+    const current = state.photos[id];
+    if (current?.status === 'saving') photos[id] = current; // still saving: leave it to savePhotos
+    else {
+      const found = await photoState(stored);
+      if (found) photos[id] = found;
+    }
+  }
+  set({ packs: result.value.readable, outdated: result.value.outdated, photos, storage: 'ok' });
+}
+
+function setPhotos(id: string, photos: PackPhotos | null) {
+  const next = { ...state.photos };
+  if (photos) next[id] = photos;
+  else delete next[id];
+  set({ photos: next });
+}
+
+/**
+ * Saves a stored pack's photos (after a download, or Save photos on a pack whose photos are missing). The row says
+ * "saving photos" until this ends, then Ready or how many are missing.
+ */
+export async function savePhotos(destinationId: string): Promise<void> {
+  const stored = state.packs?.find((p) => p.destination_id === destinationId);
+  if (!stored || state.photos[destinationId]?.status === 'saving') return;
+  setPhotos(destinationId, { status: 'saving' });
+  await saveImagesForOffline(photoUrls(stored));
+  // The pack may have been deleted or replaced meanwhile: read what is stored now.
+  const now = state.packs?.find((p) => p.destination_id === destinationId);
+  setPhotos(destinationId, now ? await photoState(now) : null);
 }
 
 function setJob(id: string, job: PackJob | null) {
@@ -87,9 +142,9 @@ export async function download(destinationId: string): Promise<boolean> {
   if (result.ok) {
     setJob(destinationId, null);
     await refreshPacks();
-    // The pack is text; its photos go to the image cache so they also show in airplane mode.
-    const stored = state.packs?.find((p) => p.destination_id === destinationId)?.pack;
-    if (stored) void saveImagesForOffline(offlineImageUrls(stored.destination.name_en, stored.guide_items, stored.places));
+    // The pack is text, readable offline now; its photos go to the image cache so they also show in airplane mode.
+    // #299: awaited, so the row says "saving photos" until they are stored, not Ready.
+    await savePhotos(destinationId);
     return true;
   }
   else if (result.reason === 'cancelled') setJob(destinationId, null);
@@ -110,6 +165,7 @@ export async function removePack(destinationId: string): Promise<boolean> {
   const result = await deletePack(destinationId);
   if (result.ok && removed) void forgetImages(offlineImageUrls(removed.destination.name_en, removed.guide_items, removed.places));
   setJob(destinationId, null);
+  setPhotos(destinationId, null);
   await refreshPacks();
   return result.ok;
 }

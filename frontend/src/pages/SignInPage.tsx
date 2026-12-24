@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useFieldMessages, useMessage, type Words } from '../hooks/useMessages';
 import { playHandoff, useEnterApp } from '../components/common/HandoffCurtain';
 import { sharedDestinationList } from '../hooks/useDestinationCatalog';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -27,8 +28,9 @@ export const SignInPage: React.FC = () => {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
-  const [formError, setFormError] = useState<string | null>(null);
+  // #301: kept as how to say them, so they follow a language switch without another submit.
+  const [errors, setErrors] = useFieldMessages<'email' | 'password'>();
+  const [formError, setFormError] = useMessage();
   const [unverified, setUnverified] = useState(false);
   const [resent, setResent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -39,10 +41,10 @@ export const SignInPage: React.FC = () => {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const next: { email?: string; password?: string } = {};
+    const next: Partial<Record<'email' | 'password', Words>> = {};
     const emailIssue = emailProblem(email);
-    if (emailIssue) next.email = problemMessage('email', emailIssue, t);
-    if (!password) next.password = problemMessage('password', 'REQUIRED', t);
+    if (emailIssue) next.email = (say) => problemMessage('email', emailIssue, say);
+    if (!password) next.password = (say) => problemMessage('password', 'REQUIRED', say);
     setErrors(next);
     setFormError(null);
     setUnverified(false);
@@ -55,7 +57,7 @@ export const SignInPage: React.FC = () => {
       void playHandoff(() => navigate(target, { replace: true }), sharedDestinationList());
     } catch (error) {
       setUnverified(error instanceof ApiError && error.code === 'EMAIL_NOT_VERIFIED');
-      setFormError(accountErrorMessage(error, t));
+      setFormError((say) => accountErrorMessage(error, say));
       setPassword('');
       setBusy(false);
     }
@@ -67,7 +69,7 @@ export const SignInPage: React.FC = () => {
       await resendVerification(normalizeEmail(email));
       setResent(true);
     } catch (error) {
-      setFormError(accountErrorMessage(error, t));
+      setFormError((say) => accountErrorMessage(error, say));
     }
   };
 

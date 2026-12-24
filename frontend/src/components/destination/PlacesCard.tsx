@@ -6,6 +6,7 @@ import { filterGuideItems } from '../../utils/destinationSort';
 import { formatNumber, pick, pickLang } from '../../utils/format';
 import { ProvenanceNote } from './ProvenanceNote';
 import { placeImage } from '../../data/placeImages';
+import { useBrokenImage } from '../../hooks/useBrokenImage';
 
 /** Entries that are places go into the slideshow; the practical ones are "Good to know". */
 const SLIDE_CATEGORIES: GuideCategory[] = ['ATTRACTION', 'FOOD', 'ACCOMMODATION'];
@@ -272,14 +273,16 @@ const Slide: React.FC<{ item: GuideItem }> = ({ item }) => {
   const name = pick(language, item.title_bn, item.title_en);
   // A licensed, self-hosted photo first (data/placeImages.ts, credited under the page), then one the API sends.
   const photo = placeImage(item.title_en)?.src ?? item.image_url ?? null;
+  // #299: a photo not saved with an offline pack falls back to the category drawing, not a broken image.
+  const { broken, imgProps } = useBrokenImage(photo);
   return (
     <li
       className="relative w-56 h-40 shrink-0 overflow-hidden rounded-lg shadow-[0_6px_16px_rgb(0_0_0/0.12)] select-none"
       style={{ backgroundColor: look.tint }}
     >
-      {photo ? (
+      {photo && !broken ? (
         // The name is printed on the slide, so the photo itself is decorative (alt="").
-        <img src={photo} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+        <img {...imgProps} src={photo} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
       ) : (
         <Icon aria-hidden="true" size={84} strokeWidth={1.25} className="absolute -right-3 -top-2 text-white/15" />
       )}
