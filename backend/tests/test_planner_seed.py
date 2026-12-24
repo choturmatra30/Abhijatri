@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 from datetime import date, timedelta
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +22,7 @@ from app.planner.models import PlannerItem, PlannerPriceRecord, PlannerSeasonDat
 SEED_DIR = Path(__file__).resolve().parents[1] / "scripts" / "planner_seed"
 DEMO = json.loads((SEED_DIR / "demo.json").read_text(encoding="utf-8"))
 TODAY = date(2026, 12, 2)
-RESEARCHED = date(2026, 12, 7)  # the research files were checked on this day
+RESEARCHED = date(2026, 12, 21)  # the latest research day (Sylhet economy meal estimate, 21 Dec 2026)
 RESEARCH_FILES = ("bandarban", "calendar", "coxs-bazar", "sajek-valley", "sundarbans", "sylhet")
 DESTINATIONS = ["Cox's Bazar", "Sajek Valley", "Sylhet", "Sundarbans", "Bandarban"]
 
@@ -234,7 +235,7 @@ def test_researched_catalogue_prices_trips(postgres_session: Session) -> None:
     request = S.SuggestionRequest(start_date=monday, days=3, party=4, tier=R.Tier.STANDARD, vehicle_days=1)
     items = {i.destination.name.en: i for i in suggestions.suggest(session, request, as_of=RESEARCHED).items}
     assert set(items) == set(DESTINATIONS) and not any(i.is_demo for i in items.values())
-    assert {n for n, i in items.items() if not i.complete} == {"Sylhet", "Bandarban"}  # no trusted meal price
+    assert {n for n, i in items.items() if not i.complete} == {"Sylhet", "Bandarban"}  # no standard meal price
     # Train 4*2886 + 2 rooms*2 nights*4800 + meals 4*3*3*600 + transfer 2*400 + CNG 2*1500 = 56144
     assert items["Cox's Bazar"].estimate_choices.intercity_transport == "train-dhaka"
     assert items["Cox's Bazar"].total.expected == "55344"  # the station transfer (800) is optional since #258
@@ -247,7 +248,13 @@ def test_researched_catalogue_prices_trips(postgres_session: Session) -> None:
         destination_id=items["Sylhet"].destination.id, start_date=monday, days=2, party=2, tier=R.Tier.ECONOMY,
         choices=S.ChoicesIn(intercity_transport="train-dhaka"),
     )
-    assert [i.item_key for i in service.calculate(session, with_choices, as_of=RESEARCHED).no_data] == ["meals"]
+    # Sylhet economy meals: our estimate from one menu (Prothom Alo, 21 Dec 2026), so priced but low confidence
+    economy = service.calculate(session, with_choices, as_of=RESEARCHED)
+    assert economy.no_data == []
+    meals = next(line for line in economy.lines if line.item_key == "meals")
+    assert Decimal(meals.cost.expected) == 2 * 2 * 3 * 205 and Decimal(meals.confidence) < Decimal("0.8")
+    standard = with_choices.model_copy(update={"tier": R.Tier.STANDARD})
+    assert [i.item_key for i in service.calculate(session, standard, as_of=RESEARCHED).no_data] == ["meals"]
 
 
 # #249: a fixed-length package states both its days and its nights, nights never above days.
