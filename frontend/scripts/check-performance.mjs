@@ -1,7 +1,7 @@
 // Performance budgets for CI (#156, Platform-Foundation 19.4). Run after `npm run build`:
 //   node scripts/check-performance.mjs
 // Fails when
-//   - the stored app shell (what the service worker precaches) is over its budget (1,032 KiB, Decisions.md #233),
+//   - the stored app shell (what the service worker precaches) is over its budget (1,280 KiB, Decisions.md #298),
 //   - the first download imports code meant to load later (shell.mjs DEFERRED_CHUNKS),
 //   - the first JavaScript or CSS is over budget (gzip), or
 //   - a guide's name and summary would not be visible within 5 s on the Slow 3G profile.
@@ -18,9 +18,9 @@ import { DEFERRED_CHUNKS, MANIFEST_ICONS, SHELL_GLOB } from './shell.mjs';
 
 const KiB = 1024;
 export const BUDGET = {
-  // PF 19.3: 1 MiB unless justified in Decisions.md. #233 moved pages out of the first download, and each
-  // costs a fixed half to one KiB of import lines here; the first download fell by 22 KiB (gzip) in return.
-  shellBytes: 1032 * KiB,
+  // PF 19.3: 1 MiB unless justified in Decisions.md. 1.25 MiB since #298 (owner, 24 Dec 2026): the offline pages
+  // alone left almost no room for the next screen. The first download is measured separately below.
+  shellBytes: 1280 * KiB,
   entryJsGzip: 200 * KiB,
   entryCssGzip: 50 * KiB,
   guideVisibleMs: 5000,

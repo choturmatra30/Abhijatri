@@ -410,7 +410,7 @@ opened from a link needs, because that is the page people open on a slow phone. 
   guide or an answer older than 30 s asks the server again.
 - **Offline:** all of the above, except the online-only pages and the map library, is still stored by the service
   worker (`scripts/shell.mjs`), so nothing here changes what opens offline.
-- **Budgets (CI):** stored shell at most 1,032 KiB (Decisions.md, 24 December 2026), first JavaScript at most
+- **Budgets (CI):** stored shell at most 1,280 KiB (Decisions.md, #298; was 1,032), first JavaScript at most
   200 KiB and CSS 50 KiB (gzip), and no code listed in `DEFERRED_CHUNKS` may be imported by the first download.
 
 Measured for #233 on the production build: 390×844, Bangla, Slow 3G (400 ms, 400 kbps, CPU ×4), cold cache.
@@ -2002,7 +2002,7 @@ each, Chrome headless:
 | `/planner` performance score | 0.84–0.90 | 0.94 |
 | Guide (`/destinations/<id>`) LCP | 3.61, 4.66, 4.66 s | 3.24, 3.24, 3.24 s |
 | Guide FCP | 2.37 s | 1.96 s |
-| Stored app shell | 1,076 KiB | 1,069 KiB (budget 1,032, #298) |
+| Stored app shell | 1,076 KiB | 1,069 KiB (budget then 1,032; 1,280 since #298) |
 | Guide name on the boot screen, Slow 3G (check-performance) | 2.48 s | 2.48 s |
 
 Lighthouse's "unused JavaScript" for the first file rose from 42 to 49 KiB on `/planner`, because the thirteen files

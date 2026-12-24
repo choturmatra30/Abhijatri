@@ -1,5 +1,5 @@
 // What the service worker stores as the app shell (precache), shared by vite.config.ts and
-// scripts/check-performance.mjs so the budget is measured on exactly what is stored (#156, PF 19.3: 1 MiB; 1,032 KiB since #233, Decisions.md).
+// scripts/check-performance.mjs so the budget is measured on exactly what is stored (#156, PF 19.3: 1 MiB; 1,280 KiB since #298, Decisions.md).
 
 /**
  * Pages and panels that do nothing without the server (sign-in, verification, community, tours, review edits,
