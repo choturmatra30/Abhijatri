@@ -20,6 +20,7 @@ import pytest
 import test_admin as admin
 import test_auth as support
 import test_tours as tours
+from conftest import require_test_database
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, func, select, text
 from sqlalchemy.orm import Session, sessionmaker
@@ -518,11 +519,7 @@ def _alembic(url: str, *args: str) -> subprocess.CompletedProcess[str]:
 
 @pytest.fixture()
 def legacy_database() -> Any:
-    url = os.getenv("TEST_DATABASE_URL", "")
-    if not url:
-        pytest.skip("TEST_DATABASE_URL is required for PostgreSQL integration tests")
-    if not url.rsplit("/", 1)[-1].split("?")[0].endswith("_test"):
-        pytest.fail("Refusing to reset a database whose name does not end with '_test'")
+    url = require_test_database()
     engine = create_engine(url)
     with engine.begin() as conn:
         conn.execute(text("DROP SCHEMA public CASCADE"))

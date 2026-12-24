@@ -60,6 +60,10 @@ destination list read in four queries, 50 users for 60 s made 4,314 requests wit
 (local stack; `Docs/Cost-Estimator/Evidence/test-runs/load-50-users-batched-pool-10-plus-5.json`). Never use 10 + 5 with
 the session-mode pooler: one process would take all 15 clients, and a deployment runs two for a moment.
 
+`WORKER_THREADS` (default 120) must stay above uvicorn's `--limit-concurrency` (100 in the `Dockerfile`). A request keeps
+its connection until its reply is built, and building it needs a thread. With the framework's 40 threads, 100 first
+sign-ins at once left every thread waiting for a connection that no request could give back (#271).
+
 Retention (`python -m app.jobs.retention`) also deletes expired `Idempotency-Key` rows (R16).
 
 ## Checks (same as CI)

@@ -1,10 +1,10 @@
 import os
 from collections.abc import Generator
 from datetime import datetime
-from urllib.parse import urlparse
 
 import pytest
 from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import Settings, get_settings
@@ -50,12 +50,22 @@ def pytest_configure(config: pytest.Config) -> None:
         recorder.register(config, core)
 
 
-def _test_database_url() -> str:
+def is_test_database(value: str) -> bool:
+    """True when the URL opens a database named ``..._test``. SQLAlchemy reads the name, because a socket path in the
+    query (``?host=/run/postgresql``) has slashes too (#302). A ``dbname`` in the query would win over the path, so
+    it must pass as well."""
+    url = make_url(value)
+    named = url.query.get("dbname", ())
+    names = [url.database or "", *([named] if isinstance(named, str) else named)]
+    return "service" not in url.query and all(name.endswith("_test") for name in names)
+
+
+def require_test_database() -> str:
+    """The one guard before any test drops tables or schemas."""
     value = os.getenv("TEST_DATABASE_URL", "")
     if not value:
         pytest.skip("TEST_DATABASE_URL is required for PostgreSQL integration tests")
-    database_name = urlparse(value.replace("postgresql+psycopg", "postgresql", 1)).path.lstrip("/")
-    if not database_name.endswith("_test"):
+    if not is_test_database(value):
         pytest.fail("Refusing to reset a database whose name does not end with '_test'")
     return value
 
@@ -83,7 +93,7 @@ def _real_phone_codes(monkeypatch: pytest.MonkeyPatch) -> Generator[None, None, 
 
 @pytest.fixture()
 def postgres_session() -> Generator[Session, None, None]:
-    engine = create_engine(_test_database_url(), pool_pre_ping=True)
+    engine = create_engine(require_test_database(), pool_pre_ping=True)
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine, expire_on_commit=False)

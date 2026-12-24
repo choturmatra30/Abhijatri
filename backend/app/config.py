@@ -42,6 +42,10 @@ class Settings(BaseSettings):
     docs_enabled: bool | None = None
     db_pool_size: int = Field(default=5, ge=1, le=20)
     db_max_overflow: int = Field(default=2, ge=0, le=20)
+    # Threads that run the (sync) endpoints. Must be above uvicorn's --limit-concurrency (100, Dockerfile): a request
+    # needs a thread again to build its reply while it may still hold a database connection, so if every thread
+    # waits for a connection nobody can give one back and all of them time out (#271).
+    worker_threads: int = Field(default=120, ge=1, le=400)
     db_pool_recycle: int = Field(default=1800, ge=30)
     db_pool_timeout: int = Field(default=5, ge=1, le=60)
     db_connect_timeout: int = Field(default=5, ge=1, le=60)

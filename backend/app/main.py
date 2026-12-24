@@ -5,6 +5,7 @@ import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
+import anyio.to_thread
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -104,8 +105,15 @@ def _warn_missing_field_encryption() -> None:
         logger.error("FIELD_ENCRYPTION_KEYS is invalid: %s", error)
 
 
+def size_worker_threads() -> None:
+    """More threads than requests in the app at once, so a request that holds a database connection always gets the
+    thread it needs to finish and give it back (#271). Belongs to the running event loop, so it is set at startup."""
+    anyio.to_thread.current_default_thread_limiter().total_tokens = get_settings().worker_threads
+
+
 @asynccontextmanager
 async def lifespan(_application: FastAPI) -> AsyncIterator[None]:
+    size_worker_threads()
     _warn_missing_field_encryption()
     flusher = events.Flusher()
     flusher.start()

@@ -886,3 +886,13 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | "Current expected price" | Standard tier, lowest-priced option of each choice, today's prices; marked when prices are missing. | A rule staff can check; it is only a warning. |
 | Several prices from one report | Allowed for different items, never twice for one item and tier. | A trip has food, stay and transport. |
 | Sealed trips | Staff seal a report; there is no unseal, and the database refuses a sealed report marked used. | R4. |
+
+## 2026-12-24 (first sign-in bursts, price labels and gaps; #269, #270, #271, #294)
+
+| Topic | Decision | Reason |
+| ----- | -------- | ------ |
+| Request threads (#271) | `WORKER_THREADS` = 120, always above the 100 requests the server accepts. The sign-in reply gives its connection back before it is built. The pool sizes and `--limit-concurrency` stay. | 100 first sign-ins at once, pool 5 + 2, before: 78 answered 503, median 11.3 s, 79 pool timeouts. After, three runs: 100 of 100 each, median 1.4 to 1.9 s, p95 2.0 to 2.4 s, no timeout. |
+| Label of `community_report` (#270) | "News or travel guide" / "সংবাদ বা ভ্রমণ গাইড". Prices from travellers' own reports (#267) say "Cost shared by travellers" / "ভ্রমণকারীদের জানানো খরচ". Source type, weight 0.6 and rules version stay. | The old words claimed a check that never happened. |
+| "Other" in the accuracy check (#269) | Left out of the total, the errors and the coverage, and printed on its own line. | It is never estimated, so counting it measured the missing category, not the prices. |
+| Sundarbans day boat (#269) | Two trawler items in the local transport group, only for a trip of 1 day and 0 nights. | The boat is the largest cost of a day visit, and the 3-day package already has its own. |
+| CSRF token on reads (#294) | The web app never fetches or sends it for a `GET`. Writes are unchanged. | The server checks it on writes only; My Reports waited one extra round trip. |

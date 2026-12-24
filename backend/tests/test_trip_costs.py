@@ -22,7 +22,9 @@ from app.ledgers.models import Ledger, LedgerFeedbackCandidate
 from app.models import AuditEvent
 from app.places.models import DestinationPlace
 from app.planner.models import PlannerPriceRecord, TripBrief
+from app.planner.rules import SourceType
 from app.planner.service import today
+from app.planner.texts import source_label
 from app.tours import policy as tour_policy
 
 auth_env = support.auth_env
@@ -355,6 +357,10 @@ def test_use_makes_a_draft_community_price_and_changes_no_published_price(client
     assert client.post("/api/v1/planner/estimates", json=P.trip(cat)).json()["total"] == before["total"]
     assert postgres_session.scalar(published) == count
     assert actions(postgres_session) == ["planner_record.created", "cost_candidate.used"]
+    # #270: a price that travellers reported says so; a news or guide price of the same source type does not.
+    row = postgres_session.get(PlannerPriceRecord, uuid.UUID(record["id"]))
+    assert row is not None
+    assert source_label(SourceType(row.source_type), row.licence)["en"] == "Cost shared by travellers"
     assert staff.get(QUEUE).json()["items"] == [] and len(staff.get(QUEUE, params={"status": "USED"}).json()["items"]) == 1
     assert staff.post(f"{QUEUE}/{key}/use", json=price(cat)).status_code == 422  # the same item and tier again
     assert staff.post(f"{QUEUE}/{key}/dismiss", json={"reason": "changed my mind"}).status_code == 409

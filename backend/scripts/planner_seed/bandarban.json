@@ -3,7 +3,7 @@
     "Researched 6 and 7 December 2026 (Gantt E02 to E05). Rules, source classes and gaps: Docs/Planner-Price-Sources.md.",
     "Check after editing: uv run python scripts/seed_planner.py --validate-only. The format is described in app/planner/seed.py.",
     "Never copy a price, rating or place from Google Maps into this file: Google's terms forbid storing it.",
-    "No trusted price found: meals (listed without a price, so estimates say they are incomplete), Nilachal and Meghla entry, a current trekking guide rate."
+    "No trusted price found: meals (listed without a price, so estimates say they are incomplete), Nilachal and Meghla entry. The trekking guide rate (added 24 December 2026, #269) comes from one travel guide."
   ],
   "format": "abhijatri-planner-seed-1",
   "is_demo": false,
@@ -264,6 +264,72 @@
               "licence": "Facts only, with attribution; no text or images copied",
               "researcher": "Abhijatri team research",
               "language": "en"
+            }
+          ]
+        },
+        {
+          "item_key": "trekking-guide",
+          "category": "guide_permit",
+          "selection": "optional",
+          "name_bn": "ট্রেকিং গাইড (প্রতি দিন, পুরো দল)",
+          "name_en": "Trekking guide (per day, whole group)",
+          "description_bn": "থানচি বা বগালেকে পাওয়া স্থানীয় গাইডের ভাড়া। যাওয়ার আগে ভ্রমণ-সতর্কতা দেখুন: ২০২৬ সালের ডিসেম্বরে জেলা প্রশাসন রুমা, থানচি ও রোয়াংছড়ি যেতে নিষেধ করেছে।",
+          "description_en": "A local guide hired at Thanchi or Boga Lake. Check the travel advisory first: in December 2026 the district administration told tourists not to visit Ruma, Thanchi and Rowangchhari.",
+          "sort_order": 60,
+          "records": [
+            {
+              "tier": "economy",
+              "unit": "per_day_night",
+              "basis": "day",
+              "low": 1000,
+              "expected": 1250,
+              "high": 1500,
+              "source_type": "community_report",
+              "source_ref": "Local guide at Thanchi or Boga Lake: around Tk 1,000 to 1,500 per day. Expected = midpoint.",
+              "source_url": "https://blog.gobangladesh.com.bd/2026/07/22/how-to-travel-to-keokradong/",
+              "publisher": "GoBangladesh",
+              "verified_on": "2026-07-22",
+              "reports": 1,
+              "licence": "Facts only, with attribution; no text or images copied",
+              "researcher": "Abhijatri team research",
+              "language": "en",
+              "notes": "Charged for every day of the trip. The guide's food and stay are not included."
+            },
+            {
+              "tier": "standard",
+              "unit": "per_day_night",
+              "basis": "day",
+              "low": 1000,
+              "expected": 1250,
+              "high": 1500,
+              "source_type": "community_report",
+              "source_ref": "Local guide at Thanchi or Boga Lake: around Tk 1,000 to 1,500 per day. Expected = midpoint.",
+              "source_url": "https://blog.gobangladesh.com.bd/2026/07/22/how-to-travel-to-keokradong/",
+              "publisher": "GoBangladesh",
+              "verified_on": "2026-07-22",
+              "reports": 1,
+              "licence": "Facts only, with attribution; no text or images copied",
+              "researcher": "Abhijatri team research",
+              "language": "en",
+              "notes": "Charged for every day of the trip. The guide's food and stay are not included."
+            },
+            {
+              "tier": "premium",
+              "unit": "per_day_night",
+              "basis": "day",
+              "low": 1000,
+              "expected": 1250,
+              "high": 1500,
+              "source_type": "community_report",
+              "source_ref": "Local guide at Thanchi or Boga Lake: around Tk 1,000 to 1,500 per day. Expected = midpoint.",
+              "source_url": "https://blog.gobangladesh.com.bd/2026/07/22/how-to-travel-to-keokradong/",
+              "publisher": "GoBangladesh",
+              "verified_on": "2026-07-22",
+              "reports": 1,
+              "licence": "Facts only, with attribution; no text or images copied",
+              "researcher": "Abhijatri team research",
+              "language": "en",
+              "notes": "Charged for every day of the trip. The guide's food and stay are not included."
             }
           ]
         }

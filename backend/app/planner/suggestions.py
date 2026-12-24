@@ -54,7 +54,8 @@ def _cheapest(
         if item.row.selection != "choice" or group is None:
             continue
         if not C.fits_trip(item.row, trip.days, trip.nights):
-            needed.add(group)  # a fixed-length package of another length is never suggested (#249)
+            if item.row.fixed_nights != 0:  # a day-visit boat is no gap in a longer trip (#269)
+                needed.add(group)  # a fixed-length package of another length is never suggested (#249)
             continue
         if group == "accommodation" and nights == 0:
             # A day trip needs no room. A whole-trip package (a boat) does not fit a day trip, and the

@@ -95,7 +95,7 @@ Every price in the estimate comes from a catalogue record with a source type. Th
 |---|---|---|
 | Official source | Bangladesh Railway fares (Sylhet train, confidence 100%) | Verified published tariff, as of its check date |
 | Verified operator | Parjatan hotel tariff (Cox's Bazar), Sundarbans packages | Operator's published price, not a quote |
-| Moderated traveller report | Bus fares, meals, CNG, Himchari | Estimate from dated guides or news, often a range midpoint |
+| News or travel guide (shown as "Moderated traveller report" until #270) | Bus fares, meals, CNG, Himchari | Estimate from dated guides or news, often a range midpoint |
 | Planner assumption | CNG capacity 3 | Assumption, marked in the record |
 | User input | Party, dates, tier, choices | User-provided |
 

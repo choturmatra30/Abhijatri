@@ -6,6 +6,8 @@ catalogue and passes the results here.
 - Per trip and per category: absolute percentage error ``|E - A| / A`` (categories with an actual cost only).
 - Total: the in-scope total, i.e. the categories the trip reported, compared with the estimate of the same
   categories.
+- ``other`` (tips, water, small purchases) is never estimated, so it is left out of the total, the errors and the
+  coverage, and reported on its own (#269, Docs/Decisions.md).
 - MAPE: mean of the per-trip total errors. Coverage: share of trips whose actual in-scope total lies inside
   the estimate's ``[low, high]`` for those categories.
 - Baseline: one average per-person per-day cost x n x d, built **without** the held-out trips.
@@ -19,6 +21,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 
 COVERAGE_TARGET = Decimal("0.7")
+NOT_ESTIMATED = frozenset({"other"})  # #269
 
 
 @dataclass(frozen=True)
@@ -51,6 +54,7 @@ class TripResult:
     covered: bool
     category_errors: dict[str, Decimal]
     missing_categories: tuple[str, ...]  # reported by the traveller, not priced by the planner
+    not_estimated: Decimal = Decimal(0)  # reported spending in NOT_ESTIMATED categories, outside every figure above
 
 
 @dataclass(frozen=True)
@@ -87,7 +91,9 @@ def evaluate(trips: Sequence[HeldOutTrip], predictions: Mapping[str, Prediction]
     by_category: dict[str, list[Decimal]] = {}
     for trip in trips:
         pred = predictions[trip.trip_id]
-        scope = [c for c, a in trip.actual.items() if a > 0]
+        scope = [c for c, a in trip.actual.items() if a > 0 and c not in NOT_ESTIMATED]
+        if not scope:
+            raise ValueError(f"{trip.trip_id}: no cost to compare (only 'other', or nothing, was reported)")
         actual = sum((trip.actual[c] for c in scope), Decimal(0))
         estimate = sum((pred.expected.get(c, Decimal(0)) for c in scope), Decimal(0))
         low = sum((pred.low.get(c, Decimal(0)) for c in scope), Decimal(0))
@@ -111,6 +117,7 @@ def evaluate(trips: Sequence[HeldOutTrip], predictions: Mapping[str, Prediction]
                 covered=low <= actual <= high,
                 category_errors=category_errors,
                 missing_categories=tuple(sorted(c for c in scope if c not in pred.expected)),
+                not_estimated=sum((a for c, a in trip.actual.items() if c in NOT_ESTIMATED and a > 0), Decimal(0)),
             )
         )
     n = Decimal(len(results))

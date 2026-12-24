@@ -321,7 +321,7 @@ proposal's other lines were re-derived and are correct.
   frozen.
 - After the freeze: for each trip compare expected estimate `E` with actual in-scope cost `A`: `|E − A| / A` per
   category and in total; mean absolute percentage error (MAPE); **coverage** = share of trips with `A` inside
-  `[T^L, T^H]`.
+  `[T^L, T^H]`. The category `other` is never estimated: it is left out of these figures and reported separately (#269).
 - Baseline: one average per-person per-day cost × `n × d`, built **without** the held-out trips.
 - Acceptance target: planner MAPE below the baseline MAPE and coverage of at least 7 of 10.
 - Every pricing unit, odd party sizes, capacity one, stale, expired and official-fixed cases are executed against the

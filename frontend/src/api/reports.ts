@@ -84,8 +84,7 @@ export interface MyReport {
 
 export const getMyReports = (cursor?: string | null) =>
   call<{ items: MyReport[]; next_cursor: string | null }>(`/api/v1/reports/mine${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`, {
-    method: 'GET',
-    session: true,
+    method: 'GET', // a read needs the cookie only, no CSRF token first (#294)
   });
 
 export type ReportFailure = 'duplicate' | 'rate_limited' | 'restricted' | 'challenge' | 'not_allowed' | 'invalid' | 'offline' | 'other';
