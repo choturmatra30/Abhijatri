@@ -1022,7 +1022,7 @@ validation before F1 ships (CB 4.2.1 pattern check plus a reserved list; listed 
 | Images on immediately published posts | posts with photos start pending | Decided: CD-1 |
 | Member list visibility in open communities | moderators only | CB D-12 |
 | Reply withdrawal | not shown until the backend adds it | CB D-06 |
-| Notifications | four in-app notifications, links to routes in 3.1 | Decided: CD-4 |
+| Notifications | five in-app notifications (the fifth, the first answer to your question, since 24 Dec 2026, #213), links to routes in 3.1 | Decided: CD-4 |
 | Appeals for rejected posts | link to `/account/appeals` | Decided: CD-3 |
 | Deleted authors | show "Deleted member" when `author.user_id` is null; hide block and invite for them | Decided: CD-5 |
 | Component tests with a DOM library | not added; Playwright for UI | new dev dependency decision |
