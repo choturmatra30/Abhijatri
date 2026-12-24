@@ -51,8 +51,15 @@ port 5432, run `POSTGRES_PORT=55432 docker compose up -d postgres` and use that 
 
 The session-mode pooler (`...pooler.supabase.com:5432`) allows **15 clients for everyone**; each backend process can
 hold `DB_POOL_SIZE + DB_MAX_OVERFLOW` (default 7). For a shared deployment use the **transaction-mode** pooler (port
-`6543`): the backend then turns psycopg prepared statements off by itself (`DB_PREPARED_STATEMENTS` overrides this). For
+`6543`), as production on Railway does: the backend then turns psycopg prepared statements off by itself (`DB_PREPARED_STATEMENTS` overrides this). For
 a local backend set `DB_POOL_SIZE=2` and `DB_MAX_OVERFLOW=0`, or develop against the local database (`127.0.0.1:54322`).
+
+**Production (Railway, one process): `DB_POOL_SIZE=10`, `DB_MAX_OVERFLOW=5`, with the transaction-mode pooler** (set 24
+December 2026, #265). With the defaults 5 + 2, 50 users got `503` from `/planner/destinations`. With 10 + 5 and the
+destination list read in four queries, 50 users for 60 s made 4,314 requests with 0 errors and every p95 below 0.7 s
+(local stack; `Docs/Cost-Estimator/Evidence/test-runs/load-50-users-batched-pool-10-plus-5.json`). Never use 10 + 5 with
+the session-mode pooler: one process would take all 15 clients, and a deployment runs two for a moment.
+
 Retention (`python -m app.jobs.retention`) also deletes expired `Idempotency-Key` rows (R16).
 
 ## Checks (same as CI)
@@ -66,8 +73,8 @@ TEST_DATABASE_URL=postgresql+psycopg://abhijatri:abhijatri_dev@localhost:5432/ab
 
 ## Deploy (Render + Supabase)
 
-1. Supabase: create the project, copy the **Session pooler** URI (port 5432) and append `?sslmode=require`. Do not use
-   the direct host (IPv6-only) or transaction mode.
+1. Supabase: create the project, copy the **Transaction pooler** URI (port 6543) and append `?sslmode=require`. Do not use
+   the direct host (IPv6-only), or the session pooler with the pool sizes of `render.yaml` (see above).
 2. Render: New > Blueprint > select this repo (`render.yaml`). Enter `DATABASE_URL` and `CORS_ALLOWED_ORIGINS`;
    `RECEIPT_PEPPER` is generated.
 3. The container runs `alembic upgrade head` then starts uvicorn. Verify `/api/v1/health` and `/api/v1/health/ready`.
