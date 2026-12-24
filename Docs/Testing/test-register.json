@@ -4296,6 +4296,46 @@
        "title": "tripLinksDestination (#287) > shows no links while no destination is chosen",
        "kind": "unit",
        "last": "passed"
+      },
+      "revealTarget (#289) > leaves the page alone when the heading and total are already on screen below the header": {
+       "id": "FE-UTILS-PLANNER-044",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0137",
+       "title": "revealTarget (#289) > leaves the page alone when the heading and total are already on screen below the header",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "revealTarget (#289) > scrolls when the result arrives below the fold (the issue: heading at 869 px of 900)": {
+       "id": "FE-UTILS-PLANNER-045",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0137",
+       "title": "revealTarget (#289) > scrolls when the result arrives below the fold (the issue: heading at 869 px of 900)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "revealTarget (#289) > scrolls when the heading is hidden under the sticky header": {
+       "id": "FE-UTILS-PLANNER-046",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0137",
+       "title": "revealTarget (#289) > scrolls when the heading is hidden under the sticky header",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "revealTarget (#289) > shows the results' start (a 'not included' note too) when that and the summary fit, else the summary": {
+       "id": "FE-UTILS-PLANNER-047",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0137",
+       "title": "revealTarget (#289) > shows the results' start (a 'not included' note too) when that and the summary fit, else the summary",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -27206,6 +27246,36 @@
     "FE-COMPONENTS-COMMON-PLANNER-SKELETON-003",
     "FE-COMPONENTS-PLANNER-ESTIMATE-OWNER-001",
     "FE-COMPONENTS-PLANNER-ESTIMATE-OWNER-002"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0137",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 23:51",
+   "branch": "abd",
+   "commit": "7720fc1",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 904,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.602,
+   "first_run": false,
+   "new": [
+    "FE-UTILS-PLANNER-044",
+    "FE-UTILS-PLANNER-045",
+    "FE-UTILS-PLANNER-046",
+    "FE-UTILS-PLANNER-047"
    ],
    "removed": [],
    "failures": [],

@@ -22,6 +22,7 @@ import {
   addDays,
   budgetAmount,
   tripLinksDestination,
+  revealTarget,
   buildEstimateRequest,
   chooseOption,
   dropMisfits,
@@ -205,6 +206,27 @@ function seasonDatesInTrip(options: PlannerOptions | null, form: PlannerForm) {
 }
 
 /** Cost planner (E08): trip details in, an itemised, source-dated BDT estimate out (API.md 5.24). */
+/**
+ * After Calculate (#289): focus moves to the result's heading (its total is read with it), and the summary is brought
+ * into view when it is not fully on screen. Focusing alone scrolled only as far as the heading's top edge, so on a
+ * desktop the heading sat at the bottom of the window with the total below it. Smooth only when motion is allowed.
+ */
+function revealResult(heading: HTMLElement | null): void {
+  if (!heading) return;
+  heading.focus({ preventScroll: true });
+  const results = document.getElementById('planner-results');
+  const total = document.getElementById('estimate-total');
+  const where = revealTarget(
+    (results ?? heading).getBoundingClientRect().top,
+    heading.getBoundingClientRect().top,
+    (total ?? heading).getBoundingClientRect().bottom,
+    window.innerHeight,
+  );
+  if (where === 'none') return;
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  (where === 'results' ? results : heading.closest('section'))?.scrollIntoView({ block: 'start', behavior });
+}
+
 export const PlannerPage: React.FC = () => {
   const { language, t } = useLanguage();
   const online = useOnlineStatus();
@@ -349,7 +371,7 @@ export const PlannerPage: React.FC = () => {
       // A copy stays on this phone so it opens without internet, for guests too (#181).
       setKept(null);
       if (owner) void keepEstimate(owner, result, request).then((ok) => { setKept(ok ? 'saved' : 'failed'); setKeptRefresh((n) => n + 1); });
-      requestAnimationFrame(() => resultHeading.current?.focus());
+      requestAnimationFrame(() => revealResult(resultHeading.current));
     } catch (error) {
       if (controller.signal.aborted) return;
       if (error instanceof ApiError && error.status === 422) {
@@ -774,7 +796,7 @@ export const PlannerPage: React.FC = () => {
       )}
 
       {estimate && (
-        <>
+        <div id="planner-results" className="flex flex-col gap-6 scroll-mt-20">
           {outdated && (
             <p id="planner-outdated" role="status" className="rounded-xl border p-3 text-sm bg-muted border-border">
               {t('আপনি তথ্য বদলেছেন। নিচের হিসাবটি আগের তথ্যের; নতুন হিসাবের জন্য আবার হিসাব করুন।', 'You changed the trip. The estimate below is for the previous details; calculate again to update it.')}
@@ -791,7 +813,7 @@ export const PlannerPage: React.FC = () => {
             const linked = tripLinksDestination(estimate.destination, selectedDestination, outdated);
             return linked && <TripLinks destination={linked} />;
           })()}
-        </>
+        </div>
       )}
       {!estimate && <KeptEstimates refresh={keptRefresh} />}
     </div>

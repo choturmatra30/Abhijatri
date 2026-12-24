@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../api/client';
-import { addDays, buildEstimateRequest, chooseOption, dropUnpriced, emptyPlannerForm, lineQuantityText, plannerFormFromParams, plannerFormToParams, tripToPlannerForm, tripLinksDestination, budgetFit, budgetAmount, fitsTrip, dropMisfits, notIncludedGroups, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
+import { addDays, buildEstimateRequest, chooseOption, dropUnpriced, emptyPlannerForm, lineQuantityText, plannerFormFromParams, plannerFormToParams, tripToPlannerForm, tripLinksDestination, revealTarget, budgetFit, budgetAmount, fitsTrip, dropMisfits, notIncludedGroups, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
 import type { EstimateLine, EstimateTrip, PlannerOptionItem } from '../types/planner';
 
 const en = (_bn: string, english: string) => english;
@@ -349,5 +349,21 @@ describe('tripLinksDestination (#287)', () => {
   });
   it('shows no links while no destination is chosen', () => {
     expect(tripLinksDestination(cox, null, true)).toBeNull();
+  });
+});
+
+describe('revealTarget (#289)', () => {
+  it('leaves the page alone when the heading and total are already on screen below the header', () => {
+    expect(revealTarget(300, 320, 640, 900)).toBe('none');
+  });
+  it('scrolls when the result arrives below the fold (the issue: heading at 869 px of 900)', () => {
+    expect(revealTarget(869, 869, 1100, 900)).not.toBe('none');
+  });
+  it('scrolls when the heading is hidden under the sticky header', () => {
+    expect(revealTarget(10, 40, 400, 900)).not.toBe('none');
+  });
+  it("shows the results' start (a 'not included' note too) when that and the summary fit, else the summary", () => {
+    expect(revealTarget(869, 960, 1300, 900)).toBe('results'); // 431 px from the results' start to the total
+    expect(revealTarget(869, 1500, 1800, 900)).toBe('summary'); // a tall note: 931 px would not fit
   });
 });

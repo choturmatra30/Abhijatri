@@ -108,10 +108,11 @@ export const EstimateResult = forwardRef<HTMLHeadingElement, { estimate: Estimat
   const warnings = estimate.warnings;
 
   return (
-    <section aria-labelledby="estimate-heading" className={`flex flex-col gap-4 transition-opacity${outdated ? ' opacity-60' : ''}`}>
+    <section aria-labelledby="estimate-heading" className={`flex flex-col gap-4 scroll-mt-20 transition-opacity${outdated ? ' opacity-60' : ''}`}>
       <div className="tonal-card p-6 flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <h2 id="estimate-heading" ref={headingRef} tabIndex={-1} className="text-xl font-bold font-title text-on-surface dark:text-on-dark outline-none">
+          {/* #289: focus lands here after Calculate; the total is read with it. */}
+          <h2 id="estimate-heading" ref={headingRef} tabIndex={-1} aria-describedby="estimate-total" className="text-xl font-bold font-title text-on-surface dark:text-on-dark outline-none">
             {t('আনুমানিক খরচ', 'Estimated cost')}: <Text value={estimate.destination.name} />
           </h2>
           <p className={`text-sm ${muted}`}>
@@ -132,7 +133,7 @@ export const EstimateResult = forwardRef<HTMLHeadingElement, { estimate: Estimat
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-border p-4">
+          <div id="estimate-total" className="rounded-xl border border-border p-4">
             <p className={`text-xs font-bold ${muted}`}>{t('মোট (প্রত্যাশিত)', 'Total (expected)')}</p>
             <p className="text-3xl font-bold font-title text-on-surface dark:text-on-dark">{taka(estimate.display_total.expected)}</p>
             <p className={`text-xs ${muted}`}>

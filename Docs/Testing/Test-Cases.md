@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 24 Dec 2026 23:47 (Dhaka), run R0136.
+**Last updated:** 24 Dec 2026 23:51 (Dhaka), run R0137.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 112 | 894 | R0136, 24 Dec 2026 23:47 | PASSED: 900 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 112 | 898 | R0137, 24 Dec 2026 23:51 | PASSED: 904 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1820,7 +1820,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-UTILS-NOTIFICATIONS](#fe-utils-notifications) | `frontend/src/utils/notifications.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-PAGE-TITLE](#fe-utils-page-title) | `frontend/src/utils/pageTitle.test.ts` |  | 66 | 66 pass |
 | [FE-UTILS-PHONE](#fe-utils-phone) | `frontend/src/utils/phone.test.ts` |  | 5 | 5 pass |
-| [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 43 | 43 pass |
+| [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 47 | 47 pass |
 | [FE-UTILS-RETURN-TO](#fe-utils-return-to) | `frontend/src/utils/returnTo.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-REVIEW-AUTHOR](#fe-utils-review-author) | `frontend/src/utils/reviewAuthor.test.ts` |  | 19 | 19 pass |
 | [FE-UTILS-REVIEW-PHOTOS](#fe-utils-review-photos) | `frontend/src/utils/reviewPhotos.test.ts` |  | 8 | 8 pass |
@@ -3418,6 +3418,10 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-PLANNER-041 | tripLinksDestination (#287) > links the estimated destination while the estimate is current | 24 Dec 2026 | pass |
 | FE-UTILS-PLANNER-042 | tripLinksDestination (#287) > links the destination chosen now once the trip has changed | 24 Dec 2026 | pass |
 | FE-UTILS-PLANNER-043 | tripLinksDestination (#287) > shows no links while no destination is chosen | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-044 | revealTarget (#289) > leaves the page alone when the heading and total are already on screen below the header | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-045 | revealTarget (#289) > scrolls when the result arrives below the fold (the issue: heading at 869 px of 900) | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-046 | revealTarget (#289) > scrolls when the heading is hidden under the sticky header | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-047 | revealTarget (#289) > shows the results' start (a 'not included' note too) when that and the summary fit, else the summary | 24 Dec 2026 | pass |
 
 #### FE-UTILS-RETURN-TO
 

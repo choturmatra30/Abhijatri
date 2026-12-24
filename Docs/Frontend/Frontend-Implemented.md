@@ -1848,6 +1848,30 @@ kbps and 400 ms latency, service workers off. Before (390 × 844, English): boot
 | 390 × 844, reduced motion | 240 px; spinner animation `none` | 240 px at 6.60 s | |
 | 390 × 844, price list fails once | 240 px | 240 px at 6.99 s | error at 240 px (5.91 s); Try again: the card, then the form |
 
+## 5z.43 Cost planner: the new estimate comes into view after Calculate (#289) (24 December 2026)
+
+- **Before:** after Calculate the planner focused the result's heading, and focusing scrolls only as far as needed,
+  so on a desktop the heading sat at the bottom edge of the window (or below it) with the total out of sight.
+- **Now:** the heading takes focus without the browser's own scroll, and its total is read with it
+  (`aria-describedby="estimate-total"`). If the heading and the total are not both on screen below the sticky
+  header, the page scrolls (`revealTarget`): to the start of the results, with any "not included" note above the
+  result, when that and the summary fit together; else to the result itself. Smooth only when motion is allowed. A
+  form with errors still moves focus to its first error and shows no result.
+
+Files: `frontend/src/utils/planner.ts`, `pages/PlannerPage.tsx`, `components/planner/EstimateResult.tsx`; tests
+`utils/planner.test.ts`.
+
+Evidence (24 Dec 2026): Chromium, production builds before and after, the real API, signed in; Bandarban with bus,
+hotel and a local day, 2 travellers, 3 days, ৳25,000 group budget; the page scrolled just far enough to show Calculate:
+
+| Window | Before | After (settled) |
+| --- | --- | --- |
+| 1440 × 900 | heading at 969 px (below the window), not focused | heading at 105 px, total ends at 278 px; heading focused |
+| 390 × 844 | heading at 408 px, total further down | heading at 105 px, total ends at 298 px; heading focused |
+
+With reduced motion the page is already in place 60 ms after the result. With no travellers, Calculate moved focus to
+the travellers field and showed no result.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

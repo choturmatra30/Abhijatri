@@ -428,6 +428,17 @@ export function tripLinksDestination<D extends { id: string }>(estimated: D, sel
   return outdated ? selected : estimated;
 }
 
+/**
+ * Where to scroll once an estimate arrives (#289). The summary is the result's heading down to its total. Nothing
+ * when it is already fully on screen below the sticky header; otherwise the start of the results (with any "not
+ * included" note above the result) when that and the summary fit on screen together, else the summary itself.
+ * Positions are viewport pixels (getBoundingClientRect).
+ */
+export function revealTarget(resultsTop: number, headingTop: number, totalBottom: number, viewport: number, header = 64): 'none' | 'results' | 'summary' {
+  if (headingTop >= header && totalBottom <= viewport) return 'none';
+  return totalBottom - resultsTop <= viewport - header - 16 ? 'results' : 'summary';
+}
+
 export function budgetAmount(form: PlannerForm): number | null {
   const text = form.budget.trim();
   return isWhole(text) && num(text) > 0 ? num(text) : null;

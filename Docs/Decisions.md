@@ -976,3 +976,9 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | Decision | Choice | Reason | Source |
 | --- | --- | --- | --- |
 | Planner loading shape (#296) | While the planner's code and then its price list load, one skeleton in the page's shape: the heading's place and a form card with one status line where the form will be. Lives with the app's status views, so it is there before the planner's code (about 2 KiB of the shell). | Two loading cards in two places looked like a second page load. The boot screen's own rules (5z.41) are unchanged. | Issue #296; Frontend-Implemented 5z.42 |
+
+## 2026-12-24 (Planner result into view, #289)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Result into view (#289) | After Calculate, focus the result heading without scrolling, then scroll only when the heading and total are not both on screen: to the results' start (keeping a "not included" note in view) when it fits, else to the result. Total read with the heading. | Focus alone left the heading at the window's bottom edge and the total out of sight on a desktop. | Issue #289; Frontend-Implemented 5z.43 |
