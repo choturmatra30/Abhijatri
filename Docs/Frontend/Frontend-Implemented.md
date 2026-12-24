@@ -1762,6 +1762,33 @@ within 0.3–0.5 s of the start in Chromium and Firefox. WebKit's Tab skips link
 a heading (5z.35) and was usable at once. Firefox was measured with the preview server on 127.0.0.1: served on `::1`
 only, Firefox's `localhost` connection waited 2.09 s first (a local set-up effect, not the app).
 
+## 5z.40 Ledgers: the list is asked for as soon as the session is known (#295) (24 December 2026)
+
+- **Before:** on a reload of `/ledgers` the list request left only after the session check had answered, the app's
+  code had arrived and the page had mounted: about 0.9 s after the session was known, on a phone link.
+- **Now:** on `/ledgers`, `public/boot.js` asks for the open ledgers as soon as its early session answer (5z.35) says
+  a member is signed in; guests never send it. The list takes that answer once (`api/earlyLedgers.ts`), and only if
+  it was asked for the same user id, the API is on the site's own address and it is younger than 30 s; otherwise it
+  is refused and the list asks again with the current cookies, so another account's ledgers can never show. The
+  server still checks every request. One list request per load, as before; the Open, Closed and All filters ask as
+  before.
+
+Files: `frontend/public/boot.js`, `src/api/earlyLedgers.ts`, `api/ledgers.ts`, `features/ledgers/LedgerPages.tsx`;
+tests `api/earlyLedgers.test.ts`.
+
+Evidence (24 Dec 2026): Chromium, production build with the real API and three ledgers, signed in, 390 × 844, 400 ms
+latency and 1.6 Mbps, service workers off; five reloads of `/ledgers` each:
+
+| | Before (median, runs) | After (median, runs) |
+| --- | --- | --- |
+| List request starts | 3.02 s (3.01–3.03) | 2.22 s (2.14–2.23) |
+| First ledger row shown and reachable by a pointer | 3.55 s (3.51–3.58) | 3.10 s (3.07–3.12) |
+
+The session check answered at 2.13–2.17 s in both; what is left is the page's own code arriving. Also checked: a
+guest on `/ledgers` sends no ledger request; a member sends one (`?state=OPEN`); `/ledgers/new` does not set up the
+early request; a guest who signs in from the `/ledgers` prompt and comes back gets a fresh list (the early answer,
+asked for nobody, is refused).
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

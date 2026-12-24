@@ -8,6 +8,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { ApiError } from '../../api/client';
 import { acceptInvitation, createLedger, listLedgers, previewInvitation, type LedgerListItem } from '../../api/ledgers';
+import { takeEarlyLedgers } from '../../api/earlyLedgers';
 import { checkBudget, type BudgetBasis } from './budget';
 import { repeatedNames } from './names';
 import { Notice, primaryButtonClass } from '../../components/auth/AccountUi';
@@ -41,7 +42,9 @@ const LedgerList: React.FC = () => {
   const [state, setState] = useState<'OPEN' | 'CLOSED' | ''>('OPEN');
   useEffect(() => {
     setData(null);
-    listLedgers(state || undefined).then(setData).catch(async (reason) => {
+    // #295: the first open list of this page load may already be on its way (boot.js), asked for this same member.
+    const early = state === 'OPEN' && session.kind === 'member' ? takeEarlyLedgers(session.userId) : undefined;
+    listLedgers(state || undefined, null, early).then(setData).catch(async (reason) => {
       setError(reason);
       // Offline: list the copies kept on this phone (15.1).
       if (session.kind === 'member') {

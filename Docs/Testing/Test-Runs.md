@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0133](#r0133) | 24 Dec 2026 22:58 | `abd` @ `0283f4c` (with uncommitted changes) | full suite | **PASSED**: 890 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0134](#r0134) | 24 Dec 2026 23:16 | `abd` @ `3ed3f65` (with uncommitted changes) | full suite | **PASSED**: 895 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0121](#r0121) | 24 Dec 2026 12:22 | `backend-dev` @ `ce5beb1` (with uncommitted changes) | full suite | **PASSED**: 60 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0102](#r0102) | 23 Dec 2026 14:48 | `abd` @ `fe2a39b` (with uncommitted changes) | pytest tests/test_tourmate_backend.py tests/test_tours.py -q | **PASSED**: 34 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0134
+
+**Member app (Vitest)** · 24 Dec 2026 23:16 (Dhaka) · **PASSED**
+
+- **Result:** 895 passed · 0 failed · 0 skipped · 0 errors · 9 s
+- **Code:** `abd` @ `3ed3f65` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-API-EARLY-LEDGERS-001, FE-API-EARLY-LEDGERS-002, FE-API-EARLY-LEDGERS-003, FE-API-EARLY-LEDGERS-004, FE-API-EARLY-LEDGERS-005
 
 ### R0133
 

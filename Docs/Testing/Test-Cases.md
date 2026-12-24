@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 24 Dec 2026 22:58 (Dhaka), run R0133.
+**Last updated:** 24 Dec 2026 23:16 (Dhaka), run R0134.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 109 | 884 | R0133, 24 Dec 2026 22:58 | PASSED: 890 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 110 | 889 | R0134, 24 Dec 2026 23:16 | PASSED: 895 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1720,6 +1720,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-CLIENT](#fe-api-client) | `frontend/src/api/client.test.ts` |  | 12 | 12 pass |
 | [FE-API-COMMUNITY](#fe-api-community) | `frontend/src/api/community.test.ts` |  | 6 | 6 pass |
 | [FE-API-EARLY-GUIDE](#fe-api-early-guide) | `frontend/src/api/earlyGuide.test.ts` |  | 8 | 8 pass |
+| [FE-API-EARLY-LEDGERS](#fe-api-early-ledgers) | `frontend/src/api/earlyLedgers.test.ts` |  | 5 | 5 pass |
 | [FE-API-EARLY-SESSION](#fe-api-early-session) | `frontend/src/api/earlySession.test.ts` |  | 2 | 2 pass |
 | [FE-API-GUESTS](#fe-api-guests) | `frontend/src/api/guests.test.ts` |  | 18 | 18 pass |
 | [FE-API-HEALTH-WATCH](#fe-api-health-watch) | `frontend/src/api/healthWatch.test.ts` |  | 3 | 3 pass |
@@ -1899,6 +1900,18 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-API-EARLY-GUIDE-006 | apiRequest with an early answer > reports a server error in the early answer like any other (no second request) | 24 Dec 2026 | pass |
 | FE-API-EARLY-GUIDE-007 | apiRequest with an early answer > stops waiting when the page goes away | 24 Dec 2026 | pass |
 | FE-API-EARLY-GUIDE-008 | apiRequest with an early answer > turns a failed fallback into the usual network error | 24 Dec 2026 | pass |
+
+#### FE-API-EARLY-LEDGERS
+
+`frontend/src/api/earlyLedgers.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-EARLY-LEDGERS-001 | takeEarlyLedgers (#295) > gives the answer to the member it was asked for, once | 24 Dec 2026 | pass |
+| FE-API-EARLY-LEDGERS-002 | takeEarlyLedgers (#295) > never gives another member's list: it rejects, so the list is asked for again | 24 Dec 2026 | pass |
+| FE-API-EARLY-LEDGERS-003 | takeEarlyLedgers (#295) > rejects when the early session was not a member (nothing was asked for) | 24 Dec 2026 | pass |
+| FE-API-EARLY-LEDGERS-004 | takeEarlyLedgers (#295) > refuses an old answer or an API on another address, and still clears it | 24 Dec 2026 | pass |
+| FE-API-EARLY-LEDGERS-005 | takeEarlyLedgers (#295) > gives nothing when boot.js asked for nothing (another page, or no fetch) | 24 Dec 2026 | pass |
 
 #### FE-API-EARLY-SESSION
 

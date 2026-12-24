@@ -34,6 +34,24 @@
         response: fetch('/api/v1/auth/session', { credentials: 'include', headers: { Accept: 'application/json', 'Accept-Language': lang } }),
       };
       window.__abjEarlySession.response.catch(function () {});
+
+      // #295: on /ledgers, once that answer says a member is signed in, ask for their open ledgers at once instead of
+      // after the app's code and the page have loaded. Guests never send it. The ledger list takes the answer once,
+      // and only for the same member (src/api/earlyLedgers.ts).
+      if (/^\/ledgers\/?$/.test(location.pathname)) {
+        window.__abjEarlyLedgers = {
+          at: Date.now(),
+          answer: window.__abjEarlySession.response
+            .then(function (r) { return r.ok ? r.clone().json() : null; })
+            .then(function (s) {
+              if (!s || !s.authenticated || !s.user) return null;
+              var response = fetch('/api/v1/ledgers?state=OPEN', { credentials: 'include', headers: { Accept: 'application/json', 'Accept-Language': lang } });
+              response.catch(function () {});
+              return { userId: s.user.id, response: response };
+            })
+            .catch(function () { return null; }),
+        };
+      }
     }
   } catch (e) {}
 

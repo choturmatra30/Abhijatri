@@ -958,3 +958,9 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | Decision | Choice | Reason | Source |
 | --- | --- | --- | --- |
 | Guest sign-in state (#300) | Every members-only page shows a guest the same view (`SignInRequired`): a page heading, a reason and the sign-in button, after the session check. | The boot screen waits for a page heading; a headingless sign-in box held the link for 2.5 s. One view keeps every page's guest state the same and never shows account content early. | Issue #300; Frontend-Implemented 5z.39 |
+
+## 2026-12-24 (Ledger list on reload, #295)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Early ledger list (#295) | On `/ledgers`, `boot.js` asks for the open ledgers once its early session answer says a member is signed in; the list uses it only for the same user id, within 30 s, else asks again. | The list waited about 0.9 s after the session was known for the app's code to start it. Guests send nothing, and a list asked for one account can never be shown to another. | Issue #295; Frontend-Implemented 5z.40 |
