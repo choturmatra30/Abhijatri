@@ -21,7 +21,9 @@ import {
   addDays,
   budgetAmount,
   buildEstimateRequest,
+  dropMisfits,
   dropUnpriced,
+  fitsTrip,
   emptyPlannerForm,
   notIncludedGroups,
   plannerFormFromParams,
@@ -102,9 +104,10 @@ const ChoiceGroup: React.FC<{
   value: string | null;
   error?: string;
   disabled: boolean;
+  trip: Pick<PlannerForm, 'days' | 'nights'>;
   onChange: (value: string) => void;
-}> = ({ group, label, items, tier, value, error, disabled, onChange }) => {
-  const { t } = useLanguage();
+}> = ({ group, label, items, tier, value, error, disabled, trip, onChange }) => {
+  const { language, t } = useLanguage();
   const none: Record<PlannerChoiceGroup, [string, string]> = {
     intercity_transport: ['লাগবে না (নিজের ব্যবস্থা)', 'Not needed (own arrangement)'],
     accommodation: ['লাগবে না (যেমন আত্মীয়ের বাসায়)', 'Not needed (e.g. staying with family)'],
@@ -117,10 +120,12 @@ const ChoiceGroup: React.FC<{
       </legend>
       {items.map((item) => {
         // #248: an option with no price in this tier cannot be chosen (D8: no fallback to another tier).
-        const unpriced = !optionTier(item, tier);
+        // #249: a fixed-length package fits only a trip of exactly its length.
+        const misfit = !fitsTrip(item, trip);
+        const unavailable = !optionTier(item, tier) || misfit;
         return (
-        <label key={item.item_key} className={`flex items-start gap-3 rounded-lg border border-border p-3 min-h-11 has-[:checked]:border-primary has-[:checked]:bg-primary/5 ${unpriced ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}>
-          <input type="radio" name={group} value={item.item_key} checked={value === item.item_key} disabled={unpriced} onChange={() => onChange(item.item_key)} className="mt-1 size-4 accent-[var(--primary)]" />
+        <label key={item.item_key} className={`flex items-start gap-3 rounded-lg border border-border p-3 min-h-11 has-[:checked]:border-primary has-[:checked]:bg-primary/5 ${unavailable ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}>
+          <input type="radio" name={group} value={item.item_key} checked={value === item.item_key} disabled={unavailable} onChange={() => onChange(item.item_key)} className="mt-1 size-4 accent-[var(--primary)]" />
           <span className="flex flex-col gap-0.5 min-w-0">
             <span className="text-sm font-semibold text-on-surface dark:text-on-dark">
               <Bi value={item.name} />
@@ -131,6 +136,14 @@ const ChoiceGroup: React.FC<{
               </span>
             )}
             <OptionPrice item={item} tier={tier} />
+            {item.fixed_days != null && (
+              <span className={`text-[11px] ${misfit ? 'font-semibold text-amber-800 dark:text-amber-200' : muted}`}>
+                {t(
+                  `শুধু ${formatNumber(item.fixed_days, language)} দিন ${formatNumber(item.fixed_nights ?? 0, language)} রাতের ভ্রমণের জন্য${misfit ? '; বেছে নিতে দিন ও রাত সেভাবে দিন।' : '।'}`,
+                  `Only for a ${item.fixed_days}-day, ${item.fixed_nights ?? 0}-night trip${misfit ? '; set the days and nights to match to choose it.' : '.'}`,
+                )}
+              </span>
+            )}
           </span>
         </label>
         );
@@ -229,6 +242,16 @@ export const PlannerPage: React.FC = () => {
   useEffect(() => {
     if (opts) setForm((current) => (current.destinationId === opts.destination.id ? { ...current, ...dropUnpriced(current, itemsByKey(opts), current.tier) } : current));
   }, [opts]);
+
+  // #249: when days or nights change, a chosen package of another length is cleared (the traveller chooses again).
+  useEffect(() => {
+    if (!opts) return;
+    const items = itemsByKey(opts);
+    setForm((current) => {
+      const choices = dropMisfits(current, items);
+      return CHOICE_GROUPS.some((g) => choices[g] !== current.choices[g]) ? { ...current, choices } : current;
+    });
+  }, [opts, form.days, form.nights]);
 
   // #254: keep the inputs in the address bar (replacing the entry), so reload, Back and shared links restore them.
   useEffect(() => {
@@ -556,6 +579,7 @@ export const PlannerPage: React.FC = () => {
                     value={form.choices[group]}
                     error={errors[group]}
                     disabled={busy}
+                    trip={form}
                     onChange={(value) =>
                       update(
                         {
@@ -596,6 +620,11 @@ export const PlannerPage: React.FC = () => {
                           <span className="text-sm font-semibold text-on-surface dark:text-on-dark">
                             <Bi value={item.name} />
                           </span>
+                          {item.description && (
+                            <span className={`text-xs ${muted}`}>
+                              <Bi value={item.description} />
+                            </span>
+                          )}
                           <OptionPrice item={item} tier={form.tier} />
                         </span>
                       </label>

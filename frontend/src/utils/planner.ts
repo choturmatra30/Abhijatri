@@ -207,6 +207,8 @@ function codeMessage(code: string, t: Translate): string {
       return t('এটি ভ্রমণের দিনের সংখ্যার বেশি হতে পারবে না।', 'This cannot be more than the number of days.');
     case 'INVALID_CHOICE':
       return t('এই বিকল্পটি এই গন্তব্যে নেই। অন্য একটি বেছে নিন।', 'This option is not available for this destination. Choose another.');
+    case 'PACKAGE_LENGTH':
+      return t('এই প্যাকেজটি অন্য দৈর্ঘ্যের ভ্রমণের জন্য। দিন ও রাত প্যাকেজের সমান করুন, বা অন্য বিকল্প বেছে নিন।', 'This package is for a trip of another length. Match the days and nights to the package, or choose another option.');
     case 'TOO_SMALL':
       return t('মানটি খুব ছোট।', 'This value is too small.');
     case 'TOO_LARGE':
@@ -408,4 +410,23 @@ export function budgetFit(budget: number, basis: BudgetBasis, estimate: Pick<Est
 export function budgetAmount(form: PlannerForm): number | null {
   const text = form.budget.trim();
   return isWhole(text) && num(text) > 0 ? num(text) : null;
+}
+
+/** #249: a fixed-length package (e.g. 3 days, 2 nights) fits only a trip of exactly that length. */
+export function fitsTrip(item: Pick<PlannerOptionItem, 'fixed_days' | 'fixed_nights'>, form: Pick<PlannerForm, 'days' | 'nights'>): boolean {
+  if (item.fixed_days == null) return true;
+  if (!isWhole(form.days)) return true; // the days field reports its own problem
+  const days = num(form.days);
+  const nights = isWhole(form.nights) ? num(form.nights) : days - 1;
+  return item.fixed_days === days && item.fixed_nights === nights;
+}
+
+/** Choices whose package length no longer fits the trip are cleared, so such a choice is never sent. */
+export function dropMisfits(form: PlannerForm, items: Record<string, PlannerOptionItem>): PlannerForm['choices'] {
+  const choices = { ...form.choices };
+  for (const group of CHOICE_GROUPS) {
+    const key = choices[group];
+    if (key && items[key] && !fitsTrip(items[key], form)) choices[group] = null;
+  }
+  return choices;
 }

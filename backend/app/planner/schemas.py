@@ -266,6 +266,8 @@ class OptionItem(BaseModel):
     category: R.Category
     category_label: Bilingual
     tiers: list[OptionTier]
+    fixed_days: int | None = Field(default=None, description="#249: only for trips of exactly this many days")
+    fixed_nights: int | None = None
 
 
 class OptionGroup(BaseModel):

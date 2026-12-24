@@ -1188,8 +1188,9 @@ contains personal data.
   expired today.
 - **`GET /planner/destinations/{destination_id}/options`**: what a trip can choose. `groups` in the order `required`,
   `intercity_transport`, `accommodation`, `local_transport`, `optional`; each
-  `{ group, selection, label{bn,en}, items: [{ item_key, name, description|null, category, category_label, tiers: [{ tier, unit, unit_label, display{low,expected,high}, source_type, verified_on, freshness }] }] }`
-  (unit prices, for showing choices). Also `tiers`, `defaults`, `season_dates` for the next 12 months
+  `{ group, selection, label{bn,en}, items: [{ item_key, name, description|null, category, category_label, tiers: [{ tier, unit, unit_label, display{low,expected,high}, source_type, verified_on, freshness }], fixed_days|null, fixed_nights|null }] }`
+  (unit prices, for showing choices; `fixed_days`/`fixed_nights` mark a package that fits only a trip of exactly that
+  length, #249). Also `tiers`, `defaults`, `season_dates` for the next 12 months
   (`{ date, band, label, nationwide }`), `catalogue_version` (SHA-256 of everything that can change an estimate),
   `is_demo`. `404 PLANNER_NO_CATALOGUE` when the destination is unknown, unpublished or has no published price.
 
@@ -1241,7 +1242,8 @@ codes: `tier`, `eligible_travellers`, `meals_per_day`, `vehicle_days`, `rounding
 (bands that applied), `demo_data`.
 
 Errors: `422 VALIDATION_FAILED` with field codes `TOO_SMALL`/`TOO_LARGE` (simple limits), `OUT_OF_RANGE` (`nights` above
-`days`, `vehicle_days` above `days`), `INVALID_CHOICE` (unknown key, wrong group, or not optional), `IN_PAST`, `TOO_FAR`
+`days`, `vehicle_days` above `days`), `INVALID_CHOICE` (unknown key, wrong group, or not optional), `PACKAGE_LENGTH` (a fixed-length package chosen for a trip
+of another length, #249), `IN_PAST`, `TOO_FAR`
 (`start_date` more than 730 days ahead), `UNKNOWN_FIELD`; `404 PLANNER_NO_CATALOGUE`; `429 RATE_LIMITED` (30 a minute
 per network). Nothing is stored.
 

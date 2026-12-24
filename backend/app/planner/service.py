@@ -100,6 +100,11 @@ def price(catalogue: C.Catalogue, request: S.EstimateRequest, as_of: date) -> S.
         requested = C.requested_items(catalogue, choices, request.meals_per_day)
     except C.InvalidChoice as error:
         raise ApiError("VALIDATION_FAILED", field_errors=[{"field": error.field, "code": "INVALID_CHOICE"}]) from error
+    for group in ("intercity_transport", "accommodation", "local_transport"):
+        key = choices.of_group(group)
+        if key and not C.fits_trip(catalogue.by_key[key].row, request.days, request.nights):
+            # #249: a package of another length would be charged as if it covered this trip.
+            raise ApiError("VALIDATION_FAILED", field_errors=[{"field": f"choices.{group}", "code": "PACKAGE_LENGTH"}])
     tier = R.Tier(request.tier)
     try:
         result = E.estimate(engine_trip(request), requested, catalogue.records_for(tier), as_of=as_of, season=catalogue.season())
@@ -261,6 +266,8 @@ def options(session: Session, destination_id: uuid.UUID, *, as_of: date | None =
                 category=category,
                 category_label=_bi(T.CATEGORY[category]),
                 tiers=tiers,
+                fixed_days=row.fixed_days,
+                fixed_nights=row.fixed_nights,
             )
         )
     for row in catalogue.unpriced_required:  # shown so travellers know the estimate will be incomplete (D7)
@@ -367,11 +374,7 @@ def rules_summary() -> S.RulesResponse:
 def destinations(session: Session, *, as_of: date | None = None) -> S.PlannerDestinationList:
     as_of = as_of or today()
     out = []
-    for destination_id in C.published_destination_ids(session):
-        try:
-            catalogue = C.load(session, destination_id)
-        except C.CatalogueNotFound:
-            continue
+    for catalogue in C.load_all(session):
         d = catalogue.destination
         region = S.Bilingual(bn=d.region_bn or "", en=d.region_en or "") if d.region_bn or d.region_en else None
         records = [r for i in catalogue.items for r in i.records]

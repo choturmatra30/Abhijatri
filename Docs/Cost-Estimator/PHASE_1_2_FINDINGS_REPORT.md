@@ -3,7 +3,7 @@
 **Date:** 24 December 2026
 **Tested by:** Claude, on the project leader's signed-in account in the Claude app's built-in browser on their MacBook, plus a local copy of `main` in the cloud for failure injection.
 **Nothing was changed** in the code, the repository or GitHub. One test trip brief (and its copy) was created on your account to test saving, and both were deleted again (your brief list is back to 0). Three test estimates are still kept in that browser's local storage (Cox's Bazar, Sylhet, Sundarbans). You can delete them from the planner page.
-**Status:** reviewed and approved by the project leader, who delegated the check to Claude (24 Dec 2026). F01–F17 are filed as GitHub issues #246–#262 with the `cost-estimator` label. F18 isn't filed because it's app-wide.
+**Status:** reviewed and approved by the project leader, who delegated the check to Claude (24 Dec 2026). F01–F17 are filed as GitHub issues #246–#262 with the `cost-estimator` label. F18 (app-wide) was filed later as #264 without the `cost-estimator` label.
 
 ---
 
@@ -79,7 +79,7 @@ Severity: Critical / High / Medium / Low / Enhancement. "Proposal" means the ite
 | **F15** | Low | Copy | "1 days" and "Vehicle for 1 days" (plurals). "A copy of this estimate is kept on this phone" is shown on a desktop. | 05, 08 | [#260](https://github.com/shahriar6130/Abhijatri/issues/260) |
 | **F16** | Low | UX | A trip-brief **Copy** is described as a way "to plan a variant", but a brief's trip details can't be edited. Only title, notes and contacts can. | brief test | [#261](https://github.com/shahriar6130/Abhijatri/issues/261) |
 | **F17** | Enhancement | Performance | The main bundle (164 KB over the wire, 71 KiB unused) loads on every route. Mobile LCP is right at the 2.5 s "good" line on slow 4G. `auth/session` took 2.1 s on your first load. | §3 | [#262](https://github.com/shahriar6130/Abhijatri/issues/262) |
-| **F18** | Low | SEO | No meta description (Lighthouse). This is app-wide, not specific to the planner. | Lighthouse | not filed |
+| **F18** | Low | SEO | No meta description (Lighthouse). This is app-wide, not specific to the planner. | Lighthouse | [#264](https://github.com/shahriar6130/Abhijatri/issues/264) |
 
 **Already known, recorded rather than re-filed:** traveller type never changes a price (spec D2, audit GAP-15). The 10-trip accuracy check (PC-16) hasn't been done (audit GAP-16). No second-person review of prices (audit GAP-08). The Himchari entry fee has agreement G = 0 (sources disagree), and the Cox's Bazar premium bus fare is stale. Both are visible in the UI, which is correct behaviour.
 

@@ -11,6 +11,7 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
+from app.planner import catalogue as C
 from app.planner import rules as R
 from app.planner import schemas as S
 from app.planner import service
@@ -62,6 +63,8 @@ def compare(
                 continue
             if not any(rec.tier == request.tier.value for rec in item.records):
                 continue  # no price in this tier: it would add nothing (D8, no fallback)
+            if not C.fits_trip(row, request.days, request.nights):
+                continue  # a package of another length cannot be chosen for this trip (#249)
             update: dict[str, object] = {
                 "choices": request.choices.model_copy(update={group: item.key})
             }

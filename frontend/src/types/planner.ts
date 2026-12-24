@@ -48,6 +48,9 @@ export interface PlannerOptionItem {
   category: string;
   category_label: BilingualText;
   tiers: PlannerOptionTier[];
+  /** #249: a fixed-length package fits only a trip of exactly this many days and nights. */
+  fixed_days?: number | null;
+  fixed_nights?: number | null;
 }
 
 export interface PlannerOptionGroup {

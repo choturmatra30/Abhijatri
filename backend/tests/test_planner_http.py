@@ -303,3 +303,33 @@ def test_compare_checks_the_trip_like_an_estimate(client: TestClient, postgres_s
     got = client.post(f"{BASE}/estimates/compare", json=P.trip(cat, start_date=past))
     assert got.status_code == 422
     assert got.json()["error"]["field_errors"][0]["code"] == "IN_PAST"
+
+
+# #249: a fixed-length package is refused for a trip of another length, shown in the options, and never compared.
+def test_fixed_length_package_only_fits_its_trip(client: TestClient, postgres_session: Session) -> None:
+    cat = P.build(postgres_session)
+    cat.items["room"].fixed_days, cat.items["room"].fixed_nights = 3, 2
+    postgres_session.commit()
+    options = client.get(f"{BASE}/destinations/{cat.destination.id}/options").json()
+    room = next(i for g in options["groups"] for i in g["items"] if i["item_key"] == "room")
+    assert (room["fixed_days"], room["fixed_nights"]) == (3, 2)
+    assert estimate(client, P.trip(cat)).status_code == 200  # 3 days, nights default to 2
+    for change in ({"days": 2}, {"days": 4}, {"nights": 1}):
+        got = estimate(client, P.trip(cat, **change))
+        assert got.status_code == 422
+        assert got.json()["error"]["field_errors"] == [{"field": "choices.accommodation", "code": "PACKAGE_LENGTH"}]
+    short = P.trip(cat, days=2, choices={"intercity_transport": "bus", "accommodation": None})
+    alts = client.post(f"{BASE}/estimates/compare", json=short).json()["alternatives"]
+    assert ("accommodation", "room") not in {(a["change"], a["key"]) for a in alts}
+
+
+# #265: the destination list is built from one batched load and matches the per-destination catalogue.
+def test_destination_list_matches_each_catalogue(client: TestClient, postgres_session: Session) -> None:
+    first = P.build(postgres_session, name_en="Alphapur")
+    second = P.build(postgres_session, name_en="Betapur")
+    listed = {d["id"]: d for d in client.get(f"{BASE}/destinations").json()["items"]}
+    for cat in (first, second):
+        options = client.get(f"{BASE}/destinations/{cat.destination.id}/options").json()
+        row = listed[str(cat.destination.id)]
+        assert row["catalogue_version"] == options["catalogue_version"]
+        assert row["tiers"] == options["tiers"] == ["economy", "standard"]

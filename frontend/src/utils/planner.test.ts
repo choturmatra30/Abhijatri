@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../api/client';
-import { addDays, buildEstimateRequest, dropUnpriced, emptyPlannerForm, lineQuantityText, plannerFormFromParams, plannerFormToParams, tripToPlannerForm, budgetFit, budgetAmount, notIncludedGroups, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
+import { addDays, buildEstimateRequest, dropUnpriced, emptyPlannerForm, lineQuantityText, plannerFormFromParams, plannerFormToParams, tripToPlannerForm, budgetFit, budgetAmount, fitsTrip, dropMisfits, notIncludedGroups, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
 import type { EstimateLine, EstimateTrip, PlannerOptionItem } from '../types/planner';
 
 const en = (_bn: string, english: string) => english;
@@ -253,5 +253,24 @@ describe('budgetFit (#252)', () => {
     expect(budgetAmount(filled({ budget: '15000' }))).toBe(15000);
     expect(budgetAmount(filled({ budget: '0' }))).toBeNull();
     expect(budgetAmount(filled({ budget: '12.5' }))).toBeNull();
+  });
+});
+
+describe('fixed-length packages (#249)', () => {
+  const boat = { item_key: 'boat', fixed_days: 3, fixed_nights: 2 } as PlannerOptionItem;
+  const hotel = { item_key: 'hotel' } as PlannerOptionItem;
+  it('fits only a trip of the same days and nights, with nights defaulting to days - 1', () => {
+    expect(fitsTrip(boat, { days: '3', nights: '' })).toBe(true);
+    expect(fitsTrip(boat, { days: '3', nights: '2' })).toBe(true);
+    expect(fitsTrip(boat, { days: '1', nights: '' })).toBe(false);
+    expect(fitsTrip(boat, { days: '6', nights: '' })).toBe(false);
+    expect(fitsTrip(boat, { days: '3', nights: '1' })).toBe(false);
+    expect(fitsTrip(hotel, { days: '6', nights: '' })).toBe(true);
+  });
+  it('clears a chosen package when the trip length changes', () => {
+    const items = { boat, hotel };
+    const form = filled({ days: '6', choices: { intercity_transport: '', accommodation: 'boat', local_transport: null } });
+    expect(dropMisfits(form, items).accommodation).toBeNull();
+    expect(dropMisfits({ ...form, days: '3' }, items).accommodation).toBe('boat');
   });
 });

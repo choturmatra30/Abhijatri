@@ -6425,6 +6425,29 @@
               }
             ]
           },
+          "fixed_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "#249: only for trips of exactly this many days",
+            "title": "Fixed Days"
+          },
+          "fixed_nights": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fixed Nights"
+          },
           "item_key": {
             "title": "Item Key",
             "type": "string"

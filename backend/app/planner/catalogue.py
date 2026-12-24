@@ -82,6 +82,16 @@ class Catalogue:
         return dict(out)
 
 
+def fits_trip(row: PlannerItem, days: int, nights: int | None) -> bool:
+    """#249: a fixed-length item (a 3-day, 2-night package) fits only a trip of exactly that length.
+
+    ``nights`` is the traveller's value or ``None`` for the default, one fewer than the days (Cost-Planner.md 3).
+    """
+    if row.fixed_days is None:
+        return True
+    return row.fixed_days == days and row.fixed_nights == (days - 1 if nights is None else nights)
+
+
 def to_engine_record(row: PlannerPriceRecord, item_key: str) -> E.PriceRecord:
     return E.PriceRecord(
         id=str(row.id),
@@ -186,11 +196,60 @@ def load(session: Session, destination_id: uuid.UUID, *, include_demo: bool | No
             query = query.where(PlannerPriceRecord.is_demo.is_(False))
         for rec in session.scalars(query.order_by(PlannerPriceRecord.id)):
             records[rec.item_id].append(rec)
-    priced = tuple(CatalogueItem(i, tuple(records[i.id])) for i in items if records[i.id])
-    if not priced:
+    if not any(records[i.id] for i in items):
         raise CatalogueNotFound
+    return _assemble(destination, items, records, tuple(season_rows(session, destination_id, include_demo=include_demo)))
+
+
+def load_all(session: Session, *, include_demo: bool | None = None) -> list[Catalogue]:
+    """Every published catalogue in four queries, for the destination list (#265: one ``load`` per destination
+    held a database connection for about 21 queries). The same rules as ``load``."""
+    if include_demo is None:
+        include_demo = demo_allowed()
+    ids = published_destination_ids(session)
+    if not ids:
+        return []
+    destinations = {d.id: d for d in session.scalars(select(Destination).where(Destination.id.in_(ids)))}
+    items_by_destination: dict[uuid.UUID, list[PlannerItem]] = defaultdict(list)
+    for item in session.scalars(
+        select(PlannerItem)
+        .where(PlannerItem.destination_id.in_(ids), PlannerItem.is_active.is_(True))
+        .order_by(PlannerItem.sort_order, PlannerItem.item_key)
+    ):
+        items_by_destination[item.destination_id].append(item)
+    records: dict[uuid.UUID, list[PlannerPriceRecord]] = defaultdict(list)
+    item_ids = [i.id for items in items_by_destination.values() for i in items]
+    if item_ids:
+        query = select(PlannerPriceRecord).where(PlannerPriceRecord.item_id.in_(item_ids), PlannerPriceRecord.status == "published")
+        if not include_demo:
+            query = query.where(PlannerPriceRecord.is_demo.is_(False))
+        for rec in session.scalars(query.order_by(PlannerPriceRecord.id)):
+            records[rec.item_id].append(rec)
+    season_query = select(PlannerSeasonDate).where(
+        or_(PlannerSeasonDate.destination_id.in_(ids), PlannerSeasonDate.destination_id.is_(None))
+    )
+    if not include_demo:
+        season_query = season_query.where(PlannerSeasonDate.is_demo.is_(False))
+    seasons = list(session.scalars(season_query.order_by(PlannerSeasonDate.day, PlannerSeasonDate.band)))
+    out = []
+    for destination_id in ids:
+        destination = destinations.get(destination_id)
+        items = items_by_destination.get(destination_id, [])
+        if destination is None or destination.status != DestinationStatus.PUBLISHED or not any(records[i.id] for i in items):
+            continue
+        season = tuple(r for r in seasons if r.destination_id in (None, destination_id))
+        out.append(_assemble(destination, items, records, season))
+    return out
+
+
+def _assemble(
+    destination: Destination,
+    items: list[PlannerItem],
+    records: dict[uuid.UUID, list[PlannerPriceRecord]],
+    season: tuple[PlannerSeasonDate, ...],
+) -> Catalogue:
+    priced = tuple(CatalogueItem(i, tuple(records[i.id])) for i in items if records[i.id])
     unpriced = tuple(i for i in items if not records[i.id] and i.selection == "required")
-    season = tuple(season_rows(session, destination_id, include_demo=include_demo))
     return Catalogue(
         destination=destination,
         items=priced,
