@@ -43,6 +43,7 @@ from app.planner import schemas as PS
 from app.planner import service as planner
 from app.planner.models import PlannerItem, PlannerPriceRecord
 from app.planner.suggestions import _cheapest
+from app.planner.texts import TRAVELLER_REPORT_LICENCE
 
 OUTLIER_TIMES = 3  # R5: more than three times the current expected price per person per day
 MAX_DAYS = 60
@@ -301,7 +302,7 @@ def use(session: Session, principal: Principal, candidate_id: uuid.UUID, body: U
         source_type="community_report",
         source_ref=f"Anonymous trip report {row.id} ({kind}): {row.party_size} people, {row.days or '?'} days, from {row.start_date or 'unknown date'}",
         publisher="Abhijatri travellers (community report, not independently verified)", verified_on=min(end, planner.today()), reports=1, language="en",
-        licence="Shared with consent by the travellers", researcher=(principal.user.display_name or "Abhijatri staff")[:120], notes=body.note, status="draft",
+        licence=TRAVELLER_REPORT_LICENCE, researcher=(principal.user.display_name or "Abhijatri staff")[:120], notes=body.note, status="draft",
     ), request_id)
     row.status = "USED"
     row.price_record_ids = [*row.price_record_ids, str(record.id)]

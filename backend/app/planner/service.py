@@ -135,7 +135,7 @@ def present(result: E.Estimate, catalogue: C.Catalogue, request: S.EstimateReque
                 record_id=line.record.id,
                 source=S.Source(
                     type=line.record.source_type.value,
-                    label=_bi(T.SOURCE[line.record.source_type]),
+                    label=_bi(T.source_label(line.record.source_type, rec.licence)),
                     reference=rec.source_ref,
                     url=rec.source_url,
                     publisher=rec.publisher,

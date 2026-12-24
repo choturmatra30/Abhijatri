@@ -46,8 +46,19 @@ TIER: dict[R.Tier, Text] = {
 SOURCE: dict[R.SourceType, Text] = {
     R.SourceType.OFFICIAL: t("সরকারি বা দাপ্তরিক উৎস", "Official source"),
     R.SourceType.VERIFIED_OPERATOR: t("যাচাইকৃত পরিচালনাকারী", "Verified operator"),
-    R.SourceType.COMMUNITY_REPORT: t("যাচাই করা ভ্রমণকারীর তথ্য", "Moderated traveller report"),
+    R.SourceType.COMMUNITY_REPORT: t("সংবাদ বা ভ্রমণ গাইড", "News or travel guide"),
 }
+# #270: a price made from reports that travellers shared after their own trips (#267) has the same source type and
+# weight, but it is not news. ``ledgers.candidates.use`` marks it with this licence.
+TRAVELLER_REPORT_LICENCE = "Shared with consent by the travellers"
+TRAVELLER_REPORT = t("ভ্রমণকারীদের জানানো খরচ", "Cost shared by travellers")
+
+
+def source_label(source_type: R.SourceType, licence: str | None) -> Text:
+    if source_type is R.SourceType.COMMUNITY_REPORT and licence == TRAVELLER_REPORT_LICENCE:
+        return TRAVELLER_REPORT
+    return SOURCE[source_type]
+
 
 LABEL: dict[R.ConfidenceLabel, Text] = {
     R.ConfidenceLabel.HIGH: t("উচ্চ আস্থা", "High confidence"),
