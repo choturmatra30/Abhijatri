@@ -1774,6 +1774,11 @@ and new registry rules, in-app only, email off:
 | `community.content_decided` (`REJECT`, `HIDE`, `DELETE`, `PUBLISH` of a pending post) | author | `/communities/posts/{post_id}` |
 
 Never notify about new posts or replies (CD-4).
+
+**#213, built but off:** `community.question_answered` tells the asker, once per question, that the first reply by somebody
+else arrived (route `/communities/posts/{post_id}`, in-app, no email, no post text). It is sent only while `FEATURE_FLAGS`
+lists `community_answer_notice`, which no environment does by default, because CD-4 allows no reply notices. Turning it on
+is the owner's decision and changes CD-4. Questions answered while it was off send nothing later.
 | `community.removed`                 | removed member      | `/communities`                       |
 
 Notification text never includes post titles, bodies or private-community names (names come from the route on open,

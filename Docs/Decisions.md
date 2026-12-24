@@ -896,3 +896,10 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | "Other" in the accuracy check (#269) | Left out of the total, the errors and the coverage, and printed on its own line. | It is never estimated, so counting it measured the missing category, not the prices. |
 | Sundarbans day boat (#269) | Two trawler items in the local transport group, only for a trip of 1 day and 0 nights. | The boat is the largest cost of a day visit, and the 3-day package already has its own. |
 | CSRF token on reads (#294) | The web app never fetches or sends it for a `GET`. Writes are unchanged. | The server checks it on writes only; My Reports waited one extra round trip. |
+
+## 2026-12-24 (meal prices and the answer notice; #213, #247)
+
+| Topic | Decision | Reason |
+| ----- | -------- | ------ |
+| Meal prices (#247) | Added with sources: Sylhet standard and premium, Bandarban economy and standard, Sajek premium (`Docs/Planner-Price-Sources.md`). Bandarban premium stays without a price and the estimate says so. | Every estimate at the standard tier now includes food. No figure was invented. |
+| "Your question got an answer" (#213) | Built, but switched off: `community_answer_notice` is in no `FEATURE_FLAGS` default. | CD-4 allows no notices for replies. Only the owner can change that; until then nothing is sent. |
