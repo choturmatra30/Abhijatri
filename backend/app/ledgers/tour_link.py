@@ -60,6 +60,21 @@ def public_ids(session: Session, tour_ids: list[uuid.UUID]) -> dict[uuid.UUID, s
     return dict(session.execute(select(Tour.id, Tour.public_id).where(Tour.id.in_(tour_ids))).tuples().all())
 
 
+def lifecycles(session: Session, tour_ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
+    if not tour_ids:
+        return {}
+    return dict(session.execute(select(Tour.id, Tour.lifecycle).where(Tour.id.in_(tour_ids))).tuples().all())
+
+
+def tour_completed(session: Session, tour: Tour) -> None:
+    """#267: the trip is over, so the organiser is asked once whether the group shares its costs."""
+    from app.ledgers import service  # the service imports this module
+
+    ledger = ledger_for_tour(session, tour.id, lock=True)
+    if ledger is not None:
+        service.ask_to_share(session, ledger)
+
+
 def tour_range(session: Session, tour_id: uuid.UUID) -> tuple[int | None, int | None]:
     """The tour's budget range in whole BDT (``TOUR_RANGE`` plan source)."""
     tour = session.get(Tour, tour_id)

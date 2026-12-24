@@ -333,6 +333,19 @@ def plan_summary(ledger: Ledger) -> dict[str, Any] | None:
     return out
 
 
+def post_trip_pending(ledger: Ledger, tour_lifecycle: str | None) -> bool:
+    """#267: the trip is over (ledger closed, or its tour completed) and nobody has answered "share the costs?"."""
+    return ledger.feedback_outcome is None and (ledger.state == "CLOSED" or tour_lifecycle == "COMPLETED")
+
+
+def ask_to_share(session: Session, ledger: Ledger) -> None:
+    """One notification for the whole life of the ledger, to its owner (#267)."""
+    owner = session.get(LedgerParticipant, ledger.owner_participant_id) if ledger.owner_participant_id else None
+    if not policy.feature_on() or ledger.feedback_outcome is not None or owner is None or owner.user_id is None:
+        return
+    _notify(session, "ledger.share_costs", ledger, {"user_id": str(owner.user_id)}, dedupe_key=f"ledger.share_costs:{ledger.id}")
+
+
 def ledger_header(session: Session, ledger: Ledger) -> dict[str, Any]:
     public_id = tour_link.public_ids(session, [ledger.tour_id]).get(ledger.tour_id) if ledger.tour_id else None
     return {
@@ -348,6 +361,7 @@ def ledger_header(session: Session, ledger: Ledger) -> dict[str, Any]:
         "currency": ledger.currency,
         "owner_participant_id": str(ledger.owner_participant_id) if ledger.owner_participant_id else None,
         "closed_at": _iso(ledger.closed_at),
+        "post_trip_pending": post_trip_pending(ledger, tour_link.lifecycles(session, [ledger.tour_id]).get(ledger.tour_id) if ledger.tour_id else None),
         "created_at": _iso(ledger.created_at),
         "updated_at": _iso(ledger.updated_at),
     }
@@ -488,6 +502,7 @@ def list_ledgers(session: Session, user_id: uuid.UUID, *, state: str | None, aft
     rows = list(session.execute(query.limit(limit + 1)).tuples())
     page, more = rows[:limit], len(rows) > limit
     tours = tour_link.public_ids(session, [g.tour_id for g, _ in page if g.tour_id])
+    lifecycles = tour_link.lifecycles(session, [g.tour_id for g, _ in page if g.tour_id])
     items = []
     for ledger, me in page:
         if ledger.kind == "TOUR" and not tour_link.viewer_allowed(session, user_id, ledger.tour_id):
@@ -507,6 +522,7 @@ def list_ledgers(session: Session, user_id: uuid.UUID, *, state: str | None, aft
             "my_pending_outgoing_paisa": position.pending_outgoing, "total_paisa": int(total),
             "needs_my_confirmation": sum(1 for s in state_now.pending if s.to_participant_id == me.id),
             "updated_at": _iso(ledger.updated_at), "seq": ledger.seq,
+            "post_trip_pending": post_trip_pending(ledger, lifecycles.get(ledger.tour_id) if ledger.tour_id else None),
         })
     last = page[-1][0] if page else None
     return {"items": items, "next": _cursor(last.updated_at, last.id) if more and last else None, "open_count": _open_count(session, user_id), "open_limit": policy.OPEN_LEDGER_LIMIT}
@@ -570,6 +586,8 @@ def close_ledger(session: Session, actor: Actor, body: Any) -> dict[str, Any]:
     ledger.state, ledger.closed_at, ledger.closed_by = "CLOSED", utcnow(), actor.me.id
     ledger.version += 1
     feed.bump(session, ledger, "ledger.closed", actor=actor.me.id, subject=ledger.id, payload={"unsettled": len(transfers)})
+    if ledger.kind == "STANDALONE":  # a tour's ledger asks when the tour is completed
+        ask_to_share(session, ledger)
     session.flush()
     return summary(session, actor, state)
 
@@ -580,6 +598,9 @@ def reopen_ledger(session: Session, actor: Actor) -> dict[str, Any]:
     if ledger.state != "CLOSED":
         raise ApiError("INVALID_TRANSITION")
     ledger.state, ledger.closed_at, ledger.closed_by = "OPEN", None, None
+    if ledger.feedback_offered_at is not None:  # the totals people agreed to may change now: ask again later
+        ledger.feedback_offered_at, ledger.feedback_destination_id, ledger.feedback_place_ids = None, None, []
+        session.execute(update(LedgerParticipant).where(LedgerParticipant.ledger_id == ledger.id).values(feedback_consent_at=None))
     ledger.version += 1
     feed.bump(session, ledger, "ledger.reopened", actor=actor.me.id, subject=ledger.id)
     session.flush()

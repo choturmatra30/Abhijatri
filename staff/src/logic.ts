@@ -263,7 +263,11 @@ export function errorText(error: unknown, lang: Lang): string {
       return t('শেষ সুপারঅ্যাডমিনকে সরানো যাবে না।', 'The last superadmin cannot be removed.');
     case 'CSRF_INVALID':
       return t('অনুরোধটি যাচাই করা যায়নি। পাতা রিফ্রেশ করুন।', 'The request could not be verified. Refresh the page.');
+    case 'INVALID_TRANSITION':
+      return t('বর্তমান অবস্থায় এটি করা যায় না। তালিকা রিফ্রেশ করুন।', 'This cannot be done in its current state. Refresh the list.');
     case 'VALIDATION_FAILED':
+      if (error.fieldErrors[0]?.code === 'NOT_IN_REPORT') return t('এই রিপোর্টে ওই ধরনের কোনো খরচ নেই। অন্য আইটেম বেছে নিন।', 'This report has no spending of that kind. Choose another item.');
+      if (error.fieldErrors[0]?.field === 'item_id' && error.fieldErrors[0].code === 'DUPLICATE') return t('এই রিপোর্ট থেকে এই আইটেম ও মানের দাম আগেই তৈরি হয়েছে।', 'A price for this item and tier was already made from this report.');
       return t('তথ্য সঠিক নয়। ফর্ম দেখুন।', 'The data is not valid. Check the form.');
     case 'SERVICE_UNAVAILABLE':
       return t('সেবাটি এখন পাওয়া যাচ্ছে না।', 'The service is unavailable right now.');

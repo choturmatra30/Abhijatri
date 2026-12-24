@@ -21,7 +21,7 @@ import { digits, formatTaka } from './money';
 import { readLedgers } from './offlineStore';
 import { NEVER_MOVES_MONEY, fieldMessage, ledgerError, openLimitText, term } from './text';
 
-const MemberOnly: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const MemberOnly: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { session, status } = useSession();
   const { t } = useLanguage();
   if (status === 'loading') return <LoadingState />;
@@ -80,11 +80,13 @@ const LedgerList: React.FC = () => {
               <span className="font-semibold"><BalanceWords paisa={l.my_confirmed_balance_paisa} /></span>
               {l.my_pending_outgoing_paisa > 0 && <Waiting>{t(`${formatTaka(l.my_pending_outgoing_paisa, language)} নিশ্চিতকরণের অপেক্ষায়`, `${formatTaka(l.my_pending_outgoing_paisa, language)} waiting for confirmation`)}</Waiting>}
               {l.needs_my_confirmation > 0 && <Waiting>{t(`${digits(l.needs_my_confirmation, language)}টি পরিশোধ আপনার নিশ্চিতকরণের অপেক্ষায়`, `${l.needs_my_confirmation} payment${l.needs_my_confirmation === 1 ? '' : 's'} waiting for you to confirm`)}</Waiting>}
+              {l.post_trip_pending && <Waiting>{t('ভ্রমণের পরের তথ্য বাকি', 'Post-trip data pending')}</Waiting>}
               <span className="text-sm text-muted-foreground">{t('মোট', 'Total')} {formatTaka(l.total_paisa, language)}</span>
             </Link>
           </li>
         ))}
       </ul>
+      <p className="text-sm">{t('খাতা ছাড়াই ঘুরে এসেছেন?', 'Travelled without a ledger?')} <Link className="underline inline-flex items-center min-h-11 font-semibold" to="/trip-costs">{t('ভ্রমণের আসল খরচ জানান', 'Tell us what the trip cost')}</Link></p>
       {data && data.open_limit > 0 && !error && <p className="text-sm text-muted-foreground">{openLimitText(t, data.open_count, data.open_limit, language)}</p>}
     </div>
   );

@@ -57,6 +57,7 @@ const TripBriefPage = page(() => import('./pages/SavedTripsPage'), 'TripBriefPag
 const LedgerListPage = page(() => import('./features/ledgers/LedgerPages'), 'LedgerListPage');
 const CreateLedgerPage = page(() => import('./features/ledgers/LedgerPages'), 'CreateLedgerPage');
 const JoinLedgerPage = page(() => import('./features/ledgers/LedgerPages'), 'JoinLedgerPage');
+const QuickCostPage = page(() => import('./features/ledgers/QuickCostPage'), 'QuickCostPage');
 const LedgerPage = page(() => import('./features/ledgers/LedgerPages'), 'LedgerPage');
 // Community (Docs/Frontend/Community-Frontend.md 3.1): five chunks, so most members never download moderation or manage.
 const CommunityListPage = page(() => import('./features/community/CommunityPages'), 'CommunityListPage');
@@ -137,6 +138,7 @@ export const App: React.FC = () => {
                 <Route path="trips" element={<SavedTripsPage />} />
                 <Route path="trips/:briefId" element={<TripBriefPage />} />
                 {/* Cost Splitter (Features/Cost-Splitter-System-Design.md 8.2). */}
+                <Route path="trip-costs" element={<QuickCostPage />} />
                 <Route path="ledgers" element={<LedgerListPage />} />
                 <Route path="ledgers/new" element={<CreateLedgerPage />} />
                 <Route path="ledgers/join" element={<JoinLedgerPage />} />

@@ -24,6 +24,7 @@ const ROUTE_TITLES: [RegExp, string, string][] = [
   [/^\/offline-packs$/, 'অফলাইন প্যাক', 'Offline packs'],
   [/^\/trips$/, 'সংরক্ষিত ভ্রমণ', 'Saved trips'],
   [/^\/trips\/[^/]+$/, 'ভ্রমণ পরিকল্পনা', 'Trip plan'],
+  [/^\/trip-costs$/, 'ভ্রমণের আসল খরচ', 'Real trip costs'],
   [/^\/ledgers\/new$/, 'নতুন খরচের হিসাব', 'New cost split'],
   [/^\/ledgers\/join$/, 'খরচের হিসাবে যোগ দিন', 'Join a cost split'],
   [/^\/ledgers(\/.*)?$/, 'খরচ ভাগাভাগি', 'Cost splitter'],

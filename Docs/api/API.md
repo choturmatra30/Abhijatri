@@ -1476,6 +1476,7 @@ settlement records a payment made elsewhere and counts only when the receiver co
   comparison. `TRIP_BRIEF` copies the estimate of one of the caller's own Trip Briefs (another member's is `404`; a
   tour-linked ledger needs a brief for one of the tour's destinations, else `DESTINATION_NOT_IN_TOUR`). The per-day
   basis needs dates (`DATES_REQUIRED`).
+- `by_category[]` of the comparison also carries `difference`, the amount spent minus the expected price (#267).
 - **`GET /ledgers/{ledger_id}/plan/comparison`** →
   `{ plan, normalised: { group_total, per_person_trip, per_person_day }, actual, remaining, status, by_category, warnings }`.
   Nothing is re-estimated; the planner engine is never called.
@@ -1485,8 +1486,33 @@ settlement records a payment made elsewhere and counts only when the receiver co
 - **`GET /ledgers/{ledger_id}/export.csv`** (Phase 5): every expense and confirmed settlement with each person's effect;
   the last row equals the confirmed balances. **`GET /ledgers/{ledger_id}/report`**: totals by category, comparison
   group and day.
-- **`POST /ledgers/{ledger_id}/feedback`** `{ action: OFFER|AGREE|DECLINE }` (Phase 5, closed ledgers): when every
-  member agrees, an anonymised category summary becomes a candidate for staff. **`POST /ledgers/{ledger_id}/link-tour`**
+- **`GET /ledgers/{ledger_id}/feedback`** and **`POST /ledgers/{ledger_id}/feedback`** (#267): sharing the trip's totals.
+  Pending from the moment the ledger is closed or its tour is completed until the group answers; then the ledger header
+  and `GET /ledgers` carry `post_trip_pending: true`, seen by its participants only, and the owner gets one
+  `ledger.share_costs` notification. `GET` answers `{ pending, outcome: SHARED|DECLINED|null, offered, agreed, needed,
+  you_agreed, blocked: PLACEHOLDERS|NO_EXPENSES|null, destinations[], place_ids[] }`. `POST` takes
+  `{ action: OFFER|AGREE|DECLINE, place_ids?, destination_id? }`: an owner or organiser offers on a **closed** ledger (and
+  agrees by it), each other member agrees, and the last agreement writes one anonymous candidate for staff. One
+  `DECLINE` ends it for good and stores nothing; before an offer only an organiser may decline. `place_ids` are places
+  visited (5.28); `destination_id` is for a ledger that does not know its destination. Reopening withdraws an open offer.
+  Any other order is `409 INVALID_TRANSITION`.
+- **`POST /trip-costs`** (#267, member, CSRF): the quick cost form for a trip without a ledger. `{ destination_id,
+  start_date, end_date, party_size (1 to 30), totals: { <category>: whole BDT }, place_ids? }` with the planner's eight
+  categories; the trip has ended, at most a year ago, and lasted at most 60 days. `201 { received: true }`. A second one
+  for the same dates is `409 TRIP_ALREADY_SHARED` (a keyed one-way digest; the member's id is not stored). If the
+  member's ledger has expenses for these dates it is `409 TRIP_HAS_LEDGER`, so the form is no way around the group's
+  consent. 10 an hour and 20 a day; a restricted account gets `403 ACCOUNT_RESTRICTED`.
+- **Staff queue** (#267, moderator or superadmin, all audited as `cost_candidate.*`):
+  - `GET /admin/cost-candidates?status=NEW|USED|DISMISSED&origin=LEDGER|QUICK_FORM&destination_id=&after=&limit=`: each
+    with `origin`, dates, party, totals by group and by category, `places[]`, the planned-against-actual figures (`plan`),
+    `per_person_day_bdt`, `expected_per_person_day_bdt` (today's prices, standard tier, lowest-priced options) and
+    `outlier` (more than three times that).
+  - `POST /admin/cost-candidates/{candidate_id}/use` `{ item_id, tier, unit, capacity?, basis?, low, expected, high, note? }`
+    → `201 { candidate, record }`: a **draft** `community_report` price of 5.24.4; nothing published changes. The item
+    must be of the same destination and of a category the report spent on.
+  - `POST /admin/cost-candidates/{candidate_id}/dismiss` and `POST /admin/cost-candidates/{candidate_id}/seal`
+    `{ reason }`. A sealed report belongs to the accuracy check and can never be used as a price; there is no unseal.
+- **`POST /ledgers/{ledger_id}/link-tour`**
   `{ tour_public_id, expected_version }` (owner; the tour must be recruiting and include every ledger member).
 - **`GET /tours/{public_id}/budget`** now returns `{ ledger_id, locked, summary }`. `POST /tours/{public_id}/expenses`,
   `PATCH /tours/{public_id}/expenses/{expense_id}` and `POST /tours/{public_id}/settlements` are deprecated aliases

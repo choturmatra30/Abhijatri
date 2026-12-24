@@ -34,6 +34,7 @@ from sqlalchemy import (
     PrimaryKeyConstraint,
     SmallInteger,
     String,
+    Text,
     UniqueConstraint,
     event,
     text,
@@ -90,6 +91,7 @@ class Ledger(Base):
         ),
         CheckConstraint("budget_party_size IS NULL OR budget_party_size BETWEEN 1 AND 30", name="ck_ledgers_budget_party"),
         CheckConstraint("plan_source IS NULL OR plan_source IN ('MANUAL', 'TOUR_RANGE', 'TRIP_BRIEF')", name="ck_ledgers_plan_source"),
+        CheckConstraint("feedback_outcome IS NULL OR feedback_outcome IN ('SHARED', 'DECLINED')", name="ck_ledgers_feedback_outcome"),
         CheckConstraint("seq >= 0 AND version >= 1", name="ck_ledgers_counters"),
         Index("uq_ledgers_tour", "tour_id", unique=True, postgresql_where=text("tour_id IS NOT NULL")),
     )
@@ -119,6 +121,10 @@ class Ledger(Base):
     closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     closed_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
     feedback_offered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # 16.6, Phase 5
+    # #267: the answer to "share the costs?", given once; the choices wait here only while the offer is open.
+    feedback_outcome: Mapped[str | None] = mapped_column(String(8))
+    feedback_destination_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True))
+    feedback_place_ids: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb"))
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
     created_at, updated_at = _stamps()
@@ -409,13 +415,20 @@ class LedgerEvent(Base):
 
 
 class LedgerFeedbackCandidate(Base):
-    """Phase 5 (16.6): an anonymised, consented category summary offered to staff as a candidate. No names."""
+    """16.6 and #267: an anonymised category summary offered to staff, from a ledger whose members all agreed or
+    from one member's quick cost form. It never points at the travellers: ``trip_key`` is a keyed one-way digest."""
 
     __tablename__ = "ledger_feedback_candidates"
     __table_args__ = (
         CheckConstraint("party_size BETWEEN 1 AND 30", name="ck_ledger_feedback_party"),
         CheckConstraint("days IS NULL OR days BETWEEN 1 AND 60", name="ck_ledger_feedback_days"),
         CheckConstraint("status IN ('NEW', 'USED', 'DISMISSED')", name="ck_ledger_feedback_status"),
+        CheckConstraint("origin IN ('LEDGER', 'QUICK_FORM')", name="ck_ledger_feedback_origin"),
+        CheckConstraint("(origin = 'QUICK_FORM') = (trip_key IS NOT NULL)", name="ck_ledger_feedback_trip_key"),
+        CheckConstraint("NOT (sealed AND status = 'USED')", name="ck_ledger_feedback_sealed_unused"),
+        CheckConstraint("status <> 'DISMISSED' OR decision_reason IS NOT NULL", name="ck_ledger_feedback_dismiss_reason"),
+        Index("uq_ledger_feedback_trip_key", "trip_key", unique=True, postgresql_where=text("trip_key IS NOT NULL")),
+        Index("ix_ledger_feedback_status_created", "status", text("created_at DESC"), text("id DESC")),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, server_default=text("gen_random_uuid()"))
@@ -425,6 +438,16 @@ class LedgerFeedbackCandidate(Base):
     party_size: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     category_totals_bdt: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     status: Mapped[str] = mapped_column(String(10), nullable=False, default="NEW", server_default="NEW")
+    origin: Mapped[str] = mapped_column(String(10), nullable=False, default="LEDGER", server_default="LEDGER")
+    trip_key: Mapped[bytes | None] = mapped_column(LargeBinary)
+    category_detail_bdt: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb"))
+    visited_place_ids: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb"))
+    plan_comparison: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    sealed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
+    decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL", name="fk_ledger_feedback_decided_by"))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decision_reason: Mapped[str | None] = mapped_column(Text)
+    price_record_ids: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow, server_default=text("now()"))
 
 

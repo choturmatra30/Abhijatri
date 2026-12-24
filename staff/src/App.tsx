@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StaffError, getSession, logout } from './api';
 import { Audit } from './screens/Audit';
 import { Community } from './screens/Community';
+import { Costs } from './screens/Costs';
 import { Decided } from './screens/Decided';
 import { Enforcement } from './screens/Enforcement';
 import { Inbox } from './screens/Inbox';
@@ -18,7 +19,7 @@ import { Notice, makeT } from './ui';
 /** From this width the side menu sits beside the page; below it, it slides over the page. */
 const WIDE = '(min-width: 960px)';
 
-type View = 'queue' | 'inbox' | 'media' | 'decided' | 'enforcement' | 'tours' | 'community' | 'audit' | 'staff' | 'monitor' | 'notifications';
+type View = 'queue' | 'inbox' | 'media' | 'decided' | 'enforcement' | 'tours' | 'community' | 'costs' | 'audit' | 'staff' | 'monitor' | 'notifications';
 
 /**
  * The staff shell. It shows only what the signed-in role may use, but that is a convenience: every
@@ -114,6 +115,7 @@ export function App() {
     { id: 'enforcement', label: t('এনফোর্সমেন্ট', 'Enforcement'), show: true },
     { id: 'tours', label: t('ট্যুর অপারেশনস', 'Tour Operations'), show: true },
     { id: 'community', label: t('কমিউনিটি', 'Community'), show: true },
+    { id: 'costs', label: t('ভ্রমণের খরচ', 'Trip costs'), show: true },
     { id: 'audit', label: t('অডিট', 'Audit'), show: true },
     { id: 'monitor', label: t('পর্যবেক্ষণ', 'Monitoring'), show: true },
     { id: 'staff', label: t('স্টাফ', 'Staff'), show: role === 'superadmin' },
@@ -191,6 +193,7 @@ export function App() {
       {view === 'enforcement' && <Enforcement lang={lang} role={role} />}
       {view === 'tours' && <Tours lang={lang} role={role} />}
       {view === 'community' && <Community lang={lang} role={role} />}
+      {view === 'costs' && <Costs lang={lang} />}
       {view === 'decided' && <Decided lang={lang} role={role} />}
       {view === 'audit' && <Audit lang={lang} role={role} />}
       {view === 'monitor' && <Monitor lang={lang} />}

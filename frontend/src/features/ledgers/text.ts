@@ -90,6 +90,9 @@ const ERROR_CODES: Record<string, readonly [string, string]> = {
   EMAIL_NOT_VERIFIED: ['খাতা খুলতে আগে ইমেইল নিশ্চিত করুন।', 'Confirm your email address before creating a ledger.'],
   CSRF_INVALID: ['পাতাটি নতুন করে খুলে আবার চেষ্টা করুন।', 'Reload the page and try again.'],
   DUPLICATE_NAME: ['এই নামে খাতায় আগেই একজন আছেন। আলাদা করে চেনা যায় এমন নাম দিন।', 'Someone in this ledger already has this name. Use a name that tells them apart.'],
+  TRIP_ALREADY_SHARED: ['এই তারিখের ভ্রমণের খরচ আপনি আগেই পাঠিয়েছেন।', 'You already sent the costs of a trip on these dates.'],
+  TRIP_HAS_LEDGER: ['এই তারিখের ভ্রমণের খরচ আপনার খাতায় আছে। খাতা থেকেই শেয়ার করুন, যাতে সবাই সম্মতি দিতে পারেন।', 'You have a ledger with expenses for these dates. Share from the ledger, so that everyone can agree.'],
+  ACCOUNT_RESTRICTED: ['আপনার অ্যাকাউন্টে এই কাজটি সাময়িকভাবে সীমিত।', 'Your account is temporarily restricted from doing this.'],
   RATE_LIMITED: ['খুব দ্রুত চেষ্টা হচ্ছে; একটু পরে আবার করুন।', 'Too many tries; wait a moment and try again.'],
 };
 

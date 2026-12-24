@@ -63,6 +63,7 @@ FAMILIES: dict[str, frozenset[str]] = {
     "enforcement": frozenset({"remove", "restore", "close", "reverse_sanction"}),
     "media": frozenset({"approve", "reject"}),
     "report": frozenset({"in_review", "actioned", "dismissed"}),
+    "cost_candidate": frozenset({"used", "dismissed", "sealed"}),
     "place_report": frozenset({"being_checked", "resolved", "dismissed"}),
     "review": frozenset({"publish", "reject", "hide", "restore", "request_changes", "set_conflict", "clear_conflict", "reopen"}),
     "verification": frozenset({"in_review", "needs_clarification", "approved", "rejected", "escalated", "withdrawn"}),

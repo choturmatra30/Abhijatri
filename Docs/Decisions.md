@@ -873,3 +873,16 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | "Most helpful" | Not offered. | There is no helpful vote on reviews yet. |
 | Offline | The place's reviews and photos need a connection; the screen says so. | The pack holds only the newest destination reviews, and user media is never cached. |
 | Google reviews | Not shown. | Outside this ticket; needs the owner's decision (GAP-30). |
+
+## 2026-12-24 (sharing real costs after a trip; #267)
+
+| Decision | Choice | Reason |
+| --- | --- | --- |
+| Who is asked | One notification to the ledger's owner; the pending flag to every participant. | The issue asks for one prompt to the organiser. |
+| When the group can agree | Only on a closed ledger; reopening withdraws the offer. | People agree to totals, so the totals must not move. |
+| A "no" | Final, from anyone once asked; before that from an organiser. | R1. Nobody is asked twice. |
+| Quick form and ledgers | Refused when the member's ledger has expenses for the same dates. | Otherwise one person could send what another refused. |
+| Second quick form | A keyed one-way digest of member and dates, under every retained key. | The issue asks for no stored member id. |
+| "Current expected price" | Standard tier, lowest-priced option of each choice, today's prices; marked when prices are missing. | A rule staff can check; it is only a warning. |
+| Several prices from one report | Allowed for different items, never twice for one item and tier. | A trip has food, stay and transport. |
+| Sealed trips | Staff seal a report; there is no unseal, and the database refuses a sealed report marked used. | R4. |

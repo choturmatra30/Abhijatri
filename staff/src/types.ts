@@ -482,3 +482,37 @@ export interface TourReportSubject {
   tour: { public_id: string; title: string; lifecycle: string; suspended: boolean; start_date: string; end_date: string } | null;
   created_at: string;
 }
+
+/** A real trip's costs offered to staff (#267): anonymous, from a ledger or the quick form. */
+export type CostStatus = 'NEW' | 'USED' | 'DISMISSED';
+export interface CostCandidate {
+  id: string;
+  origin: 'LEDGER' | 'QUICK_FORM';
+  status: CostStatus;
+  sealed: boolean;
+  destination: { id: string; name_bn: string; name_en: string } | null;
+  start_date: string | null;
+  end_date: string | null;
+  days: number | null;
+  party_size: number;
+  total_bdt: number;
+  per_person_day_bdt: number | null;
+  expected_per_person_day_bdt: number | null;
+  expected_complete: boolean | null;
+  /** More than three times the current expected price; null when there is nothing to compare with. */
+  outlier: boolean | null;
+  groups: { group: string; label: { bn: string; en: string }; total_bdt: number }[];
+  categories: { category: string; label: { bn: string; en: string }; total_bdt: number }[];
+  places: { id: string; name_bn: string; name_en: string }[];
+  plan: { source: string; actual: string; by_category: { group: string; planned: { expected: string }; actual: string; difference: string }[] | null } | null;
+  price_record_ids: string[];
+  decision_reason: string | null;
+  decided_at: string | null;
+  created_at: string;
+}
+export interface PlannerItemRow {
+  id: string;
+  category: string;
+  name_bn: string;
+  name_en: string;
+}

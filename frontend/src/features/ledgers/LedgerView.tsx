@@ -17,6 +17,7 @@ import { digits, formatTaka, moneyProblem, parseMoney } from './money';
 import { queueOp } from './offlineStore';
 import { NEVER_MOVES_MONEY, ledgerError, term } from './text';
 import { useLedger, type LedgerState } from './useLedger';
+import { PostTripPanel } from './PostTripPanel';
 import {
   BalanceScreen, ExpenseDetailScreen, ExpenseEditorScreen, ExpensesScreen, PeopleScreen, PlanScreen, SettleScreen, SettlementsScreen, SyncScreen,
 } from './LedgerScreens';
@@ -137,6 +138,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ ledgerId, tour = null })
             ))}
           </nav>
         )}
+        <PostTripPanel />
         {tour ? <Dashboard summary={summary} /> : (
           <Routes>
             <Route index element={<Dashboard summary={summary} />} />

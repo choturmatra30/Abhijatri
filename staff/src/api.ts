@@ -8,6 +8,8 @@
 
 import type {
   AuditPage,
+  CostCandidate,
+  CostStatus,
   DecidedReview,
   ReasonCatalogue,
   AuditItem,
@@ -32,6 +34,7 @@ import type {
   StaffTourCard,
   StaffTourDetail,
   VerificationDetails,
+  PlannerItemRow,
 } from './types';
 
 /**
@@ -320,6 +323,16 @@ export const reopenReview = (reviewId: string, input: { expectedVersion: number;
   write<{ review_id: string; status: string; version: number }>(`/api/v1/admin/reviews/${reviewId}/reopen`, {
     body: { expected_version: input.expectedVersion, reason_code: input.reasonCode, note: input.note || undefined },
   });
+
+// ---- real trip costs (#267, API.md 5.25) ----
+export const getCostCandidates = (query: { status: CostStatus; origin?: string; after?: string | null }) =>
+  send<{ items: CostCandidate[]; next_cursor: string | null }>('/api/v1/admin/cost-candidates', { query: { ...query, origin: query.origin || undefined, limit: 20 } });
+export const getPlannerItems = (destinationId: string) => send<PlannerItemRow[]>('/api/v1/admin/planner/items', { query: { destination_id: destinationId } });
+/** A draft community price; it is never published from here. */
+export const useCostCandidate = (id: string, body: { item_id: string; tier: string; unit: string; capacity?: number; basis?: string; low: number; expected: number; high: number; note?: string }) =>
+  write<{ candidate: CostCandidate; record: { id: string; status: string } }>(`/api/v1/admin/cost-candidates/${id}/use`, { body });
+export const decideCostCandidate = (id: string, action: 'dismiss' | 'seal', reason: string) =>
+  write<CostCandidate>(`/api/v1/admin/cost-candidates/${id}/${action}`, { body: { reason } });
 
 export const getAuditEvent = (id: string) => send<AuditItem>(`/api/v1/admin/audit-events/${id}`, {});
 export const getStaff = () => send<{ items: StaffMember[] }>('/api/v1/admin/staff', {});

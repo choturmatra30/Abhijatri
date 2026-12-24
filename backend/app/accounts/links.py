@@ -38,6 +38,7 @@ KEPT = frozenset(
         "community_moderation_actions.member_user_id", "community_promotions.decided_by", "community_promotions.promoted_by",
         "community_reports.reporter_user_id", "community_reports.resolved_by",
         "place_info_reports.reporter_user_id", "place_info_reports.resolved_by",
+        "ledger_feedback_candidates.decided_by",  # staff only: a candidate never points at the travellers
         # shared tours: the others keep their trip, with a nameless member in it
         "chat_messages.sender_id", "chat_reads.user_id", "checkin_answers.user_id", "checkins.requested_by", "itinerary_items.updated_by",
         "itinerary_suggestions.author_id", "itinerary_suggestions.decided_by", "meeting_points.created_by", "sos_events.raised_by",
