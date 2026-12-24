@@ -19,7 +19,7 @@ export function useEstimateOwner(): string | null {
 }
 
 /**
- * Estimates kept on this phone (#181): readable without a connection, for guests too. `?saved=<destination id>`
+ * Estimates kept on this device (#181): readable without a connection, for guests too. `?saved=<destination id>`
  * opens one directly (the offline pack links here). A kept estimate is a copy from the day it was made.
  */
 export const KeptEstimates: React.FC<{ refresh: number }> = ({ refresh }) => {
@@ -42,13 +42,13 @@ export const KeptEstimates: React.FC<{ refresh: number }> = ({ refresh }) => {
   const show = (id: string | null) => setParams((current) => { const next = new URLSearchParams(current); if (id) next.set('saved', id); else next.delete('saved'); return next; }, { replace: true });
   if (open) {
     return (
-      <section aria-label={t('এই ফোনে রাখা হিসাব', 'Estimate kept on this phone')} className="flex flex-col gap-4">
+      <section aria-label={t('এই ডিভাইসে রাখা হিসাব', 'Estimate kept on this device')} className="flex flex-col gap-4">
         <p role="status" className="rounded-xl border p-3 text-sm bg-muted border-border flex gap-2">
           <HardDrive size={18} aria-hidden="true" className="shrink-0 mt-0.5" />
           <span>
             {t(
-              `এটি ${formatTimestamp(open.saved_at, language)}-এ করা হিসাবের কপি, এই ফোনে রাখা। ইন্টারনেট ছাড়াও দেখা যায়, কিন্তু এর পরে দাম বদলে থাকতে পারে; সংযোগ পেলে আবার হিসাব করুন।`,
-              `This is a copy of the estimate made on ${formatTimestamp(open.saved_at, language)}, kept on this phone. It opens without internet, but prices may have changed since; calculate again when you are online.`,
+              `এটি ${formatTimestamp(open.saved_at, language)}-এ করা হিসাবের কপি, এই ডিভাইসে রাখা। ইন্টারনেট ছাড়াও দেখা যায়, কিন্তু এর পরে দাম বদলে থাকতে পারে; সংযোগ পেলে আবার হিসাব করুন।`,
+              `This is a copy of the estimate made on ${formatTimestamp(open.saved_at, language)}, kept on this device. It opens without internet, but prices may have changed since; calculate again when you are online.`,
             )}
           </span>
         </p>
@@ -60,7 +60,7 @@ export const KeptEstimates: React.FC<{ refresh: number }> = ({ refresh }) => {
   }
   return (
     <section aria-labelledby="kept-estimates-heading" className="tonal-card p-5 flex flex-col gap-3">
-      <h2 id="kept-estimates-heading" className="text-lg font-bold font-title flex gap-2 items-center"><HardDrive size={18} aria-hidden="true" />{t('এই ফোনে রাখা হিসাব', 'Estimates kept on this phone')}</h2>
+      <h2 id="kept-estimates-heading" className="text-lg font-bold font-title flex gap-2 items-center"><HardDrive size={18} aria-hidden="true" />{t('এই ডিভাইসে রাখা হিসাব', 'Estimates kept on this device')}</h2>
       <p className={`text-sm ${muted}`}>{t('প্রতিটি গন্তব্যের শেষ হিসাব এখানে থাকে, ইন্টারনেট ছাড়াও খোলা যায়।', 'The last estimate for each destination stays here and opens without internet.')}</p>
       <ul className="flex flex-col divide-y divide-border">
         {rows.map((row) => {

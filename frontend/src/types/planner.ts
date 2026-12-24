@@ -48,6 +48,9 @@ export interface PlannerOptionItem {
   category: string;
   category_label: BilingualText;
   tiers: PlannerOptionTier[];
+  /** #249: a fixed-length package fits only a trip of exactly this many days and nights. */
+  fixed_days?: number | null;
+  fixed_nights?: number | null;
 }
 
 export interface PlannerOptionGroup {
@@ -184,6 +187,24 @@ export interface Estimate {
   no_data: { item_key: string; name: BilingualText }[];
   warnings: PlannerNotice[];
   disclaimer: BilingualText;
+}
+
+/** What changes the total (#253, API.md 5.24.2a). */
+export interface PlannerAlternative {
+  change: 'tier' | PlannerChoiceGroup;
+  key: string;
+  name: BilingualText;
+  display_total: MoneyRange;
+  difference: number;
+  incomplete: boolean;
+}
+
+export interface CompareResult {
+  rules_version: string;
+  catalogue_version: string;
+  base_display_total: MoneyRange;
+  base_incomplete: boolean;
+  alternatives: PlannerAlternative[];
 }
 
 /** Saved Trip Briefs (E09, API.md 5.24.3). */

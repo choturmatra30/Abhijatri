@@ -98,12 +98,18 @@ class SeedItem(_Model):
     description_bn: str | None = None
     description_en: str | None = None
     sort_order: int = Field(default=0, ge=0)
+    fixed_days: int | None = Field(default=None, ge=1, le=R.MAX_DAYS, description="#249: fits only trips of this length")
+    fixed_nights: int | None = Field(default=None, ge=0, le=R.MAX_DAYS)
     records: list[SeedRecord] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _group_iff_choice(self) -> SeedItem:
         if (self.selection == "choice") != (self.choice_group is not None):
             raise ValueError(f"{self.item_key}: choice_group is required exactly when selection is 'choice'")
+        if (self.fixed_days is None) != (self.fixed_nights is None):
+            raise ValueError(f"{self.item_key}: fixed_days and fixed_nights go together")
+        if self.fixed_days is not None and self.fixed_nights is not None and self.fixed_nights > self.fixed_days:
+            raise ValueError(f"{self.item_key}: fixed_nights cannot exceed fixed_days")
         return self
 
 
