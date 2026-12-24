@@ -1675,6 +1675,24 @@ In every run there was exactly one session request. After the change no guest ru
 the prompt. The Tours code still starts downloading before the session answer is read (the page renders once while
 the session is still loading); the prompt does not wait for it.
 
+## 5z.36 Cost planner: errors follow a language switch (#286) (24 December 2026)
+
+- **Before:** the planner translated each error when it checked the form and kept the finished text, so after a
+  language switch the errors stayed in the old language until the next Calculate.
+- **Now:** `validatePlannerForm` and `plannerFieldErrors` build each message through a given function (`Say<T>`): `t`
+  gives text as before (tests and other callers unchanged); the page passes `pair` and keeps both languages. The page
+  puts the errors into words on every render, and keeps the form's problem line (server answers, rate limit, no price
+  list) as a function of the language, so a switch changes them in place: no new Calculate, inputs kept, the same
+  error links (`aria-describedby`) and focus.
+- Also: the Bangla range messages use Bangla digits ("যাত্রীর সংখ্যা ১ থেকে ৩০ এর মধ্যে দিন।", was "1 থেকে 30").
+
+Files: `frontend/src/utils/planner.ts`, `pages/PlannerPage.tsx`; tests `utils/planner.test.ts`.
+
+Evidence (24 Dec 2026): Chromium, production build with the real API; Sajek Valley with no choices, no travellers and
+"৪" days, Calculate, then the language button twice, starting in Bangla and again starting in English. Every switch
+changed all four errors (travellers and the three choice groups) to the new language; the days field kept its value
+(shown as ৪ or 4); the travellers field stayed linked to its error; the focused field kept focus through the re-render.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

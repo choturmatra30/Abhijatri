@@ -315,3 +315,25 @@ describe('Bangla digits in the planner (#285)', () => {
     expect([form.party, form.days, form.budget]).toEqual(['4', '3', '25000']);
   });
 });
+
+describe('errors kept in both languages (#286)', () => {
+  const pair = (bn: string, en: string): [string, string] => [bn, en];
+
+  it('validation can return each message as its Bangla and English text, to be put into words when shown', () => {
+    const errors = validatePlannerForm(filled({ party: '' }), TODAY, pair, ['accommodation']);
+    expect(errors.accommodation).toEqual(['একটি বিকল্প বা "লাগবে না" বেছে নিন।', 'Choose an option, or "Not needed".']);
+    expect(errors.party?.[1]).toBe('Enter the number of travellers from 1 to 30.');
+  });
+
+  it('the same check in one language gives the same words', () => {
+    const errors = validatePlannerForm(filled({ party: '' }), TODAY, en, ['accommodation']);
+    expect(errors.accommodation).toBe('Choose an option, or "Not needed".');
+  });
+});
+
+describe('range messages in Bangla use Bangla digits (#286)', () => {
+  it('"১ থেকে ৩০", not "1 থেকে 30"', () => {
+    const errors = validatePlannerForm(filled({ party: '' }), TODAY, (bn: string) => bn);
+    expect(errors.party).toBe('যাত্রীর সংখ্যা ১ থেকে ৩০ এর মধ্যে দিন।');
+  });
+});

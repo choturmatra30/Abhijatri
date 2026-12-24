@@ -33,6 +33,7 @@ import {
   formatTaka,
   optionTier,
   plannerFieldErrors,
+  type Say,
   validatePlannerForm,
   type PlannerErrors,
   type PlannerField,
@@ -45,6 +46,11 @@ const inputClass =
   'w-full min-w-0 h-11 rounded-md border border-input bg-transparent px-3 py-1 text-base md:text-sm shadow-xs outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive dark:bg-input/30 disabled:opacity-50';
 const labelClass = 'text-xs font-bold text-on-surface-variant dark:text-on-dark-muted';
 const muted = 'text-on-surface-variant dark:text-on-dark-muted';
+
+type Pair = [bn: string, en: string];
+type Problem = (say: (bn: string, en: string) => string) => string;
+/** #286: a message in both languages, put into words when it is shown. */
+const pair: Say<Pair> = (bn, en) => [bn, en];
 
 const TIER_TEXT: Record<PlannerTier, { name: [string, string]; hint: [string, string] }> = {
   economy: { name: TIER_NAMES.economy, hint: ['কম খরচে, সাধারণ ব্যবস্থা', 'Lower cost, basic options'] },
@@ -204,8 +210,16 @@ export const PlannerPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const today = currentDisplayDate();
   const [form, setForm] = useState<PlannerForm>(() => plannerFormFromParams(searchParams));
-  const [errors, setErrors] = useState<PlannerErrors>({});
-  const [formProblem, setFormProblem] = useState<string | null>(null);
+  // #286: errors and the form's problem are kept in both languages and put into words when shown, so a language
+  // switch changes them in place (no new Calculate, inputs and focus untouched).
+  const [errorText, setErrors] = useState<PlannerErrors<Pair>>({});
+  const errors = useMemo(
+    () => Object.fromEntries(Object.entries(errorText).map(([field, text]) => [field, t(...(text as Pair))])) as PlannerErrors,
+    [errorText, t],
+  );
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const formProblem = problem ? problem(t) : null;
+  const setFormProblem = (next: Problem | null) => setProblem(() => next);
   const [busy, setBusy] = useState(false);
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [estimateFor, setEstimateFor] = useState<string | null>(null);
@@ -302,7 +316,7 @@ export const PlannerPage: React.FC = () => {
   const calculate = async (event: React.FormEvent) => {
     event.preventDefault();
     if (busy) return;
-    const found = validatePlannerForm(form, today, t, offeredGroups(opts));
+    const found = validatePlannerForm(form, today, pair, offeredGroups(opts));
     setErrors(found);
     setFormProblem(null);
     if (Object.keys(found).length > 0) {
@@ -320,8 +334,8 @@ export const PlannerPage: React.FC = () => {
       if (controller.signal.aborted) return;
       if (result.lines.length === 0) {
         // #248: nothing could be priced. A ৳0 total is not an estimate: say so, and keep or save nothing.
-        setFormProblem(
-          t(
+        setFormProblem((say) =>
+          say(
             'আপনার বেছে নেওয়া কোনো খরচের দাম এই ধরনে আমাদের তালিকায় নেই, তাই হিসাব করা গেল না। অন্য খরচের ধরন বা বিকল্প বেছে নিন।',
             'None of the costs you chose has a price in this comfort tier, so no estimate could be made. Choose another tier or other options.',
           ),
@@ -338,23 +352,23 @@ export const PlannerPage: React.FC = () => {
     } catch (error) {
       if (controller.signal.aborted) return;
       if (error instanceof ApiError && error.status === 422) {
-        const { fields, rest } = plannerFieldErrors(error, t);
+        const { fields, rest } = plannerFieldErrors(error, pair);
         setErrors(fields);
-        setFormProblem(rest.length ? rest.join(' ') : Object.keys(fields).length ? null : describeError(error, t));
+        setFormProblem(rest.length ? (say) => rest.map((text) => say(...text)).join(' ') : Object.keys(fields).length ? null : (say) => describeError(error, say));
         setFocusRequest((n) => n + 1);
       } else if (error instanceof ApiError && error.status === 429) {
         const wait = error.retryAfterSeconds ?? 60;
-        setFormProblem(
-          t(
-            `এক মিনিটে অনেকবার হিসাব করা হয়েছে। ${formatNumber(wait, language)} সেকেন্ড পরে আবার চেষ্টা করুন।`,
+        setFormProblem((say) =>
+          say(
+            `এক মিনিটে অনেকবার হিসাব করা হয়েছে। ${formatNumber(wait, 'bn')} সেকেন্ড পরে আবার চেষ্টা করুন।`,
             `Too many calculations in a minute. Try again in ${wait} seconds.`,
           ),
         );
       } else if (error instanceof ApiError && error.code === 'PLANNER_NO_CATALOGUE') {
-        setFormProblem(t('এই গন্তব্যের দামের তালিকা এখন নেই। অন্য গন্তব্য বেছে নিন।', 'This destination has no price list now. Choose another destination.'));
+        setFormProblem((say) => say('এই গন্তব্যের দামের তালিকা এখন নেই। অন্য গন্তব্য বেছে নিন।', 'This destination has no price list now. Choose another destination.'));
         destinations.reload();
       } else {
-        setFormProblem(describeError(error, t));
+        setFormProblem((say) => describeError(error, say));
       }
     } finally {
       if (calculation.current === controller) {

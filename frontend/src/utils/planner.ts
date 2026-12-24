@@ -5,7 +5,7 @@
  */
 
 import { ApiError } from '../api/client';
-import { westernDigits } from './format';
+import { formatNumber, westernDigits } from './format';
 import type {
   Estimate,
   EstimateLine,
@@ -68,7 +68,10 @@ export type PlannerField =
   | PlannerChoiceGroup
   | 'activities';
 
-export type PlannerErrors = Partial<Record<PlannerField, string>>;
+/** #286: `T` is the message: text in one language, or (the page) both, so errors follow a language switch. */
+export type PlannerErrors<T = string> = Partial<Record<PlannerField, T>>;
+/** Builds a message from its Bangla and English text: `t` for text now, or a pair to translate when shown (#286). */
+export type Say<T> = (bn: string, en: string) => T;
 
 /** `YYYY-MM-DD` plus `days` calendar days, with no time-zone drift. */
 export function addDays(isoDate: string, days: number): string {
@@ -111,14 +114,14 @@ function travellerTypes(form: PlannerForm): TravellerTypes | null {
  * choice groups the destination offers: each needs an explicit answer, an option or "not needed" (#246),
  * so a first estimate never leaves travel or a stay out without the traveller saying so.
  */
-export function validatePlannerForm(form: PlannerForm, today: string, t: Translate, groups: PlannerChoiceGroup[] = []): PlannerErrors {
-  const errors: PlannerErrors = {};
+export function validatePlannerForm<T = string>(form: PlannerForm, today: string, t: Say<T>, groups: PlannerChoiceGroup[] = []): PlannerErrors<T> {
+  const errors: PlannerErrors<T> = {};
   for (const group of groups) {
     if (form.choices[group] === null) errors[group] = t('একটি বিকল্প বা "লাগবে না" বেছে নিন।', 'Choose an option, or "Not needed".');
   }
   const range = (field: PlannerField, text: string, [min, max]: readonly [number, number], label: [string, string]) => {
     if (!isWhole(text) || num(text) < min || num(text) > max) {
-      errors[field] = t(`${label[0]} ${min} থেকে ${max} এর মধ্যে দিন।`, `Enter ${label[1]} from ${min} to ${max}.`);
+      errors[field] = t(`${label[0]} ${formatNumber(min, 'bn')} থেকে ${formatNumber(max, 'bn')} এর মধ্যে দিন।`, `Enter ${label[1]} from ${min} to ${max}.`);
     }
   };
   if (!form.destinationId) errors.destination_id = t('একটি গন্তব্য বেছে নিন।', 'Choose a destination.');
@@ -183,9 +186,9 @@ function formField(apiField: string): PlannerField | null {
  * form-wide check of the API, traveller types adding up to the party, arrives as field `body`.
  * Anything else that names no form field is returned as `rest` for the banner.
  */
-export function plannerFieldErrors(error: unknown, t: Translate): { fields: PlannerErrors; rest: string[] } {
-  const fields: PlannerErrors = {};
-  const rest: string[] = [];
+export function plannerFieldErrors<T = string>(error: unknown, t: Say<T>): { fields: PlannerErrors<T>; rest: T[] } {
+  const fields: PlannerErrors<T> = {};
+  const rest: T[] = [];
   if (!(error instanceof ApiError)) return { fields, rest };
   for (const fe of error.fieldErrors) {
     const field = fe.field === 'body' ? 'traveller_types' : formField(fe.field);
@@ -199,7 +202,7 @@ export function plannerFieldErrors(error: unknown, t: Translate): { fields: Plan
   return { fields, rest };
 }
 
-function codeMessage(code: string, t: Translate): string {
+function codeMessage<T>(code: string, t: Say<T>): T {
   switch (code) {
     case 'IN_PAST':
       return t('আজ বা পরের কোনো তারিখ দিন।', 'Choose today or a later date.');

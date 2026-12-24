@@ -4236,6 +4236,36 @@
        "title": "Bangla digits in the planner (#285) > a link with Bangla digits fills the form with Western ones",
        "kind": "unit",
        "last": "passed"
+      },
+      "errors kept in both languages (#286) > validation can return each message as its Bangla and English text, to be put into words when shown": {
+       "id": "FE-UTILS-PLANNER-038",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0130",
+       "title": "errors kept in both languages (#286) > validation can return each message as its Bangla and English text, to be put into words when shown",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "errors kept in both languages (#286) > the same check in one language gives the same words": {
+       "id": "FE-UTILS-PLANNER-039",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0130",
+       "title": "errors kept in both languages (#286) > the same check in one language gives the same words",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "range messages in Bangla use Bangla digits (#286) > \"১ থেকে ৩০\", not \"1 থেকে 30\"": {
+       "id": "FE-UTILS-PLANNER-040",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0130",
+       "title": "range messages in Bangla use Bangla digits (#286) > \"১ থেকে ৩০\", not \"1 থেকে 30\"",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -26755,6 +26785,35 @@
    "duration": 4.607,
    "first_run": false,
    "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0130",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 19:44",
+   "branch": "abd",
+   "commit": "d69b3e1",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 882,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.569,
+   "first_run": false,
+   "new": [
+    "FE-UTILS-PLANNER-038",
+    "FE-UTILS-PLANNER-039",
+    "FE-UTILS-PLANNER-040"
+   ],
    "removed": [],
    "failures": [],
    "errors": []

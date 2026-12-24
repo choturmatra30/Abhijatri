@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 24 Dec 2026 19:40 (Dhaka), run R0129.
+**Last updated:** 24 Dec 2026 19:44 (Dhaka), run R0130.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 107 | 873 | R0129, 24 Dec 2026 19:40 | PASSED: 879 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 107 | 876 | R0130, 24 Dec 2026 19:44 | PASSED: 882 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1815,7 +1815,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-UTILS-NOTIFICATIONS](#fe-utils-notifications) | `frontend/src/utils/notifications.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-PAGE-TITLE](#fe-utils-page-title) | `frontend/src/utils/pageTitle.test.ts` |  | 66 | 66 pass |
 | [FE-UTILS-PHONE](#fe-utils-phone) | `frontend/src/utils/phone.test.ts` |  | 5 | 5 pass |
-| [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 37 | 37 pass |
+| [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 40 | 40 pass |
 | [FE-UTILS-RETURN-TO](#fe-utils-return-to) | `frontend/src/utils/returnTo.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-REVIEW-AUTHOR](#fe-utils-review-author) | `frontend/src/utils/reviewAuthor.test.ts` |  | 19 | 19 pass |
 | [FE-UTILS-REVIEW-PHOTOS](#fe-utils-review-photos) | `frontend/src/utils/reviewPhotos.test.ts` |  | 8 | 8 pass |
@@ -3357,6 +3357,9 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-PLANNER-035 | Bangla digits in the planner (#285) > validates ৪ travellers, ৩ days and ২ nights as it does 4, 3 and 2 | 24 Dec 2026 | pass |
 | FE-UTILS-PLANNER-036 | Bangla digits in the planner (#285) > sends the same estimate request and reads the same budget | 24 Dec 2026 | pass |
 | FE-UTILS-PLANNER-037 | Bangla digits in the planner (#285) > a link with Bangla digits fills the form with Western ones | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-038 | errors kept in both languages (#286) > validation can return each message as its Bangla and English text, to be put into words when shown | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-039 | errors kept in both languages (#286) > the same check in one language gives the same words | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-040 | range messages in Bangla use Bangla digits (#286) > "১ থেকে ৩০", not "1 থেকে 30" | 24 Dec 2026 | pass |
 
 #### FE-UTILS-RETURN-TO
 

@@ -934,3 +934,9 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | --- | --- | --- | --- |
 | Early session check | `boot.js` sends `GET /auth/session` from the page head; the first session check takes that answer once (`api/earlySession.ts`). | The check left only after the app's code and then competed with page code and fonts; on Slow 3G a guest waited about 8 s to learn they had to sign in. Still one request per load. | Issue #292; Frontend-Implemented 5z.35 |
 | Tours for guests | Once the server says "guest", the Tours routes show the sign-in prompt without loading the Tours code; while the session is unknown the page loads as before. | Members must not wait longer, and the server still decides access for every member. | Issue #292; Frontend-Implemented 5z.35 |
+
+## 2026-12-24 (Errors and a language switch, #286)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Errors and a language switch (#286) | A form keeps its error messages in both languages (or as a function of the language) and puts them into words when shown, never as finished text. | Text translated at check time stayed in the old language after a switch. #301 applies the same rule to the account and community forms. | Issue #286; Frontend-Implemented 5z.36 |
