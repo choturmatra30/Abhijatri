@@ -1,4 +1,4 @@
-import React, { lazy } from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { routeTitle, usePageTitle } from './utils/pageTitle';
@@ -11,19 +11,22 @@ import { AppLayout } from './components/layout/AppLayout';
 import { StaffOnly } from './components/common/StaffOnly';
 import { HandoffCurtain } from './components/common/HandoffCurtain';
 import { BootCurtain } from './components/common/BootCurtain';
-import { EntryLayout } from './components/layout/EntryLayout';
-import { GuestEntryPage } from './pages/GuestEntryPage';
-import { OverviewPage } from './pages/OverviewPage';
-import { DestinationsPage } from './pages/DestinationsPage';
+import { RouteErrorBoundary } from './components/common/RouteErrorBoundary';
+import { LoadingState } from './components/common/StatusViews';
 import { DestinationDetailPage } from './pages/DestinationDetailPage';
 
 /*
- * Code splitting (Frontend-Implemented 5i): the landing, guest entry, overview and destination pages
- * are in the first download; every other page loads when first opened. The service worker precaches
- * all of them in the background, so later visits and offline use do not wait.
+ * Code splitting (Frontend-Implemented 5i, #233): the first download holds the app frame and the destination
+ * guide, the page people open from a shared link on a slow phone. Every other page, the landing, guest
+ * entry, overview and Destinations list included, loads when first opened. The service worker precaches
+ * the offline pages in the background (scripts/shell.mjs), so later visits and offline use do not wait.
  */
 const page = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
   lazy(() => load().then((m) => ({ default: m[name] })));
+const EntryLayout = page(() => import('./components/layout/EntryLayout'), 'EntryLayout');
+const GuestEntryPage = page(() => import('./pages/GuestEntryPage'), 'GuestEntryPage');
+const OverviewPage = page(() => import('./pages/OverviewPage'), 'OverviewPage');
+const DestinationsPage = page(() => import('./pages/DestinationsPage'), 'DestinationsPage');
 const SignInPage = page(() => import('./pages/SignInPage'), 'SignInPage');
 const PrivacyPage = page(() => import('./pages/PrivacyPage'), 'PrivacyPage');
 const TermsPage = page(() => import('./pages/TermsPage'), 'TermsPage');
@@ -94,6 +97,21 @@ const ReviewsRedirect: React.FC = () => {
 };
 
 /** The browser title of the current address, in the reader's language (#167). */
+/**
+ * The front page's frame, loaded on demand (#233). It sits above the pages' own boundaries, so it brings its
+ * own: a spinner while it loads (the boot screen stays up meanwhile) and the recovery screen if it cannot.
+ */
+const EntryFrame: React.FC = () => {
+  const { pathname } = useLocation();
+  return (
+    <RouteErrorBoundary resetKey={pathname} showDestinationsLink>
+      <Suspense fallback={<LoadingState />}>
+        <EntryLayout />
+      </Suspense>
+    </RouteErrorBoundary>
+  );
+};
+
 const RouteTitle: React.FC = () => {
   const { pathname } = useLocation();
   const { t } = useLanguage();
@@ -115,7 +133,7 @@ export const App: React.FC = () => {
               {/* Public entry: choose guest or sign in. It is an entry point, never a gate:
                   every app route below opens directly for guests (Execution.md rule 1). */}
               {/* Front page and account pages share one frame so they slide into each other (owner, 22 Nov 2026). */}
-              <Route element={<EntryLayout />}>
+              <Route element={<EntryFrame />}>
                 <Route index element={null} />
                 <Route path="guest" element={<GuestEntryPage />} />
                 <Route path="login" element={<SignInPage />} />

@@ -5854,6 +5854,26 @@
        "title": "prerendered guide (#156) > shows one loading line, not the plain boot screen's as well",
        "kind": "unit",
        "last": "passed"
+      },
+      "deferred code stays out of the first download (#233) > follows static imports only": {
+       "id": "FE-LIB-PERFORMANCE-BUDGET-010",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "deferred code stays out of the first download (#233) > follows static imports only",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "deferred code stays out of the first download (#233) > flags a deferred file that the first download imports": {
+       "id": "FE-LIB-PERFORMANCE-BUDGET-011",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "deferred code stays out of the first download (#233) > flags a deferred file that the first download imports",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -9766,6 +9786,112 @@
        "params": 0,
        "since": "R0122",
        "title": "reviews of a place > keep the two ratings apart and show no score below five",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/api/earlyGuide.test.ts": {
+     "code": "API-EARLY-GUIDE",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "takeEarlyGuide > gives the answer for the same guide once, then nothing": {
+       "id": "FE-API-EARLY-GUIDE-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "takeEarlyGuide > gives the answer for the same guide once, then nothing",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "takeEarlyGuide > refuses another guide, an old answer, or an API on another address, and still clears it": {
+       "id": "FE-API-EARLY-GUIDE-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "takeEarlyGuide > refuses another guide, an old answer, or an API on another address, and still clears it",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "takeEarlyGuide > does nothing when boot.js sent nothing": {
+       "id": "FE-API-EARLY-GUIDE-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "takeEarlyGuide > does nothing when boot.js sent nothing",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "apiRequest with an early answer > uses it instead of sending the request again": {
+       "id": "FE-API-EARLY-GUIDE-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "apiRequest with an early answer > uses it instead of sending the request again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "apiRequest with an early answer > sends the request itself when the early one never reached the server": {
+       "id": "FE-API-EARLY-GUIDE-005",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "apiRequest with an early answer > sends the request itself when the early one never reached the server",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "apiRequest with an early answer > reports a server error in the early answer like any other (no second request)": {
+       "id": "FE-API-EARLY-GUIDE-006",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "apiRequest with an early answer > reports a server error in the early answer like any other (no second request)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "apiRequest with an early answer > stops waiting when the page goes away": {
+       "id": "FE-API-EARLY-GUIDE-007",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "apiRequest with an early answer > stops waiting when the page goes away",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "apiRequest with an early answer > turns a failed fallback into the usual network error": {
+       "id": "FE-API-EARLY-GUIDE-008",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "apiRequest with an early answer > turns a failed fallback into the usual network error",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/common/WhenNear.test.tsx": {
+     "code": "COMPONENTS-COMMON-WHEN-NEAR",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "WhenNear (#233) > renders only its placeholder at first and does not start loading the code": {
+       "id": "FE-COMPONENTS-COMMON-WHEN-NEAR-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0123",
+       "title": "WhenNear (#233) > renders only its placeholder at first and does not start loading the code",
        "kind": "unit",
        "last": "passed"
       }
@@ -26054,6 +26180,43 @@
     "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-010",
     "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-011",
     "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-012"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0123",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 18:21",
+   "branch": "HEAD",
+   "commit": "693bb2a",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 850,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.828,
+   "first_run": false,
+   "new": [
+    "FE-API-EARLY-GUIDE-001",
+    "FE-API-EARLY-GUIDE-002",
+    "FE-API-EARLY-GUIDE-003",
+    "FE-API-EARLY-GUIDE-004",
+    "FE-API-EARLY-GUIDE-005",
+    "FE-API-EARLY-GUIDE-006",
+    "FE-API-EARLY-GUIDE-007",
+    "FE-API-EARLY-GUIDE-008",
+    "FE-LIB-PERFORMANCE-BUDGET-010",
+    "FE-LIB-PERFORMANCE-BUDGET-011",
+    "FE-COMPONENTS-COMMON-WHEN-NEAR-001"
    ],
    "removed": [],
    "failures": [],

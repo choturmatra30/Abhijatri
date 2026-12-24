@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 24 Dec 2026 12:23 (Dhaka), run R0122.
+**Last updated:** 24 Dec 2026 18:21 (Dhaka), run R0123.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 97 | 833 | R0122, 24 Dec 2026 12:23 | PASSED: 839 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 99 | 844 | R0123, 24 Dec 2026 18:21 | PASSED: 850 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1719,6 +1719,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-AUTH](#fe-api-auth) | `frontend/src/api/auth.test.ts` |  | 11 | 11 pass |
 | [FE-API-CLIENT](#fe-api-client) | `frontend/src/api/client.test.ts` |  | 12 | 12 pass |
 | [FE-API-COMMUNITY](#fe-api-community) | `frontend/src/api/community.test.ts` |  | 6 | 6 pass |
+| [FE-API-EARLY-GUIDE](#fe-api-early-guide) | `frontend/src/api/earlyGuide.test.ts` |  | 8 | 8 pass |
 | [FE-API-GUESTS](#fe-api-guests) | `frontend/src/api/guests.test.ts` |  | 18 | 18 pass |
 | [FE-API-HEALTH-WATCH](#fe-api-health-watch) | `frontend/src/api/healthWatch.test.ts` |  | 3 | 3 pass |
 | [FE-API-IDEMPOTENCY](#fe-api-idempotency) | `frontend/src/api/idempotency.test.ts` |  | 8 | 8 pass |
@@ -1738,6 +1739,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-COMPONENTS-COMMON-STAFF-ONLY](#fe-components-common-staff-only) | `frontend/src/components/common/StaffOnly.test.ts` |  | 5 | 5 pass |
 | [FE-COMPONENTS-COMMON-UPDATE-PROMPT](#fe-components-common-update-prompt) | `frontend/src/components/common/UpdatePrompt.test.tsx` |  | 3 | 3 pass |
 | [FE-COMPONENTS-COMMON-VERIFY-INVITE](#fe-components-common-verify-invite) | `frontend/src/components/common/VerifyInvite.test.ts` |  | 6 | 6 pass |
+| [FE-COMPONENTS-COMMON-WHEN-NEAR](#fe-components-common-when-near) | `frontend/src/components/common/WhenNear.test.tsx` |  | 1 | 1 pass |
 | [FE-COMPONENTS-DESTINATION-DESTINATION-BANNER](#fe-components-destination-destination-banner) | `frontend/src/components/destination/DestinationBanner.test.tsx` |  | 3 | 3 pass |
 | [FE-COMPONENTS-DESTINATION-RATING-SUMMARY](#fe-components-destination-rating-summary) | `frontend/src/components/destination/RatingSummary.test.ts` |  | 4 | 4 pass |
 | [FE-COMPONENTS-DESTINATION-MAP-ZOOM](#fe-components-destination-map-zoom) | `frontend/src/components/destination/mapZoom.test.ts` |  | 2 | 2 pass |
@@ -1776,7 +1778,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-TOURS-TEXT](#fe-features-tours-text) | `frontend/src/features/tours/text.test.ts` |  | 10 | 10 pass |
 | [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 8 | 8 pass |
 | [FE-LIB-LINK-CONTRAST](#fe-lib-link-contrast) | `frontend/src/lib/linkContrast.test.ts` |  | 3 | 3 pass |
-| [FE-LIB-PERFORMANCE-BUDGET](#fe-lib-performance-budget) | `frontend/src/lib/performanceBudget.test.ts` |  | 9 | 9 pass |
+| [FE-LIB-PERFORMANCE-BUDGET](#fe-lib-performance-budget) | `frontend/src/lib/performanceBudget.test.ts` |  | 11 | 11 pass |
 | [FE-LIB-THEME-CONTRAST](#fe-lib-theme-contrast) | `frontend/src/lib/themeContrast.test.ts` |  | 2 | 2 pass |
 | [FE-OFFLINE-ADVISORY-STATE](#fe-offline-advisory-state) | `frontend/src/offline/advisoryState.test.ts` |  | 12 | 12 pass |
 | [FE-OFFLINE-BRIEF-STORE](#fe-offline-brief-store) | `frontend/src/offline/briefStore.test.ts` |  | 6 | 6 pass |
@@ -1872,6 +1874,21 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-API-COMMUNITY-004 | writes > send the share token in the body only, never in a URL | 20 Dec 2026 | pass |
 | FE-API-COMMUNITY-005 | writes > surface server refusals as ApiError with the code | 20 Dec 2026 | pass |
 | FE-API-COMMUNITY-006 | deleting an account > confirms the password first and sends the typed confirmation | 20 Dec 2026 | pass |
+
+#### FE-API-EARLY-GUIDE
+
+`frontend/src/api/earlyGuide.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-EARLY-GUIDE-001 | takeEarlyGuide > gives the answer for the same guide once, then nothing | 24 Dec 2026 | pass |
+| FE-API-EARLY-GUIDE-002 | takeEarlyGuide > refuses another guide, an old answer, or an API on another address, and still clears it | 24 Dec 2026 | pass |
+| FE-API-EARLY-GUIDE-003 | takeEarlyGuide > does nothing when boot.js sent nothing | 24 Dec 2026 | pass |
+| FE-API-EARLY-GUIDE-004 | apiRequest with an early answer > uses it instead of sending the request again | 24 Dec 2026 | pass |
+| FE-API-EARLY-GUIDE-005 | apiRequest with an early answer > sends the request itself when the early one never reached the server | 24 Dec 2026 | pass |
+| FE-API-EARLY-GUIDE-006 | apiRequest with an early answer > reports a server error in the early answer like any other (no second request) | 24 Dec 2026 | pass |
+| FE-API-EARLY-GUIDE-007 | apiRequest with an early answer > stops waiting when the page goes away | 24 Dec 2026 | pass |
+| FE-API-EARLY-GUIDE-008 | apiRequest with an early answer > turns a failed fallback into the usual network error | 24 Dec 2026 | pass |
 
 #### FE-API-GUESTS
 
@@ -2136,6 +2153,14 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-COMPONENTS-COMMON-VERIFY-INVITE-004 | snooze > a close hides it for 7 days, then it returns | 23 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-VERIFY-INVITE-005 | snooze > after the third close it stays hidden | 23 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-VERIFY-INVITE-006 | snooze > ignores broken stored values | 23 Dec 2026 | pass |
+
+#### FE-COMPONENTS-COMMON-WHEN-NEAR
+
+`frontend/src/components/common/WhenNear.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-WHEN-NEAR-001 | WhenNear (#233) > renders only its placeholder at first and does not start loading the code | 24 Dec 2026 | pass |
 
 #### FE-COMPONENTS-DESTINATION-DESTINATION-BANNER
 
@@ -2734,6 +2759,8 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-LIB-PERFORMANCE-BUDGET-007 | performance budget (#156) > finds static imports, not dynamic ones | 22 Dec 2026 | pass |
 | FE-LIB-PERFORMANCE-BUDGET-008 | performance budget (#156) > never leaves the core offline pages out of the shell | 22 Dec 2026 | pass |
 | FE-LIB-PERFORMANCE-BUDGET-009 | prerendered guide (#156) > shows one loading line, not the plain boot screen's as well | 22 Dec 2026 | pass |
+| FE-LIB-PERFORMANCE-BUDGET-010 | deferred code stays out of the first download (#233) > follows static imports only | 24 Dec 2026 | pass |
+| FE-LIB-PERFORMANCE-BUDGET-011 | deferred code stays out of the first download (#233) > flags a deferred file that the first download imports | 24 Dec 2026 | pass |
 
 #### FE-LIB-THEME-CONTRAST
 

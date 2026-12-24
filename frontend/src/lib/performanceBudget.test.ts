@@ -1,7 +1,7 @@
 /** #156: prerendered guide pages and the CI performance budget. */
 import { describe, expect, it } from 'vitest';
 import { escapeHtml, guidePageHtml, safeId } from '../../scripts/guide-html.mjs';
-import { globToRegExp, guideVisibleMs, staticImports } from '../../scripts/check-performance.mjs';
+import { deferredInFirstLoad, firstLoad, globToRegExp, guideVisibleMs, staticImports } from '../../scripts/check-performance.mjs';
 import { ONLINE_ONLY_CHUNKS, SHELL_GLOB } from '../../scripts/shell.mjs';
 
 const INDEX = '<!doctype html><html><head><title>Abhijatri</title></head><body><div id="boot-curtain" role="status"><span lang="bn">লোড</span></div><div id="root"></div></body></html>';
@@ -55,5 +55,20 @@ describe('performance budget (#156)', () => {
       expect(ONLINE_ONLY_CHUNKS.some((glob) => globToRegExp(glob).test(`assets/${page}-abc.js`))).toBe(false);
     }
     expect(SHELL_GLOB.globIgnores).toContain('destinations/**');
+  });
+});
+
+describe('deferred code stays out of the first download (#233)', () => {
+  const code: Record<string, string> = {
+    'assets/index-1.js': 'import{a}from"./button-2.js";const c=()=>import("./PlanCostCard-3.js");',
+    'assets/button-2.js': 'export const a=1;',
+    'assets/PlanCostCard-3.js': 'import{a}from"./button-2.js";',
+  };
+  it('follows static imports only', () => {
+    expect(firstLoad(['assets/index-1.js'], (path: string) => code[path]).sort()).toEqual(['assets/button-2.js', 'assets/index-1.js']);
+  });
+  it('flags a deferred file that the first download imports', () => {
+    expect(deferredInFirstLoad(['assets/index-1.js', 'assets/button-2.js'])).toEqual([]);
+    expect(deferredInFirstLoad(['assets/index-1.js', 'assets/PlanCostCard-3.js', 'assets/leaflet-src-9.js'])).toEqual(['assets/PlanCostCard-3.js', 'assets/leaflet-src-9.js']);
   });
 });

@@ -1,5 +1,5 @@
 // What the service worker stores as the app shell (precache), shared by vite.config.ts and
-// scripts/check-performance.mjs so the budget is measured on exactly what is stored (#156, PF 19.3: 1 MiB).
+// scripts/check-performance.mjs so the budget is measured on exactly what is stored (#156, PF 19.3: 1 MiB; 1,032 KiB since #233, Decisions.md).
 
 /**
  * Pages and panels that do nothing without the server (sign-in, verification, community, tours, review edits,
@@ -39,6 +39,21 @@ export const ONLINE_ONLY_CHUNKS = [
   'assets/TripChoices-*',
   // The community texts and requests, shared by the community pages and AccountDeletionPage above.
   'assets/text-*',
+];
+
+/**
+ * Code the first download must not carry (#233): parts of the guide that load when they near the screen, and
+ * pages that load when first opened (Frontend-Implemented 5i). They are still stored for offline use where the
+ * list above allows, but check-performance.mjs fails if the first download ever imports one of them.
+ */
+export const DEFERRED_CHUNKS = [
+  'assets/PlanCostCard-*',
+  'assets/ReviewFeedSection-*',
+  'assets/leaflet-*',
+  'assets/EntryLayout-*',
+  'assets/GuestEntryPage-*',
+  'assets/OverviewPage-*',
+  'assets/DestinationsPage-*',
 ];
 
 export const SHELL_GLOB = {

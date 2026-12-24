@@ -1,4 +1,4 @@
-import React, { lazy, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronRight, Clock, ExternalLink, Ticket } from 'lucide-react';
 import { ApiError } from '../api/client';
@@ -18,7 +18,7 @@ import type { ListingKind, PlaceDetail } from '../types/places';
 import { formatNumber, pick, pickLang } from '../utils/format';
 import { usePageTitle } from '../utils/pageTitle';
 
-const PlaceReviews = lazy(() => import('../components/places/PlaceReviews').then((m) => ({ default: m.PlaceReviews })));
+const loadPlaceReviews = () => import('../components/places/PlaceReviews').then((m) => m.PlaceReviews);
 
 const CARD = 'tonal-card [--card-radius:0.75rem] shadow-[0_6px_20px_rgb(0_0_0/0.08)] dark:shadow-[0_6px_20px_rgb(0_0_0/0.45)]';
 
@@ -159,9 +159,7 @@ const PlaceView: React.FC<{ place: PlaceDetail; online: boolean }> = ({ place, o
         <ListingTabs place={place} />
         {/* Below the first view: its code, its requests and every photo wait until the reader scrolls near it (#268 R4). */}
         {online ? (
-          <WhenNear className="min-h-40">
-            <PlaceReviews destinationId={place.destination_id} placeId={place.id} className={CARD} />
-          </WhenNear>
+          <WhenNear className="min-h-40" load={loadPlaceReviews} props={{ destinationId: place.destination_id, placeId: place.id, className: CARD }} />
         ) : (
           <p className="text-xs text-muted-foreground">
             {t('এই জায়গার রিভিউ ও ছবি সংযোগ ফিরলে দেখা যাবে।', 'Reviews and photos of this place show when you are back online.')}

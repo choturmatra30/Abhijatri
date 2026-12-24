@@ -387,8 +387,47 @@ Evidence (6 Nov 2026): `tsc -b` clean, 123 tests pass, build clean (145 KB JS gz
 | Registration, "new version" prompt, first-install note, persistent-storage request                     | `components/common/UpdatePrompt.tsx`, `offline/savedDestinations.ts`                                           |
 | Saved-destination list read straight from the cache                                                    | `offline/savedDestinations.ts`, `offline/cacheNames.ts`, `hooks/useDestinationCatalog.ts`                      |
 | Image policy (offline / low-data / full)                                                               | `hooks/useNetworkState.ts` (`useImagePolicy`), `ui/interactive-selector.tsx`, `reviews/ReviewMediaGallery.tsx` |
-| Route code splitting                                                                                   | `App.tsx` (`lazy`), `Suspense` in `AppLayout.tsx` and `PublicLayout.tsx`                                       |
-| Guide page first paint (#233): first photo eager with high priority; map and reviews load near the screen | `DestinationBanner.tsx` (`priority`), `DestinationMap.tsx`, `common/WhenNear.tsx`, `DestinationDetailPage.tsx` |
+| Route code splitting (first download: app frame and guide; every other page on demand, #233)           | `App.tsx` (`lazy`, `EntryFrame`), `Suspense` in `AppLayout.tsx` and `PublicLayout.tsx`                         |
+| Guide page first paint (#233): first photo eager with high priority; map, reviews and cost card load near the screen | `DestinationBanner.tsx` (`priority`), `DestinationMap.tsx`, `common/WhenNear.tsx`, `DestinationDetailPage.tsx` |
+| Early guide request and page preloads (#233)                                                           | `public/boot.js`, `api/earlyGuide.ts`, `api/client.ts` (`prefetched`), `vite.config.ts` (`routePreloads`)      |
+| Budgets (#156, #233)                                                                                   | `scripts/check-performance.mjs`, `scripts/shell.mjs` (`ONLINE_ONLY_CHUNKS`, `DEFERRED_CHUNKS`)                 |
+
+**Code splitting (updated 24 December 2026, #233).** The rule is now: the first download holds only what a guide
+opened from a link needs, because that is the page people open on a slow phone. Everything else loads when needed.
+
+- **First download** (`index.html`'s module script and what it imports): the app frame (`AppLayout`, header, sidebar,
+  session, language, router) and `DestinationDetailPage`. Shared code the guide and the other pages both use travels
+  as one file (`GuideCore`), not as eight small ones.
+- **Pages on demand:** the landing frame (`EntryLayout`), guest entry, overview and Destinations list joined the
+  pages that were already on demand. Opened directly, their address starts their files at once beside the first
+  download (`boot.js` reads the list the build writes into `index.html`), so there is no extra round trip. Opened from
+  inside the app, they load on the first visit (a spinner meanwhile) and come from memory afterwards.
+- **Guide parts on demand:** the map (Leaflet), the reviews and the cost card load when they come within 300 px of
+  the screen (`WhenNear`). The cost card's own code travels as one file (`PlanCostCard`). If a part cannot load, only
+  that part says so, with Try again.
+- **Early guide request:** on a guide address `boot.js` starts the guide's data request while the code downloads;
+  the page takes that answer once (`api/earlyGuide.ts`). There is still one request per visit: a later visit, another
+  guide or an answer older than 30 s asks the server again.
+- **Offline:** all of the above, except the online-only pages and the map library, is still stored by the service
+  worker (`scripts/shell.mjs`), so nothing here changes what opens offline.
+- **Budgets (CI):** stored shell at most 1,032 KiB (Decisions.md, 24 December 2026), first JavaScript at most
+  200 KiB and CSS 50 KiB (gzip), and no code listed in `DEFERRED_CHUNKS` may be imported by the first download.
+
+Measured for #233 on the production build: 390×844, Bangla, Slow 3G (400 ms, 400 kbps, CPU ×4), cold cache.
+The API was a local mock answering after 500 ms. Median of 5 runs, before → after:
+
+| Measurement                         | Before (`4fda871`) | After      |
+| ----------------------------------- | ------------------ | ---------- |
+| Guide name and summary visible      | 5,857 ms           | 4,900 ms   |
+| Guide data request starts           | 5,263 ms           | 942 ms     |
+| Destinations list visible           | 5,831 ms           | 5,464 ms   |
+| Landing page visible                | 5,086 ms           | 5,001 ms   |
+| First download (gzip, 12 files)     | 163.3 KiB          | 140.5 KiB  |
+| Stored shell                        | 1,022.4 KiB        | 1,031.1 KiB|
+
+A prerendered guide page (#156) shows the name and summary from its HTML, at about 0.9 s on the same profile. `vite
+preview` serves it only at `/destinations/<id>/` (with the slash), and the app links without it. Whether Vercel
+serves it at the plain address is still to be checked on a deploy that sets `PRERENDER_API_URL`.
 
 **What is cached (Platform Foundation 18.1, Security.md 7.4).** Precache: the built JavaScript, CSS, `index.html`,
 manifest and icons (40 files, 605 KiB, under the 1 MiB shell budget). Runtime, network first with a 4-second timeout:

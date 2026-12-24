@@ -1,7 +1,8 @@
 // Performance budgets for CI (#156, Platform-Foundation 19.4). Run after `npm run build`:
 //   node scripts/check-performance.mjs
 // Fails when
-//   - the stored app shell (what the service worker precaches) is over 1 MiB,
+//   - the stored app shell (what the service worker precaches) is over its budget (1,032 KiB, Decisions.md #233),
+//   - the first download imports code meant to load later (shell.mjs DEFERRED_CHUNKS),
 //   - the first JavaScript or CSS is over budget (gzip), or
 //   - a guide's name and summary would not be visible within 5 s on the Slow 3G profile.
 // The Slow 3G time is a model of the network, not a browser run: round trips at 400 ms and bytes at
@@ -13,11 +14,13 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { guidePageHtml } from './guide-html.mjs';
-import { MANIFEST_ICONS, SHELL_GLOB } from './shell.mjs';
+import { DEFERRED_CHUNKS, MANIFEST_ICONS, SHELL_GLOB } from './shell.mjs';
 
 const KiB = 1024;
 export const BUDGET = {
-  shellBytes: 1024 * KiB,
+  // PF 19.3: 1 MiB unless justified in Decisions.md. #233 moved pages out of the first download, and each
+  // costs a fixed half to one KiB of import lines here; the first download fell by 22 KiB (gzip) in return.
+  shellBytes: 1032 * KiB,
   entryJsGzip: 200 * KiB,
   entryCssGzip: 50 * KiB,
   guideVisibleMs: 5000,
@@ -77,6 +80,25 @@ export function staticImports(code, from) {
   return [...out];
 }
 
+/** Every file the first download needs: the entry scripts and, recursively, what they import statically. */
+export function firstLoad(entryFiles, readCode) {
+  const seen = new Set();
+  const todo = [...entryFiles];
+  while (todo.length) {
+    const file = todo.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    todo.push(...staticImports(readCode(file), file).filter((path) => path.endsWith('.js')));
+  }
+  return [...seen];
+}
+
+/** The first-download files that are deferred code (shell.mjs DEFERRED_CHUNKS) and so should not be there. */
+export function deferredInFirstLoad(files) {
+  const deferred = DEFERRED_CHUNKS.map(globToRegExp);
+  return files.filter((file) => deferred.some((re) => re.test(file)));
+}
+
 /** Milliseconds until the boot screen with a guide's name shows, on Slow 3G. */
 export function guideVisibleMs(htmlGzipBytes, bootGzipBytes, net = SLOW_3G) {
   const transfer = ((htmlGzipBytes + bootGzipBytes) / net.bytesPerSecond) * 1000;
@@ -113,6 +135,9 @@ export function check(dist) {
   const cssGz = entryCss.reduce((sum, path) => sum + gz(read(path)), 0);
   if (jsGz > BUDGET.entryJsGzip) problems.push(`first JavaScript is ${(jsGz / KiB).toFixed(0)} KiB gzip, over ${BUDGET.entryJsGzip / KiB}`);
   if (cssGz > BUDGET.entryCssGzip) problems.push(`first CSS is ${(cssGz / KiB).toFixed(0)} KiB gzip, over ${BUDGET.entryCssGzip / KiB}`);
+  for (const file of deferredInFirstLoad(firstLoad(entryJs, (path) => read(path).toString('utf8')))) {
+    problems.push(`the first download imports ${file}, which should load only when needed (#233)`);
+  }
   if (/fonts\/[^"')]+\.woff2/.test(entryCss.map((path) => read(path).toString('utf8')).join(''))) {
     problems.push('the first CSS starts the web fonts; they belong in fonts.css, loaded after the first content');
   }
