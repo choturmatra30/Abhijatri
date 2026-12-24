@@ -233,6 +233,9 @@ export const PlannerPage: React.FC = () => {
   // #254: keep the inputs in the address bar (replacing the entry), so reload, Back and shared links restore them.
   useEffect(() => {
     const next = plannerFormToParams(form);
+    // `saved` opens a kept estimate (#181, offline packs link to it); it is not a form input, so keep it.
+    const saved = searchParams.get('saved');
+    if (saved) next.set('saved', saved);
     if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form]);
