@@ -2,8 +2,8 @@
 // scripts/check-performance.mjs so the budget is measured on exactly what is stored (#156, PF 19.3: 1 MiB).
 
 /**
- * Pages that do nothing without the server (sign-in, verification, community, tours, review edits, account
- * requests) and the map library are left out of the precache. The service worker stores each one the first
+ * Pages and panels that do nothing without the server (sign-in, verification, community, tours, review edits,
+ * receipts, account requests, sharing trip costs, reviews of a place) and the map library are left out of the precache. The service worker stores each one the first
  * time it is loaded (src/sw.ts, "Code loaded later"), so a page opened once online opens offline too. The map
  * is in this list because a map works offline only for areas viewed online, and viewing one loads the library.
  * scripts/check-performance.mjs fails the build if a stored file needs one of these to start.
@@ -28,6 +28,17 @@ export const ONLINE_ONLY_CHUNKS = [
   'assets/ResetPasswordPage-*',
   'assets/ForgotPasswordPage-*',
   'assets/VerifyEmailPage-*',
+  // Checking a review with its receipt, and the forms it shares with ReviewEditPage and TakedownPage.
+  'assets/ReviewReceiptPage-*',
+  'assets/ReviewEditForm-*',
+  'assets/RemovalRequestForm-*',
+  // Reviews and photos of a place (#268) and sharing a trip's costs (#267).
+  'assets/PlaceReviews-*',
+  'assets/QuickCostPage-*',
+  'assets/PostTripPanel-*',
+  'assets/TripChoices-*',
+  // The community texts and requests, shared by the community pages and AccountDeletionPage above.
+  'assets/text-*',
 ];
 
 export const SHELL_GLOB = {

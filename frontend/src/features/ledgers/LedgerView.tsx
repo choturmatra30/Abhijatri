@@ -4,7 +4,7 @@
  * confirmed balances; pending payments sit beside them with a clock and "waiting", never as paid (CS-03).
  */
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, lazy, Suspense, useContext, useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Route, Routes } from 'react-router-dom';
 import { ArrowDownLeft, ArrowLeft, ArrowRight, ArrowUpRight, Clock, CloudOff, Plus, RefreshCw } from 'lucide-react';
 import { answerSettlement, type LedgerSummary, type TransferView } from '../../api/ledgers';
@@ -12,17 +12,32 @@ import { Notice, primaryButtonClass } from '../../components/auth/AccountUi';
 import { ErrorState, LoadingState } from '../../components/common/StatusViews';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSession } from '../../context/SessionContext';
+import { useOnlineStatus } from '../../hooks/useNetworkState';
 import { formatDateTime } from '../../utils/format';
 import { digits, formatTaka, moneyProblem, parseMoney } from './money';
 import { queueOp } from './offlineStore';
 import { NEVER_MOVES_MONEY, ledgerError, term } from './text';
 import { useLedger, type LedgerState } from './useLedger';
-import { PostTripPanel } from './PostTripPanel';
 import {
   BalanceScreen, ExpenseDetailScreen, ExpenseEditorScreen, ExpensesScreen, PeopleScreen, PlanScreen, SettleScreen, SettlementsScreen, SyncScreen,
 } from './LedgerScreens';
 
 export const panel = 'tonal-card p-5 flex flex-col gap-3';
+
+const PostTripPanel = lazy(() => import('./PostTripPanel').then((m) => ({ default: m.PostTripPanel })));
+
+/**
+ * Sharing the trip's costs (#267) needs the server, so its code loads only when it is asked for and the phone is
+ * online. Once shown it stays, so the thank-you is still there after the ledger is no longer pending.
+ */
+const PostTrip: React.FC<{ pending: boolean }> = ({ pending }) => {
+  const online = useOnlineStatus();
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (pending && online) setShown(true);
+  }, [pending, online]);
+  return shown ? <Suspense fallback={null}><PostTripPanel /></Suspense> : null;
+};
 
 export interface LedgerContextValue extends LedgerState {
   ledgerId: string;
@@ -138,7 +153,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({ ledgerId, tour = null })
             ))}
           </nav>
         )}
-        <PostTripPanel />
+        <PostTrip pending={Boolean(summary.ledger.post_trip_pending)} />
         {tour ? <Dashboard summary={summary} /> : (
           <Routes>
             <Route index element={<Dashboard summary={summary} />} />

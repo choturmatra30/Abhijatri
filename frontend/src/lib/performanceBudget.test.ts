@@ -51,7 +51,7 @@ describe('performance budget (#156)', () => {
     expect(staticImports(code, 'assets/Page-0.js').sort()).toEqual(['assets/button-1.js', 'assets/re-3.js', 'assets/side-2.js']);
   });
   it('never leaves the core offline pages out of the shell', () => {
-    for (const page of ['DestinationDetailPage', 'ReviewsPage', 'OfflinePacksPage', 'PlannerPage', 'LedgerView', 'index']) {
+    for (const page of ['DestinationDetailPage', 'PlacePage', 'PlacesSection', 'ReviewFeedSection', 'ReviewsPage', 'OfflinePacksPage', 'PlannerPage', 'SavedTripsPage', 'LedgerPages', 'LedgerView', 'index']) {
       expect(ONLINE_ONLY_CHUNKS.some((glob) => globToRegExp(glob).test(`assets/${page}-abc.js`))).toBe(false);
     }
     expect(SHELL_GLOB.globIgnores).toContain('destinations/**');

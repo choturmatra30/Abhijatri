@@ -79,7 +79,7 @@ const AccountDeletionPage = page(() => import('./pages/AccountDeletionPage'), 'A
 // for a signed-in moderator or superadmin (StaffOnly).
 const HealthCheckPage = import.meta.env.DEV ? page(() => import('./pages/HealthCheckPage'), 'HealthCheckPage') : null;
 const WriteReviewPage = page(() => import('./pages/ReviewsPage'), 'WriteReviewPage');
-const ReviewReceiptPage = page(() => import('./pages/ReviewsPage'), 'ReviewReceiptPage');
+const ReviewReceiptPage = page(() => import('./pages/ReviewReceiptPage'), 'ReviewReceiptPage');
 
 /** Checks downloaded packs whenever the connection returns (R13, Offline-Frontend-Guideline 5.3). */
 const PackReconnect: React.FC = () => {
