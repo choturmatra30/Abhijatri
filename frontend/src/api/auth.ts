@@ -59,12 +59,13 @@ export async function call<T>(
   path: string,
   { method = 'POST', body, session = false, idempotencyKey, headers, timeoutMs, signal }: CallOptions = {},
 ): Promise<T> {
+  const needsToken = session && method !== 'GET'; // the server checks the token on writes only (#294)
   const attempt = async (): Promise<T> =>
     apiRequest<T>(path.startsWith('/api/') ? path : `${BASE}${path}`, {
       method,
       body,
       credentials: 'include',
-      headers: { ...headers, ...(session ? { 'X-CSRF-Token': await csrf() } : {}) },
+      headers: { ...headers, ...(needsToken ? { 'X-CSRF-Token': await csrf() } : {}) },
       idempotencyKey,
       timeoutMs,
       signal,
@@ -72,7 +73,7 @@ export async function call<T>(
   try {
     return await attempt();
   } catch (error) {
-    if (session && error instanceof ApiError && error.code === 'CSRF_INVALID') {
+    if (needsToken && error instanceof ApiError && error.code === 'CSRF_INVALID') {
       forgetCsrfToken();
       return attempt();
     }

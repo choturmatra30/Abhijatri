@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { REPORT_REASONS, getMyReports, type MyReport } from '../api/reports';
 import { EmptyState, ErrorState, LoadingState, AccountNeedsConnection } from '../components/common/StatusViews';
 import { linkClass } from '../components/auth/AccountUi';
@@ -20,26 +20,38 @@ export const MyReportsPage: React.FC = () => {
   const { session, status, refresh } = useSession();
   const [items, setItems] = useState<MyReport[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null); // the member whose answer has arrived
   const [error, setError] = useState<unknown>(null);
 
+  const owner = useRef<string | null>(null); // whose reports are on the page; an answer for anyone else is dropped (#294)
+  const memberId = session.kind === 'member' ? session.userId : null;
+
   const load = useCallback(async (after?: string | null) => {
+    const askedBy = owner.current;
     try {
       const page = await getMyReports(after);
+      if (owner.current !== askedBy) return;
       setItems((current) => (after ? [...current, ...page.items] : page.items));
       setCursor(page.next_cursor);
       setError(null);
     } catch (failure) {
+      if (owner.current !== askedBy) return;
       setError(failure);
-    } finally {
-      setLoading(false);
     }
+    setLoadedFor(askedBy);
   }, []);
 
   useEffect(() => {
-    if (session.kind === 'member') void load();
-    else setLoading(false);
-  }, [session.kind, load]);
+    owner.current = memberId;
+    setItems([]);
+    setCursor(null);
+    setError(null);
+    setLoadedFor(null);
+    if (memberId !== null) void load();
+    return () => {
+      owner.current = null;
+    };
+  }, [memberId, load]);
 
   if (status === 'loading') return <LoadingState />;
   if (status === 'unreachable') return <AccountNeedsConnection onRetry={() => void refresh()} />;
@@ -55,7 +67,7 @@ export const MyReportsPage: React.FC = () => {
       />
     );
   }
-  if (loading) return <LoadingState />;
+  if (loadedFor !== memberId) return <LoadingState />;
   if (error !== null) return <ErrorState error={error} onRetry={() => void load()} />;
 
   const reasonLabel = (code: string) => {

@@ -96,6 +96,8 @@ describe('my reports', () => {
     const read = calls().find((c) => c[0].includes('/reports/mine'))!;
     expect(read[0]).toContain('/api/v1/reports/mine?cursor=cur%2B1');
     expect(read[1].credentials).toBe('include');
+    expect(calls()).toHaveLength(1); // #294: a read never fetches a CSRF token first
+    expect(headerOf(read, 'X-CSRF-Token')).toBeUndefined();
   });
 });
 
