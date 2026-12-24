@@ -1789,6 +1789,38 @@ guest on `/ledgers` sends no ledger request; a member sends one (`?state=OPEN`);
 early request; a guest who signs in from the `/ledgers` prompt and comes back gets a fresh list (the early answer,
 asked for nobody, is refused).
 
+## 5z.41 Boot screen: public pages no longer wait for the sign-in check (#293) (24 December 2026)
+
+- **Before:** the boot screen lifted only once the sign-in check had answered (owner, 1 Dec 2026: the header must not
+  change after it lifts). On the planner the destination selector had its options long before that, but stayed
+  covered until the check answered: 0.5–0.8 s on the live link.
+- **Now (owner, 24 Dec 2026):** the boot screen waits for the page's heading, nothing still loading (`aria-busy`) and
+  the fonts, not for the sign-in check. What depends on the session says so instead:
+  - members-only pages already show their loading view until the check answers, so they still wait;
+  - the front page's guest-or-member choice and the write-review page mark themselves `aria-busy` meanwhile;
+  - the header's account parts are neutral meanwhile: the sidebar holds the two member rows as same-size blanks and
+    shows neither "Sign in" nor "Sign out", the notification bell's place is held, and the account card names nobody;
+  - whose kept estimates to show (`useEstimateOwner`) is unknown until the check answers, so no one's estimates show
+    early; Save is unchanged (members only, after a result).
+
+Files: `frontend/src/components/common/BootCurtain.tsx`, `components/layout/Sidebar.tsx`, `NotificationBell.tsx`,
+`UserMenu.tsx`, `EntryLayout.tsx`, `components/planner/KeptEstimates.tsx`, `pages/ReviewsPage.tsx`; tests
+`components/planner/estimateOwner.test.tsx`.
+
+Evidence (24 Dec 2026): Chromium, production build with the real API, signed in, app shell cached (service worker),
+300 ms latency, the sign-in check slowed by 700 ms (as on the live link); four reloads of `/planner` per width:
+
+| Width | Options in the selector | Selector reachable by a pointer, before | After |
+| --- | --- | --- | --- |
+| 1440 × 900 | 0.39–0.42 s | 1.09–1.12 s | 0.45–0.47 s |
+| 390 × 844 | 0.38–0.43 s | 1.10–1.13 s | 0.39–0.46 s |
+
+With the check slowed by 1.5 s: Tab reaches the selector at 0.35 s (1440) and 0.29 s (390) while the check is still
+running; typing "Sajek" chooses Sajek Valley and three travellers are entered; both are kept after the check answers.
+During the check the sidebar shows two blank rows and no Sign in, Sign out or bell; afterwards a member gets Ledgers,
+Sign out and the bell, a guest gets Sign in. `/ledgers` (member and guest), `/`, `/reviews/write` and `/trips` still
+lift only after the check (1.58–1.69 s, check answered at 1.55–1.57 s).
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

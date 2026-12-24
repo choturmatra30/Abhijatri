@@ -66,7 +66,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
 
   // Text-only menu: the icons beside every item were decoration (owner's UI checks, 30 Nov 2026).
   type NavChild = { to: string; labelBn: string; labelEn: string; count?: number };
-  const navItems: { to: string; labelBn: string; labelEn: string; soon?: boolean; verifiedOnly?: boolean; children?: NavChild[] }[] = [
+  // #293: the boot screen no longer waits for the sign-in check, so while it runs the account parts are neutral: the
+  // two member rows are held as same-size blanks (no links), and neither "Sign in" nor "Sign out" shows.
+  const checking = status === 'loading';
+  const navItems: { to: string; labelBn: string; labelEn: string; soon?: boolean; verifiedOnly?: boolean; children?: NavChild[]; pending?: boolean }[] = [
     {
       to: '/overview',
       labelBn: 'সারসংক্ষেপ',
@@ -99,9 +102,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
       verifiedOnly: true, // #197: browsing is open; creating and joining need a Verified Member check
     },
     // Cost Splitter: signed-in Members only (design 8.2).
-    ...(session.kind === 'member' ? [{ to: '/ledgers', labelBn: 'খরচের খাতা', labelEn: 'Ledgers' }] : []),
+    ...(session.kind === 'member' ? [{ to: '/ledgers', labelBn: 'খরচের খাতা', labelEn: 'Ledgers' }] : checking ? [{ to: 'pending-ledgers', labelBn: '', labelEn: '', pending: true }] : []),
     // Community: signed-in Members only; guests can read nothing there (Community-Frontend 4.2, CM 3).
-    ...(session.kind === 'member' ? [{ to: '/communities', labelBn: 'কমিউনিটি', labelEn: 'Community', verifiedOnly: true }] : []),
+    ...(session.kind === 'member' ? [{ to: '/communities', labelBn: 'কমিউনিটি', labelEn: 'Community', verifiedOnly: true }] : checking ? [{ to: 'pending-community', labelBn: '', labelEn: '', pending: true }] : []),
     {
       to: '/reviews',
       labelBn: 'রিভিউ',
@@ -153,6 +156,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
           {/* Navigation Menu */}
           <nav className="flex flex-col gap-1.5">
             {navItems.map((item) => {
+              if (item.pending) {
+                return (
+                  <div key={item.to} aria-hidden="true" className="flex items-center px-3.5 py-2.5 min-h-11">
+                    <span className="h-3.5 w-24 rounded bg-surface-container dark:bg-dark-surface-2" />
+                  </div>
+                );
+              }
               if (item.children) {
                 const groupId = 'sidebar-group-reviews';
                 return (
@@ -265,7 +275,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
         <div className="flex flex-col gap-3">
           {/* On a phone or tablet the menu also has language and theme: with large text the header has no room for them (#240). */}
           <div className="lg:hidden"><PreferenceToggles /></div>
-          {status !== 'unreachable' && session.kind === 'guest' && (
+          {checking && <div aria-hidden="true" className="h-8 w-full" />}
+          {!checking && status !== 'unreachable' && session.kind === 'guest' && (
           <Link
             to="/login"
             onClick={onClose}
@@ -276,7 +287,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, unsentDrafts 
           )}
           {/* A member signs out of an account. A named guest has no account, so the same control is
               labelled "Exit" (it forgets the name). An anonymous guest has nothing to leave. */}
-          {(session.kind === 'member' || session.displayName) && (
+          {!checking && (session.kind === 'member' || session.displayName) && (
           <button
             type="button"
             onClick={() => handleSignOut()}

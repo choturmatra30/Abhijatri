@@ -964,3 +964,9 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | Decision | Choice | Reason | Source |
 | --- | --- | --- | --- |
 | Early ledger list (#295) | On `/ledgers`, `boot.js` asks for the open ledgers once its early session answer says a member is signed in; the list uses it only for the same user id, within 30 s, else asks again. | The list waited about 0.9 s after the session was known for the app's code to start it. Guests send nothing, and a list asked for one account can never be shown to another. | Issue #295; Frontend-Implemented 5z.40 |
+
+## 2026-12-24 (Boot screen and the sign-in check, #293)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Boot screen and the sign-in check (#293; owner, 24 Dec 2026; replaces the 1 Dec 2026 rule) | The boot screen no longer waits for the sign-in check. Parts that depend on the session wait instead (`aria-busy` loading views); the header's account parts are neutral, same-size placeholders until the check answers. | Public pages such as the planner were covered 0.5–0.8 s after they were ready. Neutral placeholders keep the 1 Dec aim: the header never shows the wrong person. | Issue #293; Frontend-Implemented 5z.41 |
