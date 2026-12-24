@@ -420,6 +420,14 @@ export function budgetFit(budget: number, basis: BudgetBasis, estimate: Pick<Est
 }
 
 /** A budget the form can use: a whole number of taka above zero, or null. */
+/**
+ * The destination the guide and review links point at (#287): the estimate's while it is current; once the trip has
+ * changed, the destination chosen now (the links are about the place, not the cost), or none while none is chosen.
+ */
+export function tripLinksDestination<D extends { id: string }>(estimated: D, selected: D | null, outdated: boolean): D | null {
+  return outdated ? selected : estimated;
+}
+
 export function budgetAmount(form: PlannerForm): number | null {
   const text = form.budget.trim();
   return isWhole(text) && num(text) > 0 ? num(text) : null;

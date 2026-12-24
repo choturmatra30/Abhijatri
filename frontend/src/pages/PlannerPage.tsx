@@ -21,6 +21,7 @@ import {
   TIER_NAMES,
   addDays,
   budgetAmount,
+  tripLinksDestination,
   buildEstimateRequest,
   chooseOption,
   dropMisfits,
@@ -786,7 +787,10 @@ export const PlannerPage: React.FC = () => {
           {kept === 'saved' && !outdated && <p className={`text-sm ${muted}`}>{t('এই হিসাবের একটি কপি এই ডিভাইসে রাখা হয়েছে; ইন্টারনেট ছাড়াও খরচ পরিকল্পনা পাতায় খোলা যাবে।', 'A copy of this estimate is kept on this device; it opens on the cost planner page without internet.')}</p>}
           {kept === 'failed' && <p className={`text-sm ${muted}`}>{t('এই ডিভাইসে জায়গা না থাকায় হিসাবটি অফলাইনের জন্য রাখা যায়নি।', 'This device has no room to keep the estimate for offline use.')}</p>}
           {estimateRequest && <SaveBriefPanel estimate={estimate} request={estimateRequest} outdated={outdated} />}
-          <TripLinks destination={estimate.destination} />
+          {(() => {
+            const linked = tripLinksDestination(estimate.destination, selectedDestination, outdated);
+            return linked && <TripLinks destination={linked} />;
+          })()}
         </>
       )}
       {!estimate && <KeptEstimates refresh={keptRefresh} />}

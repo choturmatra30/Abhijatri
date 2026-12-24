@@ -946,3 +946,9 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | Decision | Choice | Reason | Source |
 | --- | --- | --- | --- |
 | Form messages (#301) | Forms keep messages as a function of the language through `useMessage` / `useFieldMessages` (`hooks/useMessages.ts`) and put them into words when shown. | One shared rule for all forms, so no form shows finished text in the old language after a switch (the #286 rule, beyond the planner). | Issue #301; Frontend-Implemented 5z.37 |
+
+## 2026-12-24 (Planner trip links after a change, #287)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Trip links after a change (#287) | Once the trip has changed, the guide and review links follow the destination chosen now; hidden while none is chosen. Save stays blocked until the next Calculate. | The links are about the place, not the cost, so the chosen destination's links stay useful; the old destination's links led to the wrong trip. | Issue #287; Frontend-Implemented 5z.38 |

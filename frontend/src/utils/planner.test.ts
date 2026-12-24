@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../api/client';
-import { addDays, buildEstimateRequest, chooseOption, dropUnpriced, emptyPlannerForm, lineQuantityText, plannerFormFromParams, plannerFormToParams, tripToPlannerForm, budgetFit, budgetAmount, fitsTrip, dropMisfits, notIncludedGroups, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
+import { addDays, buildEstimateRequest, chooseOption, dropUnpriced, emptyPlannerForm, lineQuantityText, plannerFormFromParams, plannerFormToParams, tripToPlannerForm, tripLinksDestination, budgetFit, budgetAmount, fitsTrip, dropMisfits, notIncludedGroups, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
 import type { EstimateLine, EstimateTrip, PlannerOptionItem } from '../types/planner';
 
 const en = (_bn: string, english: string) => english;
@@ -335,5 +335,19 @@ describe('range messages in Bangla use Bangla digits (#286)', () => {
   it('"১ থেকে ৩০", not "1 থেকে 30"', () => {
     const errors = validatePlannerForm(filled({ party: '' }), TODAY, (bn: string) => bn);
     expect(errors.party).toBe('যাত্রীর সংখ্যা ১ থেকে ৩০ এর মধ্যে দিন।');
+  });
+});
+
+describe('tripLinksDestination (#287)', () => {
+  const cox = { id: 'cox', name: { bn: 'কক্সবাজার', en: "Cox's Bazar" } };
+  const sajek = { id: 'sajek', name: { bn: 'সাজেক ভ্যালি', en: 'Sajek Valley' } };
+  it('links the estimated destination while the estimate is current', () => {
+    expect(tripLinksDestination(cox, cox, false)).toBe(cox);
+  });
+  it('links the destination chosen now once the trip has changed', () => {
+    expect(tripLinksDestination(cox, sajek, true)).toBe(sajek);
+  });
+  it('shows no links while no destination is chosen', () => {
+    expect(tripLinksDestination(cox, null, true)).toBeNull();
   });
 });

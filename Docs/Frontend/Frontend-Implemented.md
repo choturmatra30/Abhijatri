@@ -1714,6 +1714,23 @@ address."), typed values stayed, and each field stayed linked to its error. A wr
 পাসওয়ার্ড সঠিক নয়।" ↔ "The email or password is not correct.") and the empty name on /communities/new, as a verified
 member ("অন্তত একটি নাম দিন।" ↔ "Give at least one name."), switched the same way.
 
+## 5z.38 Cost planner: trip links follow the chosen destination (#287) (24 December 2026)
+
+- **Before:** after a destination change without recalculating, the estimate was marked as previous and Save was
+  blocked, but "Open the guide and reviews" and "Write a review after your trip" at the bottom still pointed at the
+  estimated destination, so a traveller could follow a link for the wrong trip.
+- **Now:** while the estimate is current the links point at its destination; once the trip has changed they point at
+  the destination chosen now (heading included), and they are hidden while none is chosen (`tripLinksDestination`).
+  The links are about the place, not the cost, so updating them is kept over hiding them. Save is still blocked
+  until the next Calculate.
+
+Files: `frontend/src/utils/planner.ts`, `pages/PlannerPage.tsx`; tests `utils/planner.test.ts`.
+
+Evidence (24 Dec 2026): Chromium at 390 × 844, production build with the real API, signed in. Bandarban, two
+travellers, 3 days, Calculate: links to Bandarban, Save enabled. Destination changed to Sajek Valley: heading
+"Sajek Valley: before you go", both links to Sajek Valley, the previous-details notice shown, Save disabled. No
+destination: the links section hidden. Back to Bandarban: Bandarban's links again, Save still disabled.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
