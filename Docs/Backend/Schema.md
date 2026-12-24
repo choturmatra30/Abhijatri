@@ -402,3 +402,14 @@ account is gone; a review is a Guest review only when both `author_user_id` and 
 `Review.is_guest`). `review_media.uploader_id` is nullable. Every column that points at `users` is listed in
 `app/accounts/links.py` with what a deletion does to it; a test fails for a column that is missing there. Downgrading `0028`
 drops all community data; downgrading `0029` is refused once an account has been deleted.
+
+**Places (#266, migration `0035_destination_places`).**
+
+| Table | What it holds |
+| --- | --- |
+| `destination_places` | A place inside a destination: `slug` (unique in the destination, permanent), type, names, summary, map point, optional entry fee and hours (`fee_*`, `hours_*`) with `visit_info_verified_on` and source, optional photo (`ck_places_photo_credited`: never without credit, licence and origin), `is_estimate`, `is_published`, and the provenance columns. |
+| `place_listings` | A stay, a place to eat or an activity (`kind`). `fk_listings_place_same_destination` (`place_id`, `destination_id`) keeps it in the destination of its place. A stay needs a `price_band`; a price needs its unit, source and checked day (`ck_listings_price_sourced`). |
+| `place_info_reports` | "Report wrong info" about one place or one listing, by a member or by a visitor (keyed digest, never the address): reason, note, `open` -> `being_checked` -> `resolved` or `dismissed`, version, resolver. One open report per reporter and record. |
+
+`moderation_tasks.task_type` gains `place_report`. The seed unpublishes a place or listing that left the content file and
+never deletes it, because reviews and reports point at it.

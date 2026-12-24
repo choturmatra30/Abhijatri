@@ -64,7 +64,7 @@ const ROUTE_TITLES: [RegExp, string, string][] = [
 ];
 
 /** Pages that name what they show (a guide, a tour); they set the title when the name is known. */
-const NAMED_PAGES = [/^\/destinations\/[^/]+$/, /^\/tours\/[^/]+(\/[^/]+)?$/, /^\/communities\/[^/]+$/];
+const NAMED_PAGES = [/^\/destinations\/[^/]+(\/places\/[^/]+)?$/, /^\/tours\/[^/]+(\/[^/]+)?$/, /^\/communities\/[^/]+$/];
 
 /** The page's own title, or null for a page that sets its own name, or 'not found' for an unknown address. */
 export function routeTitle(pathname: string, t: Translate): string | null {

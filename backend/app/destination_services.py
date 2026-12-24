@@ -23,6 +23,7 @@ from app.models import (
     DestinationStatus,
     RatingAudience,
 )
+from app.provenance import Provenance
 from app.review_parameters import community_score
 from app.schemas import (
     Advisory,
@@ -35,7 +36,6 @@ from app.schemas import (
     DestinationSummary,
     GuestFeedbackSummary,
     GuideItem,
-    Provenance,
 )
 from app.services import category_averages
 

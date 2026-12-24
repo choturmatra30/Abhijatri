@@ -11,7 +11,10 @@ Content lives in ``destination_seed_content.py``. The script is idempotent:
   place and seeded ones that left the file removed. An advisory that staff created or changed through
   ``/api/v1/admin/advisories`` (it has an audit event) is never overwritten or removed by the seed, so a
   re-verification or an expiry made on the live site survives a re-seed;
-- the rating aggregate row is created if missing and never reset.
+- the rating aggregate row is created if missing and never reset;
+- places and their stays, food and activities (#266, ``place_seed_content.py``) are updated in place by their
+  stable id. One that left the file is unpublished, never deleted, because reviews and reports point at it. A
+  record without a source, checked date or licence stops the whole seed (``place_seed_rules.py``).
 
 ``--dry-run`` prints what would change and writes nothing (run it first against production).
 Refuses to write when APP_ENV is production unless --force is given.
@@ -128,11 +131,104 @@ def sync_advisories(session, destination_id: uuid.UUID, key: str, items: list[di
     return counts
 
 
+def _apply(row, values: dict) -> bool:
+    changed = [name for name, value in values.items() if getattr(row, name) != value]
+    for name in changed:
+        setattr(row, name, values[name])
+    return bool(changed)
+
+
+def _place_values(place: dict, checked, researcher: str) -> dict:
+    from app.models import SourceType
+
+    visit, photo = place.get("visit") or {}, place.get("photo") or {}
+    low, high = visit.get("fee") or (None, None)
+    return {
+        "slug": place["key"], "place_type": place["type"], "sort_order": place["sort_order"], "is_published": True,
+        **{name: place[name] for name in ("name_bn", "name_en", "summary_bn", "summary_en")},
+        "latitude": Decimal(place["latitude"]), "longitude": Decimal(place["longitude"]), "is_estimate": place.get("estimate", False),
+        "fee_min_bdt": low, "fee_max_bdt": high,
+        **{name: visit.get(name) for name in ("fee_note_bn", "fee_note_en", "hours_bn", "hours_en")},
+        "visit_info_verified_on": visit.get("verified_on"), "visit_info_source_ref": visit.get("source_ref"),
+        "visit_info_is_estimate": visit.get("estimate", False),
+        **{f"photo_{name}": photo.get(name) for name in ("src", "credit", "licence", "source_url", "alt_bn", "alt_en")},
+        **_provenance(place, checked, researcher),
+        "source_type": SourceType(place["source_type"]),
+    }
+
+
+def _listing_values(listing: dict, place: dict, sort_order: int, checked, researcher: str) -> dict:
+    from app.models import SourceType
+    from app.places.service import distance_km
+
+    price = listing.get("price") or {}
+    point = (Decimal(listing["latitude"]), Decimal(listing["longitude"])) if listing.get("latitude") else (None, None)
+    away = None
+    if point[0] is not None and point[1] is not None:
+        away = distance_km(float(place["latitude"]), float(place["longitude"]), float(point[0]), float(point[1]))
+    return {
+        "kind": listing["kind"], "sort_order": sort_order, "is_published": True,
+        **{name: listing[name] for name in ("name_bn", "name_en", "summary_bn", "summary_en")},
+        "price_band": listing.get("price_band"), "price_min_bdt": price.get("min"), "price_max_bdt": price.get("max"),
+        "price_unit": price.get("unit"), "price_verified_on": price.get("verified_on"), "price_source_ref": price.get("source_ref"),
+        "price_is_estimate": price.get("estimate", False), "facilities": list(listing.get("facilities", ())),
+        **{name: listing.get(name) for name in ("phone", "website", "address_bn", "address_en")},
+        "latitude": point[0], "longitude": point[1], "distance_km": None if away is None else Decimal(str(round(away, 1))),
+        "is_estimate": listing.get("estimate", False),
+        **_provenance(listing, checked, researcher),
+        "source_type": SourceType(listing["source_type"]),
+    }
+
+
+def sync_places(session, destination_id: uuid.UUID, key: str, places: list[dict], *, verified_on, researcher: str) -> Counter:
+    """Make the places and listings of one destination match the content file; what left the file is unpublished."""
+    from sqlalchemy import select
+
+    from app.models import utcnow
+    from app.places.models import DestinationPlace, PlaceListing
+
+    counts: Counter = Counter()
+
+    def sync(model, wanted: dict[uuid.UUID, dict], label: str) -> None:
+        existing = {row.id: row for row in session.scalars(select(model).where(model.destination_id == destination_id))}
+        for row_id, values in wanted.items():
+            row = existing.get(row_id)
+            if row is None:
+                session.add(model(id=row_id, destination_id=destination_id, updated_at=utcnow(), **values))
+                counts[f"{label}_added"] += 1
+            elif _apply(row, values):
+                row.updated_at = utcnow()
+                counts[f"{label}_updated"] += 1
+        for row_id, row in existing.items():
+            if row_id not in wanted and row.is_published:
+                row.is_published, row.updated_at = False, utcnow()
+                counts[f"{label}_unpublished"] += 1
+        session.flush()
+
+    ids = {place["key"]: stable_id("place", key, place["key"]) for place in places}
+    sync(DestinationPlace, {ids[place["key"]]: _place_values(place, verified_on, researcher) for place in places}, "places")
+    sync(
+        PlaceListing,
+        {
+            stable_id("listing", key, place["key"], item["key"]):
+                {"place_id": ids[place["key"]], **_listing_values(item, place, order, verified_on, researcher)}
+            for place in places
+            for order, item in enumerate(place["listings"], start=1)
+        },
+        "listings",
+    )
+    return counts
+
+
 def seed(session) -> dict[str, dict[str, int]]:
     """Write every destination of the content file (the caller commits). Returns counts per destination key."""
     from destination_seed_content import DESTINATIONS, RESEARCHER, TEAM_TEXT_LICENCE, VERIFIED_ON
+    from place_seed_content import CHECKED, PLACES
+    from place_seed_content import RESEARCHER as PLACE_RESEARCHER
+    from place_seed_rules import check
     from sqlalchemy import delete, select
 
+    from app.destination_services import today_in_display_tz
     from app.models import (
         ContactKind,
         Destination,
@@ -145,6 +241,9 @@ def seed(session) -> dict[str, dict[str, int]]:
         utcnow,
     )
 
+    problems = check(PLACES, CHECKED, today_in_display_tz())
+    if problems:
+        raise SystemExit("place_seed_content.py was not loaded:\n" + "\n".join(problems))
     staff_managed = staff_managed_advisories(session)
     report: dict[str, dict[str, int]] = {}
     for content in DESTINATIONS:
@@ -214,6 +313,7 @@ def seed(session) -> dict[str, dict[str, int]]:
                 )
             )
         session.flush()
+        counts.update(sync_places(session, destination.id, key, PLACES.get(key, []), verified_on=CHECKED, researcher=PLACE_RESEARCHER))
         report[key] = {"destination_id": str(destination.id), **dict(counts)}  # type: ignore[dict-item]
     return report
 
@@ -235,7 +335,7 @@ def main() -> None:
             report = seed(session)
             for key, counts in report.items():
                 changes = {k: v for k, v in counts.items() if k != "destination_id"}
-                print(f"{key}: destination_id={counts['destination_id']} {changes or 'advisories unchanged'}")
+                print(f"{key}: destination_id={counts['destination_id']} {changes or 'advisories and places unchanged'}")
             if dry_run:
                 session.rollback()
                 print("dry run: nothing was written")

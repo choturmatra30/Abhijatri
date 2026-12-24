@@ -51,6 +51,7 @@ const ReviewEditPage = page(() => import('./pages/ReviewEditPage'), 'ReviewEditP
 const NotificationsPage = page(() => import('./pages/NotificationsPage'), 'NotificationsPage');
 const PlannerPage = page(() => import('./pages/PlannerPage'), 'PlannerPage');
 const OfflinePacksPage = page(() => import('./pages/OfflinePacksPage'), 'OfflinePacksPage');
+const PlacePage = page(() => import('./pages/PlacePage'), 'PlacePage');
 const SavedTripsPage = page(() => import('./pages/SavedTripsPage'), 'SavedTripsPage');
 const TripBriefPage = page(() => import('./pages/SavedTripsPage'), 'TripBriefPage');
 const LedgerListPage = page(() => import('./features/ledgers/LedgerPages'), 'LedgerListPage');
@@ -130,6 +131,7 @@ export const App: React.FC = () => {
                 <Route path="takedown" element={<TakedownPage />} />
                 <Route path="destinations" element={<DestinationsPage />} />
                 <Route path="destinations/:id" element={<DestinationDetailPage />} />
+                <Route path="destinations/:id/places/:slug" element={<PlacePage />} />
                 <Route path="planner" element={<PlannerPage />} />
                 <Route path="offline-packs" element={<OfflinePacksPage />} />
                 <Route path="trips" element={<SavedTripsPage />} />

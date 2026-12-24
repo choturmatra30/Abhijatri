@@ -66,6 +66,17 @@ GROUPS: dict[str, tuple[bool, tuple[Reason, ...]]] = {
             Reason("ownership-not-verified", "মালিকানা যাচাই হয়নি", "Ownership could not be verified"),
         ),
     ),
+    # "Report wrong info" on a place or listing (#266): staff check, then correct the content at its source or dismiss.
+    "place_report": (
+        True,
+        (
+            Reason("checking", "যাচাই শুরু", "Start checking"),
+            Reason("info-corrected", "তথ্য সংশোধন হয়েছে", "Information corrected"),
+            Reason("info-still-correct", "তথ্য ঠিকই আছে", "Information is still correct"),
+            Reason("cannot-confirm", "নিশ্চিত করা যায়নি", "Could not be confirmed"),
+            Reason("duplicate-report", "একই অভিযোগ আগেই নিষ্পত্তি হয়েছে", "Already handled"),
+        ),
+    ),
     # Verification application (sign-up form 6.2). The applicant sees the label, never the internal note.
     "verification_reject": (
         True,

@@ -104,6 +104,15 @@ class ReportTransitionBody(_Body):
     lease_token: uuid.UUID
 
 
+class PlaceReportTransitionBody(_Body):
+    to: str = Field(pattern="^(being_checked|resolved|dismissed)$")
+    expected_version: int = Field(ge=1)
+    reason_code: str = Field(min_length=2, max_length=60)
+    note: str | None = Field(default=None, max_length=500)
+    task_id: uuid.UUID
+    lease_token: uuid.UUID
+
+
 class HidePendingBody(_Body):
     expected_version: int = Field(ge=1)
     reason_code: str = Field(min_length=2, max_length=60)
@@ -193,7 +202,7 @@ def _run[T](session: Session, principal: Principal, request: Request, action: st
 def queue(
     principal: Staff,
     session: DbSession,
-    task_type: Annotated[str | None, Query(pattern="^(review_moderation|report|verification|appeal|enforcement|community_content|community_report)$")] = None,
+    task_type: Annotated[str | None, Query(pattern="^(review_moderation|report|verification|appeal|enforcement|community_content|community_report|place_report)$")] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     after: Annotated[str | None, Query(max_length=200)] = None,
 ) -> dict[str, Any]:
@@ -388,6 +397,10 @@ def _case_summary(session: Session, task: ModerationTask) -> dict[str, Any] | No
         from app.tours import tour_ops
 
         return tour_ops.report_summary(session, task.task_type, task.subject_id)
+    if task.task_type == "place_report":
+        from app.places import reports as place_reports
+
+        return place_reports.task_summary(session, task)
     if task.task_type == "enforcement":
         ecase = session.get(EnforcementCase, task.subject_id)
         if ecase is None:
@@ -628,6 +641,20 @@ def transition_report(report_id: uuid.UUID, body: ReportTransitionBody, request:
             session, principal, report_id=report_id, to=body.to, expected_version=body.expected_version,
             reason_code=body.reason_code, note=body.note, task_id=body.task_id, lease_token=body.lease_token,
             request_id=_request_id(request),
+        ),
+    )
+
+
+@router.post("/place-reports/{report_id}/transition")
+def transition_place_report(report_id: uuid.UUID, body: PlaceReportTransitionBody, request: Request, principal: Staff, session: DbSession) -> dict[str, Any]:
+    """"Report wrong info" (#266): mark the record as being checked, or close the report. The record itself never changes here."""
+    from app.places import reports as place_reports
+
+    return _run(
+        session, principal, request, "place_report.transition", "place_report", report_id,
+        lambda: place_reports.transition(
+            session, principal, report_id=report_id, to=body.to, expected_version=body.expected_version,
+            reason_code=body.reason_code, note=body.note, task_id=body.task_id, lease_token=body.lease_token, request_id=_request_id(request),
         ),
     )
 

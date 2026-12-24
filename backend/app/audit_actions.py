@@ -17,6 +17,7 @@ FIXED = frozenset(
         "ratings.reconcile_repair", "ratings.reconcile_run",
         "removal_request.create",
         "report.create", "report.create_anonymous", "report.hide_pending",
+        "place_report.create", "place_report.create_anonymous",
         "retention.case_purged", "retention.evidence_purged", "retention.contact_erased",
         "review.conflict_set", "review.purged",
         "sanction.created", "sanction.expired", "sanction.reversed",
@@ -62,6 +63,7 @@ FAMILIES: dict[str, frozenset[str]] = {
     "enforcement": frozenset({"remove", "restore", "close", "reverse_sanction"}),
     "media": frozenset({"approve", "reject"}),
     "report": frozenset({"in_review", "actioned", "dismissed"}),
+    "place_report": frozenset({"being_checked", "resolved", "dismissed"}),
     "review": frozenset({"publish", "reject", "hide", "restore", "request_changes", "set_conflict", "clear_conflict", "reopen"}),
     "verification": frozenset({"in_review", "needs_clarification", "approved", "rejected", "escalated", "withdrawn"}),
 }

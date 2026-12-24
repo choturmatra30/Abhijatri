@@ -29,6 +29,7 @@ import { usePageTitle } from '../utils/pageTitle';
 // #233: below the fold; its code loads when it nears the screen, after the guide's name, summary and photo
 // (WhenNear). The service worker precaches it, so it still opens offline.
 const ReviewFeedSection = lazy(() => import('../components/reviews/ReviewFeedSection').then((m) => ({ default: m.ReviewFeedSection })));
+const PlacesSection = lazy(() => import('../components/places/PlacesSection').then((m) => ({ default: m.PlacesSection })));
 
 /** One-touch links at the top of a guide: safety first (#150). */
 const SECTION_LINKS: [id: string, bn: string, en: string][] = [
@@ -257,6 +258,8 @@ export const DestinationDetailPage: React.FC = () => {
           {/* Left column: Places to see, then reviews, beside the map, advisories and contacts (owner, 1 Dec 2026). */}
           <div className="flex flex-col gap-6 min-w-0 lg:col-start-1 lg:row-start-3 lg:row-span-2">
             <PlacesCard items={destination.guide_items} className={`${CARD} p-5 sm:p-6 min-w-0`} />
+            {/* #266: each place opens its own page with stays, food and activities; loaded when it nears the screen. */}
+            <WhenNear className="min-h-40"><PlacesSection destinationId={destination.id} className={`${CARD} p-5 sm:p-6 min-w-0`} /></WhenNear>
             <div id="reviews" className={`${CARD} p-5 sm:p-6 scroll-mt-20`}>
               <WhenNear className="min-h-40"><ReviewFeedSection destinationId={destination.id} /></WhenNear>
             </div>

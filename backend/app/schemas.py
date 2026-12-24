@@ -21,10 +21,11 @@ from app.models import (
     ReviewCategory,
     ReviewLanguage,
     ReviewStatus,
-    SourceType,
     TravellerType,
 )
+from app.places.schemas import PackPlace
 from app.planner.schemas import PackCosts
+from app.provenance import Provenance
 
 
 class StrictRequestModel(BaseModel):
@@ -483,20 +484,6 @@ class GuestVisitRequest(StrictRequestModel):
 AdvisoryState = Literal["NOT_YET_EFFECTIVE", "CURRENT", "STALE", "EXPIRED"]
 
 
-class Provenance(BaseModel):
-    """Public source metadata. Researcher and reviewer names stay internal."""
-
-    model_config = ConfigDict(from_attributes=True)
-
-    source_type: SourceType
-    source_ref: str
-    publisher: str
-    effective_on: date
-    verified_on: date
-    next_review_on: date | None
-    licence: str
-
-
 class CommunityRatingSummary(BaseModel):
     average: float | None
     count: int
@@ -678,6 +665,8 @@ class PackContent(BaseModel):
     # Published planner prices (#181, FR10); null when the destination has no price list. Added without a
     # schema_version change: older readers ignore it.
     costs: PackCosts | None = None
+    # Places with their stays, food and activities (#266). Added the same way, without a schema_version change.
+    places: list[PackPlace] = Field(default_factory=list)
 
 
 class PackAdvisoryStateAtGeneration(BaseModel):

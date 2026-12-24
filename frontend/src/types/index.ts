@@ -1,3 +1,4 @@
+import type { PackPlace } from './places';
 import type { PackCosts } from './planner';
 
 export type Language = 'bn' | 'en';
@@ -625,6 +626,8 @@ export interface PackDocument {
   reviews: { limit: number; count: number; items: PackReview[] };
   /** Published planner prices (#181); null without a price list, absent in packs built before 22 Dec 2026. */
   costs?: PackCosts | null;
+  /** Places with their stays, food and activities (#266); absent in packs built before 24 Dec 2026. */
+  places?: PackPlace[];
 }
 
 export type PackFreshnessStatus = 'AVAILABLE' | 'WITHDRAWN' | 'NOT_FOUND';

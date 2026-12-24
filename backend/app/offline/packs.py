@@ -51,6 +51,7 @@ from app.models import (
     DestinationStatus,
     User,
 )
+from app.places.service import pack_places
 from app.planner.service import pack_costs
 from app.review_lists import published_review_rows
 from app.schemas import (
@@ -238,6 +239,7 @@ def build_content(session: Session, destination: Destination, today: date) -> tu
         contacts=_contacts(_contact_rows(session, destination.id)),
         reviews=_review_snapshot(session, destination.id, settings.pack_review_snapshot_limit),
         costs=pack_costs(session, destination.id, as_of=today),
+        places=pack_places(session, destination.id),
     )
     return content, advisory_rows
 

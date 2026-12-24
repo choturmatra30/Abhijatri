@@ -261,7 +261,7 @@ RULES: tuple[Rule, ...] = (
     Rule("report.state_changed", "report.dismissed", "payload_user", "reporter_id", "normal", when=_when(state="dismissed")),
     # moderators
     Rule("task.assigned", "moderation.appeal_assigned", "payload_user", "assignee_id", "high", audience="staff", route="staff:/", when=_when(task_type="appeal")),
-    Rule("task.assigned", "moderation.task_assigned", "payload_user", "assignee_id", "high", audience="staff", route="staff:/", when=_when(task_type=("review_moderation", "report", "verification", "enforcement", "tour_report", "chat_report", "tour_safety", "community_content", "community_report"))),
+    Rule("task.assigned", "moderation.task_assigned", "payload_user", "assignee_id", "high", audience="staff", route="staff:/", when=_when(task_type=("review_moderation", "report", "verification", "enforcement", "tour_report", "chat_report", "tour_safety", "community_content", "community_report", "place_report"))),
     Rule("task.assigned", "moderation.task_unassigned", "payload_user", "previous_id", "normal", audience="staff", route="staff:/"),
     Rule("task.lease_expiring", "moderation.task_lease_expiring", "payload_user", "holder_id", "high", audience="staff", email=False, route="staff:/"),
     Rule("moderation.queue_overdue", "moderation.queue_overdue", "captured_staff", "staff_recipients", "normal", audience="staff", route="staff:/"),

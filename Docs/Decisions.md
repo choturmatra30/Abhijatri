@@ -847,3 +847,17 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | Budget check (#252, PC-13 i) | Optional budget (group or per person) compared on the device with the low/expected/high range, using the suggestions rule: over when expected > budget, "can't say" when a price is missing, within when high ≤ budget, tight otherwise. Never sent to the server. | No engine change; the same words as `/planner/suggestions`. |
 | Fixed-length packages (#249) | `planner_items.fixed_days` / `fixed_nights` (migration 0034). Such an item can only be chosen for a trip of exactly that length: the planner greys it out with "Only for a 3-day, 2-night trip", and the API refuses others with `422 PACKAGE_LENGTH`. Compare and suggestions skip it. The Sundarbans boat package is 3 days, 2 nights. | The package was charged in full for 1-day and 6-day trips with High confidence. Refusing the mismatch needs no change to the frozen pricing rules. Briefs saved earlier with a mismatched package fail to recalculate with the same error. |
 | Arrival transfer (#258) | Cox's Bazar "Bus stand, station or airport transfer" moved from required to optional ("Add if you like"), with a note to add it when arriving by bus, train or plane. Seed change only. | It was charged even for travellers in their own car. |
+
+## 2026-12-24 (places, stays, food and activities; #266)
+
+| Decision | Choice | Reason |
+| --- | --- | --- |
+| Where places live | New tables `destination_places` and `place_listings` beside the guide items, with the same provenance columns, publishing flag and seed run. | Guide items stay as they are; planner items stay separate. |
+| Two destinations | Cox's Bazar (6 places) and Sylhet (7 places). | The two with the most official price sources. |
+| Price bands | By the lowest price of a stay: budget under 3,000 taka a night, mid under 8,000, premium from 8,000. | One rule the loader can check. |
+| Prices | A tariff or ticket price from its owner is stated; a guide's range is labelled "Estimate"; without a source there is no price. | R2. Sylhet has no premium stay because no owner published a taka rate. |
+| Parasailing | Not listed. | The Cox's Bazar guide says it is stopped. |
+| Refresh interval | 90 days (`PLACE_REFRESH_DAYS`), or the record's own next review day. | Prices and hours change more slowly than advisories (30 days). |
+| "Being checked" | The state of an open report, shown on the page; the record is not touched. | R11. |
+| Reports without contact | A visitor's "wrong info" report asks for no contact. | Staff check the source, not the reporter; less personal data. |
+| Offline | The pack carries the places; `schema_version` stays 1. | Older apps ignore the field, as with `costs`. |

@@ -42,7 +42,7 @@ export interface CommunityTaskSubject {
   created_at: string;
 }
 
-export type TaskType = 'review_moderation' | 'report' | 'verification' | 'appeal' | 'enforcement' | 'tour_report' | 'chat_report' | 'tour_safety' | 'community_content' | 'community_report';
+export type TaskType = 'review_moderation' | 'report' | 'verification' | 'appeal' | 'enforcement' | 'tour_report' | 'chat_report' | 'tour_safety' | 'community_content' | 'community_report' | 'place_report';
 
 export interface SubjectDestination {
   id: string;
@@ -106,6 +106,37 @@ export interface ReportSubject {
   created_at: string;
 }
 
+/** "Report wrong info" on a place or a listing (#266). `current` is what the public page shows now. */
+export interface PlaceReportSubject {
+  kind: 'place_report';
+  report_id: string;
+  state: 'open' | 'being_checked' | 'resolved' | 'dismissed';
+  version: number;
+  reason_code: string;
+  reason_label: { bn: string; en: string };
+  source: 'member' | 'anonymous';
+  note: string | null;
+  target_type: 'place' | 'listing';
+  target_id: string;
+  target_name_bn: string;
+  target_name_en: string;
+  listing_kind: 'stay' | 'eat' | 'do' | null;
+  place: { id: string; slug: string; name_bn: string; name_en: string };
+  destination: SubjectDestination | null;
+  current: {
+    phone: string | null;
+    website: string | null;
+    price_min_bdt: number | null;
+    price_max_bdt: number | null;
+    price_unit: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    source_ref: string;
+    verified_on: string;
+  };
+  created_at: string;
+}
+
 export interface ReasonGroup {
   /** A strict group is enforced by the server: any other code is refused. */
   strict: boolean;
@@ -152,7 +183,7 @@ export interface QueueItem {
   created_at: string;
   claimable: boolean;
   lease_active: boolean;
-  subject: ReviewSubject | ReportSubject | VerificationSubject | AppealSubject | EnforcementSubject | TourReportSubject | CommunityTaskSubject | null;
+  subject: ReviewSubject | ReportSubject | VerificationSubject | AppealSubject | EnforcementSubject | TourReportSubject | CommunityTaskSubject | PlaceReportSubject | null;
 }
 
 export interface Task {

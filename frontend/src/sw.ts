@@ -4,7 +4,8 @@
  *
  * Caches, by allowlist only:
  *   1. the application shell and versioned build assets (precache, injected at build time);
- *   2. public destination data: GET /api/v1/destinations, /destinations/{id}, /destinations/{id}/reviews;
+ *   2. public destination data: GET /api/v1/destinations, /destinations/{id}, /destinations/{id}/reviews,
+ *      /destinations/{id}/places and /destinations/{id}/places/{place};
  *   3. self-hosted WOFF2 fonts under /fonts/ (Decisions 2026-12-05);
  *   4. the self-hosted, licensed destination and place photos under /images/ (Decisions 2026-12-01),
  *      when they are shown or when their destination is saved as an offline pack;
@@ -54,9 +55,9 @@ const honourCacheControl: WorkboxPlugin = {
 
 // 2. Public destination data. Network first so online readers always get current content; after 4 s
 // on a stalled connection the saved copy is shown instead of a spinner.
-// Destination pages and their review feeds only. The list (`/destinations`) is deliberately not
+// Destination pages, their review feeds and their places only. The list (`/destinations`) is deliberately not
 // cached: offline, lists are built from the saved pages, so they never offer what cannot be opened.
-const PUBLIC_API = /^\/api\/v1\/destinations\/[0-9a-f-]{36}(?:\/reviews)?$/;
+const PUBLIC_API = /^\/api\/v1\/destinations\/[0-9a-f-]{36}(?:\/reviews|\/places(?:\/[0-9a-z-]{1,80})?)?$/;
 const LIST_PATH = /^\/api\/v1\/destinations$/;
 
 /** A 5xx is the server failing, not an answer: fall back to the saved copy as if the network failed. */

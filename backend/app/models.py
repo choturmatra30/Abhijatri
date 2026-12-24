@@ -827,7 +827,7 @@ class ModerationTask(Base):
         CheckConstraint("status IN ('open', 'done', 'cancelled')", name="ck_moderation_tasks_status"),
         CheckConstraint("required_role IN ('moderator', 'superadmin')", name="ck_moderation_tasks_role"),
         CheckConstraint(
-            "task_type IN ('review_moderation', 'report', 'verification', 'appeal', 'enforcement', 'tour_report', 'chat_report', 'tour_safety', 'community_content', 'community_report')",
+            "task_type IN ('review_moderation', 'report', 'verification', 'appeal', 'enforcement', 'tour_report', 'chat_report', 'tour_safety', 'community_content', 'community_report', 'place_report')",
             name="ck_moderation_tasks_type",
         ),
         Index(
@@ -1590,5 +1590,6 @@ class ReviewMedia(Base):
 from app.accounts import models as _account_models  # noqa: E402, F401
 from app.community import models as _community_models  # noqa: E402, F401
 from app.ledgers import models as _ledger_models  # noqa: E402, F401
+from app.places import models as _place_models  # noqa: E402, F401
 from app.planner import models as _planner_models  # noqa: E402, F401
 from app.tours import models as _tour_models  # noqa: E402, F401

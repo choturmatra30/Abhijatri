@@ -237,6 +237,21 @@ export const transitionReport = (reportId: string, input: ReportTransitionInput)
     },
   });
 
+export const transitionPlaceReport = (
+  reportId: string,
+  input: { to: 'being_checked' | 'resolved' | 'dismissed'; reasonCode: string; note: string; expectedVersion: number; taskId: string; leaseToken: string },
+) =>
+  write<{ report_id: string; state: string; version: number }>(`/api/v1/admin/place-reports/${reportId}/transition`, {
+    body: {
+      task_id: input.taskId,
+      lease_token: input.leaseToken,
+      expected_version: input.expectedVersion,
+      to: input.to,
+      reason_code: input.reasonCode,
+      note: input.note || undefined,
+    },
+  });
+
 // ---- audit, staff, monitoring ----
 
 export interface AuditFilters {

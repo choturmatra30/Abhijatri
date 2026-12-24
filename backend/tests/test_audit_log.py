@@ -346,6 +346,8 @@ AUDITED: dict[str, tuple[str, ...] | str] = {
     "POST /api/v1/ops/jobs/visit-rollup": "copies visitor counters; no person or content changes",
     "POST /api/v1/public/removal-requests": ("removal_request.create",),
     "POST /api/v1/public/review-reports": ("report.create_anonymous",),
+    "POST /api/v1/public/place-info-reports": ("place_report.create_anonymous",),
+    "POST /api/v1/admin/place-reports/{report_id}/transition": ("place_report.being_checked", "place_report.resolved", "place_report.dismissed"),
     "POST /api/v1/reviews/{review_id}/reports": ("report.create",),
     "POST /api/v1/admin/community/communities": ("community.created",),
     "PUT /api/v1/admin/community/communities/{community_id}/moderators": ("community.moderators_changed",),

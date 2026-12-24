@@ -1095,7 +1095,7 @@ text field) answers `422 VALIDATION_FAILED` instead of `503`. `POST /admin/enfor
 
 A pack is the public content of one published destination for offline use (PF 18, Security 7.4, FR10, FR14, FR15). It
 holds the bilingual profile, published guide items and contacts, the advisories of the pack's lifetime, ratings, the
-newest published reviews and the published planner prices (`costs`). It never holds researcher or reviewer names, account, receipt, staff or moderation data, or
+newest published reviews, the published planner prices (`costs`) and the places with their listings (`places`, 5.28). It never holds researcher or reviewer names, account, receipt, staff or moderation data, or
 signed media links. The three routes are `GET`-only CORS simple requests with no credentials, and every success is
 `Cache-Control: public, max-age=60` with an `ETag` and a `304` on a matching `If-None-Match`. Errors are `no-store`. The
 body never varies with cookies, `Authorization` or `Accept-Language` (both languages are always present).
@@ -1544,6 +1544,38 @@ Decision CD-5: content stays and shows "Deleted member"; nothing leads back to t
 Published reviews, posts and replies stay without an author (`author_type: "MEMBER"`,
 `author_display_name: "Deleted member"`; in the Community `user_id: null`). The rating of a deleted member's review stops
 counting. The email address is free again once the sign-in account is gone, normally within a minute.
+
+### 5.28 Places, stays, food and activities (#266, implemented 24 December 2026)
+
+A **place** is somewhere to go inside a destination; a **listing** is a stay (`stay`), somewhere to eat (`eat`) or an
+activity (`do`) and always belongs to one place. Only published rows of a published destination are returned; everything
+else is `404 NOT_FOUND`. Both reads are public and cached like the guide (`public, max-age=60`, `ETag`, `304`), and carry
+both languages. No rating is stored or returned for a listing, and nothing comes from Google or a booking site.
+
+| Route | Answer |
+| --- | --- |
+| `GET /destinations/{destination_id}/places` | `{destination_id, as_of, items[]}`: each place with `slug`, `place_type`, names, summary, coordinates, `photo` (with `credit`, `licence`, `source_url`), `visit_info`, `provenance`, `refresh_due_on`, `being_checked` and `stay_count`, `eat_count`, `do_count`. No listings, so the guide stays light. |
+| `GET /destinations/{destination_id}/places/{place}` | The same place by `slug` (the page address) or id, with the destination's names and its `stays[]`, `eats[]` and `activities[]`. |
+
+- `price` is a whole-BDT range with a `unit` (`room_night`, `person_meal`, `person`, `boat_trip`, `vehicle_trip`,
+  `group`), its own `source_ref`, `verified_on` and `is_estimate`; `null` means the price is not known. `visit_info` (entry
+  fee and hours) works the same way.
+- `refresh_due_on` is the record's next review day, or its checked day plus `PLACE_REFRESH_DAYS` (90). After it a client
+  shows "not recently verified", online and offline.
+- `distance_km` is a straight line from the place.
+- `being_checked` is `true` while staff check a "wrong info" report. It is live state and not part of an offline pack.
+- The offline pack (5.23) has optional `places[]`, each with `listings[]`; `schema_version` stays `1`. A pack without the
+  field was built before 24 December 2026.
+
+**"Report wrong info".** A report never changes the record; staff correct the content at its source.
+
+| Route | Access | Notes |
+| --- | --- | --- |
+| `POST /place-info-reports/{target_type}/{target_id}` | Member, CSRF | `target_type` is `place` or `listing`. `{reason_code, note?}`; `201`. `409 DUPLICATE_OPEN_REPORT` while one of theirs is open. Limits as for review reports. |
+| `POST /public/place-info-reports` | Visitor, Turnstile (`guest-report`) | `{target_type, target_id, reason_code, note?, turnstile_token}`; always `202 {"received": true}`. No contact is asked for. |
+| `POST /admin/place-reports/{report_id}/transition` | Moderator with the task's lease | `{to, expected_version, reason_code, note?, task_id, lease_token}`; `to`: `being_checked`, `resolved`, `dismissed`. Queue task type `place_report`; reasons: group `place_report` of `GET /admin/reason-codes`. |
+
+`reason_code` of a report: `closed`, `wrong_price`, `wrong_contact`, `wrong_location`, `other`; `note` up to 500 characters.
 
 ## 6. Changes required in the current code
 

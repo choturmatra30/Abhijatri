@@ -62,3 +62,18 @@ credit but is credited anyway.
 Candidates rejected: photos already used as a destination heading (Nilgiri, Karamjal and Ratargul each got a different
 photo), portrait photos that crop badly in a landscape slide, and a dried-fish photo for "Seafood" (the fish market fits
 better).
+
+## Place pages (added 24 December 2026, #266)
+
+The place pages of Cox's Bazar and Sylhet use the photos above and five more from Wikimedia Commons, downloaded on
+24 December 2026 and prepared the same way (640 px wide, WebP, no metadata). Their data, with the credit, licence and
+source, lives in `backend/scripts/place_seed_content.py`; the place page shows the credit under the photo. The loader
+refuses a photo without an open licence.
+
+| Place | File (self-hosted) | Author | Licence | Source |
+| --- | --- | --- | --- | --- |
+| Lalakhal | `lalakhal.webp` (640 × 360, 24 KB) | Sadiakorobi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Lalakhal Sylhet.jpg](<https://commons.wikimedia.org/wiki/File:Lalakhal_Sylhet.jpg>) |
+| Sada Pathor, Bholaganj | `sada-pathor.webp` (640 × 427, 49 KB) | Rahirafsan | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Bholaganj Sada Pathor.jpg](<https://commons.wikimedia.org/wiki/File:Bholaganj_Sada_Pathor.jpg>) |
+| Shah Jalal Dargah | `shah-jalal-dargah.webp` (640 × 480, 40 KB) | এ.এস পার্থ | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Shahjalal mazar gate.jpg](<https://commons.wikimedia.org/wiki/File:Shahjalal_mazar_gate.jpg>) |
+| Keane Bridge | `keane-bridge.webp` (640 × 480, 46 KB) | CAPTAIN RAJU | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Keane Bridge (Sylhet) in 2021.04.jpg](<https://commons.wikimedia.org/wiki/File:Keane_Bridge_(Sylhet)_in_2021.04.jpg>) |
+| Khadimnagar National Park | `khadimnagar.webp` (640 × 360, 94 KB) | Rocky Masum | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Khadimnagar National Park 02.jpg](<https://commons.wikimedia.org/wiki/File:Khadimnagar_National_Park_02.jpg>) |

@@ -89,7 +89,7 @@ export async function download(destinationId: string): Promise<boolean> {
     await refreshPacks();
     // The pack is text; its photos go to the image cache so they also show in airplane mode.
     const stored = state.packs?.find((p) => p.destination_id === destinationId)?.pack;
-    if (stored) void saveImagesForOffline(offlineImageUrls(stored.destination.name_en, stored.guide_items));
+    if (stored) void saveImagesForOffline(offlineImageUrls(stored.destination.name_en, stored.guide_items, stored.places));
     return true;
   }
   else if (result.reason === 'cancelled') setJob(destinationId, null);
@@ -108,7 +108,7 @@ export function cancelDownload(destinationId: string): void {
 export async function removePack(destinationId: string): Promise<boolean> {
   const removed = state.packs?.find((p) => p.destination_id === destinationId)?.pack;
   const result = await deletePack(destinationId);
-  if (result.ok && removed) void forgetImages(offlineImageUrls(removed.destination.name_en, removed.guide_items));
+  if (result.ok && removed) void forgetImages(offlineImageUrls(removed.destination.name_en, removed.guide_items, removed.places));
   setJob(destinationId, null);
   await refreshPacks();
   return result.ok;
