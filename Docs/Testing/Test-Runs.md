@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0135](#r0135) | 24 Dec 2026 23:34 | `abd` @ `1327cb0` (with uncommitted changes) | full suite | **PASSED**: 895 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0136](#r0136) | 24 Dec 2026 23:47 | `abd` @ `7c2f8d4` (with uncommitted changes) | full suite | **PASSED**: 900 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0121](#r0121) | 24 Dec 2026 12:22 | `backend-dev` @ `ce5beb1` (with uncommitted changes) | full suite | **PASSED**: 60 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0102](#r0102) | 23 Dec 2026 14:48 | `abd` @ `fe2a39b` (with uncommitted changes) | pytest tests/test_tourmate_backend.py tests/test_tours.py -q | **PASSED**: 34 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0136
+
+**Member app (Vitest)** · 24 Dec 2026 23:47 (Dhaka) · **PASSED**
+
+- **Result:** 900 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `7c2f8d4` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-COMPONENTS-COMMON-PLANNER-SKELETON-001, FE-COMPONENTS-COMMON-PLANNER-SKELETON-002, FE-COMPONENTS-COMMON-PLANNER-SKELETON-003, FE-COMPONENTS-PLANNER-ESTIMATE-OWNER-001, FE-COMPONENTS-PLANNER-ESTIMATE-OWNER-002
 
 ### R0135
 

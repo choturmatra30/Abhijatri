@@ -1821,6 +1821,33 @@ During the check the sidebar shows two blank rows and no Sign in, Sign out or be
 Sign out and the bell, a guest gets Sign in. `/ledgers` (member and guest), `/`, `/reviews/write` and `/trips` still
 lift only after the check (1.58–1.69 s, check answered at 1.55–1.57 s).
 
+## 5z.42 Cost planner: one loading shape on a slow first visit (#296) (24 December 2026)
+
+- **Before:** on a slow link the boot screen lifted onto a generic "Loading…" card (the planner's code still
+  downloading), which then gave way to the planner's heading and a second card, "Loading the price list…", lower on
+  the page, then to the form: two loading surfaces in two places, like a second page load.
+- **Now:** `PlannerSkeleton` (in `StatusViews`, so it is there before the planner's code): the heading's place, sized
+  to the real heading (eyebrow, title, and the summary's lines: 2 from 640 px; on a phone 4 in English, 3 in
+  Bangla), and a form card with one status line, "Loading the cost planner…", where the form will be. The app shows it
+  for `/planner` while the planner's code downloads; the planner shows the card under its real heading while the
+  price list loads. One live region, the same words in both waits; nothing pulses and the spinner turns only when
+  motion is allowed. A failed price list shows the error in the same place; Try again returns to the same card.
+
+Files: `frontend/src/components/common/StatusViews.tsx`, `components/layout/AppLayout.tsx`, `pages/PlannerPage.tsx`;
+tests `components/common/PlannerSkeleton.test.tsx`.
+
+Evidence (24 Dec 2026): Chromium, production build with the real API, fresh guest, `/planner` opened directly, 400
+kbps and 400 ms latency, service workers off. Before (390 × 844, English): boot screen fading at 4.69 s onto
+"Loading…" at 80 px, "Loading the price list…" at 240 px at 5.93 s, form at 6.56 s. After:
+
+| Run | Status card | Form | Error and retry |
+| --- | --- | --- | --- |
+| 390 × 844, English | 240 px from 4.75 s | 240 px at 6.59 s | |
+| 390 × 844, Bangla | 220 px from 4.72 s | 220 px at 6.69 s | |
+| 1440 × 900, English | 220 px from 4.69 s | 220 px at 6.56 s | |
+| 390 × 844, reduced motion | 240 px; spinner animation `none` | 240 px at 6.60 s | |
+| 390 × 844, price list fails once | 240 px | 240 px at 6.99 s | error at 240 px (5.91 s); Try again: the card, then the form |
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

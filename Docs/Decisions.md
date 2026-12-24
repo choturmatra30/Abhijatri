@@ -970,3 +970,9 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | Decision | Choice | Reason | Source |
 | --- | --- | --- | --- |
 | Boot screen and the sign-in check (#293; owner, 24 Dec 2026; replaces the 1 Dec 2026 rule) | The boot screen no longer waits for the sign-in check. Parts that depend on the session wait instead (`aria-busy` loading views); the header's account parts are neutral, same-size placeholders until the check answers. | Public pages such as the planner were covered 0.5–0.8 s after they were ready. Neutral placeholders keep the 1 Dec aim: the header never shows the wrong person. | Issue #293; Frontend-Implemented 5z.41 |
+
+## 2026-12-24 (Planner loading shape, #296)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Planner loading shape (#296) | While the planner's code and then its price list load, one skeleton in the page's shape: the heading's place and a form card with one status line where the form will be. Lives with the app's status views, so it is there before the planner's code (about 2 KiB of the shell). | Two loading cards in two places looked like a second page load. The boot screen's own rules (5z.41) are unchanged. | Issue #296; Frontend-Implemented 5z.42 |

@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 24 Dec 2026 23:34 (Dhaka), run R0135.
+**Last updated:** 24 Dec 2026 23:47 (Dhaka), run R0136.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 110 | 889 | R0135, 24 Dec 2026 23:34 | PASSED: 895 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 112 | 894 | R0136, 24 Dec 2026 23:47 | PASSED: 900 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1740,6 +1740,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-COMPONENTS-COMMON-LEGAL-DOCUMENT](#fe-components-common-legal-document) | `frontend/src/components/common/LegalDocument.test.ts` |  | 2 | 2 pass |
 | [FE-COMPONENTS-COMMON-MEMBERS-ONLY](#fe-components-common-members-only) | `frontend/src/components/common/MembersOnly.test.ts` |  | 4 | 4 pass |
 | [FE-COMPONENTS-COMMON-NUMBER-FIELD](#fe-components-common-number-field) | `frontend/src/components/common/NumberField.test.tsx` |  | 2 | 2 pass |
+| [FE-COMPONENTS-COMMON-PLANNER-SKELETON](#fe-components-common-planner-skeleton) | `frontend/src/components/common/PlannerSkeleton.test.tsx` |  | 3 | 3 pass |
 | [FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY](#fe-components-common-route-error-boundary) | `frontend/src/components/common/RouteErrorBoundary.test.ts` |  | 9 | 9 pass |
 | [FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED](#fe-components-common-sign-in-required) | `frontend/src/components/common/SignInRequired.test.tsx` |  | 3 | 3 pass |
 | [FE-COMPONENTS-COMMON-STAFF-ONLY](#fe-components-common-staff-only) | `frontend/src/components/common/StaffOnly.test.ts` |  | 5 | 5 pass |
@@ -1752,6 +1753,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-COMPONENTS-LAYOUT-SKIP-LINK](#fe-components-layout-skip-link) | `frontend/src/components/layout/skipLink.test.ts` |  | 2 | 2 pass |
 | [FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE](#fe-components-offline-shell-ready-notice) | `frontend/src/components/offline/ShellReadyNotice.test.tsx` |  | 4 | 4 pass |
 | [FE-COMPONENTS-PLACES-PLACES](#fe-components-places-places) | `frontend/src/components/places/places.test.tsx` |  | 11 | 11 pass |
+| [FE-COMPONENTS-PLANNER-ESTIMATE-OWNER](#fe-components-planner-estimate-owner) | `frontend/src/components/planner/estimateOwner.test.tsx` |  | 2 | 2 pass |
 | [FE-COMPONENTS-REVIEWS-PLACE-REVIEWS](#fe-components-reviews-place-reviews) | `frontend/src/components/reviews/placeReviews.test.tsx` |  | 12 | 12 pass |
 | [FE-COMPONENTS-REVIEWS-REVIEW-LABELS](#fe-components-reviews-review-labels) | `frontend/src/components/reviews/reviewLabels.test.ts` |  | 3 | 3 pass |
 | [FE-DATA-PLACE-IMAGES](#fe-data-place-images) | `frontend/src/data/placeImages.test.ts` |  | 4 | 4 pass |
@@ -2164,6 +2166,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-COMPONENTS-COMMON-NUMBER-FIELD-001 | NumberField (#285) > stores Western digits for either digit set, without spaces or thousands commas | 24 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-NUMBER-FIELD-002 | NumberField (#285) > is a text field with the numeric keyboard, showing the number in Bangla on a Bangla page | 24 Dec 2026 | pass |
 
+#### FE-COMPONENTS-COMMON-PLANNER-SKELETON
+
+`frontend/src/components/common/PlannerSkeleton.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-PLANNER-SKELETON-001 | PlannerSkeleton (#296) > has one busy live region with the same words in both waits | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-PLANNER-SKELETON-002 | PlannerSkeleton (#296) > holds the heading's place only while the page's code loads (the page draws its own heading) | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-PLANNER-SKELETON-003 | PlannerSkeleton (#296) > turns the spinner only when motion is allowed | 24 Dec 2026 | pass |
+
 #### FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY
 
 `frontend/src/components/common/RouteErrorBoundary.test.ts`
@@ -2300,6 +2312,15 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-COMPONENTS-PLACES-PLACES-009 | places in an offline pack > gives the same cards and tabs as the live answer | 24 Dec 2026 | pass |
 | FE-COMPONENTS-PLACES-PLACES-010 | places in an offline pack > says so when the pack was built before places, and 404 for an unknown place | 24 Dec 2026 | pass |
 | FE-COMPONENTS-PLACES-PLACES-011 | the place page names itself | 24 Dec 2026 | pass |
+
+#### FE-COMPONENTS-PLANNER-ESTIMATE-OWNER
+
+`frontend/src/components/planner/estimateOwner.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-PLANNER-ESTIMATE-OWNER-001 | useEstimateOwner during the sign-in check (#293) > is nobody while the check runs, even with a guest tag on the device | 24 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-ESTIMATE-OWNER-002 | useEstimateOwner during the sign-in check (#293) > is the member once the check answers, and the guest's tag for a guest | 24 Dec 2026 | pass |
 
 #### FE-COMPONENTS-REVIEWS-PLACE-REVIEWS
 

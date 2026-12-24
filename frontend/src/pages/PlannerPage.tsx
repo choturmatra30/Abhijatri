@@ -6,7 +6,7 @@ import { useApiResource } from '../hooks/useApiResource';
 import { useOnlineStatus } from '../hooks/useNetworkState';
 import { ApiError } from '../api/client';
 import { createEstimate, getPlannerOptions, listPlannerDestinations } from '../api/planner';
-import { EmptyState, ErrorState, LoadingState, SlowNetworkHint, describeError } from '../components/common/StatusViews';
+import { EmptyState, ErrorState, LoadingState, PlannerSkeleton, SlowNetworkHint, describeError } from '../components/common/StatusViews';
 import { EstimateResult } from '../components/planner/EstimateResult';
 import { SaveBriefPanel } from '../components/planner/SaveBriefPanel';
 import { BudgetCheck, ComparePanel } from '../components/planner/DecisionHelp';
@@ -405,7 +405,7 @@ export const PlannerPage: React.FC = () => {
       </div>
 
       {destinations.loading ? (
-        <LoadingState label={t('দামের তালিকা আনা হচ্ছে…', 'Loading the price list…')} />
+        <PlannerSkeleton heading={false} />
       ) : destinations.error ? (
         <ErrorState
           error={destinations.error}
