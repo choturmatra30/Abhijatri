@@ -554,6 +554,102 @@
        "last": "passed"
       }
      }
+    },
+    "src/costs.test.tsx": {
+     "code": "COSTS",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "a cost report > shows its origin, the figures, the plan and the warning": {
+       "id": "ST-COSTS-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0121",
+       "title": "a cost report > shows its origin, the figures, the plan and the warning",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "a cost report > knows the eight planner units and what each needs": {
+       "id": "ST-COSTS-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0121",
+       "title": "a cost report > knows the eight planner units and what each needs",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "a cost report > never offers a price for a sealed trip, an unknown destination or a dismissed report": {
+       "id": "ST-COSTS-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0121",
+       "title": "a cost report > never offers a price for a sealed trip, an unknown destination or a dismissed report",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the requests > filters, uses, dismisses and seals": {
+       "id": "ST-COSTS-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0121",
+       "title": "the requests > filters, uses, dismisses and seals",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/places.test.tsx": {
+     "code": "PLACES",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "wrong-info reports > shows what was reported beside what the page says now": {
+       "id": "ST-PLACES-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0121",
+       "title": "wrong-info reports > shows what was reported beside what the page says now",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "wrong-info reports > offers decisions only while the report is open": {
+       "id": "ST-PLACES-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0121",
+       "title": "wrong-info reports > offers decisions only while the report is open",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "wrong-info reports > sends the lease, the version and the reason": {
+       "id": "ST-PLACES-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0121",
+       "title": "wrong-info reports > sends the lease, the version and the reason",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "a report about one photo > names the photo; a report about the whole review does not": {
+       "id": "ST-PLACES-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0121",
+       "title": "a report about one photo > names the photo; a report about the whole review does not",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -3900,6 +3996,206 @@
        "title": "optionTier and noticeLine > finds the line a notice names",
        "kind": "unit",
        "last": "passed"
+      },
+      "explicit choices (#246) and unpriced options (#248) > asks for a choice in every offered group until one is made, \"not needed\" counts as a choice": {
+       "id": "FE-UTILS-PLANNER-015",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "explicit choices (#246) and unpriced options (#248) > asks for a choice in every offered group until one is made, \"not needed\" counts as a choice",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "explicit choices (#246) and unpriced options (#248) > does not ask about groups the destination does not offer": {
+       "id": "FE-UTILS-PLANNER-016",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "explicit choices (#246) and unpriced options (#248) > does not ask about groups the destination does not offer",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "explicit choices (#246) and unpriced options (#248) > clears choices and activities that have no price in the new tier": {
+       "id": "FE-UTILS-PLANNER-017",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "explicit choices (#246) and unpriced options (#248) > clears choices and activities that have no price in the new tier",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "explicit choices (#246) and unpriced options (#248) > lists the offered groups the traveller left out": {
+       "id": "FE-UTILS-PLANNER-018",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "explicit choices (#246) and unpriced options (#248) > lists the offered groups the traveller left out",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "lineQuantityText (#256) > names rooms and nights, and says when weekend prices count": {
+       "id": "FE-UTILS-PLANNER-019",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "lineQuantityText (#256) > names rooms and nights, and says when weekend prices count",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "lineQuantityText (#256) > names vehicles and days, meals and travellers": {
+       "id": "FE-UTILS-PLANNER-020",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "lineQuantityText (#256) > names vehicles and days, meals and travellers",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "lineQuantityText (#256) > says once for one-off costs and handles per-trip lines": {
+       "id": "FE-UTILS-PLANNER-021",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "lineQuantityText (#256) > says once for one-off costs and handles per-trip lines",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "lineQuantityText (#256) > reads in Bangla": {
+       "id": "FE-UTILS-PLANNER-022",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "lineQuantityText (#256) > reads in Bangla",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "planner links (#254) and reopening a brief (#261) > round-trips every input through the address bar": {
+       "id": "FE-UTILS-PLANNER-023",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "planner links (#254) and reopening a brief (#261) > round-trips every input through the address bar",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "planner links (#254) and reopening a brief (#261) > keeps \"not chosen\" apart from \"not needed\"": {
+       "id": "FE-UTILS-PLANNER-024",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "planner links (#254) and reopening a brief (#261) > keeps \"not chosen\" apart from \"not needed\"",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "planner links (#254) and reopening a brief (#261) > ignores malformed values and still reads old ?destination= links": {
+       "id": "FE-UTILS-PLANNER-025",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "planner links (#254) and reopening a brief (#261) > ignores malformed values and still reads old ?destination= links",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "planner links (#254) and reopening a brief (#261) > turns a brief trip back into planner inputs": {
+       "id": "FE-UTILS-PLANNER-026",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "planner links (#254) and reopening a brief (#261) > turns a brief trip back into planner inputs",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "budgetFit (#252) > is within when even the high end fits": {
+       "id": "FE-UTILS-PLANNER-027",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "budgetFit (#252) > is within when even the high end fits",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "budgetFit (#252) > is tight when only the expected cost fits": {
+       "id": "FE-UTILS-PLANNER-028",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "budgetFit (#252) > is tight when only the expected cost fits",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "budgetFit (#252) > is over when the expected cost does not fit, also when prices are missing": {
+       "id": "FE-UTILS-PLANNER-029",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "budgetFit (#252) > is over when the expected cost does not fit, also when prices are missing",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "budgetFit (#252) > cannot say when it fits but some costs have no price": {
+       "id": "FE-UTILS-PLANNER-030",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "budgetFit (#252) > cannot say when it fits but some costs have no price",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "budgetFit (#252) > uses the per-person range for a per-person budget": {
+       "id": "FE-UTILS-PLANNER-031",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "budgetFit (#252) > uses the per-person range for a per-person budget",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "budgetFit (#252) > reads only whole positive amounts": {
+       "id": "FE-UTILS-PLANNER-032",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "budgetFit (#252) > reads only whole positive amounts",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "fixed-length packages (#249) > fits only a trip of the same days and nights, with nights defaulting to days - 1": {
+       "id": "FE-UTILS-PLANNER-033",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "fixed-length packages (#249) > fits only a trip of the same days and nights, with nights defaulting to days - 1",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "fixed-length packages (#249) > clears a chosen package when the trip length changes": {
+       "id": "FE-UTILS-PLANNER-034",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "fixed-length packages (#249) > clears a chosen package when the trip length changes",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -6386,6 +6682,26 @@
        "params": 0,
        "since": "R0104",
        "title": "page titles (#167) > /tours/x/edit has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /destinations/x/places/x has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-065",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "page titles (#167) > /destinations/x/places/x has its own title or names itself",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "page titles (#167) > /trip-costs has its own title or names itself": {
+       "id": "FE-UTILS-PAGE-TITLE-066",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "page titles (#167) > /trip-costs has its own title or names itself",
        "kind": "unit",
        "last": "passed"
       }
@@ -9010,6 +9326,446 @@
        "params": 0,
        "since": "R0119",
        "title": "destination photo loading (#233) > later cards wait until they near the screen",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/api/planner.test.ts": {
+     "code": "API-PLANNER",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "createEstimate response check (#259) > accepts a complete estimate": {
+       "id": "FE-API-PLANNER-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "createEstimate response check (#259) > accepts a complete estimate",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "createEstimate response check (#259) > turns lines null into a server error with the usual sentence": {
+       "id": "FE-API-PLANNER-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "createEstimate response check (#259) > turns lines null into a server error with the usual sentence",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "createEstimate response check (#259) > turns total missing into a server error with the usual sentence": {
+       "id": "FE-API-PLANNER-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "createEstimate response check (#259) > turns total missing into a server error with the usual sentence",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "createEstimate response check (#259) > turns no destination into a server error with the usual sentence": {
+       "id": "FE-API-PLANNER-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "createEstimate response check (#259) > turns no destination into a server error with the usual sentence",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "createEstimate response check (#259) > turns not an object into a server error with the usual sentence": {
+       "id": "FE-API-PLANNER-005",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "createEstimate response check (#259) > turns not an object into a server error with the usual sentence",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "createEstimate response check (#259) > treats a 200 that is not JSON the same way": {
+       "id": "FE-API-PLANNER-006",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "createEstimate response check (#259) > treats a 200 that is not JSON the same way",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "createEstimate response check (#259) > isEstimate rejects partial objects": {
+       "id": "FE-API-PLANNER-007",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "createEstimate response check (#259) > isEstimate rejects partial objects",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/tours/chatLines.test.ts": {
+     "code": "FEATURES-TOURS-CHAT-LINES",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "chatLines (#235) > shows an automatic line in the reader's language and leaves the original alone": {
+       "id": "FE-FEATURES-TOURS-CHAT-LINES-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "chatLines (#235) > shows an automatic line in the reader's language and leaves the original alone",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "chatLines (#235) > never changes a member's words, a removed line, or a copy saved before the server sent Bangla": {
+       "id": "FE-FEATURES-TOURS-CHAT-LINES-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "chatLines (#235) > never changes a member's words, a removed line, or a copy saved before the server sent Bangla",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/features/ledgers/tripCosts.test.tsx": {
+     "code": "FEATURES-LEDGERS-TRIP-COSTS",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "what each person is asked > asks the organiser to close first, then to share": {
+       "id": "FE-FEATURES-LEDGERS-TRIP-COSTS-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "what each person is asked > asks the organiser to close first, then to share",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "what each person is asked > lets a member wait, answer once, then wait for the others": {
+       "id": "FE-FEATURES-LEDGERS-TRIP-COSTS-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "what each person is asked > lets a member wait, answer once, then wait for the others",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "planned against actual > says more, less or as planned": {
+       "id": "FE-FEATURES-LEDGERS-TRIP-COSTS-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "planned against actual > says more, less or as planned",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the quick cost form > reads Bangla digits and leaves out blank categories": {
+       "id": "FE-FEATURES-LEDGERS-TRIP-COSTS-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the quick cost form > reads Bangla digits and leaves out blank categories",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the quick cost form > names the first thing to correct": {
+       "id": "FE-FEATURES-LEDGERS-TRIP-COSTS-005",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the quick cost form > names the first thing to correct",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the quick cost form > has a box for each of the eight categories and a page title": {
+       "id": "FE-FEATURES-LEDGERS-TRIP-COSTS-006",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the quick cost form > has a box for each of the eight categories and a page title",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the quick cost form > explains a second submission and a trip that has a ledger": {
+       "id": "FE-FEATURES-LEDGERS-TRIP-COSTS-007",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the quick cost form > explains a second submission and a trip that has a ledger",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the requests > posts the answer and the form": {
+       "id": "FE-FEATURES-LEDGERS-TRIP-COSTS-008",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the requests > posts the answer and the form",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/places/places.test.tsx": {
+     "code": "COMPONENTS-PLACES-PLACES",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "place texts > writes price ranges in both languages": {
+       "id": "FE-COMPONENTS-PLACES-PLACES-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "place texts > writes price ranges in both languages",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "place texts > says free only when the fee is known to be zero": {
+       "id": "FE-COMPONENTS-PLACES-PLACES-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "place texts > says free only when the fee is known to be zero",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "place texts > leaves out a facility it does not know": {
+       "id": "FE-COMPONENTS-PLACES-PLACES-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "place texts > leaves out a facility it does not know",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "place texts > links each open licence to its page": {
+       "id": "FE-COMPONENTS-PLACES-PLACES-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "place texts > links each open licence to its page",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "place texts > asks for a new check only after the refresh day": {
+       "id": "FE-COMPONENTS-PLACES-PLACES-005",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "place texts > asks for a new check only after the refresh day",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "a listing card > shows source, checked date and the estimate label of the price, and never a rating": {
+       "id": "FE-COMPONENTS-PLACES-PLACES-006",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "a listing card > shows source, checked date and the estimate label of the price, and never a rating",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "a listing card > labels an old record and one that staff are checking": {
+       "id": "FE-COMPONENTS-PLACES-PLACES-007",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "a listing card > labels an old record and one that staff are checking",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "a listing card > says when no price is known": {
+       "id": "FE-COMPONENTS-PLACES-PLACES-008",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "a listing card > says when no price is known",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "places in an offline pack > gives the same cards and tabs as the live answer": {
+       "id": "FE-COMPONENTS-PLACES-PLACES-009",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "places in an offline pack > gives the same cards and tabs as the live answer",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "places in an offline pack > says so when the pack was built before places, and 404 for an unknown place": {
+       "id": "FE-COMPONENTS-PLACES-PLACES-010",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "places in an offline pack > says so when the pack was built before places, and 404 for an unknown place",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the place page names itself": {
+       "id": "FE-COMPONENTS-PLACES-PLACES-011",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the place page names itself",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/reviews/placeReviews.test.tsx": {
+     "code": "COMPONENTS-REVIEWS-PLACE-REVIEWS",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "the place on a review > is sent only when one was chosen": {
+       "id": "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the place on a review > is sent only when one was chosen",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the place on a review > travels with a saved draft, and an older draft still sends": {
+       "id": "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the place on a review > travels with a saved draft, and an older draft still sends",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the place on a review > can be changed and cleared in an edit, and is left alone otherwise": {
+       "id": "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the place on a review > can be changed and cleared in an edit, and is left alone otherwise",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the place on a review > filters the feed on the server": {
+       "id": "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the place on a review > filters the feed on the server",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the full-screen viewer > stops at both ends": {
+       "id": "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-005",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the full-screen viewer > stops at both ends",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the full-screen viewer > moves on a sideways swipe only": {
+       "id": "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-006",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the full-screen viewer > moves on a sideways swipe only",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the full-screen viewer > shows the alt text, the position and a report button for this photo": {
+       "id": "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-007",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the full-screen viewer > shows the alt text, the position and a report button for this photo",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the full-screen viewer > gives a video controls and never starts it": {
+       "id": "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-008",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the full-screen viewer > gives a video controls and never starts it",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the full-screen viewer > opens from the gallery, whose photos load lazily with alt text": {
+       "id": "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-009",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the full-screen viewer > opens from the gallery, whose photos load lazily with alt text",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "the full-screen viewer > names the photo in the report": {
+       "id": "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-010",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "the full-screen viewer > names the photo in the report",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "reviews of a place > link to the place on the destination page, not on its own page": {
+       "id": "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-011",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "reviews of a place > link to the place on the destination page, not on its own page",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "reviews of a place > keep the two ratings apart and show no score below five": {
+       "id": "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-012",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0122",
+       "title": "reviews of a place > keep the two ratings apart and show no score below five",
        "kind": "unit",
        "last": "passed"
       }
@@ -25177,6 +25933,128 @@
    "duration": 7.403,
    "first_run": false,
    "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0121",
+   "suite": "staff",
+   "kind": "automatic",
+   "at": "2026-12-24 12:22",
+   "branch": "backend-dev",
+   "commit": "ce5beb1",
+   "dirty": true,
+   "by": "muhtasim-apon",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 60,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 0.861,
+   "first_run": false,
+   "new": [
+    "ST-COSTS-001",
+    "ST-COSTS-002",
+    "ST-COSTS-003",
+    "ST-COSTS-004",
+    "ST-PLACES-001",
+    "ST-PLACES-002",
+    "ST-PLACES-003",
+    "ST-PLACES-004"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0122",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 12:23",
+   "branch": "backend-dev",
+   "commit": "ce5beb1",
+   "dirty": true,
+   "by": "muhtasim-apon",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 839,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 8.717,
+   "first_run": false,
+   "new": [
+    "FE-API-PLANNER-001",
+    "FE-API-PLANNER-002",
+    "FE-API-PLANNER-003",
+    "FE-API-PLANNER-004",
+    "FE-API-PLANNER-005",
+    "FE-API-PLANNER-006",
+    "FE-API-PLANNER-007",
+    "FE-UTILS-PAGE-TITLE-065",
+    "FE-UTILS-PAGE-TITLE-066",
+    "FE-UTILS-PLANNER-015",
+    "FE-UTILS-PLANNER-016",
+    "FE-UTILS-PLANNER-017",
+    "FE-UTILS-PLANNER-018",
+    "FE-UTILS-PLANNER-019",
+    "FE-UTILS-PLANNER-020",
+    "FE-UTILS-PLANNER-021",
+    "FE-UTILS-PLANNER-022",
+    "FE-UTILS-PLANNER-023",
+    "FE-UTILS-PLANNER-024",
+    "FE-UTILS-PLANNER-025",
+    "FE-UTILS-PLANNER-026",
+    "FE-UTILS-PLANNER-027",
+    "FE-UTILS-PLANNER-028",
+    "FE-UTILS-PLANNER-029",
+    "FE-UTILS-PLANNER-030",
+    "FE-UTILS-PLANNER-031",
+    "FE-UTILS-PLANNER-032",
+    "FE-UTILS-PLANNER-033",
+    "FE-UTILS-PLANNER-034",
+    "FE-FEATURES-TOURS-CHAT-LINES-001",
+    "FE-FEATURES-TOURS-CHAT-LINES-002",
+    "FE-FEATURES-LEDGERS-TRIP-COSTS-001",
+    "FE-FEATURES-LEDGERS-TRIP-COSTS-002",
+    "FE-FEATURES-LEDGERS-TRIP-COSTS-003",
+    "FE-FEATURES-LEDGERS-TRIP-COSTS-004",
+    "FE-FEATURES-LEDGERS-TRIP-COSTS-005",
+    "FE-FEATURES-LEDGERS-TRIP-COSTS-006",
+    "FE-FEATURES-LEDGERS-TRIP-COSTS-007",
+    "FE-FEATURES-LEDGERS-TRIP-COSTS-008",
+    "FE-COMPONENTS-PLACES-PLACES-001",
+    "FE-COMPONENTS-PLACES-PLACES-002",
+    "FE-COMPONENTS-PLACES-PLACES-003",
+    "FE-COMPONENTS-PLACES-PLACES-004",
+    "FE-COMPONENTS-PLACES-PLACES-005",
+    "FE-COMPONENTS-PLACES-PLACES-006",
+    "FE-COMPONENTS-PLACES-PLACES-007",
+    "FE-COMPONENTS-PLACES-PLACES-008",
+    "FE-COMPONENTS-PLACES-PLACES-009",
+    "FE-COMPONENTS-PLACES-PLACES-010",
+    "FE-COMPONENTS-PLACES-PLACES-011",
+    "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-001",
+    "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-002",
+    "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-003",
+    "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-004",
+    "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-005",
+    "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-006",
+    "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-007",
+    "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-008",
+    "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-009",
+    "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-010",
+    "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-011",
+    "FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-012"
+   ],
    "removed": [],
    "failures": [],
    "errors": []

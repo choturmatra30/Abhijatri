@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 23 Dec 2026 21:17 (Dhaka), run R0120.
+**Last updated:** 24 Dec 2026 12:23 (Dhaka), run R0122.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,8 +11,8 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 92 | 771 | R0120, 23 Dec 2026 21:17 | PASSED: 777 passed · 0 failed · 0 skipped · 0 errors |
-| Staff app (Vitest) | `cd staff && npm test` | 4 | 52 | R0092, 23 Dec 2026 14:27 | PASSED: 52 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 97 | 833 | R0122, 24 Dec 2026 12:23 | PASSED: 839 passed · 0 failed · 0 skipped · 0 errors |
+| Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
 
@@ -1722,6 +1722,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-GUESTS](#fe-api-guests) | `frontend/src/api/guests.test.ts` |  | 18 | 18 pass |
 | [FE-API-HEALTH-WATCH](#fe-api-health-watch) | `frontend/src/api/healthWatch.test.ts` |  | 3 | 3 pass |
 | [FE-API-IDEMPOTENCY](#fe-api-idempotency) | `frontend/src/api/idempotency.test.ts` |  | 8 | 8 pass |
+| [FE-API-PLANNER](#fe-api-planner) | `frontend/src/api/planner.test.ts` |  | 7 | 7 pass |
 | [FE-API-REAUTH-CSRF](#fe-api-reauth-csrf) | `frontend/src/api/reauth-csrf.test.ts` |  | 1 | 1 pass |
 | [FE-API-REPORTS](#fe-api-reports) | `frontend/src/api/reports.test.ts` |  | 11 | 11 pass |
 | [FE-API-REQUEST-BODIES](#fe-api-request-bodies) | `frontend/src/api/requestBodies.test.ts` |  | 9 | 9 pass |
@@ -1741,6 +1742,8 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-COMPONENTS-DESTINATION-RATING-SUMMARY](#fe-components-destination-rating-summary) | `frontend/src/components/destination/RatingSummary.test.ts` |  | 4 | 4 pass |
 | [FE-COMPONENTS-DESTINATION-MAP-ZOOM](#fe-components-destination-map-zoom) | `frontend/src/components/destination/mapZoom.test.ts` |  | 2 | 2 pass |
 | [FE-COMPONENTS-LAYOUT-SKIP-LINK](#fe-components-layout-skip-link) | `frontend/src/components/layout/skipLink.test.ts` |  | 2 | 2 pass |
+| [FE-COMPONENTS-PLACES-PLACES](#fe-components-places-places) | `frontend/src/components/places/places.test.tsx` |  | 11 | 11 pass |
+| [FE-COMPONENTS-REVIEWS-PLACE-REVIEWS](#fe-components-reviews-place-reviews) | `frontend/src/components/reviews/placeReviews.test.tsx` |  | 12 | 12 pass |
 | [FE-COMPONENTS-REVIEWS-REVIEW-LABELS](#fe-components-reviews-review-labels) | `frontend/src/components/reviews/reviewLabels.test.ts` |  | 3 | 3 pass |
 | [FE-DATA-PLACE-IMAGES](#fe-data-place-images) | `frontend/src/data/placeImages.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-COMMUNITY-COMMUNITY](#fe-features-community-community) | `frontend/src/features/community/community.test.ts` |  | 26 | 26 pass |
@@ -1756,9 +1759,11 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-LEDGERS-NAMES](#fe-features-ledgers-names) | `frontend/src/features/ledgers/names.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-LEDGERS-OFFLINE-STORE](#fe-features-ledgers-offline-store) | `frontend/src/features/ledgers/offlineStore.test.ts` |  | 9 | 9 pass |
 | [FE-FEATURES-LEDGERS-TEXT](#fe-features-ledgers-text) | `frontend/src/features/ledgers/text.test.ts` |  | 2 | 2 pass |
+| [FE-FEATURES-LEDGERS-TRIP-COSTS](#fe-features-ledgers-trip-costs) | `frontend/src/features/ledgers/tripCosts.test.tsx` |  | 8 | 8 pass |
 | [FE-FEATURES-TOURS-AT-AGLANCE](#fe-features-tours-at-aglance) | `frontend/src/features/tours/AtAGlance.test.tsx` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-ACTIONS](#fe-features-tours-actions) | `frontend/src/features/tours/actions.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-CHANGES](#fe-features-tours-changes) | `frontend/src/features/tours/changes.test.ts` |  | 4 | 4 pass |
+| [FE-FEATURES-TOURS-CHAT-LINES](#fe-features-tours-chat-lines) | `frontend/src/features/tours/chatLines.test.ts` |  | 2 | 2 pass |
 | [FE-FEATURES-TOURS-CREATE-FORM](#fe-features-tours-create-form) | `frontend/src/features/tours/createForm.test.ts` |  | 28 | 28 pass |
 | [FE-FEATURES-TOURS-EDIT-FORM](#fe-features-tours-edit-form) | `frontend/src/features/tours/editForm.test.ts` |  | 5 | 5 pass |
 | [FE-FEATURES-TOURS-FIELD-LABELS](#fe-features-tours-field-labels) | `frontend/src/features/tours/fieldLabels.test.ts` |  | 2 | 2 pass |
@@ -1798,9 +1803,9 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-UTILS-DESTINATION-SORT](#fe-utils-destination-sort) | `frontend/src/utils/destinationSort.test.ts` |  | 16 | 16 pass |
 | [FE-UTILS-FORMAT](#fe-utils-format) | `frontend/src/utils/format.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-NOTIFICATIONS](#fe-utils-notifications) | `frontend/src/utils/notifications.test.ts` |  | 3 | 3 pass |
-| [FE-UTILS-PAGE-TITLE](#fe-utils-page-title) | `frontend/src/utils/pageTitle.test.ts` |  | 64 | 64 pass |
+| [FE-UTILS-PAGE-TITLE](#fe-utils-page-title) | `frontend/src/utils/pageTitle.test.ts` |  | 66 | 66 pass |
 | [FE-UTILS-PHONE](#fe-utils-phone) | `frontend/src/utils/phone.test.ts` |  | 5 | 5 pass |
-| [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 14 | 14 pass |
+| [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 34 | 34 pass |
 | [FE-UTILS-RETURN-TO](#fe-utils-return-to) | `frontend/src/utils/returnTo.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-REVIEW-AUTHOR](#fe-utils-review-author) | `frontend/src/utils/reviewAuthor.test.ts` |  | 19 | 19 pass |
 | [FE-UTILS-REVIEW-PHOTOS](#fe-utils-review-photos) | `frontend/src/utils/reviewPhotos.test.ts` |  | 8 | 8 pass |
@@ -1917,6 +1922,20 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-API-IDEMPOTENCY-006 | createIdempotencyKeys > starts over after reset (a success) | 2 Dec 2026 | pass |
 | FE-API-IDEMPOTENCY-007 | createIdempotencyKeys > uses random UUIDs by default | 2 Dec 2026 | pass |
 | FE-API-IDEMPOTENCY-008 | stableStringify > sorts keys at every level and keeps arrays in order | 2 Dec 2026 | pass |
+
+#### FE-API-PLANNER
+
+`frontend/src/api/planner.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-PLANNER-001 | createEstimate response check (#259) > accepts a complete estimate | 24 Dec 2026 | pass |
+| FE-API-PLANNER-002 | createEstimate response check (#259) > turns lines null into a server error with the usual sentence | 24 Dec 2026 | pass |
+| FE-API-PLANNER-003 | createEstimate response check (#259) > turns total missing into a server error with the usual sentence | 24 Dec 2026 | pass |
+| FE-API-PLANNER-004 | createEstimate response check (#259) > turns no destination into a server error with the usual sentence | 24 Dec 2026 | pass |
+| FE-API-PLANNER-005 | createEstimate response check (#259) > turns not an object into a server error with the usual sentence | 24 Dec 2026 | pass |
+| FE-API-PLANNER-006 | createEstimate response check (#259) > treats a 200 that is not JSON the same way | 24 Dec 2026 | pass |
+| FE-API-PLANNER-007 | createEstimate response check (#259) > isEstimate rejects partial objects | 24 Dec 2026 | pass |
 
 #### FE-API-REAUTH-CSRF
 
@@ -2156,6 +2175,43 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 |---|---|---|---|
 | FE-COMPONENTS-LAYOUT-SKIP-LINK-001 | skip to content (#166) > is the first link, before the sidebar and the navbar | 22 Dec 2026 | pass |
 | FE-COMPONENTS-LAYOUT-SKIP-LINK-002 | skip to content (#166) > lands on a main region that can take focus | 22 Dec 2026 | pass |
+
+#### FE-COMPONENTS-PLACES-PLACES
+
+`frontend/src/components/places/places.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-PLACES-PLACES-001 | place texts > writes price ranges in both languages | 24 Dec 2026 | pass |
+| FE-COMPONENTS-PLACES-PLACES-002 | place texts > says free only when the fee is known to be zero | 24 Dec 2026 | pass |
+| FE-COMPONENTS-PLACES-PLACES-003 | place texts > leaves out a facility it does not know | 24 Dec 2026 | pass |
+| FE-COMPONENTS-PLACES-PLACES-004 | place texts > links each open licence to its page | 24 Dec 2026 | pass |
+| FE-COMPONENTS-PLACES-PLACES-005 | place texts > asks for a new check only after the refresh day | 24 Dec 2026 | pass |
+| FE-COMPONENTS-PLACES-PLACES-006 | a listing card > shows source, checked date and the estimate label of the price, and never a rating | 24 Dec 2026 | pass |
+| FE-COMPONENTS-PLACES-PLACES-007 | a listing card > labels an old record and one that staff are checking | 24 Dec 2026 | pass |
+| FE-COMPONENTS-PLACES-PLACES-008 | a listing card > says when no price is known | 24 Dec 2026 | pass |
+| FE-COMPONENTS-PLACES-PLACES-009 | places in an offline pack > gives the same cards and tabs as the live answer | 24 Dec 2026 | pass |
+| FE-COMPONENTS-PLACES-PLACES-010 | places in an offline pack > says so when the pack was built before places, and 404 for an unknown place | 24 Dec 2026 | pass |
+| FE-COMPONENTS-PLACES-PLACES-011 | the place page names itself | 24 Dec 2026 | pass |
+
+#### FE-COMPONENTS-REVIEWS-PLACE-REVIEWS
+
+`frontend/src/components/reviews/placeReviews.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-001 | the place on a review > is sent only when one was chosen | 24 Dec 2026 | pass |
+| FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-002 | the place on a review > travels with a saved draft, and an older draft still sends | 24 Dec 2026 | pass |
+| FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-003 | the place on a review > can be changed and cleared in an edit, and is left alone otherwise | 24 Dec 2026 | pass |
+| FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-004 | the place on a review > filters the feed on the server | 24 Dec 2026 | pass |
+| FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-005 | the full-screen viewer > stops at both ends | 24 Dec 2026 | pass |
+| FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-006 | the full-screen viewer > moves on a sideways swipe only | 24 Dec 2026 | pass |
+| FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-007 | the full-screen viewer > shows the alt text, the position and a report button for this photo | 24 Dec 2026 | pass |
+| FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-008 | the full-screen viewer > gives a video controls and never starts it | 24 Dec 2026 | pass |
+| FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-009 | the full-screen viewer > opens from the gallery, whose photos load lazily with alt text | 24 Dec 2026 | pass |
+| FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-010 | the full-screen viewer > names the photo in the report | 24 Dec 2026 | pass |
+| FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-011 | reviews of a place > link to the place on the destination page, not on its own page | 24 Dec 2026 | pass |
+| FE-COMPONENTS-REVIEWS-PLACE-REVIEWS-012 | reviews of a place > keep the two ratings apart and show no score below five | 24 Dec 2026 | pass |
 
 #### FE-COMPONENTS-REVIEWS-REVIEW-LABELS
 
@@ -2412,6 +2468,21 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-LEDGERS-TEXT-001 | open-ledger counter (#187) > the server counts only open standalone ledgers | 22 Dec 2026 | pass |
 | FE-FEATURES-LEDGERS-TEXT-002 | open-ledger counter (#187) > names standalone ledgers and says tour ledgers are not counted | 22 Dec 2026 | pass |
 
+#### FE-FEATURES-LEDGERS-TRIP-COSTS
+
+`frontend/src/features/ledgers/tripCosts.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-LEDGERS-TRIP-COSTS-001 | what each person is asked > asks the organiser to close first, then to share | 24 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-TRIP-COSTS-002 | what each person is asked > lets a member wait, answer once, then wait for the others | 24 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-TRIP-COSTS-003 | planned against actual > says more, less or as planned | 24 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-TRIP-COSTS-004 | the quick cost form > reads Bangla digits and leaves out blank categories | 24 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-TRIP-COSTS-005 | the quick cost form > names the first thing to correct | 24 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-TRIP-COSTS-006 | the quick cost form > has a box for each of the eight categories and a page title | 24 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-TRIP-COSTS-007 | the quick cost form > explains a second submission and a trip that has a ledger | 24 Dec 2026 | pass |
+| FE-FEATURES-LEDGERS-TRIP-COSTS-008 | the requests > posts the answer and the form | 24 Dec 2026 | pass |
+
 #### FE-FEATURES-TOURS-AT-AGLANCE
 
 `frontend/src/features/tours/AtAGlance.test.tsx`
@@ -2442,6 +2513,15 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-CHANGES-002 | key changes (FE-14) > writes a date change in words, newest change first | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-CHANGES-003 | key changes (FE-14) > names destinations from their ids, and never prints an id | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-CHANGES-004 | key changes (FE-14) > labels read as words in both languages | 22 Dec 2026 | pass |
+
+#### FE-FEATURES-TOURS-CHAT-LINES
+
+`frontend/src/features/tours/chatLines.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-FEATURES-TOURS-CHAT-LINES-001 | chatLines (#235) > shows an automatic line in the reader's language and leaves the original alone | 24 Dec 2026 | pass |
+| FE-FEATURES-TOURS-CHAT-LINES-002 | chatLines (#235) > never changes a member's words, a removed line, or a copy saved before the server sent Bangla | 24 Dec 2026 | pass |
 
 #### FE-FEATURES-TOURS-CREATE-FORM
 
@@ -3102,6 +3182,8 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-PAGE-TITLE-062 | page titles (#167) > leaves guides and tours to name themselves | 22 Dec 2026 | pass |
 | FE-UTILS-PAGE-TITLE-063 | page titles (#167) > names an unknown address | 22 Dec 2026 | pass |
 | FE-UTILS-PAGE-TITLE-064 | page titles (#167) > /tours/x/edit has its own title or names itself | 23 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-065 | page titles (#167) > /destinations/x/places/x has its own title or names itself | 24 Dec 2026 | pass |
+| FE-UTILS-PAGE-TITLE-066 | page titles (#167) > /trip-costs has its own title or names itself | 24 Dec 2026 | pass |
 
 #### FE-UTILS-PHONE
 
@@ -3135,6 +3217,26 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-PLANNER-012 | plannerFieldErrors > ignores errors that are not API errors | 17 Dec 2026 | pass |
 | FE-UTILS-PLANNER-013 | optionTier and noticeLine > never falls back to another tier | 17 Dec 2026 | pass |
 | FE-UTILS-PLANNER-014 | optionTier and noticeLine > finds the line a notice names | 17 Dec 2026 | pass |
+| FE-UTILS-PLANNER-015 | explicit choices (#246) and unpriced options (#248) > asks for a choice in every offered group until one is made, "not needed" counts as a choice | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-016 | explicit choices (#246) and unpriced options (#248) > does not ask about groups the destination does not offer | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-017 | explicit choices (#246) and unpriced options (#248) > clears choices and activities that have no price in the new tier | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-018 | explicit choices (#246) and unpriced options (#248) > lists the offered groups the traveller left out | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-019 | lineQuantityText (#256) > names rooms and nights, and says when weekend prices count | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-020 | lineQuantityText (#256) > names vehicles and days, meals and travellers | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-021 | lineQuantityText (#256) > says once for one-off costs and handles per-trip lines | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-022 | lineQuantityText (#256) > reads in Bangla | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-023 | planner links (#254) and reopening a brief (#261) > round-trips every input through the address bar | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-024 | planner links (#254) and reopening a brief (#261) > keeps "not chosen" apart from "not needed" | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-025 | planner links (#254) and reopening a brief (#261) > ignores malformed values and still reads old ?destination= links | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-026 | planner links (#254) and reopening a brief (#261) > turns a brief trip back into planner inputs | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-027 | budgetFit (#252) > is within when even the high end fits | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-028 | budgetFit (#252) > is tight when only the expected cost fits | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-029 | budgetFit (#252) > is over when the expected cost does not fit, also when prices are missing | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-030 | budgetFit (#252) > cannot say when it fits but some costs have no price | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-031 | budgetFit (#252) > uses the per-person range for a per-person budget | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-032 | budgetFit (#252) > reads only whole positive amounts | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-033 | fixed-length packages (#249) > fits only a trip of the same days and nights, with nights defaulting to days - 1 | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-034 | fixed-length packages (#249) > clears a chosen package when the trip length changes | 24 Dec 2026 | pass |
 
 #### FE-UTILS-RETURN-TO
 
@@ -3231,7 +3333,9 @@ Run with `cd staff && npm test` (folder `staff/`).
 |---|---|---|---|---|
 | [ST-API](#st-api) | `staff/src/api.test.ts` |  | 10 | 10 pass |
 | [ST-COMMUNITY](#st-community) | `staff/src/community.test.ts` |  | 3 | 3 pass |
+| [ST-COSTS](#st-costs) | `staff/src/costs.test.tsx` |  | 4 | 4 pass |
 | [ST-LOGIC](#st-logic) | `staff/src/logic.test.ts` |  | 21 | 21 pass |
+| [ST-PLACES](#st-places) | `staff/src/places.test.tsx` |  | 4 | 4 pass |
 | [ST-R11](#st-r11) | `staff/src/r11.test.ts` |  | 18 | 18 pass |
 
 #### ST-API
@@ -3261,6 +3365,17 @@ Run with `cd staff && npm test` (folder `staff/`).
 | ST-COMMUNITY-002 | staff community client > decides with the task lease, the version and an idempotency key | 23 Dec 2026 | pass |
 | ST-COMMUNITY-003 | staff community client > manages communities and candidates on the documented paths and methods | 23 Dec 2026 | pass |
 
+#### ST-COSTS
+
+`staff/src/costs.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| ST-COSTS-001 | a cost report > shows its origin, the figures, the plan and the warning | 24 Dec 2026 | pass |
+| ST-COSTS-002 | a cost report > knows the eight planner units and what each needs | 24 Dec 2026 | pass |
+| ST-COSTS-003 | a cost report > never offers a price for a sealed trip, an unknown destination or a dismissed report | 24 Dec 2026 | pass |
+| ST-COSTS-004 | the requests > filters, uses, dismisses and seals | 24 Dec 2026 | pass |
+
 #### ST-LOGIC
 
 `staff/src/logic.test.ts`
@@ -3288,6 +3403,17 @@ Run with `cd staff && npm test` (folder `staff/`).
 | ST-LOGIC-019 | verificationMoves and enforcementActions > mirror the server transition tables | 2 Dec 2026 | pass |
 | ST-LOGIC-020 | waitingFor (#165) > says how long a task has waited, in the staff language | 23 Dec 2026 | pass |
 | ST-LOGIC-021 | waitingFor (#165) > never shows a negative time for a clock slightly ahead | 23 Dec 2026 | pass |
+
+#### ST-PLACES
+
+`staff/src/places.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| ST-PLACES-001 | wrong-info reports > shows what was reported beside what the page says now | 24 Dec 2026 | pass |
+| ST-PLACES-002 | wrong-info reports > offers decisions only while the report is open | 24 Dec 2026 | pass |
+| ST-PLACES-003 | wrong-info reports > sends the lease, the version and the reason | 24 Dec 2026 | pass |
+| ST-PLACES-004 | a report about one photo > names the photo; a report about the whole review does not | 24 Dec 2026 | pass |
 
 #### ST-R11
 
