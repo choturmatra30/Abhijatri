@@ -9,7 +9,7 @@ import { ApiError } from '../../api/client';
 import {
   addLedgerExpense, addParticipant, answerCorrection, answerSettlement, closeLedger, createInvitation, editLedgerExpense, exportUrl,
   flagExpense, getActivity, getBalanceBreakdown, getComparison, getExpense, getReport, linkTour, listCorrections, listExpenses, listInvitations, listSettlements,
-  patchParticipant, recordSettlement, reopenLedger, requestCorrection, revokeInvitation, savePlan, sendFeedback,
+  patchParticipant, recordSettlement, reopenLedger, requestCorrection, revokeInvitation, savePlan,
   type Comparison, type CorrectionView, type ExpenseBody, type ExpenseView, type SettlementBody, type SettlementView,
 } from '../../api/ledgers';
 import { listAllTripBriefs } from '../../api/tripBriefs';
@@ -449,7 +449,7 @@ export const PeopleScreen: React.FC = () => {
   );
 };
 
-/** Close, reopen, link to a tour, and the consented feedback offer (Phase 5). */
+/** Close, reopen and link to a tour (Phase 5). Sharing the costs is PostTripPanel (#267). */
 const LedgerAdmin: React.FC = () => {
   const ctx = useLedgerContext();
   const { t } = useLanguage();
@@ -479,15 +479,7 @@ const LedgerAdmin: React.FC = () => {
       <div className="flex flex-wrap gap-2">
         {open && ctx.can('ledger.close') && <button className={pill} onClick={() => void run(() => closeLedger(ctx.ledgerId, confirm), t('খাতা বন্ধ হয়েছে।', 'Ledger closed.'))}>{confirm ? t('তবুও বন্ধ করুন', 'Close anyway') : t('খাতা বন্ধ করুন', 'Close ledger')}</button>}
         {!open && summary.permissions.includes('ledger.reopen') && <button className={pill} onClick={() => void run(() => reopenLedger(ctx.ledgerId), t('আবার খোলা হয়েছে।', 'Reopened.'))}>{t('আবার খুলুন', 'Reopen')}</button>}
-        {!open && summary.permissions.includes('ledger.close') && <button className={pill} onClick={() => void run(() => sendFeedback(ctx.ledgerId, 'OFFER'), t('সবাইকে জিজ্ঞেস করা হয়েছে।', 'Everyone has been asked.'))}>{t('খরচের তথ্য পরিকল্পনায় দিতে সবার সম্মতি চান', 'Ask everyone to share totals with the planner')}</button>}
       </div>
-      {!open && (
-        <div className="flex flex-wrap gap-2 text-sm">
-          <span>{t('পরিকল্পনাকারীকে নামহীন মোট খরচ দিতে আপনি রাজি?', 'Share anonymous totals with the planner?')}</span>
-          <button className="underline min-h-11" onClick={() => void run(() => sendFeedback(ctx.ledgerId, 'AGREE'), t('ধন্যবাদ।', 'Thank you.'))}>{t('রাজি', 'Agree')}</button>
-          <button className="underline min-h-11" onClick={() => void run(() => sendFeedback(ctx.ledgerId, 'DECLINE'), t('ঠিক আছে।', 'OK.'))}>{t('না', 'Decline')}</button>
-        </div>
-      )}
       {open && summary.ledger.kind === 'STANDALONE' && summary.you.role === 'OWNER' && (
         <form className="flex flex-wrap gap-2 items-end" onSubmit={(e) => { e.preventDefault(); void run(() => linkTour(ctx.ledgerId, tourId.trim(), summary.ledger.version), t('ট্যুরের সাথে যুক্ত হয়েছে।', 'Linked to the tour.')); }}>
           <label className="flex flex-col gap-1 text-sm"><span className="font-semibold">{t('ট্যুরের পাবলিক আইডি', 'Tour public ID')}</span><input className={`${field} max-w-xs`} value={tourId} onChange={(e) => setTourId(e.target.value)} placeholder="TR-0001" /></label>
@@ -754,6 +746,15 @@ export const SettlementsScreen: React.FC = () => {
 
 // ---------------------------------------------------------------- screen 11: budget versus actual
 
+/** "৳500 more than planned": spent minus the expected price of the plan, per category (#267). */
+export function differenceText(t: (bn: string, en: string) => string, difference: string | undefined, tk: (text: string) => string): string {
+  const value = Number(difference);
+  if (difference === undefined || Number.isNaN(value)) return '';
+  if (Math.round(value) === 0) return t('পরিকল্পনার সমান', 'as planned');
+  const amount = tk(String(Math.abs(value)));
+  return value > 0 ? t(`পরিকল্পনার চেয়ে ${amount} বেশি`, `${amount} more than planned`) : t(`পরিকল্পনার চেয়ে ${amount} কম`, `${amount} less than planned`);
+}
+
 export const PlanScreen: React.FC = () => {
   const ctx = useLedgerContext();
   const { t, language } = useLanguage();
@@ -815,6 +816,7 @@ export const PlanScreen: React.FC = () => {
                   return (
                     <li key={row.group} className="text-sm">
                       <div className="flex justify-between"><span>{t(row.label.bn, row.label.en)}</span><span className="tabular-nums">{tk(row.actual)} / {tk(row.planned.high)} · {status(row.status)}</span></div>
+                      <p className="text-xs text-muted-foreground tabular-nums">{t('পরিকল্পনা', 'Planned')} {tk(row.planned.expected)} · {differenceText(t, row.difference, tk)}</p>
                       <div className="h-3 rounded-full bg-surface-container overflow-hidden" aria-hidden="true"><div className={`h-full ${row.status === 'above_range' ? 'bg-error-alert' : 'bg-primary'}`} style={{ width: `${width}%` }} /></div>
                     </li>
                   );

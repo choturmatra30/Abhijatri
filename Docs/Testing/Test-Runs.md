@@ -6,11 +6,29 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0120](#r0120) | 23 Dec 2026 21:17 | `abd` @ `4b4c96e` (with uncommitted changes) | full suite | **PASSED**: 777 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0122](#r0122) | 24 Dec 2026 12:23 | `backend-dev` @ `ce5beb1` (with uncommitted changes) | full suite | **PASSED**: 839 passed · 0 failed · 0 skipped · 0 errors |
+| Staff app (Vitest) | [R0121](#r0121) | 24 Dec 2026 12:22 | `backend-dev` @ `ce5beb1` (with uncommitted changes) | full suite | **PASSED**: 60 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0102](#r0102) | 23 Dec 2026 14:48 | `abd` @ `fe2a39b` (with uncommitted changes) | pytest tests/test_tourmate_backend.py tests/test_tours.py -q | **PASSED**: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Staff app (Vitest) | [R0092](#r0092) | 23 Dec 2026 14:27 | `abd` @ `081947f` (with uncommitted changes) | full suite | **PASSED**: 52 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0122
+
+**Member app (Vitest)** · 24 Dec 2026 12:23 (Dhaka) · **PASSED**
+
+- **Result:** 839 passed · 0 failed · 0 skipped · 0 errors · 9 s
+- **Code:** `backend-dev` @ `ce5beb1` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** full suite (`vitest run`)
+- **New test cases (62):** FE-API-PLANNER-001, FE-API-PLANNER-002, FE-API-PLANNER-003, FE-API-PLANNER-004, FE-API-PLANNER-005, FE-API-PLANNER-006, FE-API-PLANNER-007, FE-UTILS-PAGE-TITLE-065, FE-UTILS-PAGE-TITLE-066, FE-UTILS-PLANNER-015, FE-UTILS-PLANNER-016, FE-UTILS-PLANNER-017, FE-UTILS-PLANNER-018, FE-UTILS-PLANNER-019, FE-UTILS-PLANNER-020, FE-UTILS-PLANNER-021, FE-UTILS-PLANNER-022, FE-UTILS-PLANNER-023, FE-UTILS-PLANNER-024, FE-UTILS-PLANNER-025, FE-UTILS-PLANNER-026, FE-UTILS-PLANNER-027, FE-UTILS-PLANNER-028, FE-UTILS-PLANNER-029, FE-UTILS-PLANNER-030, and 37 more
+
+### R0121
+
+**Staff app (Vitest)** · 24 Dec 2026 12:22 (Dhaka) · **PASSED**
+
+- **Result:** 60 passed · 0 failed · 0 skipped · 0 errors · 1 s
+- **Code:** `backend-dev` @ `ce5beb1` (with uncommitted changes) · run by muhtasim-apon
+- **Scope:** full suite (`vitest run`)
+- **New test cases (8):** ST-COSTS-001, ST-COSTS-002, ST-COSTS-003, ST-COSTS-004, ST-PLACES-001, ST-PLACES-002, ST-PLACES-003, ST-PLACES-004
 
 ### R0120
 

@@ -55,6 +55,8 @@ export interface EditableValues {
   language: ReviewLanguage;
   travellerType: TravellerType;
   comfortTier: ComfortTier;
+  /** null = the whole destination; undefined = unknown (a guest's edit form). */
+  placeId?: string | null;
   categoryRatings: CategoryRatings;
 }
 
@@ -67,6 +69,7 @@ export function valuesFromDetail(detail: ReviewDetail): EditableValues {
     language: detail.language,
     travellerType: detail.traveller_type,
     comfortTier: detail.comfort_tier,
+    placeId: detail.place_id ?? null,
     categoryRatings: { ...detail.category_ratings },
   };
 }
@@ -80,7 +83,7 @@ const sameCategories = (a: CategoryRatings, b: CategoryRatings): boolean => {
 };
 
 /**
- * Only the fields that changed are sent (API.md 5.5). `null` is never sent. `category_ratings` is sent
+ * Only the fields that changed are sent (API.md 5.5). `null` is sent only to clear the place. `category_ratings` is sent
  * as a whole set only when it changed, and `{}` clears it. Text is trimmed and NFC-normalised first.
  */
 export function diffEdit(original: EditableValues, current: EditableValues): ReviewEditChanges {
@@ -93,6 +96,7 @@ export function diffEdit(original: EditableValues, current: EditableValues): Rev
   if (current.language !== original.language) changes.language = current.language;
   if (current.travellerType !== original.travellerType) changes.traveller_type = current.travellerType;
   if (current.comfortTier !== original.comfortTier) changes.comfort_tier = current.comfortTier;
+  if (current.placeId !== undefined && current.placeId !== original.placeId) changes.place_id = current.placeId;
   if (!sameCategories(original.categoryRatings, current.categoryRatings)) changes.category_ratings = cleanCategoryRatings(current.categoryRatings);
   return changes;
 }

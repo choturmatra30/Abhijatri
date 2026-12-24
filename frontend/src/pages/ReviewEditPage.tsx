@@ -214,6 +214,7 @@ const ReviewEditor: React.FC<{ id: string }> = ({ id }) => {
           <ReviewEditForm
             mode="member"
             original={original}
+            destinationId={detail.destination_id}
             onSave={save}
             onCancel={() => navigate(`/account/reviews/${detail.id}`)}
             onReload={() => void load()}

@@ -25,6 +25,7 @@ import type { Lang, QueueItem, ReportSubject, ReviewMedia, ReviewSubject, Role }
 import { useReasonCatalogue } from '../reasons';
 import { Notice, makeT } from '../ui';
 import { AppealBody, AppealForm, EnforcementBody, EnforcementFollowUp, VerificationBody, VerificationForm } from './CaseForms';
+import { PlaceReportBody, PlaceReportForm } from './PlaceReportForms';
 import { TourReportBody, TourReportForm, tourReportTitle } from './TourReportForms';
 
 interface Props {
@@ -180,7 +181,7 @@ export function Queue({ lang, role, userId }: Props) {
           </button>
         </div>
         <div className="segmented" role="group" aria-label={t('ধরন', 'Type')}>
-          {(['all', 'review_moderation', 'report', 'verification', 'appeal', 'enforcement'] as const).map((value) => (
+          {(['all', 'review_moderation', 'report', 'verification', 'appeal', 'enforcement', 'place_report'] as const).map((value) => (
             <button key={value} type="button" aria-pressed={filter === value} onClick={() => { setFilter(value); setWanted(QUEUE_PAGE); }}>
               {value === 'all' ? t('সব', 'All') : t(...TYPE_LABEL[value])}
             </button>
@@ -266,10 +267,10 @@ export function reportReasonText(subject: ReportSubject, lang: Lang): string {
 function rowDetails(item: QueueItem, lang: Lang): string[] {
   const subject = item.subject;
   if (!subject || (subject.kind !== 'review' && subject.kind !== 'report')) return [];
-  const place = subject.destination ? (lang === 'bn' ? subject.destination.name_bn || subject.destination.name_en : subject.destination.name_en) : null;
+  const name = (at?: { name_bn: string; name_en: string } | null) => (at ? (lang === 'bn' ? at.name_bn || at.name_en : at.name_en) : null);
   const author = subject.kind === 'review' ? subject.author : subject.review_author;
   const who = author === 'guest' ? (lang === 'bn' ? 'অতিথি' : 'Guest') : author === 'member' ? (lang === 'bn' ? 'সদস্য' : 'Member') : null;
-  return [place, who].filter((value): value is string => Boolean(value));
+  return [name(subject.destination), name(subject.place), who].filter((value): value is string => Boolean(value));
 }
 
 function itemTitle(item: QueueItem, t: (bn: string, en: string) => string): string {
@@ -288,6 +289,8 @@ function itemTitle(item: QueueItem, t: (bn: string, en: string) => string): stri
       return `${t('আপিল', 'Appeal')} #${subject.reference}`;
     case 'enforcement':
       return `${t('জরুরি টেকডাউন', 'Emergency takedown')}: ${subject.review?.title ?? subject.user?.display_name ?? subject.case_id.slice(0, 8)}`;
+    case 'place_report':
+      return `${t('ভুল তথ্য', 'Wrong info')}: ${t(subject.target_name_bn, subject.target_name_en)}`;
     case 'community_content':
     case 'community_report':
       return subject.title ?? (subject.body ?? '').slice(0, 80);
@@ -305,6 +308,7 @@ const TYPE_LABEL: Record<QueueItem['task_type'], [string, string]> = {
   tour_safety: ['ট্যুর নিরাপত্তা', 'Tour safety'],
   community_content: ['কমিউনিটি', 'Community'],
   community_report: ['কমিউনিটি রিপোর্ট', 'Community report'],
+  place_report: ['ভুল তথ্য', 'Wrong info'],
 };
 
 interface DetailProps {
@@ -343,6 +347,7 @@ function Detail({ lang, role, item, lease, now, busy, onClaim, onRelease, onEsca
       {subject?.kind === 'appeal' && <AppealBody subject={subject} lang={lang} />}
       {subject?.kind === 'enforcement' && <EnforcementBody subject={subject} lang={lang} />}
       {subject?.kind === 'tour_report' && <TourReportBody subject={subject} lang={lang} />}
+      {subject?.kind === 'place_report' && <PlaceReportBody subject={subject} lang={lang} />}
       {(subject?.kind === 'community_content' || subject?.kind === 'community_report') && (
         <>
           <div className="content-box">
@@ -385,6 +390,7 @@ function Detail({ lang, role, item, lease, now, busy, onClaim, onRelease, onEsca
           {subject.kind === 'verification' && <VerificationForm lang={lang} role={role} item={item} subject={subject} lease={lease} busy={busy} run={run} />}
           {subject.kind === 'appeal' && <AppealForm lang={lang} item={item} subject={subject} lease={lease} busy={busy} run={run} />}
           {subject.kind === 'enforcement' && <EnforcementFollowUp lang={lang} subject={subject} busy={busy} run={run} />}
+          {subject.kind === 'place_report' && <PlaceReportForm lang={lang} item={item} subject={subject} lease={lease} busy={busy} run={run} />}
           {subject.kind === 'tour_report' && <TourReportForm lang={lang} item={item} subject={subject} lease={lease} busy={busy} run={run} />}
         </>
       )}
@@ -516,7 +522,7 @@ function MediaPreview({ reviewId, media, lang }: { reviewId: string; media: Revi
   );
 }
 
-function ReportBody({ subject, lang }: { subject: ReportSubject; lang: Lang }) {
+export function ReportBody({ subject, lang }: { subject: ReportSubject; lang: Lang }) {
   const t = makeT(lang);
   const reason = subject.reason_label ?? REPORT_REASONS[subject.reason_code];
   return (
@@ -545,6 +551,15 @@ function ReportBody({ subject, lang }: { subject: ReportSubject; lang: Lang }) {
         <strong>{subject.review_title}</strong>
         <p className="content-text">{subject.review_body}</p>
       </div>
+      {subject.media && (
+        <div className="content-box" data-testid="reported-media">
+          <strong>{subject.media.kind === 'image' ? t('রিপোর্ট করা ছবি', 'Reported photo') : t('রিপোর্ট করা ভিডিও', 'Reported video')}</strong>
+          <MediaPreview reviewId={subject.review_id} media={[subject.media]} lang={lang} />
+          <p className="small muted">
+            {t('শুধু এটি সরাতে "ছবি ও ভিডিও" স্ক্রিনে প্রত্যাখ্যান করুন; রিভিউ থেকে যাবে।', 'To remove only this one, reject it on the Media screen; the review stays.')}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

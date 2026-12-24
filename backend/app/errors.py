@@ -108,6 +108,8 @@ CATALOGUE: dict[str, tuple[int, str, str]] = {
     "MODULE_LOCKED": (409, "ট্যুর নিশ্চিত হলে এই অংশটি খুলবে।", "This opens when the tour is confirmed."),
     "LEDGER_CLOSED": (409, "খাতাটি বন্ধ। শুধু পরিশোধ নিশ্চিত করা যাবে।", "This ledger is closed. Only payments can still be confirmed."),
     "LEDGER_LIMIT": (409, "আপনার সর্বোচ্চ ২০টি খোলা খাতা আছে। একটি বন্ধ করে আবার চেষ্টা করুন।", "You have 20 open ledgers, the most allowed. Close one and try again."),
+    "TRIP_ALREADY_SHARED": (409, "এই তারিখের ভ্রমণের খরচ আপনি আগেই পাঠিয়েছেন।", "You already sent the costs of a trip on these dates."),
+    "TRIP_HAS_LEDGER": (409, "এই তারিখের ভ্রমণের খরচ আপনার খাতায় আছে। খাতা থেকেই শেয়ার করুন, যাতে সবাই সম্মতি দিতে পারেন।", "You have a ledger with expenses for these dates. Share from the ledger, so that everyone can agree."),
     "DUPLICATE_NAME": (409, "এই নামে খাতায় আগেই একজন আছেন। আলাদা করে চেনা যায় এমন নাম দিন।", "Someone in this ledger already has this name. Use a name that tells them apart."),
     "LEDGER_FULL": (409, "এই খাতায় সর্বোচ্চ ৩০ জন থাকতে পারেন।", "This ledger already has 30 people, the most allowed."),
     "DUPLICATE_CLIENT_ID": (409, "এই লেখাটি আগে অন্য তথ্য দিয়ে পাঠানো হয়েছিল।", "This entry was already sent with different details."),

@@ -1,6 +1,7 @@
 import { destinationImage } from '../data/destinationImages';
 import { placeImage } from '../data/placeImages';
 import type { GuideItem } from '../types';
+import type { PackPlace } from '../types/places';
 import { STATIC_IMAGE_CACHE } from './cacheNames';
 
 /*
@@ -11,7 +12,11 @@ import { STATIC_IMAGE_CACHE } from './cacheNames';
  */
 
 /** Heading photo (both sizes: the browser picks one by screen width) and the place photos. */
-export function offlineImageUrls(destinationNameEn: string, guideItems: Pick<GuideItem, 'title_en'>[]): string[] {
+export function offlineImageUrls(
+  destinationNameEn: string,
+  guideItems: Pick<GuideItem, 'title_en'>[],
+  places: Pick<PackPlace, 'photo'>[] = [],
+): string[] {
   const urls = new Set<string>();
   const heading = destinationImage(destinationNameEn);
   if (heading) {
@@ -22,6 +27,7 @@ export function offlineImageUrls(destinationNameEn: string, guideItems: Pick<Gui
     const image = placeImage(item.title_en);
     if (image) urls.add(image.src);
   }
+  for (const place of places) if (place.photo) urls.add(place.photo.src);
   return [...urls].filter((url) => url.startsWith('/images/'));
 }
 

@@ -486,6 +486,13 @@ class Review(Base):
             text("id DESC"),
             postgresql_where=text("status = 'PUBLISHED'"),
         ),
+        Index(
+            "ix_reviews_published_place",
+            "place_id",
+            text("published_at DESC"),
+            text("id DESC"),
+            postgresql_where=text("status = 'PUBLISHED' AND place_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -493,6 +500,10 @@ class Review(Base):
         ForeignKey("destinations.id", ondelete="RESTRICT"), nullable=False
     )
     author_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    # The place inside the destination this review is about (#268); null means the whole destination.
+    place_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("destination_places.id", name="fk_reviews_place", ondelete="SET NULL")
+    )
     author_deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # a member wrote it, then deleted the account
     guest_display_name: Mapped[str | None] = mapped_column(String(80))
     guest_scope_hash: Mapped[bytes | None] = mapped_column(LargeBinary(32))
@@ -827,7 +838,7 @@ class ModerationTask(Base):
         CheckConstraint("status IN ('open', 'done', 'cancelled')", name="ck_moderation_tasks_status"),
         CheckConstraint("required_role IN ('moderator', 'superadmin')", name="ck_moderation_tasks_role"),
         CheckConstraint(
-            "task_type IN ('review_moderation', 'report', 'verification', 'appeal', 'enforcement', 'tour_report', 'chat_report', 'tour_safety', 'community_content', 'community_report')",
+            "task_type IN ('review_moderation', 'report', 'verification', 'appeal', 'enforcement', 'tour_report', 'chat_report', 'tour_safety', 'community_content', 'community_report', 'place_report')",
             name="ck_moderation_tasks_type",
         ),
         Index(
@@ -898,6 +909,8 @@ class Report(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     review_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("reviews.id", ondelete="CASCADE"), nullable=False)
+    # Set when the report is about one photo or video of the review (#268).
+    media_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("review_media.id", name="fk_reports_media", ondelete="SET NULL"))
     reporter_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     source: Mapped[str] = mapped_column(String(10), nullable=False, default="member", server_default="member")
     reporter_scope_hash: Mapped[bytes | None] = mapped_column(LargeBinary(32))
@@ -1590,5 +1603,6 @@ class ReviewMedia(Base):
 from app.accounts import models as _account_models  # noqa: E402, F401
 from app.community import models as _community_models  # noqa: E402, F401
 from app.ledgers import models as _ledger_models  # noqa: E402, F401
+from app.places import models as _place_models  # noqa: E402, F401
 from app.planner import models as _planner_models  # noqa: E402, F401
 from app.tours import models as _tour_models  # noqa: E402, F401

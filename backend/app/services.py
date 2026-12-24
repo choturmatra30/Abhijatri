@@ -41,6 +41,7 @@ from app.models import (
     Verification,
 )
 from app.notify import events
+from app.places.reviews import require_review_place
 from app.schemas import (
     CategoryAverage,
     GuestReviewCreate,
@@ -185,6 +186,7 @@ def submit_guest_review(session: Session, payload: GuestReviewCreate) -> GuestSu
     )
     if destination is None:
         raise ReviewNotFound("published destination not found")
+    require_review_place(session, payload.destination_id, payload.place_id)
 
     existing = _find_guest_draft(session, payload.guest_scope_secret, payload.client_draft_id)
     if existing is not None:
@@ -202,6 +204,7 @@ def submit_guest_review(session: Session, payload: GuestReviewCreate) -> GuestSu
 
     review = Review(
         destination_id=payload.destination_id,
+        place_id=payload.place_id,
         guest_display_name=normalize_guest_name(payload.guest_display_name),
         guest_scope_hash=crypto.digest(crypto.GUEST_SCOPE_LABEL, key_id, payload.guest_scope_secret),
         guest_scope_key_id=key_id,
@@ -282,6 +285,7 @@ def submit_member_review(session: Session, payload: MemberReviewCreate, author_i
     one active review per member, destination and visit month (``uq_reviews_member_active_visit``)."""
     require_receipt_format(payload.receipt_secret)
     _published_destination(session, payload.destination_id)
+    require_review_place(session, payload.destination_id, payload.place_id)
 
     def existing_draft() -> Review | None:
         return session.scalar(
@@ -297,6 +301,7 @@ def submit_member_review(session: Session, payload: MemberReviewCreate, author_i
         raise ReviewConflict("receipt already bound to another review", "DRAFT_ALREADY_SUBMITTED")
     review = Review(
         destination_id=payload.destination_id,
+        place_id=payload.place_id,
         author_user_id=author_id,
         client_draft_id=payload.client_draft_id,
         status=ReviewStatus.PENDING,
@@ -943,6 +948,10 @@ def edit_pending_review(
     else:
         ratings = dict(revision_category_ratings(session, [current.id])[current.id])
 
+    if "place_id" in changes and changes["place_id"] != review.place_id:
+        require_review_place(session, review.destination_id, changes["place_id"])
+        review.place_id = changes["place_id"]
+
     overall_rating = changes.get("overall_rating", review.overall_rating)
     visit_month: date = changes.get("visit_month", review.visit_month)
     if overall_rating != review.overall_rating or visit_month != review.visit_month:
@@ -1014,6 +1023,7 @@ def review_detail(session: Session, review: Review, *, staff: bool) -> ReviewDet
     return ReviewDetail(
         id=review.id,
         destination_id=review.destination_id,
+        place_id=review.place_id,
         author_type="GUEST" if review.is_guest else "MEMBER",
         status=review.status,
         version=review.version,

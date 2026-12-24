@@ -57,7 +57,8 @@ def _staff_touch(session: Session, advisory_id: uuid.UUID, action: str) -> None:
 def test_seed_is_idempotent(postgres_session: Session) -> None:
     first = _changes(seed_destinations.seed(postgres_session))
     postgres_session.commit()
-    assert first == {"advisories_added": _seeded_count()}
+    # The places of #266 are seeded in the same run; tests/test_places.py checks them.
+    assert {name: count for name, count in first.items() if name.startswith("advisories_")} == {"advisories_added": _seeded_count()}
     second = _changes(seed_destinations.seed(postgres_session))
     postgres_session.commit()
     assert second == {}

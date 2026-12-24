@@ -376,6 +376,14 @@ def ledger_report(request: Request, response: Response, ledger_id: uuid.UUID, pr
     return reports.charts(session, _actor(session, principal, ledger_id))
 
 
+@router.get("/ledgers/{ledger_id}/feedback")
+@limiter.limit(READ_LIMIT)
+def planner_feedback_state(request: Request, response: Response, ledger_id: uuid.UUID, principal: MemberPrincipal, session: DbSession) -> dict[str, Any]:
+    from app.ledgers import reports
+
+    return reports.feedback_state(session, _actor(session, principal, ledger_id))
+
+
 @router.post("/ledgers/{ledger_id}/feedback")
 def planner_feedback(ledger_id: uuid.UUID, body: S.FeedbackIn, principal: Writer, session: DbSession, sessions: CounterSessions) -> Any:
     from app.ledgers import reports

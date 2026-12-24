@@ -42,7 +42,7 @@ export interface CommunityTaskSubject {
   created_at: string;
 }
 
-export type TaskType = 'review_moderation' | 'report' | 'verification' | 'appeal' | 'enforcement' | 'tour_report' | 'chat_report' | 'tour_safety' | 'community_content' | 'community_report';
+export type TaskType = 'review_moderation' | 'report' | 'verification' | 'appeal' | 'enforcement' | 'tour_report' | 'chat_report' | 'tour_safety' | 'community_content' | 'community_report' | 'place_report';
 
 export interface SubjectDestination {
   id: string;
@@ -61,6 +61,8 @@ export interface ReviewSubject {
   author: 'member' | 'guest';
   /** The place the review is about (#165). */
   destination?: SubjectDestination | null;
+  /** The place inside that destination, when the author named one (#268). */
+  place?: SubjectDestination | null;
   guest_display_name: string | null;
   guest_tag?: string | null;
   /** The category ratings the overall rating is calculated from (seven since 12 Nov 2026). */
@@ -102,7 +104,41 @@ export interface ReportSubject {
   review_title: string | null;
   review_author?: 'member' | 'guest' | null;
   destination?: SubjectDestination | null;
+  place?: SubjectDestination | null;
+  /** Set when one photo or video is reported, not the whole review (#268). */
+  media?: ReviewMedia | null;
   review_body: string | null;
+  created_at: string;
+}
+
+/** "Report wrong info" on a place or a listing (#266). `current` is what the public page shows now. */
+export interface PlaceReportSubject {
+  kind: 'place_report';
+  report_id: string;
+  state: 'open' | 'being_checked' | 'resolved' | 'dismissed';
+  version: number;
+  reason_code: string;
+  reason_label: { bn: string; en: string };
+  source: 'member' | 'anonymous';
+  note: string | null;
+  target_type: 'place' | 'listing';
+  target_id: string;
+  target_name_bn: string;
+  target_name_en: string;
+  listing_kind: 'stay' | 'eat' | 'do' | null;
+  place: { id: string; slug: string; name_bn: string; name_en: string };
+  destination: SubjectDestination | null;
+  current: {
+    phone: string | null;
+    website: string | null;
+    price_min_bdt: number | null;
+    price_max_bdt: number | null;
+    price_unit: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    source_ref: string;
+    verified_on: string;
+  };
   created_at: string;
 }
 
@@ -152,7 +188,7 @@ export interface QueueItem {
   created_at: string;
   claimable: boolean;
   lease_active: boolean;
-  subject: ReviewSubject | ReportSubject | VerificationSubject | AppealSubject | EnforcementSubject | TourReportSubject | CommunityTaskSubject | null;
+  subject: ReviewSubject | ReportSubject | VerificationSubject | AppealSubject | EnforcementSubject | TourReportSubject | CommunityTaskSubject | PlaceReportSubject | null;
 }
 
 export interface Task {
@@ -445,4 +481,38 @@ export interface TourReportSubject {
   context: { seq: number; sender: string | null; body: string | null; kind: string; at: string; reported: boolean }[];
   tour: { public_id: string; title: string; lifecycle: string; suspended: boolean; start_date: string; end_date: string } | null;
   created_at: string;
+}
+
+/** A real trip's costs offered to staff (#267): anonymous, from a ledger or the quick form. */
+export type CostStatus = 'NEW' | 'USED' | 'DISMISSED';
+export interface CostCandidate {
+  id: string;
+  origin: 'LEDGER' | 'QUICK_FORM';
+  status: CostStatus;
+  sealed: boolean;
+  destination: { id: string; name_bn: string; name_en: string } | null;
+  start_date: string | null;
+  end_date: string | null;
+  days: number | null;
+  party_size: number;
+  total_bdt: number;
+  per_person_day_bdt: number | null;
+  expected_per_person_day_bdt: number | null;
+  expected_complete: boolean | null;
+  /** More than three times the current expected price; null when there is nothing to compare with. */
+  outlier: boolean | null;
+  groups: { group: string; label: { bn: string; en: string }; total_bdt: number }[];
+  categories: { category: string; label: { bn: string; en: string }; total_bdt: number }[];
+  places: { id: string; name_bn: string; name_en: string }[];
+  plan: { source: string; actual: string; by_category: { group: string; planned: { expected: string }; actual: string; difference: string }[] | null } | null;
+  price_record_ids: string[];
+  decision_reason: string | null;
+  decided_at: string | null;
+  created_at: string;
+}
+export interface PlannerItemRow {
+  id: string;
+  category: string;
+  name_bn: string;
+  name_en: string;
 }

@@ -328,6 +328,9 @@ AUDITED: dict[str, tuple[str, ...] | str] = {
     "POST /api/v1/admin/tours/{public_id}/breakglass": ("tour.breakglass_granted",),
     "POST /api/v1/admin/tours/reports/{report_id}/resolve": ("tour.report_resolved",),
     # Cost planner catalogue and destination advisories (E10)
+    "POST /api/v1/admin/cost-candidates/{candidate_id}/use": ("cost_candidate.used", "planner_record.created"),
+    "POST /api/v1/admin/cost-candidates/{candidate_id}/dismiss": ("cost_candidate.dismissed",),
+    "POST /api/v1/admin/cost-candidates/{candidate_id}/seal": ("cost_candidate.sealed",),
     "POST /api/v1/admin/planner/items": ("planner_item.created",),
     "PATCH /api/v1/admin/planner/items/{item_id}": ("planner_item.updated",),
     "POST /api/v1/admin/planner/records": ("planner_record.created",),
@@ -346,6 +349,8 @@ AUDITED: dict[str, tuple[str, ...] | str] = {
     "POST /api/v1/ops/jobs/visit-rollup": "copies visitor counters; no person or content changes",
     "POST /api/v1/public/removal-requests": ("removal_request.create",),
     "POST /api/v1/public/review-reports": ("report.create_anonymous",),
+    "POST /api/v1/public/place-info-reports": ("place_report.create_anonymous",),
+    "POST /api/v1/admin/place-reports/{report_id}/transition": ("place_report.being_checked", "place_report.resolved", "place_report.dismissed"),
     "POST /api/v1/reviews/{review_id}/reports": ("report.create",),
     "POST /api/v1/admin/community/communities": ("community.created",),
     "PUT /api/v1/admin/community/communities/{community_id}/moderators": ("community.moderators_changed",),

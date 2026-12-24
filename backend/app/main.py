@@ -21,6 +21,7 @@ from app.db import SessionLocal
 from app.destination_api import router as destination_router
 from app.errors import ApiError, error_response, install_error_handlers
 from app.guest_tag import DISPLAY_PATTERN
+from app.ledgers.candidate_routes import router as trip_costs_router
 from app.ledgers.routes import router as ledgers_router
 from app.limits import limiter
 from app.member_routes import router as member_router
@@ -31,6 +32,7 @@ from app.notify.worker import NotificationWorker
 from app.offline.routes import router as offline_router
 from app.ops import events
 from app.ops.routes import router as ops_router
+from app.places.routes import router as places_router
 from app.planner.admin_routes import router as planner_admin_router
 from app.planner.brief_routes import router as trip_brief_router
 from app.planner.routes import router as planner_router
@@ -208,6 +210,7 @@ def create_app() -> FastAPI:
     )
     application.include_router(router)
     application.include_router(destination_router)
+    application.include_router(places_router)
     application.include_router(offline_router)
     application.include_router(ops_router)
     application.include_router(auth_router)
@@ -226,6 +229,7 @@ def create_app() -> FastAPI:
     application.include_router(trip_brief_router)
     application.include_router(planner_admin_router)
     application.include_router(ledgers_router)
+    application.include_router(trip_costs_router)
     application.include_router(community_router)
     application.include_router(community_admin_router)
     application.include_router(push_router)

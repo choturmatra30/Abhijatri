@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { ImageOff, Images, PlayCircle } from 'lucide-react';
+import { ImageOff, Images, Maximize2, PlayCircle } from 'lucide-react';
 import { useImagePolicy } from '../../hooks/useNetworkState';
 import { formatNumber, localDigits } from '../../utils/format';
 import { useLanguage } from '../../context/LanguageContext';
 import type { PublicMedia } from '../../types';
+import { MediaViewer } from './MediaViewer';
 
 function duration(ms: number | null, language: 'bn' | 'en'): string | null {
   if (ms === null) return null;
@@ -18,13 +19,15 @@ function duration(ms: number | null, language: 'bn' | 'en'): string | null {
  * never caches user media (PF 18.1). With Data Saver or a 2G/3G connection, media loads only when the
  * reader asks for it (PF 19.3, no eager user media).
  */
-export const ReviewMediaGallery: React.FC<{ media?: PublicMedia[] }> = ({ media }) => {
+export const ReviewMediaGallery: React.FC<{ reviewId: string; media?: PublicMedia[] }> = ({ reviewId, media }) => {
   const { language, t } = useLanguage();
   const policy = useImagePolicy();
   const [requested, setRequested] = useState(false);
+  const [viewing, setViewing] = useState<number | null>(null);
   if (!media || media.length === 0) return null;
   const photos = media.filter((m) => m.kind === 'image');
   const videos = media.filter((m) => m.kind === 'video');
+  const viewable = [...photos, ...videos].map((item) => ({ ...item, review_id: reviewId }));
 
   if (policy === 'none') {
     return (
@@ -51,10 +54,10 @@ export const ReviewMediaGallery: React.FC<{ media?: PublicMedia[] }> = ({ media 
     <div className="flex flex-col gap-2">
       {photos.length > 0 && (
         <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {photos.map((photo) => (
+          {photos.map((photo, index) => (
             <li key={photo.id}>
               <figure className="flex flex-col gap-1">
-                <a href={photo.url} target="_blank" rel="noopener noreferrer" className="block rounded-lg overflow-hidden bg-surface-container dark:bg-dark-surface-2">
+                <button type="button" onClick={() => setViewing(index)} aria-label={t(`বড় করে দেখুন: ${photo.alt_text}`, `Open full screen: ${photo.alt_text}`)} className="block w-full rounded-lg overflow-hidden bg-surface-container dark:bg-dark-surface-2">
                   <img
                     src={photo.url}
                     alt={photo.alt_text}
@@ -64,14 +67,14 @@ export const ReviewMediaGallery: React.FC<{ media?: PublicMedia[] }> = ({ media 
                     height={photo.height ?? undefined}
                     className="w-full aspect-4/3 object-cover"
                   />
-                </a>
+                </button>
                 {photo.caption && <figcaption className="text-[11px] text-on-surface-variant dark:text-on-dark-muted">{photo.caption}</figcaption>}
               </figure>
             </li>
           ))}
         </ul>
       )}
-      {videos.map((video) => (
+      {videos.map((video, index) => (
         <figure key={video.id} className="flex flex-col gap-1">
           <video
             src={video.url}
@@ -86,9 +89,14 @@ export const ReviewMediaGallery: React.FC<{ media?: PublicMedia[] }> = ({ media 
             {t('ভিডিও', 'Video')}
             {duration(video.duration_ms, language) && ` · ${duration(video.duration_ms, language)}`}
             {video.caption && ` · ${video.caption}`}
+            <button type="button" onClick={() => setViewing(photos.length + index)} className="ml-auto inline-flex min-h-9 items-center gap-1 font-semibold text-primary hover:underline">
+              <Maximize2 size={12} aria-hidden="true" />
+              {t('পুরো পর্দা ও রিপোর্ট', 'Full screen and report')}
+            </button>
           </figcaption>
         </figure>
       ))}
+      <MediaViewer items={viewable} index={viewing} onIndex={setViewing} />
     </div>
   );
 };

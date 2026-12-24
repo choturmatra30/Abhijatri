@@ -29,6 +29,7 @@ def published_review_rows(
     *,
     limit: int,
     after: tuple[datetime, uuid.UUID] | None = None,
+    place_id: uuid.UUID | None = None,
 ) -> list[tuple[Review, ReviewRevision]]:
     """Published reviews of a destination with their current revision, newest first.
 
@@ -46,6 +47,8 @@ def published_review_rows(
         .order_by(Review.published_at.desc(), Review.id.desc())
         .limit(limit)
     )
+    if place_id is not None:
+        statement = statement.where(Review.place_id == place_id)
     if after is not None:
         published_at, review_id = after
         statement = statement.where(

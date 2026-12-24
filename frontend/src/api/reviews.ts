@@ -49,6 +49,8 @@ export const CATEGORY_RATINGS_ENABLED = import.meta.env.VITE_REVIEW_CATEGORY_RAT
 
 export interface GuestReviewDraft {
   destinationId: string;
+  /** The place it is about (#268); empty for the whole destination. */
+  placeId?: string | null;
   clientDraftId: string;
   receipt: string;
   guestScopeSecret: string;
@@ -126,6 +128,7 @@ export function buildGuestReviewPayload(
     overall_rating: draft.overallRating,
     consent_version: CONSENT_VERSION,
   };
+  if (draft.placeId) payload.place_id = draft.placeId;
   const categories = cleanCategoryRatings(draft.categoryRatings);
   if ((options.sendCategoryRatings ?? CATEGORY_RATINGS_ENABLED) && Object.keys(categories).length > 0) {
     payload.category_ratings = categories;
@@ -197,10 +200,10 @@ export function resetGuestScopeSecret(): string {
 
 export function getReviewFeed(
   destinationId: string,
-  options: { after?: string | null; limit?: number; signal?: AbortSignal; refuseSavedCopy?: boolean } = {},
+  options: { after?: string | null; limit?: number; placeId?: string; signal?: AbortSignal; refuseSavedCopy?: boolean } = {},
 ): Promise<ReviewFeed> {
   return apiRequest<ReviewFeed>(`/api/v1/destinations/${encodeURIComponent(destinationId)}/reviews`, {
-    params: { after: options.after, limit: options.limit },
+    params: { after: options.after, limit: options.limit, place_id: options.placeId || undefined },
     signal: options.signal,
     refuseSavedCopy: options.refuseSavedCopy,
   });

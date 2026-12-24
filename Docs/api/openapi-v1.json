@@ -610,6 +610,66 @@
         "title": "Alternative",
         "type": "object"
       },
+      "AnonymousInfoReportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason_code": {
+            "enum": [
+              "closed",
+              "wrong_price",
+              "wrong_contact",
+              "wrong_location",
+              "other"
+            ],
+            "title": "Reason Code",
+            "type": "string"
+          },
+          "target_id": {
+            "format": "uuid",
+            "title": "Target Id",
+            "type": "string"
+          },
+          "target_type": {
+            "enum": [
+              "place",
+              "listing"
+            ],
+            "title": "Target Type",
+            "type": "string"
+          },
+          "turnstile_token": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnstile Token"
+          }
+        },
+        "required": [
+          "reason_code",
+          "target_type",
+          "target_id"
+        ],
+        "title": "AnonymousInfoReportIn",
+        "type": "object"
+      },
       "AnonymousReportBody": {
         "additionalProperties": false,
         "properties": {
@@ -636,6 +696,18 @@
               }
             ],
             "title": "Details"
+          },
+          "media_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Id"
           },
           "reason_code": {
             "maxLength": 40,
@@ -2261,75 +2333,6 @@
         "title": "DecisionBody",
         "type": "object"
       },
-      "DecisionIn": {
-        "additionalProperties": false,
-        "properties": {
-          "decision": {
-            "enum": [
-              "PUBLISH",
-              "REJECT",
-              "HIDE",
-              "RESTORE",
-              "DELETE",
-              "MUTE",
-              "UNMUTE",
-              "REMOVE_MEMBER"
-            ],
-            "title": "Decision",
-            "type": "string"
-          },
-          "expected_version": {
-            "title": "Expected Version",
-            "type": "integer"
-          },
-          "muted_until": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Muted Until"
-          },
-          "note": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          },
-          "reason_code": {
-            "title": "Reason Code",
-            "type": "string"
-          },
-          "report_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Report Id"
-          }
-        },
-        "required": [
-          "decision",
-          "reason_code",
-          "expected_version"
-        ],
-        "title": "DecisionIn",
-        "type": "object"
-      },
       "DeclineIn": {
         "properties": {
           "reason_code": {
@@ -3842,6 +3845,27 @@
             ],
             "title": "Action",
             "type": "string"
+          },
+          "destination_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Id"
+          },
+          "place_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Place Ids",
+            "type": "array"
           }
         },
         "required": [
@@ -4161,6 +4185,18 @@
             ],
             "title": "Overall Rating"
           },
+          "place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Id"
+          },
           "receipt_secret": {
             "maxLength": 100,
             "minLength": 1,
@@ -4396,6 +4432,64 @@
           "lease_token"
         ],
         "title": "HidePendingBody",
+        "type": "object"
+      },
+      "InfoReportCreated": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "report_id": {
+            "format": "uuid",
+            "title": "Report Id",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_id",
+          "state",
+          "created_at"
+        ],
+        "title": "InfoReportCreated",
+        "type": "object"
+      },
+      "InfoReportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason_code": {
+            "enum": [
+              "closed",
+              "wrong_price",
+              "wrong_contact",
+              "wrong_location",
+              "other"
+            ],
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason_code"
+        ],
+        "title": "InfoReportIn",
         "type": "object"
       },
       "InvitationCreate": {
@@ -5226,6 +5320,249 @@
         "title": "LinkTourIn",
         "type": "object"
       },
+      "Listing": {
+        "properties": {
+          "address_bn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address Bn"
+          },
+          "address_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address En"
+          },
+          "being_checked": {
+            "title": "Being Checked",
+            "type": "boolean"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "facilities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Facilities",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_estimate": {
+            "title": "Is Estimate",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "stay",
+              "eat",
+              "do"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "name_bn": {
+            "title": "Name Bn",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "place_id": {
+            "format": "uuid",
+            "title": "Place Id",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ListingPrice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "price_band": {
+            "anyOf": [
+              {
+                "enum": [
+                  "budget",
+                  "mid",
+                  "premium"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Band"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "refresh_due_on": {
+            "format": "date",
+            "title": "Refresh Due On",
+            "type": "string"
+          },
+          "summary_bn": {
+            "title": "Summary Bn",
+            "type": "string"
+          },
+          "summary_en": {
+            "title": "Summary En",
+            "type": "string"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "id",
+          "place_id",
+          "kind",
+          "name_bn",
+          "name_en",
+          "summary_bn",
+          "summary_en",
+          "price_band",
+          "price",
+          "facilities",
+          "phone",
+          "website",
+          "address_bn",
+          "address_en",
+          "latitude",
+          "longitude",
+          "distance_km",
+          "is_estimate",
+          "refresh_due_on",
+          "provenance",
+          "being_checked"
+        ],
+        "title": "Listing",
+        "type": "object"
+      },
+      "ListingPrice": {
+        "properties": {
+          "is_estimate": {
+            "title": "Is Estimate",
+            "type": "boolean"
+          },
+          "max_bdt": {
+            "title": "Max Bdt",
+            "type": "integer"
+          },
+          "min_bdt": {
+            "title": "Min Bdt",
+            "type": "integer"
+          },
+          "refresh_due_on": {
+            "format": "date",
+            "title": "Refresh Due On",
+            "type": "string"
+          },
+          "source_ref": {
+            "title": "Source Ref",
+            "type": "string"
+          },
+          "unit": {
+            "enum": [
+              "room_night",
+              "person_meal",
+              "person",
+              "boat_trip",
+              "vehicle_trip",
+              "group"
+            ],
+            "title": "Unit",
+            "type": "string"
+          },
+          "verified_on": {
+            "format": "date",
+            "title": "Verified On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "min_bdt",
+          "max_bdt",
+          "unit",
+          "verified_on",
+          "refresh_due_on",
+          "source_ref",
+          "is_estimate"
+        ],
+        "title": "ListingPrice",
+        "type": "object"
+      },
       "LiveAttribution": {
         "properties": {
           "provider": {
@@ -5804,6 +6141,18 @@
               }
             ],
             "title": "Overall Rating"
+          },
+          "place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Id"
           },
           "receipt_secret": {
             "maxLength": 100,
@@ -7053,6 +7402,13 @@
             "title": "Pack Version",
             "type": "integer"
           },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/PackPlace"
+            },
+            "title": "Places",
+            "type": "array"
+          },
           "reviews": {
             "$ref": "#/components/schemas/PackReviewSnapshot"
           },
@@ -7206,6 +7562,191 @@
         "title": "PackFreshnessItem",
         "type": "object"
       },
+      "PackListing": {
+        "properties": {
+          "address_bn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address Bn"
+          },
+          "address_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address En"
+          },
+          "distance_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Km"
+          },
+          "facilities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Facilities",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_estimate": {
+            "title": "Is Estimate",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "stay",
+              "eat",
+              "do"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "name_bn": {
+            "title": "Name Bn",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "place_id": {
+            "format": "uuid",
+            "title": "Place Id",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ListingPrice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "price_band": {
+            "anyOf": [
+              {
+                "enum": [
+                  "budget",
+                  "mid",
+                  "premium"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Band"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "refresh_due_on": {
+            "format": "date",
+            "title": "Refresh Due On",
+            "type": "string"
+          },
+          "summary_bn": {
+            "title": "Summary Bn",
+            "type": "string"
+          },
+          "summary_en": {
+            "title": "Summary En",
+            "type": "string"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "id",
+          "place_id",
+          "kind",
+          "name_bn",
+          "name_en",
+          "summary_bn",
+          "summary_en",
+          "price_band",
+          "price",
+          "facilities",
+          "phone",
+          "website",
+          "address_bn",
+          "address_en",
+          "latitude",
+          "longitude",
+          "distance_km",
+          "is_estimate",
+          "refresh_due_on",
+          "provenance"
+        ],
+        "title": "PackListing",
+        "type": "object"
+      },
       "PackManifest": {
         "properties": {
           "advisories_verified_on": {
@@ -7340,6 +7881,123 @@
           "caption"
         ],
         "title": "PackMedia",
+        "type": "object"
+      },
+      "PackPlace": {
+        "properties": {
+          "destination_id": {
+            "format": "uuid",
+            "title": "Destination Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_estimate": {
+            "title": "Is Estimate",
+            "type": "boolean"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "listings": {
+            "items": {
+              "$ref": "#/components/schemas/PackListing"
+            },
+            "title": "Listings",
+            "type": "array"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "name_bn": {
+            "title": "Name Bn",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlacePhoto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "place_type": {
+            "enum": [
+              "beach",
+              "nature",
+              "waterfall",
+              "river",
+              "park",
+              "heritage",
+              "religious",
+              "viewpoint",
+              "museum",
+              "town"
+            ],
+            "title": "Place Type",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "refresh_due_on": {
+            "format": "date",
+            "title": "Refresh Due On",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "summary_bn": {
+            "title": "Summary Bn",
+            "type": "string"
+          },
+          "summary_en": {
+            "title": "Summary En",
+            "type": "string"
+          },
+          "visit_info": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "destination_id",
+          "slug",
+          "place_type",
+          "name_bn",
+          "name_en",
+          "summary_bn",
+          "summary_en",
+          "latitude",
+          "longitude",
+          "visit_info",
+          "photo",
+          "is_estimate",
+          "refresh_due_on",
+          "provenance",
+          "listings"
+        ],
+        "title": "PackPlace",
         "type": "object"
       },
       "PackReview": {
@@ -7622,6 +8280,630 @@
           }
         },
         "title": "PinIn",
+        "type": "object"
+      },
+      "PlaceCard": {
+        "properties": {
+          "being_checked": {
+            "title": "Being Checked",
+            "type": "boolean"
+          },
+          "destination_id": {
+            "format": "uuid",
+            "title": "Destination Id",
+            "type": "string"
+          },
+          "do_count": {
+            "title": "Do Count",
+            "type": "integer"
+          },
+          "eat_count": {
+            "title": "Eat Count",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_estimate": {
+            "title": "Is Estimate",
+            "type": "boolean"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "name_bn": {
+            "title": "Name Bn",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlacePhoto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "place_type": {
+            "enum": [
+              "beach",
+              "nature",
+              "waterfall",
+              "river",
+              "park",
+              "heritage",
+              "religious",
+              "viewpoint",
+              "museum",
+              "town"
+            ],
+            "title": "Place Type",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "refresh_due_on": {
+            "format": "date",
+            "title": "Refresh Due On",
+            "type": "string"
+          },
+          "review_count": {
+            "title": "Review Count",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "stay_count": {
+            "title": "Stay Count",
+            "type": "integer"
+          },
+          "summary_bn": {
+            "title": "Summary Bn",
+            "type": "string"
+          },
+          "summary_en": {
+            "title": "Summary En",
+            "type": "string"
+          },
+          "visit_info": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "destination_id",
+          "slug",
+          "place_type",
+          "name_bn",
+          "name_en",
+          "summary_bn",
+          "summary_en",
+          "latitude",
+          "longitude",
+          "visit_info",
+          "photo",
+          "is_estimate",
+          "refresh_due_on",
+          "provenance",
+          "stay_count",
+          "eat_count",
+          "do_count",
+          "review_count",
+          "being_checked"
+        ],
+        "title": "PlaceCard",
+        "type": "object"
+      },
+      "PlaceDetail": {
+        "properties": {
+          "activities": {
+            "items": {
+              "$ref": "#/components/schemas/Listing"
+            },
+            "title": "Activities",
+            "type": "array"
+          },
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "being_checked": {
+            "title": "Being Checked",
+            "type": "boolean"
+          },
+          "destination_id": {
+            "format": "uuid",
+            "title": "Destination Id",
+            "type": "string"
+          },
+          "destination_name_bn": {
+            "title": "Destination Name Bn",
+            "type": "string"
+          },
+          "destination_name_en": {
+            "title": "Destination Name En",
+            "type": "string"
+          },
+          "do_count": {
+            "title": "Do Count",
+            "type": "integer"
+          },
+          "eat_count": {
+            "title": "Eat Count",
+            "type": "integer"
+          },
+          "eats": {
+            "items": {
+              "$ref": "#/components/schemas/Listing"
+            },
+            "title": "Eats",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_estimate": {
+            "title": "Is Estimate",
+            "type": "boolean"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "name_bn": {
+            "title": "Name Bn",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlacePhoto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "place_type": {
+            "enum": [
+              "beach",
+              "nature",
+              "waterfall",
+              "river",
+              "park",
+              "heritage",
+              "religious",
+              "viewpoint",
+              "museum",
+              "town"
+            ],
+            "title": "Place Type",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "refresh_due_on": {
+            "format": "date",
+            "title": "Refresh Due On",
+            "type": "string"
+          },
+          "review_count": {
+            "title": "Review Count",
+            "type": "integer"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "stay_count": {
+            "title": "Stay Count",
+            "type": "integer"
+          },
+          "stays": {
+            "items": {
+              "$ref": "#/components/schemas/Listing"
+            },
+            "title": "Stays",
+            "type": "array"
+          },
+          "summary_bn": {
+            "title": "Summary Bn",
+            "type": "string"
+          },
+          "summary_en": {
+            "title": "Summary En",
+            "type": "string"
+          },
+          "visit_info": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VisitInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "destination_id",
+          "slug",
+          "place_type",
+          "name_bn",
+          "name_en",
+          "summary_bn",
+          "summary_en",
+          "latitude",
+          "longitude",
+          "visit_info",
+          "photo",
+          "is_estimate",
+          "refresh_due_on",
+          "provenance",
+          "stay_count",
+          "eat_count",
+          "do_count",
+          "review_count",
+          "being_checked",
+          "destination_name_bn",
+          "destination_name_en",
+          "as_of",
+          "stays",
+          "eats",
+          "activities"
+        ],
+        "title": "PlaceDetail",
+        "type": "object"
+      },
+      "PlaceList": {
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "destination_id": {
+            "format": "uuid",
+            "title": "Destination Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceCard"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "destination_id",
+          "as_of",
+          "items"
+        ],
+        "title": "PlaceList",
+        "type": "object"
+      },
+      "PlaceMediaItem": {
+        "properties": {
+          "alt_text": {
+            "title": "Alt Text",
+            "type": "string"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "image",
+              "video"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "published_at": {
+            "format": "date-time",
+            "title": "Published At",
+            "type": "string"
+          },
+          "review_id": {
+            "format": "uuid",
+            "title": "Review Id",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "content_type",
+          "url",
+          "alt_text",
+          "review_id",
+          "published_at"
+        ],
+        "title": "PlaceMediaItem",
+        "type": "object"
+      },
+      "PlaceMediaPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceMediaItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "PlaceMediaPage",
+        "type": "object"
+      },
+      "PlacePhoto": {
+        "description": "A team or openly licensed photo that this site serves itself, always with its credit.",
+        "properties": {
+          "alt_bn": {
+            "title": "Alt Bn",
+            "type": "string"
+          },
+          "alt_en": {
+            "title": "Alt En",
+            "type": "string"
+          },
+          "credit": {
+            "title": "Credit",
+            "type": "string"
+          },
+          "licence": {
+            "title": "Licence",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "src": {
+            "title": "Src",
+            "type": "string"
+          }
+        },
+        "required": [
+          "src",
+          "alt_bn",
+          "alt_en",
+          "credit",
+          "licence",
+          "source_url"
+        ],
+        "title": "PlacePhoto",
+        "type": "object"
+      },
+      "PlaceRating": {
+        "properties": {
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          }
+        },
+        "required": [
+          "average",
+          "score",
+          "count"
+        ],
+        "title": "PlaceRating",
+        "type": "object"
+      },
+      "PlaceReportTransitionBody": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "lease_token": {
+            "format": "uuid",
+            "title": "Lease Token",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason_code": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "Reason Code",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "to": {
+            "pattern": "^(being_checked|resolved|dismissed)$",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "to",
+          "expected_version",
+          "reason_code",
+          "task_id",
+          "lease_token"
+        ],
+        "title": "PlaceReportTransitionBody",
+        "type": "object"
+      },
+      "PlaceReviewSummary": {
+        "description": "Counts and ratings of one place. The two audiences are never added together (Review.md 6).",
+        "properties": {
+          "community_rating": {
+            "$ref": "#/components/schemas/PlaceRating"
+          },
+          "guest_feedback": {
+            "$ref": "#/components/schemas/PlaceRating"
+          },
+          "media_count": {
+            "title": "Media Count",
+            "type": "integer"
+          },
+          "min_reviews_for_score": {
+            "title": "Min Reviews For Score",
+            "type": "integer"
+          },
+          "place_id": {
+            "format": "uuid",
+            "title": "Place Id",
+            "type": "string"
+          },
+          "review_count": {
+            "title": "Review Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "place_id",
+          "review_count",
+          "media_count",
+          "community_rating",
+          "guest_feedback",
+          "min_reviews_for_score"
+        ],
+        "title": "PlaceReviewSummary",
         "type": "object"
       },
       "PlaceholderIn": {
@@ -8527,6 +9809,16 @@
             "title": "Overall Rating",
             "type": "integer"
           },
+          "place": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewPlace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "published_at": {
             "format": "date-time",
             "title": "Published At",
@@ -8618,6 +9910,72 @@
           "keys"
         ],
         "title": "PushSubscriptionIn",
+        "type": "object"
+      },
+      "QuickFormIn": {
+        "additionalProperties": false,
+        "description": "A member's own trip that never used the Cost Splitter: one total per category, no free text.",
+        "properties": {
+          "destination_id": {
+            "format": "uuid",
+            "title": "Destination Id",
+            "type": "string"
+          },
+          "end_date": {
+            "format": "date",
+            "title": "End Date",
+            "type": "string"
+          },
+          "party_size": {
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Party Size",
+            "type": "integer"
+          },
+          "place_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Place Ids",
+            "type": "array"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "totals": {
+            "additionalProperties": {
+              "maximum": 10000000.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "propertyNames": {
+              "enum": [
+                "intercity_transport",
+                "accommodation",
+                "food",
+                "local_transport",
+                "entry_fee",
+                "guide_permit",
+                "activity",
+                "other"
+              ]
+            },
+            "title": "Totals",
+            "type": "object"
+          }
+        },
+        "required": [
+          "destination_id",
+          "start_date",
+          "end_date",
+          "party_size",
+          "totals"
+        ],
+        "title": "QuickFormIn",
         "type": "object"
       },
       "RatingParameter": {
@@ -8856,6 +10214,11 @@
               }
             ]
           },
+          "destination_id": {
+            "format": "uuid",
+            "title": "Destination Id",
+            "type": "string"
+          },
           "published_at": {
             "anyOf": [
               {
@@ -8883,6 +10246,7 @@
         },
         "required": [
           "review_id",
+          "destination_id",
           "status",
           "version",
           "published_at",
@@ -8912,6 +10276,19 @@
           "receipt_secret"
         ],
         "title": "ReceiptStatusRequest",
+        "type": "object"
+      },
+      "Received": {
+        "properties": {
+          "received": {
+            "title": "Received",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "received"
+        ],
+        "title": "Received",
         "type": "object"
       },
       "ReconcileBody": {
@@ -9762,6 +11139,18 @@
             ],
             "title": "Details"
           },
+          "media_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Id"
+          },
           "reason_code": {
             "maxLength": 40,
             "minLength": 2,
@@ -10170,6 +11559,18 @@
             "title": "Overall Rating",
             "type": "integer"
           },
+          "place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Id"
+          },
           "published_at": {
             "anyOf": [
               {
@@ -10338,6 +11739,18 @@
               }
             ],
             "title": "Overall Rating"
+          },
+          "place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Id"
           },
           "receipt_secret": {
             "anyOf": [
@@ -10547,6 +11960,36 @@
           "rating_rules"
         ],
         "title": "ReviewParameters",
+        "type": "object"
+      },
+      "ReviewPlace": {
+        "description": "The place named on a review.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name_bn": {
+            "title": "Name Bn",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name_bn",
+          "name_en"
+        ],
+        "title": "ReviewPlace",
         "type": "object"
       },
       "ReviewStatus": {
@@ -13083,6 +14526,86 @@
         "title": "TripEcho",
         "type": "object"
       },
+      "UseIn": {
+        "additionalProperties": false,
+        "description": "The draft price staff write from a candidate. The source fields are filled by the server.",
+        "properties": {
+          "basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Basis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "maximum": 500.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "expected": {
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Expected",
+            "type": "integer"
+          },
+          "high": {
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "High",
+            "type": "integer"
+          },
+          "item_id": {
+            "format": "uuid",
+            "title": "Item Id",
+            "type": "string"
+          },
+          "low": {
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Low",
+            "type": "integer"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "tier": {
+            "$ref": "#/components/schemas/Tier"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/PricingUnit"
+          }
+        },
+        "required": [
+          "item_id",
+          "tier",
+          "unit",
+          "low",
+          "expected",
+          "high"
+        ],
+        "title": "UseIn",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -13429,6 +14952,109 @@
         "title": "VersionIn",
         "type": "object"
       },
+      "VisitInfo": {
+        "description": "Entry fee and opening hours, with their own source and checked date.",
+        "properties": {
+          "fee_max_bdt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee Max Bdt"
+          },
+          "fee_min_bdt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee Min Bdt"
+          },
+          "fee_note_bn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee Note Bn"
+          },
+          "fee_note_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fee Note En"
+          },
+          "hours_bn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours Bn"
+          },
+          "hours_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours En"
+          },
+          "is_estimate": {
+            "title": "Is Estimate",
+            "type": "boolean"
+          },
+          "refresh_due_on": {
+            "format": "date",
+            "title": "Refresh Due On",
+            "type": "string"
+          },
+          "source_ref": {
+            "title": "Source Ref",
+            "type": "string"
+          },
+          "verified_on": {
+            "format": "date",
+            "title": "Verified On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fee_min_bdt",
+          "fee_max_bdt",
+          "fee_note_bn",
+          "fee_note_en",
+          "hours_bn",
+          "hours_en",
+          "verified_on",
+          "refresh_due_on",
+          "source_ref",
+          "is_estimate"
+        ],
+        "title": "VisitInfo",
+        "type": "object"
+      },
       "VoteIn": {
         "additionalProperties": false,
         "properties": {
@@ -13480,6 +15106,91 @@
           "expected_version"
         ],
         "title": "WithdrawRequest",
+        "type": "object"
+      },
+      "app__community__schemas__DecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "enum": [
+              "PUBLISH",
+              "REJECT",
+              "HIDE",
+              "RESTORE",
+              "DELETE",
+              "MUTE",
+              "UNMUTE",
+              "REMOVE_MEMBER"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "expected_version": {
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "muted_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Muted Until"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason_code": {
+            "title": "Reason Code",
+            "type": "string"
+          },
+          "report_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Id"
+          }
+        },
+        "required": [
+          "decision",
+          "reason_code",
+          "expected_version"
+        ],
+        "title": "DecisionIn",
+        "type": "object"
+      },
+      "app__ledgers__candidates__DecisionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "DecisionIn",
         "type": "object"
       }
     }
@@ -15138,6 +16849,280 @@
         ]
       }
     },
+    "/api/v1/admin/cost-candidates": {
+      "get": {
+        "operationId": "list_candidates_api_v1_admin_cost_candidates_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "NEW",
+              "pattern": "^(NEW|USED|DISMISSED)$",
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "origin",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(LEDGER|QUICK_FORM)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin"
+            }
+          },
+          {
+            "in": "query",
+            "name": "destination_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Destination Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Candidates Api V1 Admin Cost Candidates Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Candidates",
+        "tags": [
+          "trip-costs"
+        ]
+      }
+    },
+    "/api/v1/admin/cost-candidates/{candidate_id}/dismiss": {
+      "post": {
+        "operationId": "dismiss_candidate_api_v1_admin_cost_candidates__candidate_id__dismiss_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "candidate_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Candidate Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__ledgers__candidates__DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Dismiss Candidate Api V1 Admin Cost Candidates  Candidate Id  Dismiss Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Dismiss Candidate",
+        "tags": [
+          "trip-costs"
+        ]
+      }
+    },
+    "/api/v1/admin/cost-candidates/{candidate_id}/seal": {
+      "post": {
+        "operationId": "seal_candidate_api_v1_admin_cost_candidates__candidate_id__seal_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "candidate_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Candidate Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__ledgers__candidates__DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Seal Candidate Api V1 Admin Cost Candidates  Candidate Id  Seal Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Seal Candidate",
+        "tags": [
+          "trip-costs"
+        ]
+      }
+    },
+    "/api/v1/admin/cost-candidates/{candidate_id}/use": {
+      "post": {
+        "operationId": "use_candidate_api_v1_admin_cost_candidates__candidate_id__use_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "candidate_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Candidate Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Use Candidate Api V1 Admin Cost Candidates  Candidate Id  Use Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Use Candidate",
+        "tags": [
+          "trip-costs"
+        ]
+      }
+    },
     "/api/v1/admin/enforcement-cases": {
       "get": {
         "operationId": "enforcement_cases_api_v1_admin_enforcement_cases_get",
@@ -16095,6 +18080,62 @@
         ]
       }
     },
+    "/api/v1/admin/place-reports/{report_id}/transition": {
+      "post": {
+        "description": "\"Report wrong info\" (#266): mark the record as being checked, or close the report. The record itself never changes here.",
+        "operationId": "transition_place_report_api_v1_admin_place_reports__report_id__transition_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceReportTransitionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Transition Place Report Api V1 Admin Place Reports  Report Id  Transition Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Transition Place Report",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/planner/coverage": {
       "get": {
         "description": "Every active item x tier with the state of its best published record: missing, expired, stale, demo, fresh.",
@@ -16964,7 +19005,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "pattern": "^(review_moderation|report|verification|appeal|enforcement|community_content|community_report)$",
+                  "pattern": "^(review_moderation|report|verification|appeal|enforcement|community_content|community_report|place_report)$",
                   "type": "string"
                 },
                 {
@@ -20504,7 +22545,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DecisionIn"
+                "$ref": "#/components/schemas/app__community__schemas__DecisionIn"
               }
             }
           },
@@ -22703,6 +24744,238 @@
         "summary": "Pack Manifest"
       }
     },
+    "/api/v1/destinations/{destination_id}/places": {
+      "get": {
+        "operationId": "list_places_api_v1_destinations__destination_id__places_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Places",
+        "tags": [
+          "places"
+        ]
+      }
+    },
+    "/api/v1/destinations/{destination_id}/places/{place}": {
+      "get": {
+        "operationId": "get_place_api_v1_destinations__destination_id__places__place__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The place's slug, or its id",
+            "in": "path",
+            "name": "place",
+            "required": true,
+            "schema": {
+              "description": "The place's slug, or its id",
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Place",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Place",
+        "tags": [
+          "places"
+        ]
+      }
+    },
+    "/api/v1/destinations/{destination_id}/places/{place}/media": {
+      "get": {
+        "description": "Approved photos and videos of the place's published reviews, newest review first (#268).",
+        "operationId": "place_media_api_v1_destinations__destination_id__places__place__media_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "place",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Place",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceMediaPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Place Media"
+      }
+    },
+    "/api/v1/destinations/{destination_id}/places/{place}/review-summary": {
+      "get": {
+        "description": "Counts and the two separate ratings of one place (#268).",
+        "operationId": "place_reviews_summary_api_v1_destinations__destination_id__places__place__review_summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "place",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Place",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceReviewSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Place Reviews Summary"
+      }
+    },
     "/api/v1/destinations/{destination_id}/reviews": {
       "get": {
         "operationId": "public_reviews_api_v1_destinations__destination_id__reviews_get",
@@ -22744,6 +25017,25 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Only reviews of this place of the destination",
+            "in": "query",
+            "name": "place_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only reviews of this place of the destination",
+              "title": "Place Id"
             }
           }
         ],
@@ -24077,6 +26369,49 @@
       }
     },
     "/api/v1/ledgers/{ledger_id}/feedback": {
+      "get": {
+        "operationId": "planner_feedback_state_api_v1_ledgers__ledger_id__feedback_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ledger_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ledger Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Planner Feedback State Api V1 Ledgers  Ledger Id  Feedback Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Planner Feedback State",
+        "tags": [
+          "ledgers"
+        ]
+      },
       "post": {
         "operationId": "planner_feedback_api_v1_ledgers__ledger_id__feedback_post",
         "parameters": [
@@ -26374,6 +28709,73 @@
         ]
       }
     },
+    "/api/v1/place-info-reports/{target_type}/{target_id}": {
+      "post": {
+        "description": "A signed-in member says a fact about a place or listing is wrong. Staff decide; the record does not change.",
+        "operationId": "report_wrong_info_api_v1_place_info_reports__target_type___target_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "target_type",
+            "required": true,
+            "schema": {
+              "enum": [
+                "place",
+                "listing"
+              ],
+              "title": "Target Type",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "target_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Target Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InfoReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InfoReportCreated"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Report Wrong Info",
+        "tags": [
+          "places"
+        ]
+      }
+    },
     "/api/v1/planner/destinations": {
       "get": {
         "description": "Published destinations that have published prices, with the tiers covered.",
@@ -26657,6 +29059,48 @@
         "summary": "Suggest Destinations",
         "tags": [
           "planner"
+        ]
+      }
+    },
+    "/api/v1/public/place-info-reports": {
+      "post": {
+        "description": "A visitor's report. Always ``202``, so the answer never tells whether the record exists or was reported before.",
+        "operationId": "report_wrong_info_anonymously_api_v1_public_place_info_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnonymousInfoReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Received"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Report Wrong Info Anonymously",
+        "tags": [
+          "places"
         ]
       }
     },
@@ -32691,6 +35135,51 @@
         "summary": "Recalculate Trip Brief",
         "tags": [
           "trip-briefs"
+        ]
+      }
+    },
+    "/api/v1/trip-costs": {
+      "post": {
+        "operationId": "quick_cost_form_api_v1_trip_costs_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuickFormIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "title": "Response Quick Cost Form Api V1 Trip Costs Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Quick Cost Form",
+        "tags": [
+          "trip-costs"
         ]
       }
     },

@@ -339,6 +339,10 @@ trimmed before their length is counted, so text of only spaces is refused; `cons
 server has published (today `2026-10-01`). Each refused value returns 422 naming its field (#151). Unknown fields
 return 422.
 
+**`place_id` (optional, #268, also on `POST /reviews/member`).** The place of the destination (5.28) the review is about.
+Left out or `null`, the review is about the whole destination. A place that is not published, or belongs to another
+destination, returns `422` with a field error on `place_id`.
+
 **Overall rating is calculated (12 Nov 2026, Review.md amendment A6, Decisions 2026-11-11 and 2026-11-12).**
 `category_ratings` is now **required with all seven keys**, each 1 to 5; "not applicable" no longer exists. The server
 sets `overall_rating` to the mean of the seven, rounded to the nearest whole number (`(2·sum + 7) // 14`; 5,5,5,5,4,4,4
@@ -396,6 +400,7 @@ Response `200`:
 ```json
 {
   "review_id": "d3a8f0a4-5d0e-4c43-9a0b-1f7e55c0a001",
+  "destination_id": "6f1c2c9e-0c0e-4a3b-9a55-2f4f7e1d2b10",
   "status": "REJECTED",
   "version": 2,
   "published_at": null,
@@ -445,7 +450,8 @@ Published reviews cannot be edited in the MVP; the author withdraws and submits 
 `overall_rating` alone returns 422. Every content field is optional (`language`, `traveller_type`, `comfort_tier`,
 `visit_month`, `title`, `body`, `overall_rating`, `category_ratings`, `consent_version`); at least one is required, and
 `null` is refused (omit a field to keep it). `category_ratings`, when sent, replaces the whole set and `{}` clears it.
-The destination cannot change. Unknown fields return 422.
+The destination cannot change. `place_id` may change (#268), and it is the one field `null` is accepted for: it makes the
+review about the whole destination again. Unknown fields return 422.
 
 Response `200`: `{ "review_id": "...", "status": "PENDING", "version": 3, "revision": 2 }`. The previous revision
 becomes `SUPERSEDED`, the review returns to the moderation queue and nothing is counted. A member owner sends no
@@ -527,7 +533,8 @@ session and CSRF instead.
 
 ### 5.8 `GET /destinations/{destination_id}/reviews`
 
-Query: `after` (optional cursor, at most 200 characters), `limit` (1 to 50, default 20). An unknown or unpublished
+Query: `after` (optional cursor, at most 200 characters), `limit` (1 to 50, default 20), `place_id` (optional, #268: only
+reviews of this place; a place that is not published here is `404`, and the guest figures are then the place's). An unknown or unpublished
 destination returns `404 NOT_FOUND`, as `GET /destinations/{destination_id}` does; a published one without reviews
 returns `200` with an empty list (#164).
 
@@ -561,7 +568,8 @@ guest review is shown only as "Anonymous guest · tag". Moderators still see `gu
 `GET /staff/moderation/reviews`. `guest_tag` is the guest's public pseudonym, computed by the server from the scope
 secret (Guest-Identity-and-Visits 3.1). Clients show it as "Anonymous guest · 1C669-J0TDY" (বেনামী অতিথি). It is `null`
 for member reviews and for guest reviews written before 22 Oct 2026. `category_ratings` is `{}` when the reviewer rated
-no category. `guest_category_averages` lists only categories with at least one counted rating, in the Section 8 order,
+no category. `place` is `{ id, slug, name_bn, name_en }` when the review names a published place, otherwise `null` (#268).
+`guest_category_averages` lists only categories with at least one counted rating, in the Section 8 order,
 each with its own count.
 
 Only `PUBLISHED` reviews appear. Guest ratings feed Guest Feedback only, never Community Rating (RV 6.2). The response
@@ -1083,6 +1091,11 @@ while the report is open; the review text stays public (Review.md 5.4, 6.1). Ano
 | `GET /admin/audit-events/export`                           | superadmin    | Same filters; CSV of at most 10,000 rows with headers `X-Row-Count` and `X-Truncated`. Cells starting with `= + - @` are neutralised. The export is audited as `audit.exported`.                                                                                                                                                                                                                                                                                                                                                                                       |
 | `POST /ops/jobs/retention`                                 | ops token     | Idempotent daily sweep: `{ evidence_files, cases, notifications, outbox_events, sanctions_expired, rejected_reviews, report_contacts, abandoned_media }`. Run by `.github/workflows/retention.yml`.                                                                                                                                                                                                                                                                                                                                                                    |
 
+**One photo or video (#268).** Both review-report routes take an optional `media_id`: an approved photo or video of that
+review. For a member, any other id is `404`; for a visitor the answer stays `202` and nothing is stored. The queue then
+shows that item (`subject.media`). To remove only it, staff reject it with `POST /admin/media/{media_id}/decision`; the
+review stays. One open report per reporter and review still applies.
+
 **Other changes in this release.** A posting restriction or suspension now blocks `POST /reviews/member`,
 `PATCH /reviews/{id}/pending` (member), the media routes and reporting with `403 ACCOUNT_RESTRICTED`; withdrawing,
 appeals and reading stay open. A sanction ends when its time passes, on the next request that meets it (audited
@@ -1095,7 +1108,7 @@ text field) answers `422 VALIDATION_FAILED` instead of `503`. `POST /admin/enfor
 
 A pack is the public content of one published destination for offline use (PF 18, Security 7.4, FR10, FR14, FR15). It
 holds the bilingual profile, published guide items and contacts, the advisories of the pack's lifetime, ratings, the
-newest published reviews and the published planner prices (`costs`). It never holds researcher or reviewer names, account, receipt, staff or moderation data, or
+newest published reviews, the published planner prices (`costs`) and the places with their listings (`places`, 5.28). It never holds researcher or reviewer names, account, receipt, staff or moderation data, or
 signed media links. The three routes are `GET`-only CORS simple requests with no credentials, and every success is
 `Cache-Control: public, max-age=60` with an `ETag` and a `304` on a matching `If-None-Match`. Errors are `no-store`. The
 body never varies with cookies, `Authorization` or `Accept-Language` (both languages are always present).
@@ -1463,6 +1476,7 @@ settlement records a payment made elsewhere and counts only when the receiver co
   comparison. `TRIP_BRIEF` copies the estimate of one of the caller's own Trip Briefs (another member's is `404`; a
   tour-linked ledger needs a brief for one of the tour's destinations, else `DESTINATION_NOT_IN_TOUR`). The per-day
   basis needs dates (`DATES_REQUIRED`).
+- `by_category[]` of the comparison also carries `difference`, the amount spent minus the expected price (#267).
 - **`GET /ledgers/{ledger_id}/plan/comparison`** →
   `{ plan, normalised: { group_total, per_person_trip, per_person_day }, actual, remaining, status, by_category, warnings }`.
   Nothing is re-estimated; the planner engine is never called.
@@ -1472,8 +1486,33 @@ settlement records a payment made elsewhere and counts only when the receiver co
 - **`GET /ledgers/{ledger_id}/export.csv`** (Phase 5): every expense and confirmed settlement with each person's effect;
   the last row equals the confirmed balances. **`GET /ledgers/{ledger_id}/report`**: totals by category, comparison
   group and day.
-- **`POST /ledgers/{ledger_id}/feedback`** `{ action: OFFER|AGREE|DECLINE }` (Phase 5, closed ledgers): when every
-  member agrees, an anonymised category summary becomes a candidate for staff. **`POST /ledgers/{ledger_id}/link-tour`**
+- **`GET /ledgers/{ledger_id}/feedback`** and **`POST /ledgers/{ledger_id}/feedback`** (#267): sharing the trip's totals.
+  Pending from the moment the ledger is closed or its tour is completed until the group answers; then the ledger header
+  and `GET /ledgers` carry `post_trip_pending: true`, seen by its participants only, and the owner gets one
+  `ledger.share_costs` notification. `GET` answers `{ pending, outcome: SHARED|DECLINED|null, offered, agreed, needed,
+  you_agreed, blocked: PLACEHOLDERS|NO_EXPENSES|null, destinations[], place_ids[] }`. `POST` takes
+  `{ action: OFFER|AGREE|DECLINE, place_ids?, destination_id? }`: an owner or organiser offers on a **closed** ledger (and
+  agrees by it), each other member agrees, and the last agreement writes one anonymous candidate for staff. One
+  `DECLINE` ends it for good and stores nothing; before an offer only an organiser may decline. `place_ids` are places
+  visited (5.28); `destination_id` is for a ledger that does not know its destination. Reopening withdraws an open offer.
+  Any other order is `409 INVALID_TRANSITION`.
+- **`POST /trip-costs`** (#267, member, CSRF): the quick cost form for a trip without a ledger. `{ destination_id,
+  start_date, end_date, party_size (1 to 30), totals: { <category>: whole BDT }, place_ids? }` with the planner's eight
+  categories; the trip has ended, at most a year ago, and lasted at most 60 days. `201 { received: true }`. A second one
+  for the same dates is `409 TRIP_ALREADY_SHARED` (a keyed one-way digest; the member's id is not stored). If the
+  member's ledger has expenses for these dates it is `409 TRIP_HAS_LEDGER`, so the form is no way around the group's
+  consent. 10 an hour and 20 a day; a restricted account gets `403 ACCOUNT_RESTRICTED`.
+- **Staff queue** (#267, moderator or superadmin, all audited as `cost_candidate.*`):
+  - `GET /admin/cost-candidates?status=NEW|USED|DISMISSED&origin=LEDGER|QUICK_FORM&destination_id=&after=&limit=`: each
+    with `origin`, dates, party, totals by group and by category, `places[]`, the planned-against-actual figures (`plan`),
+    `per_person_day_bdt`, `expected_per_person_day_bdt` (today's prices, standard tier, lowest-priced options) and
+    `outlier` (more than three times that).
+  - `POST /admin/cost-candidates/{candidate_id}/use` `{ item_id, tier, unit, capacity?, basis?, low, expected, high, note? }`
+    → `201 { candidate, record }`: a **draft** `community_report` price of 5.24.4; nothing published changes. The item
+    must be of the same destination and of a category the report spent on.
+  - `POST /admin/cost-candidates/{candidate_id}/dismiss` and `POST /admin/cost-candidates/{candidate_id}/seal`
+    `{ reason }`. A sealed report belongs to the accuracy check and can never be used as a price; there is no unseal.
+- **`POST /ledgers/{ledger_id}/link-tour`**
   `{ tour_public_id, expected_version }` (owner; the tour must be recruiting and include every ledger member).
 - **`GET /tours/{public_id}/budget`** now returns `{ ledger_id, locked, summary }`. `POST /tours/{public_id}/expenses`,
   `PATCH /tours/{public_id}/expenses/{expense_id}` and `POST /tours/{public_id}/settlements` are deprecated aliases
@@ -1544,6 +1583,51 @@ Decision CD-5: content stays and shows "Deleted member"; nothing leads back to t
 Published reviews, posts and replies stay without an author (`author_type: "MEMBER"`,
 `author_display_name: "Deleted member"`; in the Community `user_id: null`). The rating of a deleted member's review stops
 counting. The email address is free again once the sign-in account is gone, normally within a minute.
+
+### 5.28 Places, stays, food and activities (#266, implemented 24 December 2026)
+
+A **place** is somewhere to go inside a destination; a **listing** is a stay (`stay`), somewhere to eat (`eat`) or an
+activity (`do`) and always belongs to one place. Only published rows of a published destination are returned; everything
+else is `404 NOT_FOUND`. Both reads are public and cached like the guide (`public, max-age=60`, `ETag`, `304`), and carry
+both languages. No rating is stored or returned for a listing, and nothing comes from Google or a booking site.
+
+| Route | Answer |
+| --- | --- |
+| `GET /destinations/{destination_id}/places` | `{destination_id, as_of, items[]}`: each place with `slug`, `place_type`, names, summary, coordinates, `photo` (with `credit`, `licence`, `source_url`), `visit_info`, `provenance`, `refresh_due_on`, `being_checked` and `stay_count`, `eat_count`, `do_count`. No listings, so the guide stays light. |
+| `GET /destinations/{destination_id}/places/{place}` | The same place by `slug` (the page address) or id, with the destination's names and its `stays[]`, `eats[]` and `activities[]`. |
+
+- `price` is a whole-BDT range with a `unit` (`room_night`, `person_meal`, `person`, `boat_trip`, `vehicle_trip`,
+  `group`), its own `source_ref`, `verified_on` and `is_estimate`; `null` means the price is not known. `visit_info` (entry
+  fee and hours) works the same way.
+- `refresh_due_on` is the record's next review day, or its checked day plus `PLACE_REFRESH_DAYS` (90). After it a client
+  shows "not recently verified", online and offline.
+- `distance_km` is a straight line from the place.
+- `being_checked` is `true` while staff check a "wrong info" report. It is live state and not part of an offline pack.
+- The offline pack (5.23) has optional `places[]`, each with `listings[]`; `schema_version` stays `1`. A pack without the
+  field was built before 24 December 2026.
+
+**Reviews and media of a place (#268).** A review may name one place (`place_id`, 5.2). All reads show only published
+reviews and approved media, live, so a hidden review or rejected photo is gone at the next read (at most the cache minute
+later).
+
+| Route | Answer |
+| --- | --- |
+| `GET /destinations/{destination_id}/reviews?place_id=` | The feed of 5.8 for one place, newest first, with cursor paging. |
+| `GET /destinations/{destination_id}/places/{place}/review-summary` | `{place_id, review_count, media_count, community_rating, guest_feedback, min_reviews_for_score}`. Each rating is `{average, score, count}`. The two audiences are never added together; `community_rating` has `average` and `score` `null` below 5 eligible Verified Member reviews. |
+| `GET /destinations/{destination_id}/places/{place}/media?after=&limit=` | `{items[], next_cursor}`: approved photos and videos, newest review first, each with `review_id` and a link valid for an hour. `limit` 1 to 50, default 12. |
+
+`GET /destinations/{destination_id}/places` also carries `review_count` for each place. A review whose place is no longer
+published stays on the destination with `place: null`.
+
+**"Report wrong info".** A report never changes the record; staff correct the content at its source.
+
+| Route | Access | Notes |
+| --- | --- | --- |
+| `POST /place-info-reports/{target_type}/{target_id}` | Member, CSRF | `target_type` is `place` or `listing`. `{reason_code, note?}`; `201`. `409 DUPLICATE_OPEN_REPORT` while one of theirs is open. Limits as for review reports. |
+| `POST /public/place-info-reports` | Visitor, Turnstile (`guest-report`) | `{target_type, target_id, reason_code, note?, turnstile_token}`; always `202 {"received": true}`. No contact is asked for. |
+| `POST /admin/place-reports/{report_id}/transition` | Moderator with the task's lease | `{to, expected_version, reason_code, note?, task_id, lease_token}`; `to`: `being_checked`, `resolved`, `dismissed`. Queue task type `place_report`; reasons: group `place_report` of `GET /admin/reason-codes`. |
+
+`reason_code` of a report: `closed`, `wrong_price`, `wrong_contact`, `wrong_location`, `other`; `note` up to 500 characters.
 
 ## 6. Changes required in the current code
 

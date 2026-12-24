@@ -51,11 +51,13 @@ const ReviewEditPage = page(() => import('./pages/ReviewEditPage'), 'ReviewEditP
 const NotificationsPage = page(() => import('./pages/NotificationsPage'), 'NotificationsPage');
 const PlannerPage = page(() => import('./pages/PlannerPage'), 'PlannerPage');
 const OfflinePacksPage = page(() => import('./pages/OfflinePacksPage'), 'OfflinePacksPage');
+const PlacePage = page(() => import('./pages/PlacePage'), 'PlacePage');
 const SavedTripsPage = page(() => import('./pages/SavedTripsPage'), 'SavedTripsPage');
 const TripBriefPage = page(() => import('./pages/SavedTripsPage'), 'TripBriefPage');
 const LedgerListPage = page(() => import('./features/ledgers/LedgerPages'), 'LedgerListPage');
 const CreateLedgerPage = page(() => import('./features/ledgers/LedgerPages'), 'CreateLedgerPage');
 const JoinLedgerPage = page(() => import('./features/ledgers/LedgerPages'), 'JoinLedgerPage');
+const QuickCostPage = page(() => import('./features/ledgers/QuickCostPage'), 'QuickCostPage');
 const LedgerPage = page(() => import('./features/ledgers/LedgerPages'), 'LedgerPage');
 // Community (Docs/Frontend/Community-Frontend.md 3.1): five chunks, so most members never download moderation or manage.
 const CommunityListPage = page(() => import('./features/community/CommunityPages'), 'CommunityListPage');
@@ -77,7 +79,7 @@ const AccountDeletionPage = page(() => import('./pages/AccountDeletionPage'), 'A
 // for a signed-in moderator or superadmin (StaffOnly).
 const HealthCheckPage = import.meta.env.DEV ? page(() => import('./pages/HealthCheckPage'), 'HealthCheckPage') : null;
 const WriteReviewPage = page(() => import('./pages/ReviewsPage'), 'WriteReviewPage');
-const ReviewReceiptPage = page(() => import('./pages/ReviewsPage'), 'ReviewReceiptPage');
+const ReviewReceiptPage = page(() => import('./pages/ReviewReceiptPage'), 'ReviewReceiptPage');
 
 /** Checks downloaded packs whenever the connection returns (R13, Offline-Frontend-Guideline 5.3). */
 const PackReconnect: React.FC = () => {
@@ -130,11 +132,13 @@ export const App: React.FC = () => {
                 <Route path="takedown" element={<TakedownPage />} />
                 <Route path="destinations" element={<DestinationsPage />} />
                 <Route path="destinations/:id" element={<DestinationDetailPage />} />
+                <Route path="destinations/:id/places/:slug" element={<PlacePage />} />
                 <Route path="planner" element={<PlannerPage />} />
                 <Route path="offline-packs" element={<OfflinePacksPage />} />
                 <Route path="trips" element={<SavedTripsPage />} />
                 <Route path="trips/:briefId" element={<TripBriefPage />} />
                 {/* Cost Splitter (Features/Cost-Splitter-System-Design.md 8.2). */}
+                <Route path="trip-costs" element={<QuickCostPage />} />
                 <Route path="ledgers" element={<LedgerListPage />} />
                 <Route path="ledgers/new" element={<CreateLedgerPage />} />
                 <Route path="ledgers/join" element={<JoinLedgerPage />} />

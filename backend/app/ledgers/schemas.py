@@ -192,6 +192,9 @@ class FeedbackIn(_Body):
     """Phase 5 (16.6): an organiser offers, every participant answers."""
 
     action: Literal["OFFER", "AGREE", "DECLINE"]
+    # #267, with OFFER or AGREE: places visited (5.28), and the destination of a ledger that does not know it.
+    place_ids: list[uuid.UUID] = Field(default_factory=list, max_length=30)
+    destination_id: uuid.UUID | None = None
 
 
 class LinkTourIn(_Body):

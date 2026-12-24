@@ -231,6 +231,7 @@ def _by_category(session: Session, ledger_id: Any, snapshot: dict[str, Any]) -> 
             "group": key, "label": {"bn": bn, "en": en},
             "planned": {"low": _text(low), "expected": _text(expected), "high": _text(high)},
             "actual": engine.paisa_text(actual[key]),
+            "difference": _text(Decimal(actual[key]) / 100 - expected),  # #267: spent minus the expected price
             "status": engine.status_against(Decimal(actual[key]) / 100, low, high) if high > 0 else ("above_range" if actual[key] > 0 else "within_range"),
         })
     return rows

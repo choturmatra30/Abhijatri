@@ -34,6 +34,7 @@ class _Body(BaseModel):
 
 class AnonymousReportBody(_Body):
     review_id: uuid.UUID
+    media_id: uuid.UUID | None = None  # one photo or video of the review (#268)
     reason_code: str = Field(min_length=2, max_length=40)
     details: str | None = Field(default=None, max_length=1000)
     contact: str | None = Field(default=None, max_length=200)
@@ -78,7 +79,7 @@ def report_review_anonymously(
     scope = _gate(request, sessions, verify_challenge, body.turnstile_token, ACTION_GUEST_REPORT)
     try:
         actions.create_anonymous_report(
-            session, review_id=body.review_id, reason=reason, details=body.details or None, contact=contact, scope=scope
+            session, review_id=body.review_id, media_id=body.media_id, reason=reason, details=body.details or None, contact=contact, scope=scope
         )
         session.commit()
     except Exception:

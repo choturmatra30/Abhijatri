@@ -64,6 +64,8 @@ class Settings(BaseSettings):
     request_timeout_seconds: int = Field(default=15, ge=1, le=120)
     max_request_body_bytes: int = Field(default=65536, ge=1024, le=1048576)
     advisory_stale_after_days: int = Field(default=30, ge=1, le=365)
+    # #266: a place, listing, fee or price checked longer ago than this is shown as "not recently verified".
+    place_refresh_days: int = Field(default=90, ge=1, le=730)
     public_cache_max_age_seconds: int = Field(default=60, ge=0, le=3600)
     # Offline destination packs (R14, PF 18.4). Seven days is the PF default maximum snapshot age
     # until Decisions.md Step 8 records a measured value.

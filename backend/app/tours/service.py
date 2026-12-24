@@ -995,6 +995,9 @@ def apply_due(session: Session, tour: Tour, moment: datetime | None = None) -> b
         _emit(session, "tour.completed", tour, {"member_ids": ids}, dedupe_key=f"tour.completed:{tour.id}")
         for user_id in ids:  # AC-TM-17: exactly one post-trip prompt per member
             _emit(session, "tour.post_trip", tour, {"user_id": user_id}, dedupe_key=f"tour.post_trip:{tour.id}:{user_id}")
+        from app.ledgers import tour_link
+
+        tour_link.tour_completed(session, tour)
         changed = True
     finished = tour.completed_at or tour.cancelled_at
     if tour.lifecycle in ("COMPLETED", "CANCELLED") and finished is not None and at - finished >= timedelta(days=90):

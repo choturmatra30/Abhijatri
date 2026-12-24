@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 from typing import NoReturn
 
-from fastapi import APIRouter, Depends, Header, Query, Request, Response, status
+from fastapi import APIRouter, Depends, Header, Path, Query, Request, Response, status
 from sqlalchemy import or_, select, text
 from sqlalchemy.orm import Session
 
@@ -22,6 +22,7 @@ from app.client_address import network_digest, trusted_client_address
 from app.config import get_settings
 from app.db import get_session
 from app.destination_api import public_cache_headers
+from app.destination_services import DestinationNotFound, _published_destination
 from app.errors import ApiError
 from app.guest_tag import display_guest_tag
 from app.limits import guest_submit_limit, guest_visit_limit, limiter, receipt_limit
@@ -39,6 +40,10 @@ from app.models import (
     UserPlatformRole,
 )
 from app.ops import events
+from app.places.reviews import media_rows, review_places
+from app.places.reviews import summary as place_review_summary
+from app.places.schemas import PlaceReviewSummary
+from app.places.service import published_place
 from app.redis_client import RedisDep
 from app.review_lists import published_review_rows
 from app.schemas import (
@@ -57,6 +62,8 @@ from app.schemas import (
     ModerationRequest,
     ModerationResult,
     MyReviews,
+    PlaceMediaItem,
+    PlaceMediaPage,
     PublicReview,
     RatingParameter,
     RatingRules,
@@ -420,6 +427,7 @@ def public_reviews(
     destination_id: uuid.UUID,
     after: str | None = Query(default=None, max_length=200),
     limit: int = Query(default=20, ge=1, le=50),
+    place_id: uuid.UUID | None = Query(default=None, description="Only reviews of this place of the destination"),
     session: Session = Depends(get_session),
     storage: StorageClient = Depends(get_storage),
 ) -> ReviewFeed:
@@ -430,11 +438,14 @@ def public_reviews(
         select(Destination.id).where(Destination.id == destination_id, Destination.status == DestinationStatus.PUBLISHED)
     ) is None:
         raise ApiError("NOT_FOUND")
-    rows = published_review_rows(session, destination_id, limit=limit + 1, after=cursor)
+    if place_id is not None:
+        _public_place(session, destination_id, str(place_id))
+    rows = published_review_rows(session, destination_id, limit=limit + 1, after=cursor, place_id=place_id)
     has_more = len(rows) > limit
     rows = rows[:limit]
     categories = revision_category_ratings(session, [revision.id for _, revision in rows])
     attached = media.published_media(session, storage, [review.id for review, _ in rows])
+    places = review_places(session, [review.place_id for review, _ in rows])
     author_ids = {review.author_user_id for review, _ in rows if review.author_user_id}
     authors = dict(session.execute(select(User.id, User.display_name).where(User.id.in_(author_ids))).all()) if author_ids else {}
     items = [
@@ -450,6 +461,7 @@ def public_reviews(
             category_ratings=categories[revision.id],
             author_display_name=public_review_author(review, authors),
             media=attached.get(review.id, []),
+            place=places.get(review.place_id) if review.place_id else None,
         )
         for review, revision in rows
         if review.published_at is not None
@@ -465,6 +477,11 @@ def public_reviews(
         stats.guest_rating_sum / guest_count if stats is not None and guest_count else None
     )
     response.headers.update(public_cache_headers())
+    if place_id is not None:
+        guest = place_review_summary(session, place_id).guest_feedback
+        return ReviewFeed(
+            items=items, next_cursor=next_cursor, guest_rating_average=guest.average, guest_rating_count=guest.count
+        )
     return ReviewFeed(
         items=items,
         next_cursor=next_cursor,
@@ -476,6 +493,59 @@ def public_reviews(
     )
 
 
+def _public_place(session: Session, destination_id: uuid.UUID, reference: str) -> uuid.UUID:
+    try:
+        _published_destination(session, destination_id)
+        return published_place(session, destination_id, reference).id
+    except DestinationNotFound as error:
+        raise ApiError("NOT_FOUND") from error
+
+
+@router.get("/destinations/{destination_id}/places/{place}/review-summary", response_model=PlaceReviewSummary)
+@limiter.limit("60/minute")
+def place_reviews_summary(
+    request: Request,
+    response: Response,
+    destination_id: uuid.UUID,
+    place: str = Path(min_length=1, max_length=80),
+    session: Session = Depends(get_session),
+) -> PlaceReviewSummary:
+    """Counts and the two separate ratings of one place (#268)."""
+    result = place_review_summary(session, _public_place(session, destination_id, place))
+    response.headers.update(public_cache_headers())
+    return result
+
+
+@router.get("/destinations/{destination_id}/places/{place}/media", response_model=PlaceMediaPage)
+@limiter.limit("60/minute")
+def place_media(
+    request: Request,
+    response: Response,
+    destination_id: uuid.UUID,
+    place: str = Path(min_length=1, max_length=80),
+    after: str | None = Query(default=None, max_length=200),
+    limit: int = Query(default=12, ge=1, le=50),
+    session: Session = Depends(get_session),
+    storage: StorageClient = Depends(get_storage),
+) -> PlaceMediaPage:
+    """Approved photos and videos of the place's published reviews, newest review first (#268)."""
+    cursor = _decode_cursor(after) if after else None
+    rows = media_rows(session, _public_place(session, destination_id, place), limit=limit + 1, after=cursor)
+    has_more, rows = len(rows) > limit, rows[:limit]
+    links = media.signed_links(storage, [item for item, _ in rows])
+    items = [
+        PlaceMediaItem.model_validate(media.describe(item, links[item.id]) | {"review_id": review.id, "published_at": review.published_at})
+        for item, review in rows
+        if item.id in links
+    ]
+    last = rows[-1] if rows else None
+    response.headers.update(public_cache_headers())
+    return PlaceMediaPage(
+        items=items,
+        next_cursor=encode_cursor(last[1].published_at, last[0].id) if has_more and last and last[1].published_at else None,
+    )
+
+
 _RECEIPT_FAILURE_CODES = {"RECEIPT_NOT_FOUND", "INVALID_RECEIPT_FORMAT"}
 
 
@@ -483,6 +553,7 @@ def _receipt_status(session: Session, review: Review) -> ReceiptStatus:
     details = rejection_details(session, review)
     return ReceiptStatus(
         review_id=review.id,
+        destination_id=review.destination_id,
         status=review.status,
         version=review.version,
         published_at=review.published_at,

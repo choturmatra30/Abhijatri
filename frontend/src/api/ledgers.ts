@@ -23,6 +23,8 @@ export interface LedgerHeader {
   id: string; kind: 'STANDALONE' | 'TOUR'; title: string; state: 'OPEN' | 'CLOSED' | 'ARCHIVED';
   start_date: string | null; end_date: string | null; currency: 'BDT'; seq: number; version: number;
   tour_public_id: string | null; owner_participant_id: string | null; closed_at: string | null; created_at: string | null; updated_at: string | null;
+  /** The trip is over and the group has not answered "share the costs?" (#267). Absent in copies kept before it. */
+  post_trip_pending?: boolean;
 }
 export interface ParticipantView {
   id: string; label: string; kind: 'MEMBER' | 'PLACEHOLDER' | 'COMPANION'; role: LedgerRole; active: boolean; former: boolean;
@@ -52,7 +54,7 @@ export interface LedgerSummary {
 export interface LedgerListItem {
   id: string; kind: 'STANDALONE' | 'TOUR'; title: string; state: string; tour_public_id: string | null; role: LedgerRole;
   my_confirmed_balance_paisa: number; my_pending_incoming_paisa: number; my_pending_outgoing_paisa: number;
-  total_paisa: number; needs_my_confirmation: number; participant_count: number; start_date: string | null; end_date: string | null; updated_at: string | null; seq: number;
+  total_paisa: number; needs_my_confirmation: number; participant_count: number; start_date: string | null; end_date: string | null; updated_at: string | null; seq: number; post_trip_pending?: boolean;
 }
 export interface ExpenseView {
   id: string; client_id: string | null; version: number; description: string; category: string; category_label: Bilingual;
@@ -80,7 +82,7 @@ export interface Comparison {
   plan: Record<string, unknown> | null;
   normalised: { group_total: { low: string; high: string } | null; per_person_trip: { low: string; high: string } | null; per_person_day: { low: string; high: string } | null } | null;
   actual: Record<string, string>; remaining: Record<string, string> | null; status: 'below_range' | 'within_range' | 'above_range' | null;
-  by_category: { group: string; label: Bilingual; planned: { low: string; expected: string; high: string }; actual: string; status: string }[] | null;
+  by_category: { group: string; label: Bilingual; planned: { low: string; expected: string; high: string }; actual: string; status: string; /** Spent minus the expected price (#267). */ difference?: string }[] | null;
   warnings: string[];
 }
 export interface ChangesFeed {
@@ -170,7 +172,6 @@ export const getChanges = (ledgerId: string, after_seq: number) => call<ChangesF
 export const exportUrl = (ledgerId: string) => `${BASE}/${id(ledgerId)}/export.csv`;
 export const getReport = (ledgerId: string) =>
   call<{ by_category: { category: string; label: Bilingual; amount_paisa: number }[]; by_group: { group: string; label: Bilingual; amount_paisa: number }[]; by_day: { day: string; amount_paisa: number }[]; total_paisa: number }>(`${BASE}/${id(ledgerId)}/report`, { method: 'GET' });
-export const sendFeedback = (ledgerId: string, action: 'OFFER' | 'AGREE' | 'DECLINE') => write(`${BASE}/${id(ledgerId)}/feedback`, { action });
 export const linkTour = (ledgerId: string, tour_public_id: string, expected_version: number) => write<LedgerSummary>(`${BASE}/${id(ledgerId)}/link-tour`, { tour_public_id, expected_version });
 export const getTourLedger = (publicId: string) =>
   call<{ ledger_id: string | null; locked: boolean; summary: LedgerSummary | null }>(`/api/v1/tours/${id(publicId)}/budget`, { method: 'GET' });

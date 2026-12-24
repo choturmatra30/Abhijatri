@@ -1032,6 +1032,7 @@ Outbox and template registry, Bangla and English, in-app by default:
 | `ledger.settlement_to_confirm` | Receiver                                     | Pending settlement                                                       | Immediate, reminder after 3 days              |
 | `ledger.settlement_answered`   | Recorder and payer; a cancel request and its answer go only to the other side of the payment | Confirmed, rejected, cancelled, or a cancel request made, withdrawn or declined | Immediate                                     |
 | `ledger.expense_flagged`       | Author and organisers                        | Flag raised                                                              | Immediate                                     |
+| `ledger.share_costs`           | The owner                                    | The linked tour is completed, or a standalone ledger is closed (#267)    | Once per ledger |
 | `ledger.reminder_unsettled`    | Debtors                                      | 3 and 14 days after the end date while the confirmed balance is negative | Once each                                     |
 
 ### 10.11 Logging, auditing and error handling
@@ -2372,6 +2373,24 @@ After a ledger closes, an organiser may offer "Help improve estimates". Every pa
 record (destination if known, dates, party size, category totals in whole BDT; no names, no descriptions) becomes a
 **candidate** for staff, who may use it as held-out validation data (Cost-Planner 14) or turn it into a moderated
 `community_report` price through the normal provenance flow. Never automatic.
+
+**After a trip (#267, 24 December 2026).** The question no longer waits to be found:
+
+- When the linked tour becomes COMPLETED, or a standalone ledger is closed, the owner gets one notification
+  (`ledger.share_costs`) and the ledger, the tour's Budget tab and the ledger list show "Post-trip data pending" to its
+  participants until the group shares or anyone says no. One "no" clears the flag and the offer, and nothing is stored.
+- Sharing needs a closed ledger, so the totals people agree to cannot change; reopening withdraws an open offer. The
+  organiser who asks agrees by asking. A placeholder cannot consent, so such a ledger can only decline or wait.
+- Members may tick the places they visited (API 5.28). The candidate also keeps the eight category totals and the
+  planned-against-actual figures of 13.9.
+- **Quick cost form** (`/trip-costs`) for a member without a ledger: destination, dates, party and one total per
+  category. Marked "quick form" everywhere staff see it. Once per member and trip dates, checked with a keyed one-way
+  digest; refused when the member's ledger has expenses for those dates.
+- **Staff queue** ("Trip costs" in the staff app): "Use as community price" writes a **draft** `community_report` record
+  through the normal catalogue code; "Dismiss" needs a reason; "Seal" keeps a trip for the accuracy check (Cost-Planner
+  14) and a sealed trip can never become a price. A report above three times today's expected price per person per day is
+  marked, never dropped.
+- Deleting an account leaves the candidate: it holds nothing about the person.
 
 ---
 

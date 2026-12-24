@@ -104,6 +104,15 @@ class ReportTransitionBody(_Body):
     lease_token: uuid.UUID
 
 
+class PlaceReportTransitionBody(_Body):
+    to: str = Field(pattern="^(being_checked|resolved|dismissed)$")
+    expected_version: int = Field(ge=1)
+    reason_code: str = Field(min_length=2, max_length=60)
+    note: str | None = Field(default=None, max_length=500)
+    task_id: uuid.UUID
+    lease_token: uuid.UUID
+
+
 class HidePendingBody(_Body):
     expected_version: int = Field(ge=1)
     reason_code: str = Field(min_length=2, max_length=60)
@@ -124,6 +133,7 @@ class RoleBody(_Body):
 
 
 class ReportBody(_Body):
+    media_id: uuid.UUID | None = None  # one photo or video of the review (#268)
     # Validated against app.report_reasons in actions.create_report ("offensive" is accepted and stored as "harassment").
     reason_code: str = Field(min_length=2, max_length=40)
     details: str | None = Field(default=None, max_length=1000)
@@ -193,7 +203,7 @@ def _run[T](session: Session, principal: Principal, request: Request, action: st
 def queue(
     principal: Staff,
     session: DbSession,
-    task_type: Annotated[str | None, Query(pattern="^(review_moderation|report|verification|appeal|enforcement|community_content|community_report)$")] = None,
+    task_type: Annotated[str | None, Query(pattern="^(review_moderation|report|verification|appeal|enforcement|community_content|community_report|place_report)$")] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     after: Annotated[str | None, Query(max_length=200)] = None,
 ) -> dict[str, Any]:
@@ -266,6 +276,16 @@ def _destination_summary(session: Session, destination_id: uuid.UUID | None) -> 
     return {"id": str(destination.id), "name_bn": destination.name_bn, "name_en": destination.name_en}
 
 
+def _place_summary(session: Session, place_id: uuid.UUID | None) -> dict[str, str] | None:
+    """The place inside the destination a review names (#268); null for the whole destination."""
+    from app.places.models import DestinationPlace  # noqa: PLC0415 - only needed when a review names a place
+
+    place = session.get(DestinationPlace, place_id) if place_id else None
+    if place is None:
+        return None
+    return {"id": str(place.id), "name_bn": place.name_bn, "name_en": place.name_en}
+
+
 def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] | None:
     if task.task_type == "review_moderation":
         row = session.execute(
@@ -286,6 +306,7 @@ def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] |
             "body": revision.body,
             "author": "guest" if review.is_guest else "member",
             "destination": _destination_summary(session, review.destination_id),
+            "place": _place_summary(session, review.place_id),
             "guest_display_name": review.guest_display_name,
             "guest_tag": review.guest_tag,
             # The seven ratings the overall rating is calculated from (Review.md A6); older reviews may have fewer.
@@ -308,6 +329,7 @@ def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] |
             return None
         reported = session.get(Review, report.review_id)
         reported_revision = session.get(ReviewRevision, reported.current_revision_id) if reported else None
+        reported_media = session.get(ReviewMedia, report.media_id) if report.media_id else None
         return {
             "kind": "report",
             "report_id": str(report.id),
@@ -326,6 +348,8 @@ def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] |
             "review_author": ("guest" if reported.is_guest else "member") if reported else None,
             "destination": _destination_summary(session, reported.destination_id) if reported else None,
             "review_body": reported_revision.body if reported_revision else None,
+            "place": _place_summary(session, reported.place_id) if reported else None,
+            "media": media.describe(reported_media) if reported_media else None,  # the one photo or video reported
             "created_at": report.created_at.isoformat(),
         }
     return _case_summary(session, task)
@@ -388,6 +412,10 @@ def _case_summary(session: Session, task: ModerationTask) -> dict[str, Any] | No
         from app.tours import tour_ops
 
         return tour_ops.report_summary(session, task.task_type, task.subject_id)
+    if task.task_type == "place_report":
+        from app.places import reports as place_reports
+
+        return place_reports.task_summary(session, task)
     if task.task_type == "enforcement":
         ecase = session.get(EnforcementCase, task.subject_id)
         if ecase is None:
@@ -632,6 +660,20 @@ def transition_report(report_id: uuid.UUID, body: ReportTransitionBody, request:
     )
 
 
+@router.post("/place-reports/{report_id}/transition")
+def transition_place_report(report_id: uuid.UUID, body: PlaceReportTransitionBody, request: Request, principal: Staff, session: DbSession) -> dict[str, Any]:
+    """"Report wrong info" (#266): mark the record as being checked, or close the report. The record itself never changes here."""
+    from app.places import reports as place_reports
+
+    return _run(
+        session, principal, request, "place_report.transition", "place_report", report_id,
+        lambda: place_reports.transition(
+            session, principal, report_id=report_id, to=body.to, expected_version=body.expected_version,
+            reason_code=body.reason_code, note=body.note, task_id=body.task_id, lease_token=body.lease_token, request_id=_request_id(request),
+        ),
+    )
+
+
 @router.post("/reports/{report_id}/hide-pending")
 def hide_pending_decision(report_id: uuid.UUID, body: HidePendingBody, request: Request, principal: Staff, session: DbSession) -> dict[str, Any]:
     """Hide a reported review until a decision is recorded (Review.md 5.4). A moderator's choice, never automatic."""
@@ -692,7 +734,7 @@ def report_review(
         abuse.member_report_checks(get_settings(), abuse.member_key(principal.user.id), abuse.member_key(principal.user.id, review_id)),
     )
     report = _run(session, principal, request, "report.create", "review", review_id,
-                  lambda: actions.create_report(session, principal, review_id=review_id, reason_code=body.reason_code, details=body.details))
+                  lambda: actions.create_report(session, principal, review_id=review_id, media_id=body.media_id, reason_code=body.reason_code, details=body.details))
     return {"report_id": str(report.id), "state": report.state, "version": report.version}
 
 

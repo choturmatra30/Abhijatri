@@ -236,6 +236,7 @@ export const ReceiptStatusPanel: React.FC = () => {
             <ReviewEditForm
               mode="guest"
               original={BLANK}
+              destinationId={status.destination_id}
               onSave={saveEdit}
               onCancel={() => setEditing(false)}
               onReload={refreshStatus}
