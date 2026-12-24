@@ -2,8 +2,8 @@ import React, { forwardRef } from 'react';
 import { AlertTriangle, ExternalLink, FlaskConical, Info, Users, User } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatCalendarDate, formatNumber, localDigits, pick, pickLang } from '../../utils/format';
-import { formatTaka, noticeLine } from '../../utils/planner';
-import type { BilingualText, Estimate, EstimateLine, MoneyRange } from '../../types/planner';
+import { formatTaka, lineQuantityText, noticeLine } from '../../utils/planner';
+import type { BilingualText, Estimate, EstimateLine, EstimateTrip, MoneyRange } from '../../types/planner';
 
 const muted = 'text-on-surface-variant dark:text-on-dark-muted';
 
@@ -43,7 +43,7 @@ const periods = (value: string, language: 'bn' | 'en') => {
   return formatNumber(n, language, Number.isInteger(n) ? 0 : 2);
 };
 
-const LineRow: React.FC<{ line: EstimateLine }> = ({ line }) => {
+const LineRow: React.FC<{ line: EstimateLine; trip: EstimateTrip }> = ({ line, trip }) => {
   const { language, t } = useLanguage();
   const { taka, range } = useMoney();
   const source = line.source;
@@ -54,7 +54,7 @@ const LineRow: React.FC<{ line: EstimateLine }> = ({ line }) => {
           <Text value={line.name} />
         </p>
         <p className={`text-xs ${muted}`}>
-          <Text value={line.category_label} /> · <Text value={line.unit_label} /> · {formatNumber(line.quantity, language)} × {periods(line.periods, language)}
+          <Text value={line.category_label} /> · <Text value={line.unit_label} /> · {lineQuantityText(line, trip, t, (n) => formatNumber(n, language), (n) => periods(String(n), language))}
           {' · '}
           {line.shared ? t('দলের ভাগের খরচ', 'Shared by the group') : t('জনপ্রতি খরচ', 'Per traveller')}
         </p>
@@ -221,7 +221,7 @@ export const EstimateResult = forwardRef<HTMLHeadingElement, { estimate: Estimat
         <h3 className="text-base font-bold font-title text-on-surface dark:text-on-dark">{t('খরচের বিস্তারিত', 'Cost breakdown')}</h3>
         <ul className="divide-y divide-border">
           {estimate.lines.map((line) => (
-            <LineRow key={line.record_id} line={line} />
+            <LineRow key={line.record_id} line={line} trip={estimate.trip} />
           ))}
         </ul>
       </div>

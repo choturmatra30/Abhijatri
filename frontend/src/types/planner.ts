@@ -186,6 +186,24 @@ export interface Estimate {
   disclaimer: BilingualText;
 }
 
+/** What changes the total (#253, API.md 5.24.2a). */
+export interface PlannerAlternative {
+  change: 'tier' | PlannerChoiceGroup;
+  key: string;
+  name: BilingualText;
+  display_total: MoneyRange;
+  difference: number;
+  incomplete: boolean;
+}
+
+export interface CompareResult {
+  rules_version: string;
+  catalogue_version: string;
+  base_display_total: MoneyRange;
+  base_incomplete: boolean;
+  alternatives: PlannerAlternative[];
+}
+
 /** Saved Trip Briefs (E09, API.md 5.24.3). */
 export interface BriefContact {
   name: string;

@@ -564,6 +564,52 @@
         "title": "AdvisoryVerify",
         "type": "object"
       },
+      "Alternative": {
+        "description": "The same trip with one change: another tier, or another option in one choice group (#253).",
+        "properties": {
+          "change": {
+            "enum": [
+              "tier",
+              "intercity_transport",
+              "accommodation",
+              "local_transport"
+            ],
+            "title": "Change",
+            "type": "string"
+          },
+          "difference": {
+            "description": "Expected display total minus the current one, in BDT; negative saves money",
+            "title": "Difference",
+            "type": "integer"
+          },
+          "display_total": {
+            "$ref": "#/components/schemas/DisplayRange"
+          },
+          "incomplete": {
+            "description": "Some costs of this alternative have no price (D7)",
+            "title": "Incomplete",
+            "type": "boolean"
+          },
+          "key": {
+            "description": "The tier, or the item key of the other option",
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/components/schemas/Bilingual"
+          }
+        },
+        "required": [
+          "change",
+          "key",
+          "name",
+          "display_total",
+          "difference",
+          "incomplete"
+        ],
+        "title": "Alternative",
+        "type": "object"
+      },
       "AnonymousReportBody": {
         "additionalProperties": false,
         "properties": {
@@ -1721,6 +1767,41 @@
           }
         },
         "title": "CompanionIn",
+        "type": "object"
+      },
+      "CompareResult": {
+        "properties": {
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/Alternative"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "base_display_total": {
+            "$ref": "#/components/schemas/DisplayRange"
+          },
+          "base_incomplete": {
+            "title": "Base Incomplete",
+            "type": "boolean"
+          },
+          "catalogue_version": {
+            "title": "Catalogue Version",
+            "type": "string"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rules_version",
+          "catalogue_version",
+          "base_display_total",
+          "base_incomplete",
+          "alternatives"
+        ],
+        "title": "CompareResult",
         "type": "object"
       },
       "Confidence": {
@@ -26445,6 +26526,48 @@
           }
         },
         "summary": "Create Estimate",
+        "tags": [
+          "planner"
+        ]
+      }
+    },
+    "/api/v1/planner/estimates/compare": {
+      "post": {
+        "description": "The same trip at the other tiers and with each other option, with the difference in taka (#253). Nothing is stored.",
+        "operationId": "compare_estimates_api_v1_planner_estimates_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EstimateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompareResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compare Estimates",
         "tags": [
           "planner"
         ]

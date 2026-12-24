@@ -9,6 +9,7 @@ import { createEstimate, getPlannerOptions, listPlannerDestinations } from '../a
 import { EmptyState, ErrorState, LoadingState, SlowNetworkHint, describeError } from '../components/common/StatusViews';
 import { EstimateResult } from '../components/planner/EstimateResult';
 import { SaveBriefPanel } from '../components/planner/SaveBriefPanel';
+import { BudgetCheck, ComparePanel } from '../components/planner/DecisionHelp';
 import { TripLinks } from '../components/planner/TripLinks';
 import { KeptEstimates, useEstimateOwner } from '../components/planner/KeptEstimates';
 import { keepEstimate } from '../offline/estimateStore';
@@ -18,10 +19,13 @@ import {
   PLANNER_LIMITS,
   TIER_NAMES,
   addDays,
+  budgetAmount,
   buildEstimateRequest,
   dropUnpriced,
   emptyPlannerForm,
   notIncludedGroups,
+  plannerFormFromParams,
+  plannerFormToParams,
   formatTaka,
   optionTier,
   plannerFieldErrors,
@@ -182,9 +186,9 @@ function seasonDatesInTrip(options: PlannerOptions | null, form: PlannerForm) {
 export const PlannerPage: React.FC = () => {
   const { language, t } = useLanguage();
   const online = useOnlineStatus();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const today = currentDisplayDate();
-  const [form, setForm] = useState<PlannerForm>(() => emptyPlannerForm(searchParams.get('destination') ?? ''));
+  const [form, setForm] = useState<PlannerForm>(() => plannerFormFromParams(searchParams));
   const [errors, setErrors] = useState<PlannerErrors>({});
   const [formProblem, setFormProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -220,6 +224,18 @@ export const PlannerPage: React.FC = () => {
       setForm((current) => ({ ...current, tier, ...dropUnpriced(current, itemsByKey(opts), tier) }));
     }
   }, [opts, form.tier]);
+
+  // #254: options from a link that this destination does not offer, or that have no price in the tier, are dropped.
+  useEffect(() => {
+    if (opts) setForm((current) => (current.destinationId === opts.destination.id ? { ...current, ...dropUnpriced(current, itemsByKey(opts), current.tier) } : current));
+  }, [opts]);
+
+  // #254: keep the inputs in the address bar (replacing the entry), so reload, Back and shared links restore them.
+  useEffect(() => {
+    const next = plannerFormToParams(form);
+    if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form]);
 
   useEffect(() => () => calculation.current?.abort(), []);
 
@@ -638,6 +654,43 @@ export const PlannerPage: React.FC = () => {
             )}
           </div>
 
+          {/* #252: optional; compared with the result on this device and never sent with the estimate. */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="planner-budget" className={labelClass}>
+                {t('আপনার বাজেট, টাকায় (ঐচ্ছিক)', 'Your budget in taka (optional)')}
+              </label>
+              <input
+                id="planner-budget"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step={1}
+                value={form.budget}
+                onChange={(e) => update({ budget: e.target.value })}
+                aria-describedby="planner-budget-hint"
+                className={inputClass}
+              />
+              <p id="planner-budget-hint" className={`text-[11px] ${muted}`}>
+                {t('হিসাবের পর দেখাবে বাজেটে কুলাবে কি না।', 'After calculating, you will see whether the trip fits.')}
+              </p>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="planner-budget-basis" className={labelClass}>
+                {t('বাজেটটি কার জন্য', 'The budget is')}
+              </label>
+              <select
+                id="planner-budget-basis"
+                value={form.budgetBasis}
+                onChange={(e) => update({ budgetBasis: e.target.value === 'person' ? 'person' : 'group' })}
+                className={inputClass}
+              >
+                <option value="group">{t('পুরো দলের জন্য', 'For the whole group')}</option>
+                <option value="person">{t('জনপ্রতি', 'Per person')}</option>
+              </select>
+            </div>
+          </div>
+
           <details className="rounded-lg border border-border p-3" open={Boolean(errors.traveller_types)}>
             <summary className="cursor-pointer text-sm font-semibold min-h-8">{t('কারা যাচ্ছেন (ঐচ্ছিক)', 'Who is travelling (optional)')}</summary>
             <fieldset id="planner-traveller_types" tabIndex={-1} className="mt-3 flex flex-col gap-2 outline-none" aria-describedby={['planner-travellers-hint', errors.traveller_types ? 'planner-traveller_types-error' : ''].filter(Boolean).join(' ')}>
@@ -705,6 +758,8 @@ export const PlannerPage: React.FC = () => {
           )}
           {estimateRequest && <NotIncluded request={estimateRequest} opts={opts} />}
           <EstimateResult ref={resultHeading} estimate={estimate} outdated={outdated} />
+          {budgetAmount(form) !== null && !outdated && <BudgetCheck budget={budgetAmount(form) as number} basis={form.budgetBasis} estimate={estimate} />}
+          {estimateRequest && estimate.lines.length > 0 && <ComparePanel request={estimateRequest} outdated={outdated} />}
           {kept === 'saved' && !outdated && <p className={`text-sm ${muted}`}>{t('এই হিসাবের একটি কপি এই ডিভাইসে রাখা হয়েছে; ইন্টারনেট ছাড়াও খরচ পরিকল্পনা পাতায় খোলা যাবে।', 'A copy of this estimate is kept on this device; it opens on the cost planner page without internet.')}</p>}
           {kept === 'failed' && <p className={`text-sm ${muted}`}>{t('এই ডিভাইসে জায়গা না থাকায় হিসাবটি অফলাইনের জন্য রাখা যায়নি।', 'This device has no room to keep the estimate for offline use.')}</p>}
           {estimateRequest && <SaveBriefPanel estimate={estimate} request={estimateRequest} outdated={outdated} />}

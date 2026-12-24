@@ -275,3 +275,31 @@ def test_estimates_are_deterministic_and_versioned(client: TestClient, postgres_
     postgres_session.commit()
     third = estimate(client, P.trip(cat)).json()
     assert third["catalogue_version"] != first["catalogue_version"] and third["total"]["expected"] == "26360"
+
+
+# #253: what changes the total. Each alternative is a full estimate with one change.
+def test_compare_lists_other_tiers_and_options_with_the_difference(client: TestClient, postgres_session: Session) -> None:
+    cat = P.build(postgres_session)
+    body = P.trip(cat)
+    base = estimate(client, body).json()
+    got = client.post(f"{BASE}/estimates/compare", json=body)
+    assert got.status_code == 200
+    assert got.headers["Cache-Control"] == "no-store"
+    data = got.json()
+    assert data["base_display_total"] == base["display_total"]
+    alts = {(a["change"], a["key"]): a for a in data["alternatives"]}
+    assert set(alts) == {("tier", "economy"), ("intercity_transport", "launch")}  # room is the only stay; premium has no prices
+    launch = estimate(client, P.trip(cat, choices={"intercity_transport": "launch", "accommodation": "room"})).json()
+    assert alts[("intercity_transport", "launch")]["display_total"] == launch["display_total"]
+    assert alts[("intercity_transport", "launch")]["difference"] == launch["display_total"]["expected"] - base["display_total"]["expected"] < 0
+    assert alts[("intercity_transport", "launch")]["incomplete"] is False
+    assert alts[("tier", "economy")]["incomplete"] is True  # economy has only the bus: never another tier's price (D8)
+    assert alts[("tier", "economy")]["name"]["en"] == "Economy"
+
+
+def test_compare_checks_the_trip_like_an_estimate(client: TestClient, postgres_session: Session) -> None:
+    cat = P.build(postgres_session)
+    past = (P.today() - timedelta(days=1)).isoformat()
+    got = client.post(f"{BASE}/estimates/compare", json=P.trip(cat, start_date=past))
+    assert got.status_code == 422
+    assert got.json()["error"]["field_errors"][0]["code"] == "IN_PAST"

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../api/client';
-import { addDays, buildEstimateRequest, dropUnpriced, emptyPlannerForm, notIncludedGroups, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
-import type { EstimateLine, PlannerOptionItem } from '../types/planner';
+import { addDays, buildEstimateRequest, dropUnpriced, emptyPlannerForm, lineQuantityText, plannerFormFromParams, plannerFormToParams, tripToPlannerForm, budgetFit, budgetAmount, notIncludedGroups, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
+import type { EstimateLine, EstimateTrip, PlannerOptionItem } from '../types/planner';
 
 const en = (_bn: string, english: string) => english;
 const TODAY = '2026-12-06';
@@ -164,5 +164,94 @@ describe('explicit choices (#246) and unpriced options (#248)', () => {
   it('lists the offered groups the traveller left out', () => {
     const request = buildEstimateRequest(filled({ choices: { intercity_transport: 'bus', accommodation: '', local_transport: '' } }));
     expect(notIncludedGroups(request, ['intercity_transport', 'accommodation'])).toEqual(['accommodation']);
+  });
+});
+
+describe('lineQuantityText (#256)', () => {
+  const trip = { days: 3, nights: 2, meals_per_day: 3, vehicle_days: 1 } as EstimateTrip;
+  const line = (unit: string, quantity: number, periods: string) => ({ unit, quantity, periods }) as EstimateLine;
+  const n = (x: number) => String(x);
+  const d = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(2));
+  it('names rooms and nights, and says when weekend prices count', () => {
+    expect(lineQuantityText(line('per_room', 2, '2.15'), trip, en, n, d)).toBe('2 rooms × 2 nights, counted as 2.15 for weekend or holiday prices');
+    expect(lineQuantityText(line('per_room', 1, '2'), trip, en, n, d)).toBe('1 room × 2 nights');
+  });
+  it('names vehicles and days, meals and travellers', () => {
+    expect(lineQuantityText(line('per_vehicle', 1, '1'), trip, en, n, d)).toBe('1 vehicle × 1 day');
+    expect(lineQuantityText(line('per_meal', 4, '9.90'), trip, en, n, d)).toBe('4 travellers × 9 meals, counted as 9.90 for weekend or holiday prices');
+  });
+  it('says once for one-off costs and handles per-trip lines', () => {
+    expect(lineQuantityText(line('per_person', 4, '1'), trip, en, n, d)).toBe('4 travellers');
+    expect(lineQuantityText(line('per_trip', 1, '1'), trip, en, n, d)).toBe('once');
+    expect(lineQuantityText(line('per_group', 2, '1'), trip, en, n, d)).toBe('2 bookings');
+  });
+  it('reads in Bangla', () => {
+    const bn = (b: string) => b;
+    expect(lineQuantityText(line('per_room', 2, '2'), trip, bn, n, d)).toBe('2টি রুম × 2 রাত');
+  });
+});
+
+describe('planner links (#254) and reopening a brief (#261)', () => {
+  it('round-trips every input through the address bar', () => {
+    const form = filled({
+      days: '4', nights: '2', party: '5', tier: 'premium', meals: '2', vehicleDays: '2',
+      choices: { intercity_transport: 'bus', accommodation: '', local_transport: 'cng' },
+      activities: ['boat', 'entry'],
+      travellers: { adults: '3', students: '2', children: '' },
+      budget: '20000',
+      budgetBasis: 'person',
+    });
+    expect(plannerFormFromParams(plannerFormToParams(form))).toEqual(form);
+  });
+
+  it('keeps "not chosen" apart from "not needed"', () => {
+    const params = plannerFormToParams(filled({ choices: { intercity_transport: null, accommodation: '', local_transport: null } }));
+    expect(params.get('go')).toBeNull();
+    expect(params.get('stay')).toBe('-');
+    expect(plannerFormFromParams(params).choices).toEqual({ intercity_transport: null, accommodation: '', local_transport: null });
+  });
+
+  it('ignores malformed values and still reads old ?destination= links', () => {
+    const form = plannerFormFromParams(new URLSearchParams('destination=d9&start=tomorrow&days=abc&party=-1&tier=luxury&meals=2'));
+    expect(form).toEqual({ ...emptyPlannerForm('d9'), meals: '2' });
+  });
+
+  it('turns a brief trip back into planner inputs', () => {
+    const trip = {
+      start_date: '2027-01-14', end_date: '2027-01-16', days: 3, nights: 2, party: 4, tier: 'standard', meals_per_day: 3, vehicle_days: 1,
+      choices: { intercity_transport: 'bus', accommodation: null, local_transport: 'cng', activities: ['boat'] },
+      traveller_types: null,
+    } as unknown as EstimateTrip;
+    const form = tripToPlannerForm('d1', trip);
+    expect(form).toMatchObject({ destinationId: 'd1', startDate: '2027-01-14', days: '3', nights: '', party: '4', vehicleDays: '1', activities: ['boat'] });
+    expect(form.choices).toEqual({ intercity_transport: 'bus', accommodation: '', local_transport: 'cng' });
+  });
+});
+
+describe('budgetFit (#252)', () => {
+  const est = (low: number, expected: number, high: number, noData = 0) => ({
+    display_total: { low, expected, high },
+    display_per_person: { low: low / 4, expected: expected / 4, high: high / 4 },
+    no_data: Array.from({ length: noData }, () => ({ item_key: 'meals', name: { bn: '', en: '' } })),
+  });
+  it('is within when even the high end fits', () => {
+    expect(budgetFit(30000, 'group', est(20000, 24000, 28000))).toEqual({ fit: 'within', left: 6000 });
+  });
+  it('is tight when only the expected cost fits', () => {
+    expect(budgetFit(25000, 'group', est(20000, 24000, 28000))).toEqual({ fit: 'tight', left: 1000 });
+  });
+  it('is over when the expected cost does not fit, also when prices are missing', () => {
+    expect(budgetFit(20000, 'group', est(20000, 24000, 28000, 1))).toEqual({ fit: 'over', left: -4000 });
+  });
+  it('cannot say when it fits but some costs have no price', () => {
+    expect(budgetFit(30000, 'group', est(20000, 24000, 28000, 1)).fit).toBe('unknown');
+  });
+  it('uses the per-person range for a per-person budget', () => {
+    expect(budgetFit(7000, 'person', est(20000, 24000, 28000))).toEqual({ fit: 'within', left: 1000 });
+  });
+  it('reads only whole positive amounts', () => {
+    expect(budgetAmount(filled({ budget: '15000' }))).toBe(15000);
+    expect(budgetAmount(filled({ budget: '0' }))).toBeNull();
+    expect(budgetAmount(filled({ budget: '12.5' }))).toBeNull();
   });
 });

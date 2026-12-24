@@ -197,6 +197,28 @@ class EstimateResult(BaseModel):
     disclaimer: Bilingual
 
 
+CompareChange = Literal["tier", "intercity_transport", "accommodation", "local_transport"]
+
+
+class Alternative(BaseModel):
+    """The same trip with one change: another tier, or another option in one choice group (#253)."""
+
+    change: CompareChange
+    key: str = Field(description="The tier, or the item key of the other option")
+    name: Bilingual
+    display_total: DisplayRange
+    difference: int = Field(description="Expected display total minus the current one, in BDT; negative saves money")
+    incomplete: bool = Field(description="Some costs of this alternative have no price (D7)")
+
+
+class CompareResult(BaseModel):
+    rules_version: str
+    catalogue_version: str
+    base_display_total: DisplayRange
+    base_incomplete: bool
+    alternatives: list[Alternative]
+
+
 class RulesResponse(BaseModel):
     rules_version: str
     limits: dict[str, list[int] | int]

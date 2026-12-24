@@ -6,8 +6,10 @@
 
 import { ApiError } from '../api/client';
 import type {
+  Estimate,
   EstimateLine,
   EstimateRequest,
+  EstimateTrip,
   PlannerChoiceGroup,
   PlannerNotice,
   PlannerOptionItem,
@@ -45,7 +47,12 @@ export interface PlannerForm {
   activities: string[];
   /** Optional and for the record only: never changes a price (Cost-Planner.md D2). */
   travellers: { adults: string; students: string; children: string };
+  /** #252: optional budget in taka, compared with the result on this device; never sent with the estimate. */
+  budget: string;
+  budgetBasis: BudgetBasis;
 }
+
+export type BudgetBasis = 'group' | 'person';
 
 export type PlannerField =
   | 'destination_id'
@@ -82,6 +89,8 @@ export function emptyPlannerForm(destinationId = ''): PlannerForm {
     choices: { intercity_transport: null, accommodation: null, local_transport: null },
     activities: [],
     travellers: { adults: '', students: '', children: '' },
+    budget: '',
+    budgetBasis: 'group',
   };
 }
 
@@ -247,3 +256,156 @@ export const TIER_NAMES: Record<PlannerTier, [string, string]> = {
   standard: ['মাঝারি', 'Standard'],
   premium: ['প্রিমিয়াম', 'Premium'],
 };
+
+type Count = (n: number) => string;
+
+const QUANTITY_NOUN: Record<string, [string, string, string]> = {
+  // unit: [bn, en singular, en plural]
+  per_person: [' জন', 'traveller', 'travellers'],
+  per_entry: [' জন', 'traveller', 'travellers'],
+  per_meal: [' জন', 'traveller', 'travellers'],
+  per_room: ['টি রুম', 'room', 'rooms'],
+  per_vehicle: ['টি গাড়ি', 'vehicle', 'vehicles'],
+  per_group: ['টি বুকিং', 'booking', 'bookings'],
+};
+
+/** How many plain periods a unit covers on this trip, when the trip alone tells (rooms by night, and so on). */
+function plainPeriods(unit: string, trip: EstimateTrip): [number, string, string, string] | null {
+  switch (unit) {
+    case 'per_room':
+      return [trip.nights, 'রাত', 'night', 'nights'];
+    case 'per_vehicle':
+      return [trip.vehicle_days, 'দিন', 'day', 'days'];
+    case 'per_meal':
+      return [trip.meals_per_day * trip.days, 'বেলা খাবার', 'meal', 'meals'];
+    default:
+      return null;
+  }
+}
+
+/**
+ * #256: a line's quantity as words, e.g. "2 rooms × 2 nights, counted as 2.15 for weekend or holiday
+ * prices". Uses only what the estimate returns; capacity is not in the response, so it is not named.
+ */
+export function lineQuantityText(line: EstimateLine, trip: EstimateTrip, t: Translate, count: Count, decimals: Count): string {
+  const periods = Number(line.periods);
+  const noun = QUANTITY_NOUN[line.unit];
+  const parts: string[] = [];
+  if (noun) parts.push(t(`${count(line.quantity)}${noun[0]}`, `${line.quantity} ${line.quantity === 1 ? noun[1] : noun[2]}`));
+  const plain = plainPeriods(line.unit, trip);
+  if (plain) {
+    const [n, bn, one, many] = plain;
+    parts.push(t(`${count(n)} ${bn}`, `${n} ${n === 1 ? one : many}`));
+  } else if (periods !== 1) {
+    parts.push(t(`${decimals(periods)} বার`, `${decimals(periods)} times`));
+  }
+  let text = parts.join(' × ') || t('একবার', 'once');
+  if (plain && Math.abs(periods - plain[0]) > 0.0001) {
+    text += t(
+      `; সাপ্তাহিক ছুটি বা উৎসবের দামের জন্য ${decimals(periods)} ধরা হয়েছে`,
+      `, counted as ${decimals(periods)} for weekend or holiday prices`,
+    );
+  } else if (!plain && periods !== 1 && !Number.isInteger(periods)) {
+    text += t(' (সাপ্তাহিক ছুটি বা উৎসবের দামসহ)', ' (weekend or holiday prices included)');
+  }
+  return text;
+}
+
+/*
+ * #254: the form lives in the address bar, so reload, Back and a shared link bring the same inputs back.
+ * Short keys keep links readable. A choice is the item key, "-" for "not needed", absent for not chosen.
+ */
+const CHOICE_PARAM: Record<PlannerChoiceGroup, string> = { intercity_transport: 'go', accommodation: 'stay', local_transport: 'around' };
+const TIERS: PlannerTier[] = ['economy', 'standard', 'premium'];
+const NOT_NEEDED = '-';
+
+export function plannerFormToParams(form: PlannerForm): URLSearchParams {
+  const params = new URLSearchParams();
+  const put = (key: string, value: string) => {
+    if (value.trim() !== '') params.set(key, value.trim());
+  };
+  put('destination', form.destinationId);
+  put('start', form.startDate);
+  put('days', form.days);
+  put('nights', form.nights);
+  put('party', form.party);
+  params.set('tier', form.tier);
+  put('meals', form.meals);
+  put('vdays', form.vehicleDays);
+  for (const group of CHOICE_GROUPS) {
+    const value = form.choices[group];
+    if (value !== null) params.set(CHOICE_PARAM[group], value === '' ? NOT_NEEDED : value);
+  }
+  if (form.activities.length) params.set('add', form.activities.join(','));
+  put('adults', form.travellers.adults);
+  put('students', form.travellers.students);
+  put('children', form.travellers.children);
+  put('budget', form.budget);
+  if (form.budget.trim() !== '' && form.budgetBasis === 'person') params.set('per', 'person');
+  return params;
+}
+
+/** Reads a planner link. Anything malformed falls back to the empty form's value; the server checks the rest. */
+export function plannerFormFromParams(params: URLSearchParams): PlannerForm {
+  const form = emptyPlannerForm(params.get('destination') ?? '');
+  const whole = (key: string, fallback: string) => {
+    const value = params.get(key);
+    return value !== null && isWhole(value) ? value.trim() : fallback;
+  };
+  const start = params.get('start') ?? '';
+  form.startDate = /^\d{4}-\d{2}-\d{2}$/.test(start) ? start : '';
+  form.days = whole('days', form.days);
+  form.nights = whole('nights', '');
+  form.party = whole('party', form.party);
+  const tier = params.get('tier') as PlannerTier | null;
+  if (tier && TIERS.includes(tier)) form.tier = tier;
+  form.meals = whole('meals', form.meals);
+  form.vehicleDays = whole('vdays', '');
+  for (const group of CHOICE_GROUPS) {
+    const value = params.get(CHOICE_PARAM[group]);
+    if (value !== null) form.choices[group] = value === NOT_NEEDED ? '' : value;
+  }
+  form.activities = (params.get('add') ?? '').split(',').filter(Boolean);
+  form.travellers = { adults: whole('adults', ''), students: whole('students', ''), children: whole('children', '') };
+  form.budget = whole('budget', '');
+  form.budgetBasis = params.get('per') === 'person' ? 'person' : 'group';
+  return form;
+}
+
+/** #261: a saved brief's trip back as planner inputs, to change it in the planner. */
+export function tripToPlannerForm(destinationId: string, trip: EstimateTrip): PlannerForm {
+  const form = emptyPlannerForm(destinationId);
+  form.startDate = trip.start_date;
+  form.days = String(trip.days);
+  form.nights = trip.nights === trip.days - 1 ? '' : String(trip.nights);
+  form.party = String(trip.party);
+  form.tier = trip.tier;
+  form.meals = String(trip.meals_per_day);
+  for (const group of CHOICE_GROUPS) form.choices[group] = trip.choices?.[group] ?? '';
+  form.activities = [...(trip.choices?.activities ?? [])];
+  form.vehicleDays = form.choices.local_transport ? String(trip.vehicle_days) : '';
+  const types = trip.traveller_types;
+  if (types) form.travellers = { adults: String(types.adults ?? ''), students: String(types.students ?? ''), children: String(types.children ?? '') };
+  return form;
+}
+
+export type BudgetFit = 'within' | 'tight' | 'unknown' | 'over';
+
+/**
+ * #252 (proposal PC-13 i): can the group afford it? The same test as the suggestions endpoint: over when the
+ * expected cost is above the budget, unknown when some costs have no price, within when even the high end fits,
+ * tight otherwise. `left` is the budget minus the expected cost (negative when over).
+ */
+export function budgetFit(budget: number, basis: BudgetBasis, estimate: Pick<Estimate, 'display_total' | 'display_per_person' | 'no_data'>): { fit: BudgetFit; left: number } {
+  const range = basis === 'person' ? estimate.display_per_person : estimate.display_total;
+  const left = budget - range.expected;
+  if (range.expected > budget) return { fit: 'over', left };
+  if (estimate.no_data.length > 0) return { fit: 'unknown', left };
+  return { fit: range.high <= budget ? 'within' : 'tight', left };
+}
+
+/** A budget the form can use: a whole number of taka above zero, or null. */
+export function budgetAmount(form: PlannerForm): number | null {
+  const text = form.budget.trim();
+  return isWhole(text) && num(text) > 0 ? num(text) : null;
+}

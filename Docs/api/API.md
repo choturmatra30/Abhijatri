@@ -263,6 +263,7 @@ Review.md section 8 is implemented.
 | `GET /planner/destinations`                                                                                                                                            | none                                                             | public 60 s, ETag | Implemented 2 Dec 2026 (5.24.1)                                          |
 | `GET /planner/destinations/{destination_id}/options`                                                                                                                   | none                                                             | public 60 s, ETag | Implemented 2 Dec 2026 (5.24.1)                                          |
 | `POST /planner/estimates`                                                                                                                                              | none                                                             | no-store          | Implemented 2 Dec 2026 (5.24.2)                                          |
+| `POST /planner/estimates/compare`                                                                                                                                      | none                                                             | no-store          | Implemented 24 Dec 2026 (5.24.2a)                                        |
 | `POST /planner/suggestions`                                                                                                                                            | none                                                             | no-store          | Implemented 7 Dec 2026 (5.24.6)                                          |
 | `GET /planner/destinations/{destination_id}/live-places`                                                                                                               | none                                                             | no-store          | Implemented 7 Dec 2026 (5.24.7); answers `503` until a Google key is set |
 | `GET /trip-briefs`, `POST /trip-briefs`                                                                                                                                | member; CSRF on writes; `Idempotency-Key` on create              | no-store          | Implemented 2 Dec 2026 (5.24.3)                                          |
@@ -1243,6 +1244,20 @@ Errors: `422 VALIDATION_FAILED` with field codes `TOO_SMALL`/`TOO_LARGE` (simple
 `days`, `vehicle_days` above `days`), `INVALID_CHOICE` (unknown key, wrong group, or not optional), `IN_PAST`, `TOO_FAR`
 (`start_date` more than 730 days ahead), `UNKNOWN_FIELD`; `404 PLANNER_NO_CATALOGUE`; `429 RATE_LIMITED` (30 a minute
 per network). Nothing is stored.
+
+#### 5.24.2a `POST /planner/estimates/compare`
+
+What changes the total (#253, proposal PC-13 iii). Request: the 5.24.2 request. Each alternative is the same trip
+priced by the same engine with one change: another tier that the destination has prices for, or another option in a
+choice group that has a price in the chosen tier (a newly chosen vehicle is counted for 1 day). The frozen rules are
+not changed and no tier falls back to another (D8).
+
+Response `200` (`no-store`): `rules_version`, `catalogue_version`, `base_display_total{low, expected, high}`,
+`base_incomplete`, `alternatives[]` with `change` (`tier` | `intercity_transport` | `accommodation` |
+`local_transport`), `key` (the tier or item key), `name{bn,en}`, `display_total`, `difference` (expected display total
+minus the current one, BDT; negative saves money) and `incomplete` (some costs have no price, D7).
+
+Errors: as 5.24.2; `429 RATE_LIMITED` (10 a minute per network). Nothing is stored.
 
 #### 5.24.3 Saved Trip Briefs (member)
 
