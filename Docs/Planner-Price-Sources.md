@@ -15,7 +15,7 @@ estimate line. This page holds the rules, the gaps and what to do next. The raw 
 | Legal basis         | Only facts (a fare, a fee, a date) are recorded, always with attribution. No text, table or image is copied. This is the team's reading, not legal advice.                                                |
 | `official`          | A government tariff, fee or regulated fare: BRTA bus chart, Bangladesh Railway, Forest Department, district administration. Some were read in a newspaper or guide that reports them; the record says so. |
 | `verified_operator` | An operator's or owners' association's own price list. Includes Bangladesh Parjatan Corporation rooms (a state hotel, but a commercial rate) and operator packages on the Forest Department portal.       |
-| `community_report`  | National news or a dated travel guide. `reports` is the number of independent publications.                                                                                                               |
+| `community_report`  | National news or a dated travel guide, shown as "News or travel guide". `reports` is the number of independent publications. Prices made from travellers' own cost reports (#267) have the same type and are shown as "Cost shared by travellers" (#270). |
 | Transport           | Return fares: two times the one-way fare, because the planner charges `per_person` once.                                                                                                                  |
 | `expected`          | A published typical price. If only a range was published, its midpoint, and the source text says so.                                                                                                      |
 | `verified_on`       | 7 December 2026 for live official pages read that day, otherwise the date of the source. Old sources are therefore shown as stale, with lower confidence.                                                 |
@@ -30,8 +30,21 @@ CNG capacity (3 people) is an assumption of the planner, marked in the records.
 | Cox's Bazar  | Bus, train, flight, rooms, meals, transfers, CNG day, Himchari entry                 | Parasailing: left out because the district administration stopped it after a death on 1 August 2026 |
 | Sajek Valley | Bus, cottages, economy and standard meals, jeep, entry                               | Premium meals, generator charge, Konglak guide                                                      |
 | Sylhet       | Bus, train, economy and standard rooms, CNG day, Ratargul, Bholaganj, economy meals (our estimate, see below) | Standard and premium **meals**, business-class bus, premium hotel, premium car                      |
-| Sundarbans   | Bus, train, 3-day boat packages in three tiers, entry and guard fees for a day visit | Boat hire for a day visit, canopy walk                                                              |
-| Bandarban    | Bus, rooms, jeep day, Nilgiri entry                                                  | **Meals**, Nilachal and Meghla entry, a current trekking guide rate                                 |
+| Sundarbans   | Bus, train, 3-day boat packages in three tiers, entry and guard fees and the trawler for a day visit | Speed boat hire, canopy walk, meals of a day visit |
+| Bandarban    | Bus, rooms, jeep day, Nilgiri entry, trekking guide (one travel guide) | **Meals**, Nilachal and Meghla entry |
+
+Added 24 December 2026 (#269):
+
+- **Sundarbans day boat** (whole boat, one day, from Mongla): Karamjal Tk 1,000 to 2,000; Karamjal and Harbaria Tk 4,000
+  to 5,000. Source: [Ekhon TV, 1 September 2026](https://ekhon.tv/lifestyle/6a96ac361c193cb1a3fa660d). Cross-check:
+  [TravelerBD](https://travelerbd.com/places/sundarbans) says 1,500 to 2,500 and 4,000 to 6,000 for 15 to 20 people; the
+  records use 15 per boat. Another report gives 8,000 to 15,000 for unnamed boats as far as Katka; it is a different
+  trip and is not used. The boats are only for a 1-day trip, so a 3-day package never adds one.
+- **Bandarban trekking guide**: around Tk 1,000 to 1,500 a day for the group at Thanchi or Boga Lake
+  ([GoBangladesh, 22 July 2026](https://blog.gobangladesh.com.bd/2026/07/22/how-to-travel-to-keokradong/)). One travel
+  blog, already stale, so confidence is low. No official rate was found. The item tells travellers to read the advisory first,
+  because Ruma, Thanchi and Rowangchhari have been closed to tourists since December 2026.
+- **"Other"** (tips, water, small purchases) stays unpriced on purpose. The accuracy check reports it separately.
 
 Known limits:
 

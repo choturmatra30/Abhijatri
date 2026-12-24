@@ -14,6 +14,7 @@ the trip did not report that category):
 applied). ``--baseline-ppd`` is the per-person per-day baseline built without the held-out trips; when it is
 omitted, the baseline is the average per-person per-day expected cost of a reference trip (2 people, 3 days,
 standard tier, first option in each group) over every destination in the catalogue.
+``actual_other`` is never estimated: it is reported on its own and left out of the errors and the coverage (#269).
 Exit code 0 when the acceptance targets are met, 1 otherwise.
 """
 
@@ -107,19 +108,24 @@ def main() -> None:
             "category_mape": {k: str(v) for k, v in report.category_mape.items()},
             "trips": [{"trip_id": r.trip_id, "actual": str(r.actual_total), "estimate": str(r.estimate_total), "low": str(r.low_total),
                        "high": str(r.high_total), "baseline": str(r.baseline_total), "error": str(r.error), "covered": r.covered,
-                       "missing_categories": list(r.missing_categories)} for r in report.trips],
+                       "missing_categories": list(r.missing_categories), "other_not_estimated": str(r.not_estimated)} for r in report.trips],
         }, indent=2))
     else:
         print(f"{'trip':<10} {'actual':>10} {'estimate':>10} {'low':>10} {'high':>10} {'error':>7} {'baseline':>9}  covered")
         for r in report.trips:
             print(f"{r.trip_id:<10} {r.actual_total:>10.0f} {r.estimate_total:>10.0f} {r.low_total:>10.0f} {r.high_total:>10.0f} "
                   f"{r.error:>7.1%} {r.baseline_error:>9.1%}  {'yes' if r.covered else 'no'}"
-                  + (f"  (not priced: {', '.join(r.missing_categories)})" if r.missing_categories else ""))
+                  + (f"  (not priced: {', '.join(r.missing_categories)})" if r.missing_categories else "")
+                  + (f"  (other, not estimated: {r.not_estimated:.0f})" if r.not_estimated else ""))
         print(f"\nbaseline: BDT {baseline:.0f} per person per day")
         print(f"planner MAPE {report.mape:.1%} vs baseline MAPE {report.baseline_mape:.1%}: {'better' if report.beats_baseline else 'NOT better'}")
         print(f"coverage {report.coverage:.0%} (target 70%): {'met' if report.meets_coverage else 'NOT met'}")
         for category, value in report.category_mape.items():
             print(f"  {category:<20} MAPE {value:.1%}")
+        other = [r for r in report.trips if r.not_estimated]
+        if other:
+            print(f"'other' costs (tips, water, small purchases) are never estimated and are left out of the figures above: "
+                  f"BDT {sum(r.not_estimated for r in other):.0f} in {len(other)} of {len(report.trips)} trips")
         print("ACCEPTED" if report.accepted else "NOT ACCEPTED")
     raise SystemExit(0 if report.accepted else 1)
 

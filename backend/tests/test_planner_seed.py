@@ -13,6 +13,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.errors import ApiError
 from app.models import Destination, DestinationStatus
 from app.planner import rules as R
 from app.planner import schemas as S
@@ -245,7 +246,26 @@ def test_researched_catalogue_prices_trips(postgres_session: Session) -> None:
     assert items["Sundarbans"].total.expected == "65800"
     day_after = S.SuggestionRequest(start_date=monday + timedelta(days=1), days=1, party=2, tier=R.Tier.ECONOMY)
     day_trip = {i.destination.name.en: i for i in suggestions.suggest(session, day_after, as_of=PRICING_AS_OF).items}
-    assert day_trip["Sundarbans"].complete is False
+    assert day_trip["Sundarbans"].complete is False  # meals of a day visit have no price
+    # #269: the boat of a day visit is priced and sourced; a 3-day package never adds it.
+    assert day_trip["Sundarbans"].estimate_choices.local_transport == "day-boat-karamjal"
+    assert items["Sundarbans"].estimate_choices.local_transport is None
+    boat_trip = S.EstimateRequest(
+        destination_id=items["Sundarbans"].destination.id, start_date=monday, days=1, party=16, tier=R.Tier.ECONOMY,
+        choices=S.ChoicesIn(local_transport="day-boat-harbaria", activities=["forest-entry"]),
+    )
+    boat = next(line for line in service.calculate(session, boat_trip, as_of=PRICING_AS_OF).lines if line.item_key == "day-boat-harbaria")
+    assert (boat.quantity, boat.cost.low, boat.cost.expected, boat.cost.high) == (2, "8000", "9000", "10000")  # 16 people, 2 boats
+    assert boat.source.url is not None and boat.source.publisher == "Ekhon TV" and boat.source.label.en == "News or travel guide"
+    with pytest.raises(ApiError) as refused:
+        service.calculate(session, boat_trip.model_copy(update={"days": 3}), as_of=PRICING_AS_OF)
+    assert refused.value.field_errors == [{"field": "choices.local_transport", "code": "PACKAGE_LENGTH"}]
+    trek = S.EstimateRequest(
+        destination_id=items["Bandarban"].destination.id, start_date=monday, days=2, party=5, tier=R.Tier.STANDARD,
+        choices=S.ChoicesIn(activities=["trekking-guide"]),
+    )
+    guide = next(line for line in service.calculate(session, trek, as_of=PRICING_AS_OF).lines if line.item_key == "trekking-guide")
+    assert guide.cost.expected == "2500" and guide.source.publisher == "GoBangladesh"  # 2 days x 1,250 for the group
     with_choices = S.EstimateRequest(
         destination_id=items["Sylhet"].destination.id, start_date=monday, days=2, party=2, tier=R.Tier.ECONOMY,
         choices=S.ChoicesIn(intercity_transport="train-dhaka"),

@@ -50,6 +50,19 @@ def test_acceptance_rule() -> None:
     assert not V.evaluate(trips, bad, baseline_per_person_day=D(375)).accepted  # 60% coverage
 
 
+# PLN-VAL-04 (#269): "other" is never estimated, so it changes no figure and is reported on its own.
+def test_other_is_left_out_and_reported() -> None:
+    plain = V.HeldOutTrip("T1", party=2, days=3, actual={"food": D(3000)})
+    tips = V.HeldOutTrip("T1", party=2, days=3, actual={"food": D(3000), "other": D(5000)})
+    prediction = {"T1": pred({"food": 3000})}
+    without, with_other = V.evaluate([plain], prediction, D(400)), V.evaluate([tips], prediction, D(400))
+    assert with_other.trips[0].covered and with_other.trips[0].missing_categories == ()
+    assert with_other.trips[0].not_estimated == D(5000) and without.trips[0].not_estimated == 0
+    assert (with_other.mape, with_other.coverage, with_other.baseline_mape) == (without.mape, without.coverage, without.baseline_mape)
+    with pytest.raises(ValueError, match="only 'other'"):
+        V.evaluate([V.HeldOutTrip("T1", 2, 3, {"other": D(10)})], prediction, D(400))
+
+
 # PLN-VAL-03
 def test_invalid_input() -> None:
     with pytest.raises(ValueError):
