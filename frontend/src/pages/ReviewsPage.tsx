@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, CloudOff, MessageSquareText, ReceiptText } from 'lucide-react';
+import { ArrowRight, CloudOff, MessageSquareText } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useDestinationCatalog } from '../hooks/useDestinationCatalog';
 import { useOnlineStatus } from '../hooks/useNetworkState';
@@ -13,14 +13,12 @@ import type { StoredDraft } from '../offline/draftStore';
 import type { DestinationSummary } from '../types';
 import { mergeDestinations } from '../utils/destinationSort';
 import { ReceiptPanel } from '../components/reviews/ReceiptPanel';
-import { ReceiptStatusPanel } from '../components/reviews/ReceiptStatusPanel';
-import { RemovalRequestForm } from '../components/reviews/RemovalRequestForm';
 
 /** The review section has two pages; the sidebar shows them under "Reviews" (Frontend-Implemented 5h). */
 export const REVIEW_WRITE_PATH = '/reviews/write';
 export const REVIEW_RECEIPT_PATH = '/reviews/receipt';
 
-const PageHeader: React.FC<{ icon: typeof MessageSquareText; eyebrow: [string, string]; title: [string, string]; summary: [string, string] }> = ({
+export const PageHeader: React.FC<{ icon: typeof MessageSquareText; eyebrow: [string, string]; title: [string, string]; summary: [string, string] }> = ({
   icon: Icon,
   eyebrow,
   title,
@@ -40,7 +38,7 @@ const PageHeader: React.FC<{ icon: typeof MessageSquareText; eyebrow: [string, s
 };
 
 /** A quiet link to the other review page. */
-const SwitchLink: React.FC<{ to: string; text: [string, string] }> = ({ to, text }) => {
+export const SwitchLink: React.FC<{ to: string; text: [string, string] }> = ({ to, text }) => {
   const { t } = useLanguage();
   return (
     <Link to={to} className="self-start inline-flex items-center gap-1.5 min-h-11 text-sm font-semibold text-primary underline-offset-4 hover:underline">
@@ -170,21 +168,3 @@ export const WriteReviewPage: React.FC = () => {
     </div>
   );
 };
-
-/** Checking, withdrawing or asking to remove an existing guest review with its receipt. */
-export const ReviewReceiptPage: React.FC = () => (
-  <div className="flex flex-col gap-6 pb-12 max-w-3xl">
-    <PageHeader
-      icon={ReceiptText}
-      eyebrow={['রিসিপ্ট দিয়ে দেখুন', 'Check with receipt']}
-      title={['আপনার রিভিউয়ের অবস্থা', 'Your review status']}
-      summary={[
-        'রিভিউ জমার সময় পাওয়া রিসিপ্ট দিয়ে অবস্থা দেখুন, প্রত্যাহার করুন বা সরানোর অনুরোধ করুন।',
-        'Use the receipt you got when you submitted to check the status, withdraw the review or ask for removal.',
-      ]}
-    />
-    <ReceiptStatusPanel />
-    <RemovalRequestForm />
-    <SwitchLink to={REVIEW_WRITE_PATH} text={['নতুন রিভিউ লিখুন', 'Write a new review']} />
-  </div>
-);
