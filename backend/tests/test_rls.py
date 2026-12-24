@@ -2,9 +2,9 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import urlparse
 
 import pytest
+from conftest import require_test_database
 from sqlalchemy import create_engine, text
 
 pytestmark = pytest.mark.integration
@@ -20,12 +20,7 @@ def _alembic(url: str, *args: str) -> None:
 
 
 def test_every_public_table_has_row_level_security() -> None:
-    url = os.getenv("TEST_DATABASE_URL", "")
-    if not url:
-        pytest.skip("TEST_DATABASE_URL is required for PostgreSQL integration tests")
-    database_name = urlparse(url.replace("postgresql+psycopg", "postgresql", 1)).path.lstrip("/")
-    if not database_name.endswith("_test"):
-        pytest.fail("Refusing to reset a database whose name does not end with '_test'")
+    url = require_test_database()
     engine = create_engine(url)
     with engine.begin() as conn:
         conn.execute(text("DROP SCHEMA public CASCADE"))
