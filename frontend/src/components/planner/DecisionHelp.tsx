@@ -55,6 +55,30 @@ export const BudgetCheck: React.FC<{ budget: number; basis: BudgetBasis; estimat
   );
 };
 
+/**
+ * #288: the budget verdict in one line beside the total, with how much is left or over at the expected cost. The
+ * breakdown above (BudgetCheck) stays further down with the high end and the reason; both follow budget edits at once.
+ */
+export const BudgetVerdict: React.FC<{ budget: number; basis: BudgetBasis; estimate: Estimate }> = ({ budget, basis, estimate }) => {
+  const { t } = useLanguage();
+  const taka = useTaka();
+  const { fit, left } = budgetFit(budget, basis, estimate);
+  const look = FIT_LOOK[fit];
+  const whose = basis === 'person' ? t('জনপ্রতি', 'per person') : t('পুরো দলের', 'for the whole group');
+  const amount = fit === 'over'
+    ? t(`${taka(-left)} বেশি`, `${taka(-left)} over`)
+    : t(`প্রত্যাশিত খরচে ${taka(left)} বাকি`, `${taka(left)} left at the expected cost`);
+  return (
+    <p id="planner-budget-verdict" className={`rounded-xl border px-4 py-3 text-sm flex flex-wrap items-baseline gap-x-2 gap-y-1 ${look.tone}`}>
+      {/* Spaces between the parts, so the line also reads as one sentence (it describes the result heading). */}
+      <span>{t('বাজেট', 'Budget')} {taka(budget)} {whose}:</span>{' '}
+      <strong>{t(look.bn, look.en)}</strong>{' '}
+      <span aria-hidden="true">·</span>{' '}
+      <span>{amount}</span>
+    </p>
+  );
+};
+
 const CHANGE_NAMES: Record<PlannerAlternative['change'], [string, string]> = {
   tier: ['খরচের ধরন', 'Comfort tier'],
   intercity_transport: ['যাতায়াত', 'Getting there'],

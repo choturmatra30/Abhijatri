@@ -982,3 +982,9 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | Decision | Choice | Reason | Source |
 | --- | --- | --- | --- |
 | Result into view (#289) | After Calculate, focus the result heading without scrolling, then scroll only when the heading and total are not both on screen: to the results' start (keeping a "not included" note in view) when it fits, else to the result. Total read with the heading. | Focus alone left the heading at the window's bottom edge and the total out of sight on a desktop. | Issue #289; Frontend-Implemented 5z.43 |
+
+## 2026-12-25 (Budget verdict beside the total, #288)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Budget verdict placement (#288) | A one-line verdict with the amount left or over sits under the totals in the result summary; the detailed budget box stays below the breakdown. | The verdict was over two screens below the total on a phone, so budget edits changed something out of sight. | Issue #288; Frontend-Implemented 5z.44 |

@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 24 Dec 2026 23:51 (Dhaka), run R0137.
+**Last updated:** 25 Dec 2026 00:18 (Dhaka), run R0138.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 112 | 898 | R0137, 24 Dec 2026 23:51 | PASSED: 904 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 113 | 901 | R0138, 25 Dec 2026 00:18 | PASSED: 907 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1753,6 +1753,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-COMPONENTS-LAYOUT-SKIP-LINK](#fe-components-layout-skip-link) | `frontend/src/components/layout/skipLink.test.ts` |  | 2 | 2 pass |
 | [FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE](#fe-components-offline-shell-ready-notice) | `frontend/src/components/offline/ShellReadyNotice.test.tsx` |  | 4 | 4 pass |
 | [FE-COMPONENTS-PLACES-PLACES](#fe-components-places-places) | `frontend/src/components/places/places.test.tsx` |  | 11 | 11 pass |
+| [FE-COMPONENTS-PLANNER-BUDGET-VERDICT](#fe-components-planner-budget-verdict) | `frontend/src/components/planner/BudgetVerdict.test.tsx` |  | 3 | 3 pass |
 | [FE-COMPONENTS-PLANNER-ESTIMATE-OWNER](#fe-components-planner-estimate-owner) | `frontend/src/components/planner/estimateOwner.test.tsx` |  | 2 | 2 pass |
 | [FE-COMPONENTS-REVIEWS-PLACE-REVIEWS](#fe-components-reviews-place-reviews) | `frontend/src/components/reviews/placeReviews.test.tsx` |  | 12 | 12 pass |
 | [FE-COMPONENTS-REVIEWS-REVIEW-LABELS](#fe-components-reviews-review-labels) | `frontend/src/components/reviews/reviewLabels.test.ts` |  | 3 | 3 pass |
@@ -2312,6 +2313,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-COMPONENTS-PLACES-PLACES-009 | places in an offline pack > gives the same cards and tabs as the live answer | 24 Dec 2026 | pass |
 | FE-COMPONENTS-PLACES-PLACES-010 | places in an offline pack > says so when the pack was built before places, and 404 for an unknown place | 24 Dec 2026 | pass |
 | FE-COMPONENTS-PLACES-PLACES-011 | the place page names itself | 24 Dec 2026 | pass |
+
+#### FE-COMPONENTS-PLANNER-BUDGET-VERDICT
+
+`frontend/src/components/planner/BudgetVerdict.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-PLANNER-BUDGET-VERDICT-001 | BudgetVerdict (#288) > says over and by how much | 25 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-BUDGET-VERDICT-002 | BudgetVerdict (#288) > says how much is left when the expected cost fits, and follows a budget edit | 25 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-BUDGET-VERDICT-003 | BudgetVerdict (#288) > compares a per-person budget with the per-person cost, in Bangla too | 25 Dec 2026 | pass |
 
 #### FE-COMPONENTS-PLANNER-ESTIMATE-OWNER
 

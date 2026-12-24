@@ -9,7 +9,7 @@ import { createEstimate, getPlannerOptions, listPlannerDestinations } from '../a
 import { EmptyState, ErrorState, LoadingState, PlannerSkeleton, SlowNetworkHint, describeError } from '../components/common/StatusViews';
 import { EstimateResult } from '../components/planner/EstimateResult';
 import { SaveBriefPanel } from '../components/planner/SaveBriefPanel';
-import { BudgetCheck, ComparePanel } from '../components/planner/DecisionHelp';
+import { BudgetCheck, BudgetVerdict, ComparePanel } from '../components/planner/DecisionHelp';
 import { TripLinks } from '../components/planner/TripLinks';
 import { NumberField } from '../components/common/NumberField';
 import { KeptEstimates, useEstimateOwner } from '../components/planner/KeptEstimates';
@@ -215,7 +215,8 @@ function revealResult(heading: HTMLElement | null): void {
   if (!heading) return;
   heading.focus({ preventScroll: true });
   const results = document.getElementById('planner-results');
-  const total = document.getElementById('estimate-total');
+  // #288: with a budget the summary ends with its verdict, just under the total.
+  const total = document.getElementById('planner-budget-verdict') ?? document.getElementById('estimate-total');
   const where = revealTarget(
     (results ?? heading).getBoundingClientRect().top,
     heading.getBoundingClientRect().top,
@@ -803,7 +804,12 @@ export const PlannerPage: React.FC = () => {
             </p>
           )}
           {estimateRequest && <NotIncluded request={estimateRequest} opts={opts} />}
-          <EstimateResult ref={resultHeading} estimate={estimate} outdated={outdated} />
+          <EstimateResult
+            ref={resultHeading}
+            estimate={estimate}
+            outdated={outdated}
+            besideTotal={budgetAmount(form) !== null && !outdated ? <BudgetVerdict budget={budgetAmount(form) as number} basis={form.budgetBasis} estimate={estimate} /> : null}
+          />
           {budgetAmount(form) !== null && !outdated && <BudgetCheck budget={budgetAmount(form) as number} basis={form.budgetBasis} estimate={estimate} />}
           {estimateRequest && estimate.lines.length > 0 && <ComparePanel request={estimateRequest} outdated={outdated} />}
           {kept === 'saved' && !outdated && <p className={`text-sm ${muted}`}>{t('এই হিসাবের একটি কপি এই ডিভাইসে রাখা হয়েছে; ইন্টারনেট ছাড়াও খরচ পরিকল্পনা পাতায় খোলা যাবে।', 'A copy of this estimate is kept on this device; it opens on the cost planner page without internet.')}</p>}

@@ -1872,6 +1872,26 @@ hotel and a local day, 2 travellers, 3 days, ৳25,000 group budget; the page sc
 With reduced motion the page is already in place 60 ms after the result. With no travellers, Calculate moved focus to
 the travellers field and showed no result.
 
+## 5z.44 Cost planner: the budget verdict beside the total (#288) (25 December 2026)
+
+- **Before:** the budget verdict (5z.26, #252) came after the whole breakdown, about 2,100 px below the result's
+  heading on a phone, so a budget edit changed a verdict the traveller could not see.
+- **Now:** a one-line verdict (`BudgetVerdict`) sits in the summary just under the totals: the budget and its basis,
+  the verdict, and how much is left or over at the expected cost ("Budget ৳25,000 for the whole group: Over budget ·
+  ৳7,800 over"). The detailed box (`BudgetCheck`, with the high end and the reason) stays where it was. Both follow a
+  budget edit at once (the budget is never sent, so the estimate stays current); both are hidden while the estimate
+  is out of date. The verdict is read with the result's heading, and the scroll after Calculate (5z.43) brings it
+  into view with the total.
+
+Files: `frontend/src/components/planner/DecisionHelp.tsx`, `EstimateResult.tsx`, `pages/PlannerPage.tsx`; tests
+`components/planner/BudgetVerdict.test.tsx`.
+
+Evidence (25 Dec 2026): Chromium at 360 × 844, production build with the real API; Bandarban, bus, hotel, a local
+day, 2 travellers, 3 days; ৳25,000 group budget, Calculate, then ৳40,000, then no budget, in English and Bangla:
+the verdict 331 px below the heading and on screen (the detailed box 1,974–2,118 px below); "Over budget · ৳7,800
+over", then "Cannot say yet · ৳7,200 left at the expected cost" (some costs have no price), then gone; the heading's
+description named the total and the verdict, then only the total.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
