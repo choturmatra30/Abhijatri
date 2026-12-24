@@ -21,6 +21,7 @@ import {
   addDays,
   budgetAmount,
   buildEstimateRequest,
+  chooseOption,
   dropMisfits,
   dropUnpriced,
   fitsTrip,
@@ -581,14 +582,7 @@ export const PlannerPage: React.FC = () => {
                     disabled={busy}
                     trip={form}
                     onChange={(value) =>
-                      update(
-                        {
-                          choices: { ...form.choices, [group]: value },
-                          // #251: a hired vehicle defaults to one day, as the options say; the traveller can raise it.
-                          ...(group === 'local_transport' ? { vehicleDays: value ? form.vehicleDays || '1' : '' } : {}),
-                        },
-                        [group, 'vehicle_days'],
-                      )
+                      update(chooseOption(form, group, value), [group, 'vehicle_days'])
                     }
                   />
                 );

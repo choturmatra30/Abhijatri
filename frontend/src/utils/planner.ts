@@ -391,6 +391,14 @@ export function tripToPlannerForm(destinationId: string, trip: EstimateTrip): Pl
   return form;
 }
 
+/** The change one choice makes. #251: a hired vehicle defaults to one day, as the options say; the traveller can raise it. */
+export function chooseOption(form: PlannerForm, group: PlannerChoiceGroup, value: string): Pick<PlannerForm, 'choices'> & Partial<Pick<PlannerForm, 'vehicleDays'>> {
+  return {
+    choices: { ...form.choices, [group]: value },
+    ...(group === 'local_transport' ? { vehicleDays: value ? form.vehicleDays || '1' : '' } : {}),
+  };
+}
+
 export type BudgetFit = 'within' | 'tight' | 'unknown' | 'over';
 
 /**

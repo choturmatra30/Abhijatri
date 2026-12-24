@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../api/client';
-import { addDays, buildEstimateRequest, dropUnpriced, emptyPlannerForm, lineQuantityText, plannerFormFromParams, plannerFormToParams, tripToPlannerForm, budgetFit, budgetAmount, fitsTrip, dropMisfits, notIncludedGroups, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
+import { addDays, buildEstimateRequest, chooseOption, dropUnpriced, emptyPlannerForm, lineQuantityText, plannerFormFromParams, plannerFormToParams, tripToPlannerForm, budgetFit, budgetAmount, fitsTrip, dropMisfits, notIncludedGroups, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
 import type { EstimateLine, EstimateTrip, PlannerOptionItem } from '../types/planner';
 
 const en = (_bn: string, english: string) => english;
@@ -164,6 +164,26 @@ describe('explicit choices (#246) and unpriced options (#248)', () => {
   it('lists the offered groups the traveller left out', () => {
     const request = buildEstimateRequest(filled({ choices: { intercity_transport: 'bus', accommodation: '', local_transport: '' } }));
     expect(notIncludedGroups(request, ['intercity_transport', 'accommodation'])).toEqual(['accommodation']);
+  });
+});
+
+describe('vehicle days default (#251)', () => {
+  const pick = (form: PlannerForm, group: 'local_transport' | 'accommodation', value: string) => ({ ...form, ...chooseOption(form, group, value) });
+
+  it('fills in one day when a vehicle is chosen, and sends it', () => {
+    const form = pick(filled({ days: '3' }), 'local_transport', 'cng');
+    expect(form.vehicleDays).toBe('1');
+    expect(buildEstimateRequest(form).vehicle_days).toBe(1);
+  });
+
+  it('keeps the number of days the traveller entered', () => {
+    const form = filled({ days: '3', vehicleDays: '2', choices: { intercity_transport: null, accommodation: null, local_transport: 'cng' } });
+    expect(pick(form, 'local_transport', 'jeep').vehicleDays).toBe('2');
+    expect(pick(form, 'accommodation', 'hotel').vehicleDays).toBe('2');
+  });
+
+  it('clears the days when no vehicle is needed', () => {
+    expect(pick(filled({ vehicleDays: '2' }), 'local_transport', '').vehicleDays).toBe('');
   });
 });
 
