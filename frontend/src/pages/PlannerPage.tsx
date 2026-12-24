@@ -11,6 +11,7 @@ import { EstimateResult } from '../components/planner/EstimateResult';
 import { SaveBriefPanel } from '../components/planner/SaveBriefPanel';
 import { BudgetCheck, ComparePanel } from '../components/planner/DecisionHelp';
 import { TripLinks } from '../components/planner/TripLinks';
+import { NumberField } from '../components/common/NumberField';
 import { KeptEstimates, useEstimateOwner } from '../components/planner/KeptEstimates';
 import { keepEstimate } from '../offline/estimateStore';
 import { currentDisplayDate, formatCalendarDate, formatNumber, localDigits, pick, pickLang } from '../utils/format';
@@ -455,14 +456,10 @@ export const PlannerPage: React.FC = () => {
               <label htmlFor="planner-party" className={labelClass}>
                 {t('কতজন যাবেন', 'Number of travellers')}
               </label>
-              <input
+              <NumberField
                 id="planner-party"
-                type="number"
-                inputMode="numeric"
-                min={PLANNER_LIMITS.party[0]}
-                max={PLANNER_LIMITS.party[1]}
                 value={form.party}
-                onChange={(e) => update({ party: e.target.value }, ['party', 'traveller_types'])}
+                onValueChange={(value) => update({ party: value }, ['party', 'traveller_types'])}
                 aria-invalid={Boolean(errors.party)}
                 aria-describedby={describedBy('party')}
                 className={inputClass}
@@ -474,14 +471,10 @@ export const PlannerPage: React.FC = () => {
               <label htmlFor="planner-days" className={labelClass}>
                 {t('কত দিন', 'Days')}
               </label>
-              <input
+              <NumberField
                 id="planner-days"
-                type="number"
-                inputMode="numeric"
-                min={PLANNER_LIMITS.days[0]}
-                max={PLANNER_LIMITS.days[1]}
                 value={form.days}
-                onChange={(e) => update({ days: e.target.value }, ['days', 'nights', 'vehicle_days'])}
+                onValueChange={(value) => update({ days: value }, ['days', 'nights', 'vehicle_days'])}
                 aria-invalid={Boolean(errors.days)}
                 aria-describedby={describedBy('days')}
                 className={inputClass}
@@ -493,15 +486,11 @@ export const PlannerPage: React.FC = () => {
               <label htmlFor="planner-nights" className={labelClass}>
                 {t('কত রাত', 'Nights')}
               </label>
-              <input
+              <NumberField
                 id="planner-nights"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                max={days ?? PLANNER_LIMITS.days[1]}
                 value={form.nights}
                 placeholder={days ? formatNumber(Math.max(0, days - 1), language) : ''}
-                onChange={(e) => update({ nights: e.target.value }, ['nights'])}
+                onValueChange={(value) => update({ nights: value }, ['nights'])}
                 aria-invalid={Boolean(errors.nights)}
                 aria-describedby={describedBy('nights', 'planner-nights-hint')}
                 className={inputClass}
@@ -657,15 +646,11 @@ export const PlannerPage: React.FC = () => {
                 <label htmlFor="planner-vehicle_days" className={labelClass}>
                   {t('কত দিন গাড়ি লাগবে', 'Days you need the vehicle')}
                 </label>
-                <input
+                <NumberField
                   id="planner-vehicle_days"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={days ?? PLANNER_LIMITS.days[1]}
                   value={form.vehicleDays}
                   placeholder={days ? formatNumber(days, language) : ''}
-                  onChange={(e) => update({ vehicleDays: e.target.value }, ['vehicle_days'])}
+                  onValueChange={(value) => update({ vehicleDays: value }, ['vehicle_days'])}
                   aria-invalid={Boolean(errors.vehicle_days)}
                   aria-describedby={describedBy('vehicle_days', 'planner-vehicle_days-hint')}
                   className={inputClass}
@@ -686,14 +671,10 @@ export const PlannerPage: React.FC = () => {
               <label htmlFor="planner-budget" className={labelClass}>
                 {t('আপনার বাজেট, টাকায় (ঐচ্ছিক)', 'Your budget in taka (optional)')}
               </label>
-              <input
+              <NumberField
                 id="planner-budget"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step={1}
                 value={form.budget}
-                onChange={(e) => update({ budget: e.target.value })}
+                onValueChange={(value) => update({ budget: value })}
                 aria-describedby="planner-budget-hint"
                 className={inputClass}
               />
@@ -736,14 +717,10 @@ export const PlannerPage: React.FC = () => {
                     <label htmlFor={`planner-traveller-${key}`} className={labelClass}>
                       {t(label[0], label[1])}
                     </label>
-                    <input
+                    <NumberField
                       id={`planner-traveller-${key}`}
-                      type="number"
-                      inputMode="numeric"
-                      min={0}
-                      max={PLANNER_LIMITS.party[1]}
                       value={form.travellers[key]}
-                      onChange={(e) => update({ travellers: { ...form.travellers, [key]: e.target.value } }, ['traveller_types'])}
+                      onValueChange={(value) => update({ travellers: { ...form.travellers, [key]: value } }, ['traveller_types'])}
                       aria-invalid={Boolean(errors.traveller_types)}
                       className={inputClass}
                     />

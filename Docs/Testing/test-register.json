@@ -3848,6 +3848,16 @@
        "title": "fallback text keeps its own language (M1-27) > names the fallback language only when the other one is shown",
        "kind": "unit",
        "last": "passed"
+      },
+      "westernDigits (#285) > turns every Bangla digit into its Western one and leaves the rest": {
+       "id": "FE-UTILS-FORMAT-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0126",
+       "title": "westernDigits (#285) > turns every Bangla digit into its Western one and leaves the rest",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -4194,6 +4204,36 @@
        "params": 0,
        "since": "R0122",
        "title": "fixed-length packages (#249) > clears a chosen package when the trip length changes",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "Bangla digits in the planner (#285) > validates ৪ travellers, ৩ days and ২ nights as it does 4, 3 and 2": {
+       "id": "FE-UTILS-PLANNER-035",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0126",
+       "title": "Bangla digits in the planner (#285) > validates ৪ travellers, ৩ days and ২ nights as it does 4, 3 and 2",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "Bangla digits in the planner (#285) > sends the same estimate request and reads the same budget": {
+       "id": "FE-UTILS-PLANNER-036",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0126",
+       "title": "Bangla digits in the planner (#285) > sends the same estimate request and reads the same budget",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "Bangla digits in the planner (#285) > a link with Bangla digits fills the form with Western ones": {
+       "id": "FE-UTILS-PLANNER-037",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0126",
+       "title": "Bangla digits in the planner (#285) > a link with Bangla digits fills the form with Western ones",
        "kind": "unit",
        "last": "passed"
       }
@@ -10074,6 +10114,34 @@
        "params": 0,
        "since": "R0125",
        "title": "pack photos (#299) > reads missing photos from the cache on a fresh start, in the same update as the packs",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/common/NumberField.test.tsx": {
+     "code": "COMPONENTS-COMMON-NUMBER-FIELD",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "NumberField (#285) > stores Western digits for either digit set, without spaces or thousands commas": {
+       "id": "FE-COMPONENTS-COMMON-NUMBER-FIELD-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0126",
+       "title": "NumberField (#285) > stores Western digits for either digit set, without spaces or thousands commas",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "NumberField (#285) > is a text field with the numeric keyboard, showing the number in Bangla on a Bangla page": {
+       "id": "FE-COMPONENTS-COMMON-NUMBER-FIELD-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0126",
+       "title": "NumberField (#285) > is a text field with the numeric keyboard, showing the number in Bangla on a Bangla page",
        "kind": "unit",
        "last": "passed"
       }
@@ -26466,6 +26534,38 @@
     "FE-OFFLINE-PACK-PHOTOS-001",
     "FE-OFFLINE-PACK-PHOTOS-002",
     "FE-OFFLINE-PACK-PHOTOS-003"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0126",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 19:18",
+   "branch": "abd",
+   "commit": "48d4ce0",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 871,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.466,
+   "first_run": false,
+   "new": [
+    "FE-UTILS-FORMAT-004",
+    "FE-UTILS-PLANNER-035",
+    "FE-UTILS-PLANNER-036",
+    "FE-UTILS-PLANNER-037",
+    "FE-COMPONENTS-COMMON-NUMBER-FIELD-001",
+    "FE-COMPONENTS-COMMON-NUMBER-FIELD-002"
    ],
    "removed": [],
    "failures": [],

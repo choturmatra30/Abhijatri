@@ -294,3 +294,24 @@ describe('fixed-length packages (#249)', () => {
     expect(dropMisfits({ ...form, days: '3' }, items).accommodation).toBe('boat');
   });
 });
+
+describe('Bangla digits in the planner (#285)', () => {
+  const bangla = filled({ party: '৪', days: '৩', nights: '২', budget: '২৫০০০', travellers: { adults: '৩', students: '১', children: '' } });
+  const western = filled({ party: '4', days: '3', nights: '2', budget: '25000', travellers: { adults: '3', students: '1', children: '' } });
+
+  it('validates ৪ travellers, ৩ days and ২ nights as it does 4, 3 and 2', () => {
+    expect(validatePlannerForm(bangla, TODAY, en)).toEqual({});
+    expect(validatePlannerForm(bangla, TODAY, en)).toEqual(validatePlannerForm(western, TODAY, en));
+  });
+
+  it('sends the same estimate request and reads the same budget', () => {
+    expect(buildEstimateRequest(bangla)).toEqual(buildEstimateRequest(western));
+    expect(budgetAmount(bangla)).toBe(25000);
+    expect(budgetAmount(bangla)).toBe(budgetAmount(western));
+  });
+
+  it('a link with Bangla digits fills the form with Western ones', () => {
+    const form = plannerFormFromParams(new URLSearchParams('destination=d9&party=৪&days=৩&budget=২৫০০০'));
+    expect([form.party, form.days, form.budget]).toEqual(['4', '3', '25000']);
+  });
+});

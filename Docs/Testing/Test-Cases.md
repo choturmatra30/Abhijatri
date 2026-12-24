@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 24 Dec 2026 19:14 (Dhaka), run R0125.
+**Last updated:** 24 Dec 2026 19:18 (Dhaka), run R0126.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 103 | 859 | R0125, 24 Dec 2026 19:14 | PASSED: 865 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 104 | 865 | R0126, 24 Dec 2026 19:18 | PASSED: 871 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1735,6 +1735,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-COMPONENTS-AUTH-ACCOUNT-UI](#fe-components-auth-account-ui) | `frontend/src/components/auth/AccountUi.test.ts` |  | 1 | 1 pass |
 | [FE-COMPONENTS-COMMON-INSTITUTION-PICKER](#fe-components-common-institution-picker) | `frontend/src/components/common/InstitutionPicker.test.tsx` |  | 5 | 5 pass |
 | [FE-COMPONENTS-COMMON-LEGAL-DOCUMENT](#fe-components-common-legal-document) | `frontend/src/components/common/LegalDocument.test.ts` |  | 2 | 2 pass |
+| [FE-COMPONENTS-COMMON-NUMBER-FIELD](#fe-components-common-number-field) | `frontend/src/components/common/NumberField.test.tsx` |  | 2 | 2 pass |
 | [FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY](#fe-components-common-route-error-boundary) | `frontend/src/components/common/RouteErrorBoundary.test.ts` |  | 9 | 9 pass |
 | [FE-COMPONENTS-COMMON-STAFF-ONLY](#fe-components-common-staff-only) | `frontend/src/components/common/StaffOnly.test.ts` |  | 5 | 5 pass |
 | [FE-COMPONENTS-COMMON-UPDATE-PROMPT](#fe-components-common-update-prompt) | `frontend/src/components/common/UpdatePrompt.test.tsx` |  | 3 | 3 pass |
@@ -1807,11 +1808,11 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-UTILS-AUTH-VALIDATION](#fe-utils-auth-validation) | `frontend/src/utils/authValidation.test.ts` |  | 6 | 6 pass |
 | [FE-UTILS-BANGLA-TYPOGRAPHY](#fe-utils-bangla-typography) | `frontend/src/utils/banglaTypography.test.ts` |  | 2 | 2 pass |
 | [FE-UTILS-DESTINATION-SORT](#fe-utils-destination-sort) | `frontend/src/utils/destinationSort.test.ts` |  | 16 | 16 pass |
-| [FE-UTILS-FORMAT](#fe-utils-format) | `frontend/src/utils/format.test.ts` |  | 3 | 3 pass |
+| [FE-UTILS-FORMAT](#fe-utils-format) | `frontend/src/utils/format.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-NOTIFICATIONS](#fe-utils-notifications) | `frontend/src/utils/notifications.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-PAGE-TITLE](#fe-utils-page-title) | `frontend/src/utils/pageTitle.test.ts` |  | 66 | 66 pass |
 | [FE-UTILS-PHONE](#fe-utils-phone) | `frontend/src/utils/phone.test.ts` |  | 5 | 5 pass |
-| [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 34 | 34 pass |
+| [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 37 | 37 pass |
 | [FE-UTILS-RETURN-TO](#fe-utils-return-to) | `frontend/src/utils/returnTo.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-REVIEW-AUTHOR](#fe-utils-review-author) | `frontend/src/utils/reviewAuthor.test.ts` |  | 19 | 19 pass |
 | [FE-UTILS-REVIEW-PHOTOS](#fe-utils-review-photos) | `frontend/src/utils/reviewPhotos.test.ts` |  | 8 | 8 pass |
@@ -2106,6 +2107,15 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 |---|---|---|---|
 | FE-COMPONENTS-COMMON-LEGAL-DOCUMENT-001 | Legal pages (Privacy, Terms, Takedown) > uses an ISO calendar date for LEGAL_VERSION | 17 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-LEGAL-DOCUMENT-002 | Legal pages (Privacy, Terms, Takedown) > registers /privacy, /terms and /takedown in App.tsx and links them in Sidebar.tsx | 17 Dec 2026 | pass |
+
+#### FE-COMPONENTS-COMMON-NUMBER-FIELD
+
+`frontend/src/components/common/NumberField.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-NUMBER-FIELD-001 | NumberField (#285) > stores Western digits for either digit set, without spaces or thousands commas | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-NUMBER-FIELD-002 | NumberField (#285) > is a text field with the numeric keyboard, showing the number in Bangla on a Bangla page | 24 Dec 2026 | pass |
 
 #### FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY
 
@@ -3175,6 +3185,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-FORMAT-001 | numbers in the page language (M1-26) > formats counts with Bangla numerals in Bangla | 17 Dec 2026 | pass |
 | FE-UTILS-FORMAT-002 | numbers in the page language (M1-26) > converts the digits of fixed-form strings only in Bangla | 17 Dec 2026 | pass |
 | FE-UTILS-FORMAT-003 | fallback text keeps its own language (M1-27) > names the fallback language only when the other one is shown | 17 Dec 2026 | pass |
+| FE-UTILS-FORMAT-004 | westernDigits (#285) > turns every Bangla digit into its Western one and leaves the rest | 24 Dec 2026 | pass |
 
 #### FE-UTILS-NOTIFICATIONS
 
@@ -3311,6 +3322,9 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-PLANNER-032 | budgetFit (#252) > reads only whole positive amounts | 24 Dec 2026 | pass |
 | FE-UTILS-PLANNER-033 | fixed-length packages (#249) > fits only a trip of the same days and nights, with nights defaulting to days - 1 | 24 Dec 2026 | pass |
 | FE-UTILS-PLANNER-034 | fixed-length packages (#249) > clears a chosen package when the trip length changes | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-035 | Bangla digits in the planner (#285) > validates ৪ travellers, ৩ days and ২ nights as it does 4, 3 and 2 | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-036 | Bangla digits in the planner (#285) > sends the same estimate request and reads the same budget | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-037 | Bangla digits in the planner (#285) > a link with Bangla digits fills the form with Western ones | 24 Dec 2026 | pass |
 
 #### FE-UTILS-RETURN-TO
 

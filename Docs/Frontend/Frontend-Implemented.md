@@ -1602,6 +1602,26 @@ scrolled through, then a new tab (a restart) offline:
 | Place photos refused while saving | saving photos → "১০টির মধ্যে ৮টি ছবি নেই" (8 of 10 missing) | heading photo shown; the 8 missing drawn as tiles, 0 broken images | the same |
 | Then online, Save photos | → Ready | | |
 
+## 5z.33 Cost planner: Bangla digits in number fields (#285) (24 December 2026)
+
+- **Before:** the planner's travellers, days, nights, vehicle days, budget and traveller-type fields were
+  `type="number"`. Chromium drops Bangla digits there, so "৪" left the field empty (and the travellers field showed a
+  range error); a budget typed in Bangla was lost, so no budget check showed.
+- **Now:** `components/common/NumberField.tsx`, a text field with the numeric keyboard. What is typed is stored with
+  Western digits, spaces and thousands commas dropped (`numberFieldText`; "২৫,০০০" → "25000"), and shown in the page's
+  language. Anything else (such as "৪.৫") is kept, so the form's own check says it is not a whole number. The planner
+  helpers also read either digit set (`westernDigits` in `utils/format.ts`, used by `isWhole`, `num` and links).
+- **Not changed here:** the Tours page's number fields (budget filters, group size) are still `type="number"`.
+
+Files: `frontend/src/components/common/NumberField.tsx` (new), `utils/format.ts`, `utils/planner.ts`,
+`pages/PlannerPage.tsx`; tests `components/common/NumberField.test.tsx` (new), `utils/planner.test.ts`,
+`utils/format.test.ts`.
+
+Evidence (24 Dec 2026): Chromium, 390 × 844, Bangla page, production build with the real API and a local database
+(research prices), Bandarban with bus, hotel and chander gari. Typing ৪, ৩, ২ and ২৫০০০ and, in a new tab, 4, 3, 2 and
+25000: every field showed the Bangla digits, both sent the same request (`party` 4, `days` 3, `nights` 2), no field
+error, and both showed the same budget check ("বাজেট ৳২৫,০০০ পুরো দলের: বাজেটের বেশি", ৳২১,৪০০ over).
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

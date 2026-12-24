@@ -5,6 +5,7 @@
  */
 
 import { ApiError } from '../api/client';
+import { westernDigits } from './format';
 import type {
   Estimate,
   EstimateLine,
@@ -94,8 +95,9 @@ export function emptyPlannerForm(destinationId = ''): PlannerForm {
   };
 }
 
-const isWhole = (text: string) => /^\d+$/.test(text.trim());
-const num = (text: string) => Number(text.trim());
+// #285: either digit set; the fields store Western digits, and these read both in case a value comes another way.
+const isWhole = (text: string) => /^\d+$/.test(westernDigits(text).trim());
+const num = (text: string) => Number(westernDigits(text).trim());
 
 function travellerTypes(form: PlannerForm): TravellerTypes | null {
   const { adults, students, children } = form.travellers;
@@ -352,7 +354,7 @@ export function plannerFormFromParams(params: URLSearchParams): PlannerForm {
   const form = emptyPlannerForm(params.get('destination') ?? '');
   const whole = (key: string, fallback: string) => {
     const value = params.get(key);
-    return value !== null && isWhole(value) ? value.trim() : fallback;
+    return value !== null && isWhole(value) ? westernDigits(value).trim() : fallback;
   };
   const start = params.get('start') ?? '';
   form.startDate = /^\d{4}-\d{2}-\d{2}$/.test(start) ? start : '';
