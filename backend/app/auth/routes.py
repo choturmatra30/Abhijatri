@@ -120,6 +120,8 @@ def _remote(request: Request) -> str | None:
 
 def _session_payload(principal: Principal, factors: list[dict[str, Any]], session: Session) -> dict[str, Any]:
     verified = [f for f in factors if f.get("status") == "verified"]
+    is_verified_member = fully_verified(session, principal.user.id)
+    session.commit()  # the last query: give the connection back now, not after the reply is sent (#271)
     return {
         "authenticated": True,
         "user": {
@@ -130,7 +132,7 @@ def _session_payload(principal: Principal, factors: list[dict[str, Any]], sessio
         },
         "role": principal.role,
         # The same rule as Tours: an approval plus the identity details (fully_verified).
-        "verified_member": fully_verified(session, principal.user.id),
+        "verified_member": is_verified_member,
         "aal": principal.claims.aal,
         "mfa_factors": [{"id": f.get("id"), "type": f.get("factor_type")} for f in verified],
         "auth_time": principal.claims.auth_time.isoformat(),
