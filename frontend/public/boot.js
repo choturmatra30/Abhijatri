@@ -24,6 +24,18 @@
     }
   } catch (e) {}
 
+  // #262: the cost planner opened directly asks for its destination list now, while the app's code downloads; the
+  // planner takes this answer once instead of asking again (src/api/earlyPlanner.ts). Same public request the app sends.
+  try {
+    if (/^\/planner\/?$/.test(location.pathname) && window.fetch && navigator.onLine !== false) {
+      window.__abjEarlyPlanner = {
+        at: Date.now(),
+        response: fetch('/api/v1/planner/destinations', { cache: 'no-cache', headers: { Accept: 'application/json', 'Accept-Language': lang } }),
+      };
+      window.__abjEarlyPlanner.response.catch(function () {});
+    }
+  } catch (e) {}
+
   // #292: every page asks who is signed in once the app has started (GET /auth/session). Ask now instead, so the answer
   // is not stuck behind the app's code and a page's own downloads on a slow link; the app takes it once
   // (src/api/earlySession.ts). The site's own cookies go with it, as with the app's own request.

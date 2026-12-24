@@ -52,6 +52,8 @@ const ROUTE_PRELOADS: { module: RegExp; paths: string[] }[] = [
   { module: /\/src\/pages\/GuestEntryPage\.tsx$/, paths: ['/guest'] },
   { module: /\/src\/pages\/OverviewPage\.tsx$/, paths: ['/overview'] },
   { module: /\/src\/pages\/DestinationsPage\.tsx$/, paths: ['/destinations'] },
+  // #262: the cost planner's own files (the page and its cost card) start beside the first file on /planner.
+  { module: /\/src\/pages\/PlannerPage\.tsx$/, paths: ['/planner'] },
 ];
 
 interface BuiltChunk { type: 'chunk'; fileName: string; isEntry: boolean; facadeModuleId: string | null; imports: string[] }
@@ -149,16 +151,16 @@ export default defineConfig(({ mode }) => {
             includeDependenciesRecursively: false,
             groups: [
               {
-                // #233: with the landing, overview and list pages loaded on demand, what they share with the guide
-                // left the first file as eight small ones. They travel as one: the first download is one file and
-                // one round trip shorter, and the stored shell carries one set of import lines instead of eight.
-                name: 'GuideCore',
-                test: (id: string) => /[\\/]src[\\/](api[\\/]client|offline[\\/](cacheNames|serverReachability|db)|utils[\\/]pageMorph|data[\\/](destinationImages|placeImages)|hooks[\\/]useDestinationCatalog)\.tsx?$/.test(id)
-                  || /node_modules[\\/]idb[\\/]/.test(id)
-                  || /lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](loader-circle|star|shield-check|message-square)\.js$/.test(id),
+                // #262: everything the first download needs travels in the first file itself. Left to the bundler (and
+                // #233's GuideCore and StatusViews groups, which this replaces), it came as the first file plus thirteen
+                // small ones, each its own request on a slow phone. Nothing loaded later is pulled in ('$initial' =
+                // imported by the entry, directly or not).
+                name: 'AppStart',
+                tags: ['$initial'],
+                priority: 10,
               },
               {
-                // The same for what only the on-demand pages share (sign-in forms, a few icons).
+                // #233: what only the on-demand pages share (sign-in forms, a few icons) travels as one file.
                 name: 'PageShared',
                 test: (id: string) => /[\\/]src[\\/](components[\\/]auth[\\/]AccountUi|utils[\\/]authValidation)\.tsx?$/.test(id)
                   || /lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](eye|eye-off|image-plus|log-out|message-square-text)\.js$/.test(id),
@@ -172,13 +174,6 @@ export default defineConfig(({ mode }) => {
                 name: 'PlanCostCard',
                 test: (id: string) => /[\\/]src[\\/](components[\\/]planner[\\/](PlanCostCard|KeptEstimates|TripLinks|EstimateResult)|components[\\/]offline[\\/](PackDownloadButton|packText|ShellReadyNotice)|(api|utils)[\\/]planner)\.tsx?$/.test(id)
                   || /lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](calculator|hard-drive|users|cloud-download|flask-conical|map-pinned|pen-line|user)\.js$/.test(id),
-              },
-              {
-                // The status views keep the file they had before #233 (with the network-state hook, the sign-in
-                // link and their icons), instead of the hook in a file of its own that every page imports separately.
-                name: 'StatusViews',
-                test: (id: string) => /[\\/]src[\\/](components[\\/]common[\\/](StatusViews|SignInLink)\.tsx|hooks[\\/]useNetworkState\.ts|utils[\\/]returnTo\.ts)$/.test(id)
-                  || /lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](refresh-cw|circle-alert|clock|cloud-off|inbox|log-in|search-x|shield-x|wifi-off)\.js$/.test(id),
               },
             ],
           },

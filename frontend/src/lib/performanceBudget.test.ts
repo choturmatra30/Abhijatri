@@ -1,7 +1,8 @@
 /** #156: prerendered guide pages and the CI performance budget. */
 import { describe, expect, it } from 'vitest';
 import { escapeHtml, guidePageHtml, safeId } from '../../scripts/guide-html.mjs';
-import { deferredInFirstLoad, firstLoad, globToRegExp, guideVisibleMs, staticImports } from '../../scripts/check-performance.mjs';
+import { deferredInFirstLoad, firstLoad, globToRegExp, guideVisibleMs, missingDeferred, staticImports } from '../../scripts/check-performance.mjs';
+import { DEFERRED_CHUNKS } from '../../scripts/shell.mjs';
 import { ONLINE_ONLY_CHUNKS, SHELL_GLOB } from '../../scripts/shell.mjs';
 
 const INDEX = '<!doctype html><html><head><title>Abhijatri</title></head><body><div id="boot-curtain" role="status"><span lang="bn">লোড</span></div><div id="root"></div></body></html>';
@@ -70,5 +71,10 @@ describe('deferred code stays out of the first download (#233)', () => {
   it('flags a deferred file that the first download imports', () => {
     expect(deferredInFirstLoad(['assets/index-1.js', 'assets/button-2.js'])).toEqual([]);
     expect(deferredInFirstLoad(['assets/index-1.js', 'assets/PlanCostCard-3.js', 'assets/leaflet-src-9.js'])).toEqual(['assets/PlanCostCard-3.js', 'assets/leaflet-src-9.js']);
+  });
+  it('flags a deferred file the build no longer writes (#262: it went into the first file)', () => {
+    const all = DEFERRED_CHUNKS.map((pattern: string) => pattern.replace('*', 'x1.js'));
+    expect(missingDeferred(['assets/index-1.js', ...all])).toEqual([]);
+    expect(missingDeferred(['assets/index-1.js', ...all.filter((file: string) => !file.startsWith('assets/PlanCostCard-'))])).toEqual(['assets/PlanCostCard-*']);
   });
 });

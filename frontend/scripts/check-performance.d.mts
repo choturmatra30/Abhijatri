@@ -5,5 +5,6 @@ export function shellFiles(dist: string): string[];
 export function staticImports(code: string, from: string): string[];
 export function firstLoad(entryFiles: string[], readCode: (path: string) => string): string[];
 export function deferredInFirstLoad(files: string[]): string[];
+export function missingDeferred(files: string[]): string[];
 export function guideVisibleMs(htmlGzipBytes: number, bootGzipBytes: number, net?: { rttMs: number; bytesPerSecond: number }): number;
 export function check(dist: string): { problems: string[]; numbers: Record<string, number> };

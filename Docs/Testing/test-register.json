@@ -6034,6 +6034,16 @@
        "title": "deferred code stays out of the first download (#233) > flags a deferred file that the first download imports",
        "kind": "unit",
        "last": "passed"
+      },
+      "deferred code stays out of the first download (#233) > flags a deferred file the build no longer writes (#262: it went into the first file)": {
+       "id": "FE-LIB-PERFORMANCE-BUDGET-012",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0143",
+       "title": "deferred code stays out of the first download (#233) > flags a deferred file the build no longer writes (#262: it went into the first file)",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -10718,6 +10728,44 @@
        "params": 0,
        "since": "R0142",
        "title": "routeDescription (#264) > index.html has a bilingual description and the Open Graph tags link previews read",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/api/earlyPlanner.test.ts": {
+     "code": "API-EARLY-PLANNER",
+     "about": "",
+     "added": "2026-12-25",
+     "removed": null,
+     "cases": {
+      "takeEarlyPlanner > gives the answer once, then nothing": {
+       "id": "FE-API-EARLY-PLANNER-001",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0143",
+       "title": "takeEarlyPlanner > gives the answer once, then nothing",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "takeEarlyPlanner > refuses an old answer or an API on another address, and still clears it": {
+       "id": "FE-API-EARLY-PLANNER-002",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0143",
+       "title": "takeEarlyPlanner > refuses an old answer or an API on another address, and still clears it",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "takeEarlyPlanner > does nothing when boot.js sent nothing": {
+       "id": "FE-API-EARLY-PLANNER-003",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0143",
+       "title": "takeEarlyPlanner > does nothing when boot.js sent nothing",
        "kind": "unit",
        "last": "passed"
       }
@@ -27613,6 +27661,36 @@
     "FE-UTILS-PAGE-DESCRIPTION-001",
     "FE-UTILS-PAGE-DESCRIPTION-002",
     "FE-UTILS-PAGE-DESCRIPTION-003"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0143",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-25 03:19",
+   "branch": "abd",
+   "commit": "39c1b76",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 923,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.464,
+   "first_run": false,
+   "new": [
+    "FE-API-EARLY-PLANNER-001",
+    "FE-API-EARLY-PLANNER-002",
+    "FE-API-EARLY-PLANNER-003",
+    "FE-LIB-PERFORMANCE-BUDGET-012"
    ],
    "removed": [],
    "failures": [],

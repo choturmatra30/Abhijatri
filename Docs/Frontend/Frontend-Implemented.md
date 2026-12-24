@@ -396,8 +396,8 @@ Evidence (6 Nov 2026): `tsc -b` clean, 123 tests pass, build clean (145 KB JS gz
 opened from a link needs, because that is the page people open on a slow phone. Everything else loads when needed.
 
 - **First download** (`index.html`'s module script and what it imports): the app frame (`AppLayout`, header, sidebar,
-  session, language, router) and `DestinationDetailPage`. Shared code the guide and the other pages both use travels
-  as one file (`GuideCore`), not as eight small ones.
+  session, language, router) and `DestinationDetailPage`. Since #262 all of it travels in the first file itself
+  (`AppStart` group in `vite.config.ts`, 5z.48), not as the first file plus thirteen small ones.
 - **Pages on demand:** the landing frame (`EntryLayout`), guest entry, overview and Destinations list joined the
   pages that were already on demand. Opened directly, their address starts their files at once beside the first
   download (`boot.js` reads the list the build writes into `index.html`), so there is no extra round trip. Opened from
@@ -1957,6 +1957,70 @@ unknown address); on `/planner` the language button changed it to "Estimate a tr
 group size and choices, with the source and date of every price." with the title "Cost planner | Abhijatri". The
 built `dist/index.html` carries the description. Lighthouse itself was not run here (not installed); its
 `meta-description` audit checks for a non-empty description, which every page now has.
+
+## 5z.48 Lighter start on slow phones (#262) (25 December 2026)
+
+- **Before:** on `/planner` the paragraph Lighthouse takes as the largest paint showed only when the boot screen
+  lifted, and by then the three web fonts (190 KB) had started downloading, so on simulated slow 4G they counted
+  toward it. The first download was the first file plus thirteen small files, each its own request. The planner's
+  own code and its destination list were asked for only after the first file had downloaded and run (on a 400 kbps
+  phone: script at 4.7 s, list at 6.6 s). The ledger and tour chat stores and the review form's draft hook were in
+  the first file, though only a member's sign-in or sign-out uses the stores.
+- **Now:**
+  - The web fonts start once the boot screen is gone, when the browser is idle (`curtainGone` in `BootCurtain.tsx`,
+    `main.tsx`). Text shows in the system font until then, as before (`font-display: swap`).
+  - Everything the first download needs travels in one file (`AppStart` group, `tags: ['$initial']`, in
+    `vite.config.ts`). It replaces #233's `GuideCore` and `StatusViews` groups. Nothing loaded later goes into it.
+  - On `/planner`, `boot.js` starts the planner's files beside the first file (a `routePreloads` entry) and asks for
+    the destination list at once (`window.__abjEarlyPlanner`). The planner takes that answer once
+    (`api/earlyPlanner.ts`, `prefetched` in `listPlannerDestinations`). An answer older than 30 s, or an API on
+    another address, is not used, and the planner asks again.
+  - The ledger and tour chat stores load when a member is known or signs out (`SessionContext`,
+    `useGuardedSignOut`). The drafts banner's viewer hook has its own file (`hooks/useDraftViewer.ts`). Both stores
+    are in the stored app shell, so this works offline.
+  - `check-performance.mjs` also fails when a deferred file (`DEFERRED_CHUNKS`, now including the two stores) was not
+    built. With one first file, deferred code that became a static import would vanish into it instead of showing up
+    as an import.
+  - The guide stays in the first download (#233; owner, 25 Dec 2026). Moving it out made `/planner` usable 0.26 s
+    sooner on the 400 kbps profile, but Lighthouse scored it slightly worse.
+
+Files: `frontend/public/boot.js`, `vite.config.ts`, `scripts/check-performance.mjs` (+ `.d.mts`),
+`scripts/shell.mjs`, `src/main.tsx`, `src/components/common/BootCurtain.tsx`, `src/api/earlyPlanner.ts`,
+`src/api/planner.ts`, `src/context/SessionContext.tsx`, `src/components/reviews/useGuardedSignOut.tsx`,
+`src/hooks/useDraftViewer.ts`, `src/hooks/useDrafts.ts`, `src/hooks/useReviewDraft.ts`,
+`src/components/reviews/SavedDrafts.tsx`; tests `api/earlyPlanner.test.ts`, `lib/performanceBudget.test.ts`.
+
+Evidence (25 Dec 2026). Local production build served with gzip, `/api` proxied to the local backend, HTTP/1.1.
+Before = `abd` at `39c1b76` built the same way. Lighthouse 12.8, mobile preset (simulated slow 4G, 4× CPU), 3 runs
+each, Chrome headless:
+
+| | Before | After |
+| --- | --- | --- |
+| First-load JavaScript (gzip) | 148.2 KB in 14 files (first file 100.7 KB) | 134.1 KB in 2 files (first file 135.1 KB, runtime 0.5 KB) |
+| `/planner` LCP | 3.09, 3.99, 3.10 s | 2.66, 2.65, 2.66 s |
+| `/planner` FCP | 2.52 s | 2.22 s |
+| `/planner` performance score | 0.84–0.90 | 0.94 |
+| Guide (`/destinations/<id>`) LCP | 3.61, 4.66, 4.66 s | 3.24, 3.24, 3.24 s |
+| Guide FCP | 2.37 s | 1.96 s |
+| Stored app shell | 1,076 KiB | 1,069 KiB (budget 1,032, #298) |
+| Guide name on the boot screen, Slow 3G (check-performance) | 2.48 s | 2.48 s |
+
+Lighthouse's "unused JavaScript" for the first file rose from 42 to 49 KiB on `/planner`, because the thirteen files
+it used to list apart are now inside that file. The total first download is smaller. The issue's 2.2 s line was not
+reached on this setup: the issue's runs proxied `/api` to the live backend, which is not reproducible here.
+
+PERF-02 profile (390 × 844, 400 kbps, 400 ms, cold, service worker blocked; median of 3) on `/planner`:
+
+| | Before | After |
+| --- | --- | --- |
+| First file downloaded | 4.63 s | 4.92 s |
+| Planner script starts | 4.68 s | 1.05 s |
+| Destination list answered | 6.60 s | 1.74 s |
+| Destination selector usable (boot screen gone) | 6.60 s | 5.07 s |
+
+Chromium, production build (vite preview): `/planner` lists 6 destinations with one destination request, and the
+fonts load after the boot screen. A member signs in, sees 4 ledgers (the ledger and chat store files load then) and
+signs out (the session then reads `authenticated: false`). No page errors.
 
 ## 6. Defects found, reported to their owners, not fixed here
 

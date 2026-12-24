@@ -21,6 +21,14 @@ const FADE_MS = 350;
  */
 
 let released = false;
+let markGone!: () => void;
+/**
+ * Resolves once the boot screen is gone and the page is on screen (at once when there is none). The web fonts wait
+ * for it (main.tsx, #262): started earlier, their 190 KB share a slow link with the page's own first paint.
+ */
+export const curtainGone = new Promise<void>((resolve) => {
+  markGone = resolve;
+});
 let fontsReady = false;
 void (typeof document !== 'undefined' && document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
   fontsReady = true;
@@ -36,13 +44,20 @@ function lift(): void {
   if (released) return;
   released = true;
   const curtain = document.getElementById('boot-curtain');
-  if (!curtain) return;
+  if (!curtain) {
+    markGone();
+    return;
+  }
   curtain.classList.add('boot-done');
   curtain.setAttribute('aria-hidden', 'true');
-  window.setTimeout(() => curtain.remove(), FADE_MS + 50);
+  window.setTimeout(() => {
+    curtain.remove();
+    markGone();
+  }, FADE_MS + 50);
 }
 
-if (typeof window !== 'undefined' && document.getElementById('boot-curtain')) {
+if (typeof window === 'undefined' || !document.getElementById('boot-curtain')) markGone();
+else {
   const timer = window.setInterval(() => {
     const late = performance.now() >= MAX_WAIT_MS;
     if (released || late || (fontsReady && pageLooksReady())) {

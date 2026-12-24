@@ -54,6 +54,9 @@ export const DEFERRED_CHUNKS = [
   'assets/GuestEntryPage-*',
   'assets/OverviewPage-*',
   'assets/DestinationsPage-*',
+  // #262: the ledger and tour chat stores, loaded when a member is known or signs out (SessionContext).
+  'assets/offlineStore-*',
+  'assets/tourChat-*',
 ];
 
 export const SHELL_GLOB = {

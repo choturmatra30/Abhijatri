@@ -1,8 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { useSession } from '../../context/SessionContext';
 import { deleteMemberDrafts, isMembersUnsent, listDrafts } from '../../offline/draftStore';
-import { waitingCount } from '../../features/ledgers/offlineStore';
-import { waitingChatCount } from '../../offline/tourChat';
 import { playHandoff } from '../common/HandoffCurtain';
 
 const SignOutDraftsDialog = lazy(() => import('./SignOutDraftsDialog'));
@@ -48,9 +46,10 @@ export function useGuardedSignOut() {
       const listed = await listDrafts({ kind: 'member', userId });
       const count = listed.ok ? listed.value.filter((d) => isMembersUnsent(d, userId)).length : 0;
       // Unsent ledger entries are removed at sign-out (Cost Splitter 15.2, CST-X07): warn first.
-      const ledgerCount = await waitingCount(userId).catch(() => 0);
+      // The stores load on demand (#262); a failure counts as nothing waiting, as before.
+      const ledgerCount = await import('../../features/ledgers/offlineStore').then((m) => m.waitingCount(userId)).catch(() => 0);
       // Tour chat messages written offline and not yet sent (#146).
-      const chatCount = await waitingChatCount(userId).catch(() => 0);
+      const chatCount = await import('../../offline/tourChat').then((m) => m.waitingChatCount(userId)).catch(() => 0);
       if (count > 0 || ledgerCount > 0 || chatCount > 0) {
         setAsking({ count, ledgerCount, chatCount, userId, after, everywhere });
         return;

@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 25 Dec 2026 01:47 (Dhaka), run R0142.
+**Last updated:** 25 Dec 2026 03:19 (Dhaka), run R0143.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 116 | 913 | R0142, 25 Dec 2026 01:47 | PASSED: 919 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 117 | 917 | R0143, 25 Dec 2026 03:19 | PASSED: 923 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1721,6 +1721,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-COMMUNITY](#fe-api-community) | `frontend/src/api/community.test.ts` |  | 6 | 6 pass |
 | [FE-API-EARLY-GUIDE](#fe-api-early-guide) | `frontend/src/api/earlyGuide.test.ts` |  | 8 | 8 pass |
 | [FE-API-EARLY-LEDGERS](#fe-api-early-ledgers) | `frontend/src/api/earlyLedgers.test.ts` |  | 5 | 5 pass |
+| [FE-API-EARLY-PLANNER](#fe-api-early-planner) | `frontend/src/api/earlyPlanner.test.ts` |  | 3 | 3 pass |
 | [FE-API-EARLY-SESSION](#fe-api-early-session) | `frontend/src/api/earlySession.test.ts` |  | 2 | 2 pass |
 | [FE-API-GUESTS](#fe-api-guests) | `frontend/src/api/guests.test.ts` |  | 18 | 18 pass |
 | [FE-API-HEALTH-WATCH](#fe-api-health-watch) | `frontend/src/api/healthWatch.test.ts` |  | 3 | 3 pass |
@@ -1792,7 +1793,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 8 | 8 pass |
 | [FE-HOOKS-USE-MESSAGES](#fe-hooks-use-messages) | `frontend/src/hooks/useMessages.test.tsx` |  | 2 | 2 pass |
 | [FE-LIB-LINK-CONTRAST](#fe-lib-link-contrast) | `frontend/src/lib/linkContrast.test.ts` |  | 3 | 3 pass |
-| [FE-LIB-PERFORMANCE-BUDGET](#fe-lib-performance-budget) | `frontend/src/lib/performanceBudget.test.ts` |  | 11 | 11 pass |
+| [FE-LIB-PERFORMANCE-BUDGET](#fe-lib-performance-budget) | `frontend/src/lib/performanceBudget.test.ts` |  | 12 | 12 pass |
 | [FE-LIB-THEME-CONTRAST](#fe-lib-theme-contrast) | `frontend/src/lib/themeContrast.test.ts` |  | 2 | 2 pass |
 | [FE-OFFLINE-ADVISORY-STATE](#fe-offline-advisory-state) | `frontend/src/offline/advisoryState.test.ts` |  | 12 | 12 pass |
 | [FE-OFFLINE-APP-SHELL-READY](#fe-offline-app-shell-ready) | `frontend/src/offline/appShellReady.test.ts` |  | 6 | 6 pass |
@@ -1918,6 +1919,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-API-EARLY-LEDGERS-003 | takeEarlyLedgers (#295) > rejects when the early session was not a member (nothing was asked for) | 24 Dec 2026 | pass |
 | FE-API-EARLY-LEDGERS-004 | takeEarlyLedgers (#295) > refuses an old answer or an API on another address, and still clears it | 24 Dec 2026 | pass |
 | FE-API-EARLY-LEDGERS-005 | takeEarlyLedgers (#295) > gives nothing when boot.js asked for nothing (another page, or no fetch) | 24 Dec 2026 | pass |
+
+#### FE-API-EARLY-PLANNER
+
+`frontend/src/api/earlyPlanner.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-EARLY-PLANNER-001 | takeEarlyPlanner > gives the answer once, then nothing | 25 Dec 2026 | pass |
+| FE-API-EARLY-PLANNER-002 | takeEarlyPlanner > refuses an old answer or an API on another address, and still clears it | 25 Dec 2026 | pass |
+| FE-API-EARLY-PLANNER-003 | takeEarlyPlanner > does nothing when boot.js sent nothing | 25 Dec 2026 | pass |
 
 #### FE-API-EARLY-SESSION
 
@@ -2917,6 +2928,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-LIB-PERFORMANCE-BUDGET-009 | prerendered guide (#156) > shows one loading line, not the plain boot screen's as well | 22 Dec 2026 | pass |
 | FE-LIB-PERFORMANCE-BUDGET-010 | deferred code stays out of the first download (#233) > follows static imports only | 24 Dec 2026 | pass |
 | FE-LIB-PERFORMANCE-BUDGET-011 | deferred code stays out of the first download (#233) > flags a deferred file that the first download imports | 24 Dec 2026 | pass |
+| FE-LIB-PERFORMANCE-BUDGET-012 | deferred code stays out of the first download (#233) > flags a deferred file the build no longer writes (#262: it went into the first file) | 25 Dec 2026 | pass |
 
 #### FE-LIB-THEME-CONTRAST
 

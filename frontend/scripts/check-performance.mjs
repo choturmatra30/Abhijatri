@@ -99,6 +99,15 @@ export function deferredInFirstLoad(files) {
   return files.filter((file) => deferred.some((re) => re.test(file)));
 }
 
+/**
+ * Deferred files (shell.mjs DEFERRED_CHUNKS) the build did not write. Since #262 everything the first download imports
+ * is folded into its first file, so deferred code that became a static import would vanish into it instead of showing
+ * up as an import: a missing deferred file is the sign.
+ */
+export function missingDeferred(files) {
+  return DEFERRED_CHUNKS.filter((pattern) => !files.some((file) => globToRegExp(pattern).test(file)));
+}
+
 /** Milliseconds until the boot screen with a guide's name shows, on Slow 3G. */
 export function guideVisibleMs(htmlGzipBytes, bootGzipBytes, net = SLOW_3G) {
   const transfer = ((htmlGzipBytes + bootGzipBytes) / net.bytesPerSecond) * 1000;
@@ -137,6 +146,10 @@ export function check(dist) {
   if (cssGz > BUDGET.entryCssGzip) problems.push(`first CSS is ${(cssGz / KiB).toFixed(0)} KiB gzip, over ${BUDGET.entryCssGzip / KiB}`);
   for (const file of deferredInFirstLoad(firstLoad(entryJs, (path) => read(path).toString('utf8')))) {
     problems.push(`the first download imports ${file}, which should load only when needed (#233)`);
+  }
+  const assets = readdirSync(join(dist, 'assets')).map((name) => `assets/${name}`);
+  for (const pattern of missingDeferred(assets)) {
+    problems.push(`no ${pattern} file was built: that code is now in the first download, but it should load only when needed (#233, #262)`);
   }
   if (/fonts\/[^"')]+\.woff2/.test(entryCss.map((path) => read(path).toString('utf8')).join(''))) {
     problems.push('the first CSS starts the web fonts; they belong in fonts.css, loaded after the first content');

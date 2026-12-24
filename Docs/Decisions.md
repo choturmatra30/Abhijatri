@@ -1006,3 +1006,12 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | Decision | Choice | Reason | Source |
 | --- | --- | --- | --- |
 | Descriptions (#264) | A bilingual description and Open Graph tags in `index.html` (the `og:image` URL names the Vercel address); per page, a description by area in the reader's language set beside the title. | Link-preview crawlers do not run the app, so they need the static tags; search engines that do run it get the page's own description. | Issue #264; Frontend-Implemented 5z.47 |
+
+## 2026-12-25 (Lighter start on slow phones, #262)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Fonts after the boot screen (**updates** the 2026-12-22 row "Fonts after the first content") | `main.tsx` starts `fonts.css` once the boot screen is gone, when the browser is idle. | Started at idle before, the 190 KB of fonts often began before the page's first full paint and shared the slow link with it. | Issue #262; Frontend-Implemented 5z.48 |
+| One first file | Everything the first download imports goes into the first file (`AppStart`, `tags: ['$initial']`). It replaces #233's `GuideCore` and `StatusViews` groups. `check-performance.mjs` fails if a deferred file is not built. | Fourteen requests on a slow phone became two, and first-load JavaScript fell from 148 to 134 KB (gzip). | Issue #262 |
+| Planner starts early | On `/planner`, `boot.js` preloads the planner's files and asks for its destination list. The planner takes that answer once, and only when it is younger than 30 s and the API is on the app's own address. | On 400 kbps / 400 ms the selector was usable at 6.6 s; now 5.1 s. | Issue #262 |
+| Guide stays in the first download | #233's rule is kept. | Moving it out made `/planner` usable 0.26 s sooner on that profile, but Lighthouse scored it slightly worse, and shared guide links matter most. | Owner, 25 Dec 2026 |
