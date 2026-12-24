@@ -10,6 +10,8 @@ import { isPackExpired } from '../../offline/packAdapter';
 import { formatTimestamp } from '../../utils/format';
 import { buttonVariants } from '@/components/ui/button';
 import { FAILURE_TEXT, formatSize } from './packText';
+import { ShellReadyNotice } from './ShellReadyNotice';
+import { useAppShellReady } from '../../offline/appShellReady';
 
 /**
  * Save a destination for offline use (R13; Offline-Frontend-Guideline 5.6, 5.7). Shows the size before
@@ -24,6 +26,7 @@ export const PackDownloadButton: React.FC<{ destinationId: string }> = ({ destin
   /** A pack saved by an older app version that this one cannot read (H03): needs downloading again. */
   const old = stored ? null : outdated.find((p) => p.destination_id === destinationId) ?? null;
   const job = jobs[destinationId];
+  const shell = useAppShellReady();
   const [size, setSize] = useState<number | null>(null);
 
   // The size is shown before the first download; one small public request, only while online.
@@ -73,6 +76,8 @@ export const PackDownloadButton: React.FC<{ destinationId: string }> = ({ destin
             </span>
           </span>
         </p>
+        {/* #303: saved is not yet offline while the app itself is still getting ready. */}
+        <ShellReadyNotice shell={shell} className="text-xs" />
         {failed && <p role="alert" className="text-xs text-destructive">{t(...FAILURE_TEXT[failed])}</p>}
         <div className="flex flex-wrap gap-2">
           {canUpdate && (

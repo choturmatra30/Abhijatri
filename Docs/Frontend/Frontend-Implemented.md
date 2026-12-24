@@ -1543,6 +1543,35 @@ text said it updates when back online; Delete asked for confirmation; on reconne
 (stored format 1, new content) and the row showed "প্রস্তুত". The destination page with an old-format pack was not
 opened in the browser; `readPack` returning nothing for it is covered by a test.
 
+## 5z.31 Offline packs say Ready only when the app reopens offline (#303) (24 December 2026)
+
+- **Before:** a saved pack's row said "প্রস্তুত" (Ready) as soon as its data was stored. On a first visit the service
+  worker can still be downloading the app shell then; a reload without internet found nothing
+  (`ERR_INTERNET_DISCONNECTED`), as reported on the live site.
+- **Now:** `offline/appShellReady.ts` follows the worker through the browser's own events (no fixed delay): ready is an
+  active worker that has finished activating, since its install stores the whole shell first. A worker already
+  controlling the page is ready at once; an active worker on a hard-reloaded page counts too; a later update never
+  takes Ready away. `UpdatePrompt` passes it the registration (and a registration error).
+- **What the reader sees:** until then a saved pack's row says "সংরক্ষিত · অফলাইন প্রস্তুতি চলছে…" (Saved · finishing
+  offline setup…), and a note above the packs asks to stay connected until they say Ready. A failed install is an alert
+  with Try again (registers the worker anew); offline it says to try when back online. A browser without service
+  workers (some private windows) is told the packs show only while the tab stays open. When the install finishes
+  during the visit, the status region says so. The planner's saved-pack box shows the same note.
+
+Files: `frontend/src/offline/appShellReady.ts` (new), `components/offline/ShellReadyNotice.tsx` (new),
+`components/offline/packText.ts`, `pages/OfflinePacksPage.tsx`, `components/offline/PackDownloadButton.tsx`,
+`components/common/UpdatePrompt.tsx`; tests `offline/appShellReady.test.ts`, `components/offline/ShellReadyNotice.test.tsx`.
+
+Evidence (24 Dec 2026): Chromium, a new profile each run, 390 × 844, production build with the real API and a local
+database, link throttled (150 ms, 120 KB/s); Bandarban saved from `/offline-packs`, then offline and reload the moment
+Ready shows:
+
+| Run | What happened |
+| --- | --- |
+| Worker held back 8 s | Pack stored at 4.1 s with no controller: the row said "finishing offline setup" with the note (before the fix: Ready). Ready at 10.8 s with a controller, then "Offline setup finished". Offline reload opened the page and the saved guide (বান্দরবান). |
+| First install fails (a precached file refused) | Row "the app does not open offline yet", alert with Try again; Try again → Ready 0.15 s later; offline reload and the guide opened. |
+| Worker installed before saving | Ready at once, no note; offline reload and the guide opened. |
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

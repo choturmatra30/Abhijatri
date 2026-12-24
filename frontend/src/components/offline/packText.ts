@@ -20,6 +20,35 @@ export const FAILURE_TEXT: Record<DownloadFailure, Pair> = {
   cancelled: ['বাতিল করা হয়েছে।', 'Cancelled.'],
 };
 
+/**
+ * #303: a pack is data; the app reopens without internet only once its service worker is ready (offline/appShellReady).
+ * What a saved pack's row says, and the notice above the packs, while that is not the case.
+ */
+export const SHELL_TEXT = {
+  rowInstalling: ['সংরক্ষিত · অফলাইন প্রস্তুতি চলছে…', 'Saved · finishing offline setup…'],
+  rowNotOffline: ['সংরক্ষিত · অ্যাপ এখনো অফলাইনে খোলে না', 'Saved · the app does not open offline yet'],
+  installing: [
+    'অ্যাপটি ইন্টারনেট ছাড়া খোলার জন্য প্রস্তুত হচ্ছে। সংরক্ষিত প্যাকে "প্রস্তুত" না দেখা পর্যন্ত সংযোগ রাখুন।',
+    'Getting the app ready to open without internet. Stay connected until your saved packs say Ready.',
+  ],
+  failedOnline: [
+    'অ্যাপটি অফলাইনের জন্য প্রস্তুত হতে পারেনি, তাই ইন্টারনেট ছাড়া না-ও খুলতে পারে। সংযোগ রেখে আবার চেষ্টা করুন।',
+    "The app could not finish getting ready for offline use, so it may not open without internet. Stay connected and try again.",
+  ],
+  failedOffline: [
+    'অ্যাপটি অফলাইনের জন্য প্রস্তুত হতে পারেনি, তাই এই ট্যাব বন্ধ করলে ইন্টারনেট ছাড়া না-ও খুলতে পারে। সংযোগ ফিরলে আবার চেষ্টা করুন।',
+    'The app could not finish getting ready for offline use, so it may not open without internet once this tab is closed. Try again when you are back online.',
+  ],
+  unsupported: [
+    'এই ব্রাউজারে (যেমন প্রাইভেট উইন্ডোতে) অ্যাপটি ইন্টারনেট ছাড়া খোলে না। সংরক্ষিত প্যাক দেখা যাবে শুধু এই ট্যাব খোলা থাকলে।',
+    'This browser (for example a private window) cannot open the app without internet. Saved packs show only while this tab stays open.',
+  ],
+  done: [
+    'অফলাইন প্রস্তুতি শেষ: অ্যাপ ও সংরক্ষিত প্যাক এখন ইন্টারনেট ছাড়াই খোলে।',
+    'Offline setup finished: the app and your saved packs now open without internet.',
+  ],
+} satisfies Record<string, Pair>;
+
 /** "12 KB" / "১২ কেবি"; never below 1. */
 export function formatSize(bytes: number, language: Language): string {
   const kb = Math.max(1, Math.round(bytes / 1024));

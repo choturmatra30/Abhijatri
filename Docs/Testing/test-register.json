@@ -9896,6 +9896,122 @@
        "last": "passed"
       }
      }
+    },
+    "src/offline/appShellReady.test.ts": {
+     "code": "OFFLINE-APP-SHELL-READY",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "appShellReady (#303) > stays installing while the first worker downloads the app, and is ready only once it has activated": {
+       "id": "FE-OFFLINE-APP-SHELL-READY-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "appShellReady (#303) > stays installing while the first worker downloads the app, and is ready only once it has activated",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "appShellReady (#303) > is failed when the install is thrown away, and Try again registers the worker anew": {
+       "id": "FE-OFFLINE-APP-SHELL-READY-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "appShellReady (#303) > is failed when the install is thrown away, and Try again registers the worker anew",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "appShellReady (#303) > counts an active worker as ready even if this page is not controlled (a hard reload)": {
+       "id": "FE-OFFLINE-APP-SHELL-READY-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "appShellReady (#303) > counts an active worker as ready even if this page is not controlled (a hard reload)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "appShellReady (#303) > a later update does not take Ready away": {
+       "id": "FE-OFFLINE-APP-SHELL-READY-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "appShellReady (#303) > a later update does not take Ready away",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "appShellReady (#303) > a registration error is failed only while the app cannot reopen offline": {
+       "id": "FE-OFFLINE-APP-SHELL-READY-005",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "appShellReady (#303) > a registration error is failed only while the app cannot reopen offline",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "appShellReady (#303) > tells subscribers when it changes": {
+       "id": "FE-OFFLINE-APP-SHELL-READY-006",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "appShellReady (#303) > tells subscribers when it changes",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/offline/ShellReadyNotice.test.tsx": {
+     "code": "COMPONENTS-OFFLINE-SHELL-READY-NOTICE",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "ShellReadyNotice (#303) > while installing, asks the traveller to stay connected until packs say Ready": {
+       "id": "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "ShellReadyNotice (#303) > while installing, asks the traveller to stay connected until packs say Ready",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "ShellReadyNotice (#303) > a failed install is an alert with Try again": {
+       "id": "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "ShellReadyNotice (#303) > a failed install is an alert with Try again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "ShellReadyNotice (#303) > says when this browser cannot reopen the app offline at all": {
+       "id": "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "ShellReadyNotice (#303) > says when this browser cannot reopen the app offline at all",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "ShellReadyNotice (#303) > when the app was ready from the start, shows nothing but keeps the status region for later announcements": {
+       "id": "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0124",
+       "title": "ShellReadyNotice (#303) > when the app was ready from the start, shows nothing but keeps the status region for later announcements",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -26217,6 +26333,42 @@
     "FE-LIB-PERFORMANCE-BUDGET-010",
     "FE-LIB-PERFORMANCE-BUDGET-011",
     "FE-COMPONENTS-COMMON-WHEN-NEAR-001"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0124",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 18:48",
+   "branch": "abd",
+   "commit": "0518ce2",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 860,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.306,
+   "first_run": false,
+   "new": [
+    "FE-OFFLINE-APP-SHELL-READY-001",
+    "FE-OFFLINE-APP-SHELL-READY-002",
+    "FE-OFFLINE-APP-SHELL-READY-003",
+    "FE-OFFLINE-APP-SHELL-READY-004",
+    "FE-OFFLINE-APP-SHELL-READY-005",
+    "FE-OFFLINE-APP-SHELL-READY-006",
+    "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-001",
+    "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-002",
+    "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-003",
+    "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-004"
    ],
    "removed": [],
    "failures": [],

@@ -170,7 +170,7 @@ export default defineConfig(({ mode }) => {
                 // uses them put the stored shell over its budget. Nothing here is needed to start the app
                 // (check-performance.mjs fails if the first download ever imports this file).
                 name: 'PlanCostCard',
-                test: (id: string) => /[\\/]src[\\/](components[\\/]planner[\\/](PlanCostCard|KeptEstimates|TripLinks|EstimateResult)|components[\\/]offline[\\/](PackDownloadButton|packText)|(api|utils)[\\/]planner)\.tsx?$/.test(id)
+                test: (id: string) => /[\\/]src[\\/](components[\\/]planner[\\/](PlanCostCard|KeptEstimates|TripLinks|EstimateResult)|components[\\/]offline[\\/](PackDownloadButton|packText|ShellReadyNotice)|(api|utils)[\\/]planner)\.tsx?$/.test(id)
                   || /lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](calculator|hard-drive|users|cloud-download|flask-conical|map-pinned|pen-line|user)\.js$/.test(id),
               },
               {

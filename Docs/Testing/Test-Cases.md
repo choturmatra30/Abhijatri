@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 24 Dec 2026 18:21 (Dhaka), run R0123.
+**Last updated:** 24 Dec 2026 18:48 (Dhaka), run R0124.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 99 | 844 | R0123, 24 Dec 2026 18:21 | PASSED: 850 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 101 | 854 | R0124, 24 Dec 2026 18:48 | PASSED: 860 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1744,6 +1744,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-COMPONENTS-DESTINATION-RATING-SUMMARY](#fe-components-destination-rating-summary) | `frontend/src/components/destination/RatingSummary.test.ts` |  | 4 | 4 pass |
 | [FE-COMPONENTS-DESTINATION-MAP-ZOOM](#fe-components-destination-map-zoom) | `frontend/src/components/destination/mapZoom.test.ts` |  | 2 | 2 pass |
 | [FE-COMPONENTS-LAYOUT-SKIP-LINK](#fe-components-layout-skip-link) | `frontend/src/components/layout/skipLink.test.ts` |  | 2 | 2 pass |
+| [FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE](#fe-components-offline-shell-ready-notice) | `frontend/src/components/offline/ShellReadyNotice.test.tsx` |  | 4 | 4 pass |
 | [FE-COMPONENTS-PLACES-PLACES](#fe-components-places-places) | `frontend/src/components/places/places.test.tsx` |  | 11 | 11 pass |
 | [FE-COMPONENTS-REVIEWS-PLACE-REVIEWS](#fe-components-reviews-place-reviews) | `frontend/src/components/reviews/placeReviews.test.tsx` |  | 12 | 12 pass |
 | [FE-COMPONENTS-REVIEWS-REVIEW-LABELS](#fe-components-reviews-review-labels) | `frontend/src/components/reviews/reviewLabels.test.ts` |  | 3 | 3 pass |
@@ -1781,6 +1782,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-LIB-PERFORMANCE-BUDGET](#fe-lib-performance-budget) | `frontend/src/lib/performanceBudget.test.ts` |  | 11 | 11 pass |
 | [FE-LIB-THEME-CONTRAST](#fe-lib-theme-contrast) | `frontend/src/lib/themeContrast.test.ts` |  | 2 | 2 pass |
 | [FE-OFFLINE-ADVISORY-STATE](#fe-offline-advisory-state) | `frontend/src/offline/advisoryState.test.ts` |  | 12 | 12 pass |
+| [FE-OFFLINE-APP-SHELL-READY](#fe-offline-app-shell-ready) | `frontend/src/offline/appShellReady.test.ts` |  | 6 | 6 pass |
 | [FE-OFFLINE-BRIEF-STORE](#fe-offline-brief-store) | `frontend/src/offline/briefStore.test.ts` |  | 6 | 6 pass |
 | [FE-OFFLINE-DB](#fe-offline-db) | `frontend/src/offline/db.test.ts` |  | 7 | 7 pass |
 | [FE-OFFLINE-DESTINATION-SOURCE](#fe-offline-destination-source) | `frontend/src/offline/destinationSource.test.ts` |  | 6 | 6 pass |
@@ -2200,6 +2202,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 |---|---|---|---|
 | FE-COMPONENTS-LAYOUT-SKIP-LINK-001 | skip to content (#166) > is the first link, before the sidebar and the navbar | 22 Dec 2026 | pass |
 | FE-COMPONENTS-LAYOUT-SKIP-LINK-002 | skip to content (#166) > lands on a main region that can take focus | 22 Dec 2026 | pass |
+
+#### FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE
+
+`frontend/src/components/offline/ShellReadyNotice.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-001 | ShellReadyNotice (#303) > while installing, asks the traveller to stay connected until packs say Ready | 24 Dec 2026 | pass |
+| FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-002 | ShellReadyNotice (#303) > a failed install is an alert with Try again | 24 Dec 2026 | pass |
+| FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-003 | ShellReadyNotice (#303) > says when this browser cannot reopen the app offline at all | 24 Dec 2026 | pass |
+| FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-004 | ShellReadyNotice (#303) > when the app was ready from the start, shows nothing but keeps the status region for later announcements | 24 Dec 2026 | pass |
 
 #### FE-COMPONENTS-PLACES-PLACES
 
@@ -2789,6 +2802,19 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-ADVISORY-STATE-010 | packAdapter > builds a list summary with the recomputed advisory count | 2 Dec 2026 | pass |
 | FE-OFFLINE-ADVISORY-STATE-011 | packAdapter > turns pack reviews into published reviews without media links | 2 Dec 2026 | pass |
 | FE-OFFLINE-ADVISORY-STATE-012 | packAdapter > marks a pack out of date after expires_at | 2 Dec 2026 | pass |
+
+#### FE-OFFLINE-APP-SHELL-READY
+
+`frontend/src/offline/appShellReady.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-OFFLINE-APP-SHELL-READY-001 | appShellReady (#303) > stays installing while the first worker downloads the app, and is ready only once it has activated | 24 Dec 2026 | pass |
+| FE-OFFLINE-APP-SHELL-READY-002 | appShellReady (#303) > is failed when the install is thrown away, and Try again registers the worker anew | 24 Dec 2026 | pass |
+| FE-OFFLINE-APP-SHELL-READY-003 | appShellReady (#303) > counts an active worker as ready even if this page is not controlled (a hard reload) | 24 Dec 2026 | pass |
+| FE-OFFLINE-APP-SHELL-READY-004 | appShellReady (#303) > a later update does not take Ready away | 24 Dec 2026 | pass |
+| FE-OFFLINE-APP-SHELL-READY-005 | appShellReady (#303) > a registration error is failed only while the app cannot reopen offline | 24 Dec 2026 | pass |
+| FE-OFFLINE-APP-SHELL-READY-006 | appShellReady (#303) > tells subscribers when it changes | 24 Dec 2026 | pass |
 
 #### FE-OFFLINE-BRIEF-STORE
 

@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0123](#r0123) | 24 Dec 2026 18:21 | `HEAD` @ `693bb2a` (with uncommitted changes) | full suite | **PASSED**: 850 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0124](#r0124) | 24 Dec 2026 18:48 | `abd` @ `0518ce2` (with uncommitted changes) | full suite | **PASSED**: 860 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0121](#r0121) | 24 Dec 2026 12:22 | `backend-dev` @ `ce5beb1` (with uncommitted changes) | full suite | **PASSED**: 60 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0102](#r0102) | 23 Dec 2026 14:48 | `abd` @ `fe2a39b` (with uncommitted changes) | pytest tests/test_tourmate_backend.py tests/test_tours.py -q | **PASSED**: 34 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0124
+
+**Member app (Vitest)** · 24 Dec 2026 18:48 (Dhaka) · **PASSED**
+
+- **Result:** 860 passed · 0 failed · 0 skipped · 0 errors · 4 s
+- **Code:** `abd` @ `0518ce2` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (10):** FE-OFFLINE-APP-SHELL-READY-001, FE-OFFLINE-APP-SHELL-READY-002, FE-OFFLINE-APP-SHELL-READY-003, FE-OFFLINE-APP-SHELL-READY-004, FE-OFFLINE-APP-SHELL-READY-005, FE-OFFLINE-APP-SHELL-READY-006, FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-001, FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-002, FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-003, FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-004
 
 ### R0123
 
