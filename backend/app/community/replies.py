@@ -6,7 +6,7 @@ A reply cannot be edited. Its author can withdraw it.
 import uuid
 from typing import Any
 
-from sqlalchemy import select, tuple_
+from sqlalchemy import exists, select, tuple_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -19,7 +19,10 @@ from app.community.models import CommunityPost, CommunityReply
 from app.community.policy import Access, Actor
 from app.errors import ApiError
 from app.idempotency import fingerprint
-from app.tours.policy import now
+from app.notify import events
+from app.tours.policy import feature_on, now
+
+ANSWER_NOTICE = "community_answer_notice"  # #213: off until FEATURE_FLAGS lists it (CD-4 allows no reply notices)
 
 
 def _view(session: Session, actor: Actor, access: Access, post: CommunityPost, reply: CommunityReply) -> dict[str, Any]:
@@ -76,7 +79,26 @@ def create(session: Session, actor: Actor, meter: Meter, post_id: uuid.UUID, bod
         session, actor=actor.principal, action="community.reply_created", target_type="community_reply", target_id=reply.id,
         metadata={"post_id": str(post.id), "community_id": str(community_id)},
     )
+    _tell_asker(session, access, post, reply)
     return _view(session, actor, access, post, reply), 201
+
+
+def _tell_asker(session: Session, access: Access, post: CommunityPost, reply: CommunityReply) -> None:
+    """#213: one in-app notice per question, for the first reply by somebody else. Later replies send nothing."""
+    asker = post.author_user_id
+    if not feature_on(ANSWER_NOTICE) or post.kind != "QUESTION" or asker is None or asker == reply.author_user_id:
+        return
+    by_others = exists().where(CommunityReply.post_id == post.id, CommunityReply.id != reply.id, CommunityReply.author_user_id.is_distinct_from(asker))
+    if session.scalar(select(by_others)):
+        return
+    if access.is_private:
+        row = policy.membership_row(session, access.community.id, asker)
+        if row is None or row.status not in policy.PRESENT:
+            return  # the asker left: the link would be a 404
+    events.emit(
+        session, "community.question_answered", post.id, {"user_id": str(asker), "post_id": str(post.id)},
+        aggregate_type="community_post", dedupe_key=f"community.question_answered:{post.id}",
+    )
 
 
 def withdraw(session: Session, actor: Actor, reply_id: uuid.UUID, body: S.VersionIn) -> dict[str, Any]:

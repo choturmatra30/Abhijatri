@@ -4,7 +4,7 @@
     "Check after editing: uv run python scripts/seed_planner.py --validate-only. The format is described in app/planner/seed.py.",
     "Never copy a price, rating or place from Google Maps into this file: Google's terms forbid storing it.",
     "Sajek has been closed to tourists by the Rangamati district administration since 22 Oct 2026 (see the advisory in destination_seed_content.py).",
-    "No trusted price found: premium meals, generator charge, Konglak guide."
+    "No trusted price found: generator charge, Konglak guide."
   ],
   "format": "abhijatri-planner-seed-1",
   "is_demo": false,
@@ -175,6 +175,22 @@
               "licence": "Facts only, with attribution; no text or images copied",
               "researcher": "Abhijatri team research",
               "language": "bn"
+            },
+            {
+              "tier": "premium",
+              "unit": "per_meal",
+              "low": 300,
+              "expected": 325,
+              "high": 350,
+              "source_type": "community_report",
+              "source_ref": "Set meals at Meghpolli Resort's own restaurant (duck or chicken with rice, bhorta, vegetables, salad and dal): Tk 300 to 350 per person. Expected = midpoint.",
+              "source_url": "https://www.resortian.com/blog/meghpolli-resort-sajek",
+              "publisher": "Resortian",
+              "verified_on": "2026-11-14",
+              "reports": 1,
+              "licence": "Facts only, with attribution; no text or images copied",
+              "researcher": "Abhijatri team research",
+              "language": "en"
             }
           ]
         },

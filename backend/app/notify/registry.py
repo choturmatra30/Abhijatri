@@ -137,6 +137,7 @@ TEMPLATES: dict[str, Template] = {
     "community.content_rejected": Template("আপনার পোস্ট প্রকাশ হয়নি", "Your post was not published", f"একজন মডারেটর কমিউনিটিতে আপনার লেখা প্রত্যাখ্যান করেছেন। কারণ: {{reason}}। {APPEAL_HINT[0]}", f"A moderator rejected what you wrote in the community. Reason: {{reason}}. {APPEAL_HINT[1]}", ("reason",)),
     "community.content_hidden": Template("আপনার লেখা লুকানো হয়েছে", "Your post was hidden", f"একজন মডারেটর কমিউনিটিতে আপনার লেখা লুকিয়েছেন। কারণ: {{reason}}। {APPEAL_HINT[0]}", f"A moderator hid what you wrote in the community. Reason: {{reason}}. {APPEAL_HINT[1]}", ("reason",)),
     "community.content_deleted": Template("আপনার লেখা সরানো হয়েছে", "Your post was removed", f"একজন মডারেটর কমিউনিটি থেকে আপনার লেখা সরিয়েছেন। কারণ: {{reason}}। {APPEAL_HINT[0]}", f"A moderator removed what you wrote from the community. Reason: {{reason}}. {APPEAL_HINT[1]}", ("reason",)),
+    "community.question_answered": Template("আপনার প্রশ্নের উত্তর এসেছে", "Your question got an answer", "কমিউনিটিতে আপনার প্রশ্নে প্রথম উত্তর এসেছে।", "Your question in the community got its first reply."),
     "community.removed": Template("কমিউনিটির সদস্যপদ শেষ", "Community membership ended", "আপনাকে একটি কমিউনিটি থেকে সরানো হয়েছে।", "You were removed from a community."),
     # Cost Splitter ledgers (Features/Cost-Splitter-System-Design.md 10.10). Amounts are BDT text, names first names.
     "ledger.invited": Template("খরচের খাতায় আমন্ত্রণ", "Ledger invitation", "{name} আপনাকে \"{ledger}\" খাতায় যোগ দিতে বলেছেন।", "{name} invited you to the ledger \"{ledger}\".", ("name", "ledger")),
@@ -242,6 +243,7 @@ RULES: tuple[Rule, ...] = (
     Rule("community.content_decided", "community.content_rejected", "payload_user", "user_id", "normal", email=False, route="/communities/posts/{post_id}", when=_when(outcome="REJECTED")),
     Rule("community.content_decided", "community.content_hidden", "payload_user", "user_id", "normal", email=False, route="/communities/posts/{post_id}", when=_when(outcome="HIDDEN")),
     Rule("community.content_decided", "community.content_deleted", "payload_user", "user_id", "normal", email=False, route="/communities/posts/{post_id}", when=_when(outcome="DELETED")),
+    Rule("community.question_answered", "community.question_answered", "payload_user", "user_id", "normal", email=False, route="/communities/posts/{post_id}"),  # #213, off by default
     Rule("community.removed", "community.removed", "payload_user", "user_id", "normal", email=False, route="/communities"),
     Rule("ledger.invited", "ledger.invited", "payload_user", "user_id", "high", route="/ledgers"),
     Rule("ledger.expense_added", "ledger.expense_added", "payload_user", "user_id", "low", email=False, route="/ledgers/{ledger_id}"),

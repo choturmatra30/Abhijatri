@@ -3,7 +3,7 @@
     "Researched 6 and 7 December 2026 (Gantt E02 to E05). Rules, source classes and gaps: Docs/Planner-Price-Sources.md.",
     "Check after editing: uv run python scripts/seed_planner.py --validate-only. The format is described in app/planner/seed.py.",
     "Never copy a price, rating or place from Google Maps into this file: Google's terms forbid storing it.",
-    "Meals: economy only, our estimate from one restaurant menu (Prothom Alo, 21 Dec 2026); standard and premium meals have no source. No trusted price found: business-class bus, premium hotel, premium car."
+    "Meals: economy is our estimate from one restaurant menu (Prothom Alo, 21 Dec 2026); standard and premium come from one restaurant guide with real bills (#247). No trusted price found: business-class bus, premium hotel, premium car."
   ],
   "format": "abhijatri-planner-seed-1",
   "is_demo": false,
@@ -191,6 +191,39 @@
               "researcher": "Abhijatri team research (estimate)",
               "language": "bn",
               "notes": "Cross-check: HelloSylhetCity listing of the same restaurant, last verified 10 Aug 2026, chicken biryani Tk 160, beef bhuna Tk 140. Standard and premium meals have no source and stay unpriced."
+            },
+            {
+              "tier": "standard",
+              "unit": "per_meal",
+              "low": 290,
+              "expected": 460,
+              "high": 550,
+              "source_ref": "Bills per person at six sit-down restaurants: Ishtikutum Tk 290, Panshi Tk 325, Kutum Bari Tk 400, Woondaal King Tk 520, Spicy Tk 520, Palki Tk 550. Expected = median.",
+              "source_type": "community_report",
+              "source_url": "https://sylhetnews7.blogspot.com/2026/01/restaurants-in-sylhet.html",
+              "publisher": "Sylhet restaurant guide by Abdul Aziz (blog)",
+              "verified_on": "2026-06-17",
+              "reports": 1,
+              "licence": "Facts only, with attribution; no text or images copied",
+              "researcher": "Abhijatri team research",
+              "language": "en",
+              "notes": "The author ate at each place and gives the bill; bills for two people were halved. Breakfast, kebab and coffee places were left out."
+            },
+            {
+              "tier": "premium",
+              "unit": "per_meal",
+              "low": 1200,
+              "expected": 1200,
+              "high": 1200,
+              "source_ref": "Hotel restaurant buffet: Tk 1,200. One figure, so no range.",
+              "source_type": "community_report",
+              "source_url": "https://sylhetnews7.blogspot.com/2026/01/restaurants-in-sylhet.html",
+              "publisher": "Sylhet restaurant guide by Abdul Aziz (blog)",
+              "verified_on": "2026-06-17",
+              "reports": 1,
+              "licence": "Facts only, with attribution; no text or images copied",
+              "researcher": "Abhijatri team research",
+              "language": "en"
             }
           ]
         },
