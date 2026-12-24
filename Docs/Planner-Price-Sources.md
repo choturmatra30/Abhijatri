@@ -28,10 +28,10 @@ CNG capacity (3 people) is an assumption of the planner, marked in the records.
 | Destination  | Priced                                                                               | No trusted price found                                                                              |
 | ------------ | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
 | Cox's Bazar  | Bus, train, flight, rooms, meals, transfers, CNG day, Himchari entry                 | Parasailing: left out because the district administration stopped it after a death on 1 August 2026 |
-| Sajek Valley | Bus, cottages, economy and standard meals, jeep, entry                               | Premium meals, generator charge, Konglak guide                                                      |
-| Sylhet       | Bus, train, economy and standard rooms, CNG day, Ratargul, Bholaganj, economy meals (our estimate, see below) | Standard and premium **meals**, business-class bus, premium hotel, premium car                      |
+| Sajek Valley | Bus, cottages, meals, jeep, entry | Generator charge, Konglak guide |
+| Sylhet       | Bus, train, economy and standard rooms, CNG day, Ratargul, Bholaganj, meals (economy is our estimate, see below) | Business-class bus, premium hotel, premium car |
 | Sundarbans   | Bus, train, 3-day boat packages in three tiers, entry and guard fees and the trawler for a day visit | Speed boat hire, canopy walk, meals of a day visit |
-| Bandarban    | Bus, rooms, jeep day, Nilgiri entry, trekking guide (one travel guide) | **Meals**, Nilachal and Meghla entry |
+| Bandarban | Bus, rooms, jeep day, Nilgiri entry, trekking guide (one travel guide), economy and standard meals | Premium meals, Nilachal and Meghla entry |
 
 Added 24 December 2026 (#269):
 
@@ -44,6 +44,12 @@ Added 24 December 2026 (#269):
   ([GoBangladesh, 22 July 2026](https://blog.gobangladesh.com.bd/2026/07/22/how-to-travel-to-keokradong/)). One travel
   blog, already stale, so confidence is low. No official rate was found. The item tells travellers to read the advisory first,
   because Ruma, Thanchi and Rowangchhari have been closed to tourists since December 2026.
+- **Sylhet meals** (#247): standard Tk 290 to 550, median Tk 460, from the bills at six sit-down restaurants; premium
+  Tk 1,200, one hotel buffet figure ([restaurant guide, updated 17 June 2026](https://sylhetnews7.blogspot.com/2026/01/restaurants-in-sylhet.html)).
+- **Bandarban meals** (#247): Tk 200 to 400 for economy and standard. [TourVill, 24 August 2026](https://tourvill.com/bandarban-tour-cost/)
+  gives Tk 1,000 to 2,000 for 5 meals when you arrange the trip yourself. We read it as one person's cost: the same
+  table has single-seat bus fares, its lines add up to its total, and it is compared with a per-person package.
+- **Sajek premium meals** (#247): Tk 300 to 350, set meals at Meghpolli Resort ([Resortian, 14 November 2026](https://www.resortian.com/blog/meghpolli-resort-sajek)).
 - **"Other"** (tips, water, small purchases) stays unpriced on purpose. The accuracy check reports it separately.
 
 Known limits:
@@ -68,7 +74,7 @@ Added as advisories in `backend/scripts/destination_seed_content.py`; the sugges
 
 1. `GET /admin/planner/coverage` lists every missing, stale and expired price. Non-official prices go stale after 3
    months, official ones after 12.
-2. Ask two or three restaurants in Sylhet and in Bandarban for a meal price. That closes the largest gap.
+2. Ask two or three restaurants in Sylhet, Sajek and Bandarban for a meal price: each meal price there has one source.
    Sylhet economy meals (added 24 Dec 2026, owner approved): **our estimate**, not a published meal price. Prothom Alo
    (21 Dec 2026) lists Panch Bhai Restaurant lunch and dinner dishes from Tk 155 to Tk 255 with rice and dal free; one
    dish with rice counts as one meal, expected = the median dish price (Tk 205). One restaurant, `reports` = 1, and the

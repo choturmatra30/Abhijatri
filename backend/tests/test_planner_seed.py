@@ -238,7 +238,7 @@ def test_researched_catalogue_prices_trips(postgres_session: Session) -> None:
     request = S.SuggestionRequest(start_date=monday, days=3, party=4, tier=R.Tier.STANDARD, vehicle_days=1)
     items = {i.destination.name.en: i for i in suggestions.suggest(session, request, as_of=PRICING_AS_OF).items}
     assert set(items) == set(DESTINATIONS) and not any(i.is_demo for i in items.values())
-    assert {n for n, i in items.items() if not i.complete} == {"Sylhet", "Bandarban"}  # no standard meal price
+    assert all(i.complete for i in items.values())  # every destination has a standard meal price (#247)
     # Train 4*2886 + 2 rooms*2 nights*4800 + meals 4*3*3*600 + transfer 2*400 + CNG 2*1500 = 56144
     assert items["Cox's Bazar"].estimate_choices.intercity_transport == "train-dhaka"
     assert items["Cox's Bazar"].total.expected == "55344"  # the station transfer (800) is optional since #258
@@ -275,8 +275,20 @@ def test_researched_catalogue_prices_trips(postgres_session: Session) -> None:
     assert economy.no_data == []
     meals = next(line for line in economy.lines if line.item_key == "meals")
     assert Decimal(meals.cost.expected) == 2 * 2 * 3 * 205 and Decimal(meals.confidence) < Decimal("0.8")
-    standard = with_choices.model_copy(update={"tier": R.Tier.STANDARD})
-    assert [i.item_key for i in service.calculate(session, standard, as_of=PRICING_AS_OF).no_data] == ["meals"]
+    # #247: meals in every destination and tier with a source; the one gap left is said, never priced as 0.
+    per_meal = {}
+    for name in ("Sylhet", "Bandarban", "Sajek Valley"):
+        for tier in R.Tier:
+            trip = S.EstimateRequest(destination_id=items[name].destination.id, start_date=monday, days=1, party=1, tier=tier)
+            priced = service.calculate(session, trip, as_of=PRICING_AS_OF)
+            line = next((x for x in priced.lines if x.item_key == "meals"), None)
+            assert (line is None) == ([i.item_key for i in priced.no_data] == ["meals"])
+            per_meal[name, tier.value] = int(Decimal(line.cost.expected)) // 3 if line else None
+    assert per_meal == {
+        ("Sylhet", "economy"): 205, ("Sylhet", "standard"): 460, ("Sylhet", "premium"): 1200,
+        ("Bandarban", "economy"): 300, ("Bandarban", "standard"): 300, ("Bandarban", "premium"): None,
+        ("Sajek Valley", "economy"): 190, ("Sajek Valley", "standard"): 235, ("Sajek Valley", "premium"): 325,
+    }
 
 
 # #249: a fixed-length package states both its days and its nights, nights never above days.

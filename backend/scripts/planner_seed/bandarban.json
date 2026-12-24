@@ -3,7 +3,7 @@
     "Researched 6 and 7 December 2026 (Gantt E02 to E05). Rules, source classes and gaps: Docs/Planner-Price-Sources.md.",
     "Check after editing: uv run python scripts/seed_planner.py --validate-only. The format is described in app/planner/seed.py.",
     "Never copy a price, rating or place from Google Maps into this file: Google's terms forbid storing it.",
-    "No trusted price found: meals (listed without a price, so estimates say they are incomplete), Nilachal and Meghla entry. The trekking guide rate (added 24 December 2026, #269) comes from one travel guide."
+    "No trusted price found: premium meals (that tier says it is incomplete), Nilachal and Meghla entry. The trekking guide rate (added 24 December 2026, #269) comes from one travel guide."
   ],
   "format": "abhijatri-planner-seed-1",
   "is_demo": false,
@@ -145,7 +145,42 @@
           "name_bn": "খাবার",
           "name_en": "Meals",
           "sort_order": 30,
-          "records": []
+          "records": [
+            {
+              "tier": "economy",
+              "unit": "per_meal",
+              "low": 200,
+              "expected": 300,
+              "high": 400,
+              "source_type": "community_report",
+              "source_ref": "Arranging it yourself, 5 meals cost Tk 1,000 to 2,000 = Tk 200 to 400 a meal. Expected = midpoint. The source gives one range for all comfort levels.",
+              "source_url": "https://tourvill.com/bandarban-tour-cost/",
+              "publisher": "TourVill",
+              "verified_on": "2026-08-24",
+              "reports": 1,
+              "licence": "Facts only, with attribution; no text or images copied",
+              "researcher": "Abhijatri team research",
+              "language": "bn",
+              "notes": "Read as one person's cost: the same table has single-seat bus fares (Tk 1,400 to 3,600 return), its lines add up to its total, and it is compared with a per-person package."
+            },
+            {
+              "tier": "standard",
+              "unit": "per_meal",
+              "low": 200,
+              "expected": 300,
+              "high": 400,
+              "source_type": "community_report",
+              "source_ref": "Arranging it yourself, 5 meals cost Tk 1,000 to 2,000 = Tk 200 to 400 a meal. Expected = midpoint. The source gives one range for all comfort levels.",
+              "source_url": "https://tourvill.com/bandarban-tour-cost/",
+              "publisher": "TourVill",
+              "verified_on": "2026-08-24",
+              "reports": 1,
+              "licence": "Facts only, with attribution; no text or images copied",
+              "researcher": "Abhijatri team research",
+              "language": "bn",
+              "notes": "Read as one person's cost: the same table has single-seat bus fares (Tk 1,400 to 3,600 return), its lines add up to its total, and it is compared with a per-person package."
+            }
+          ]
         },
         {
           "item_key": "chander-gari",
