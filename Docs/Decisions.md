@@ -940,3 +940,9 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | Decision | Choice | Reason | Source |
 | --- | --- | --- | --- |
 | Errors and a language switch (#286) | A form keeps its error messages in both languages (or as a function of the language) and puts them into words when shown, never as finished text. | Text translated at check time stayed in the old language after a switch. #301 applies the same rule to the account and community forms. | Issue #286; Frontend-Implemented 5z.36 |
+
+## 2026-12-24 (Account and community form errors, #301)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Form messages (#301) | Forms keep messages as a function of the language through `useMessage` / `useFieldMessages` (`hooks/useMessages.ts`) and put them into words when shown. | One shared rule for all forms, so no form shows finished text in the old language after a switch (the #286 rule, beyond the planner). | Issue #301; Frontend-Implemented 5z.37 |

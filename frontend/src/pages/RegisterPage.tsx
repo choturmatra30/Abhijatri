@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useFieldMessages, useMessage, type Words } from '../hooks/useMessages';
 import { Link, useLocation } from 'react-router-dom';
 import { MailCheck, UserPlus } from 'lucide-react';
 import { ApiError } from '../api/client';
@@ -10,7 +11,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { DISPLAY_NAME_MAX, displayNameProblem, emailProblem, normalizeEmail, passwordProblem } from '../utils/authValidation';
 import { SlowNetworkHint } from '../components/common/StatusViews';
 
-type Errors = { email?: string; display_name?: string; password?: string };
+type FieldName = 'email' | 'display_name' | 'password';
+type Errors = Partial<Record<FieldName, Words>>;
 
 /** Registration (Gantt R05, API.md 5.17). The answer is the same for a new and an existing address. */
 export const RegisterPage: React.FC = () => {
@@ -22,8 +24,9 @@ export const RegisterPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [turnstile, setTurnstile] = useState<string | null>(null);
   const [challengeKey, setChallengeKey] = useState(0);
-  const [errors, setErrors] = useState<Errors>({});
-  const [formError, setFormError] = useState<string | null>(null);
+  // #301: kept as how to say them, so they follow a language switch without another submit.
+  const [errors, setErrors] = useFieldMessages<FieldName>();
+  const [formError, setFormError] = useMessage();
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [created, setCreated] = useState(false); // the server skipped email verification (development only)
   const [resent, setResent] = useState(false);
@@ -35,14 +38,14 @@ export const RegisterPage: React.FC = () => {
     const emailIssue = emailProblem(email);
     const nameIssue = displayNameProblem(displayName);
     const passwordIssue = passwordProblem(password);
-    if (emailIssue) next.email = problemMessage('email', emailIssue, t);
-    if (nameIssue) next.display_name = problemMessage('display_name', nameIssue, t);
-    if (passwordIssue) next.password = problemMessage('password', passwordIssue, t);
+    if (emailIssue) next.email = (say) => problemMessage('email', emailIssue, say);
+    if (nameIssue) next.display_name = (say) => problemMessage('display_name', nameIssue, say);
+    if (passwordIssue) next.password = (say) => problemMessage('password', passwordIssue, say);
     setErrors(next);
     setFormError(null);
     if (Object.keys(next).length > 0) return;
     if (TURNSTILE_SITE_KEY && !turnstile) {
-      setFormError(t('নিরাপত্তা যাচাই শেষ হওয়া পর্যন্ত অপেক্ষা করুন।', 'Wait for the security check to finish.'));
+      setFormError((say) => say('নিরাপত্তা যাচাই শেষ হওয়া পর্যন্ত অপেক্ষা করুন।', 'Wait for the security check to finish.'));
       return;
     }
     setBusy(true);
@@ -56,12 +59,13 @@ export const RegisterPage: React.FC = () => {
         const server: Errors = {};
         for (const item of error.fieldErrors) {
           if (item.field === 'email' || item.field === 'password' || item.field === 'display_name') {
-            server[item.field] = problemMessage(item.field, item.code, t);
+            const field = item.field;
+            server[field] = (say) => problemMessage(field, item.code, say);
           }
         }
         setErrors(server);
       }
-      setFormError(accountErrorMessage(error, t));
+      setFormError((say) => accountErrorMessage(error, say));
     } finally {
       setTurnstile(null); // a Turnstile token is single use
       setChallengeKey((key) => key + 1);
@@ -76,7 +80,7 @@ export const RegisterPage: React.FC = () => {
       await resendVerification(sentTo);
       setResent(true);
     } catch (error) {
-      setFormError(accountErrorMessage(error, t));
+      setFormError((say) => accountErrorMessage(error, say));
     }
   };
 

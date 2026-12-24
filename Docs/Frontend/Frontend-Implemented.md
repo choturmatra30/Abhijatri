@@ -1693,6 +1693,27 @@ Evidence (24 Dec 2026): Chromium, production build with the real API; Sajek Vall
 changed all four errors (travellers and the three choice groups) to the new language; the days field kept its value
 (shown as ৪ or 4); the travellers field stayed linked to its error; the focused field kept focus through the re-render.
 
+## 5z.37 Account and community forms: errors follow a language switch (#301) (24 December 2026)
+
+- **Before:** the guest name form, sign-in, register, forgot password, reset password and new community forms
+  translated each error when the form was checked (or the server answered) and kept the finished text, so after a
+  language switch the errors stayed in the old language until the next submit.
+- **Now:** these forms keep each message as a function of the language (`hooks/useMessages.ts`: `useMessage` for one
+  message, `useFieldMessages` for per-field errors) and put it into words on every render, with the same rule as the
+  planner (5z.36). A switch changes field errors, the form's problem line and server refusals in place: no new submit,
+  values kept, the same error links (`aria-describedby`).
+
+Files: `frontend/src/hooks/useMessages.ts`; `pages/GuestEntryPage.tsx`, `SignInPage.tsx`, `RegisterPage.tsx`,
+`ForgotPasswordPage.tsx`, `ResetPasswordPage.tsx`; `features/community/CommunityPages.tsx`; tests
+`hooks/useMessages.test.tsx`.
+
+Evidence (24 Dec 2026): Chromium, production build with the real API. On /guest, /login, /register and
+/forgot-password, an invalid submit, then the language button twice, starting in Bangla and again starting in English:
+every switch changed every error to the new language (for example "সঠিক ইমেইল ঠিকানা দিন।" ↔ "Enter a valid email
+address."), typed values stayed, and each field stayed linked to its error. A wrong password on /login ("ইমেইল বা
+পাসওয়ার্ড সঠিক নয়।" ↔ "The email or password is not correct.") and the empty name on /communities/new, as a verified
+member ("অন্তত একটি নাম দিন।" ↔ "Give at least one name."), switched the same way.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

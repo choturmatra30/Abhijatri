@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0130](#r0130) | 24 Dec 2026 19:44 | `abd` @ `d69b3e1` (with uncommitted changes) | full suite | **PASSED**: 882 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0131](#r0131) | 24 Dec 2026 20:06 | `abd` @ `0925663` (with uncommitted changes) | full suite | **PASSED**: 884 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0121](#r0121) | 24 Dec 2026 12:22 | `backend-dev` @ `ce5beb1` (with uncommitted changes) | full suite | **PASSED**: 60 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0102](#r0102) | 23 Dec 2026 14:48 | `abd` @ `fe2a39b` (with uncommitted changes) | pytest tests/test_tourmate_backend.py tests/test_tours.py -q | **PASSED**: 34 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0131
+
+**Member app (Vitest)** · 24 Dec 2026 20:06 (Dhaka) · **PASSED**
+
+- **Result:** 884 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `0925663` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (2):** FE-HOOKS-USE-MESSAGES-001, FE-HOOKS-USE-MESSAGES-002
 
 ### R0130
 
