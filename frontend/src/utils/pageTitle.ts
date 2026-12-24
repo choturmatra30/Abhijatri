@@ -75,6 +75,52 @@ export function routeTitle(pathname: string, t: Translate): string | null {
   return t('পাতাটি পাওয়া যায়নি', 'Page not found');
 }
 
+/**
+ * #264: a description for every page in the reader's language (search results; `index.html` holds the bilingual one
+ * link previews read). By area; the first match wins; anything else gets the app's own description.
+ */
+const ROUTE_DESCRIPTIONS: [RegExp, string, string][] = [
+  [/^\/destinations\/[^/]+\/places\/[^/]+$/, 'জায়গার বিবরণ, যাওয়ার উপায়, খোলার সময় ও ভ্রমণকারীদের রিভিউ।', 'A place to visit: how to get there, opening hours and travellers\' reviews.'],
+  [/^\/destinations\/[^/]+$/, 'গন্তব্যের গাইড: দেখার জায়গা, সতর্কতা, জরুরি নম্বর ও ভ্রমণকারীদের রিভিউ; ইন্টারনেট ছাড়াও পড়া যায়।', 'A destination guide: places to see, advisories, emergency numbers and travellers\' reviews, readable offline.'],
+  [/^\/destinations$/, 'বাংলাদেশের গন্তব্যগুলোর গাইড: দেখার জায়গা, সতর্কতা, জরুরি নম্বর ও রিভিউ।', 'Guides to destinations across Bangladesh: places to see, advisories, emergency numbers and reviews.'],
+  [/^\/planner$/, 'তারিখ, দলের আকার আর পছন্দ দিয়ে ভ্রমণের খরচের হিসাব করুন; প্রতিটি দামের সূত্র ও তারিখসহ।', 'Estimate a trip\'s cost in taka from your dates, group size and choices, with the source and date of every price.'],
+  [/^\/offline-packs$/, 'গন্তব্যের গাইড ফোনে রাখুন, ইন্টারনেট ছাড়াও পড়ার জন্য।', 'Keep destination guides on your phone to read without internet.'],
+  [/^\/trips(\/[^/]+)?$/, 'আপনার সংরক্ষিত ভ্রমণ পরিকল্পনা ও খরচের হিসাব।', 'Your saved trip plans and cost estimates.'],
+  [/^\/trip-costs$/, 'ভ্রমণকারীদের জানানো আসল ভ্রমণ খরচ।', 'What trips really cost, as reported by travellers.'],
+  [/^\/ledgers(\/.*)?$/, 'দলের ভ্রমণ খরচ লিখুন, কে কত দেবেন দেখুন আর পরিশোধ নিশ্চিত করুন।', 'Record a group trip\'s shared spending, see who owes whom and confirm settlements.'],
+  [/^\/communities(\/.*)?$/, 'ভ্রমণকারীদের কমিউনিটিতে প্রশ্ন করুন, অভিজ্ঞতা ভাগ করুন।', 'Ask questions and share experiences in travellers\' communities.'],
+  [/^\/(reviews|account\/reviews)(\/.*)?$/, 'গন্তব্য ও জায়গার রিভিউ পড়ুন ও লিখুন; মডারেশনের পর প্রকাশিত।', 'Read and write reviews of destinations and places, published after moderation.'],
+  [/^\/(tours|t)(\/.*)?$/, 'যাচাইকৃত প্রাপ্তবয়স্ক সদস্যদের সাথে ট্যুর খুঁজুন বা তৈরি করুন।', 'Find or create tours with verified adult members.'],
+  [/^\/(verify|account\/verification)(\/.*)?$/, 'যাচাইকৃত সদস্য হয়ে ট্যুর ও কমিউনিটিতে যোগ দিন।', 'Become a Verified Member to join tours and communities.'],
+  [/^\/(login|register|verify-email|forgot-password|reset-password|guest)$/, 'অভিযাত্রীতে সাইন ইন করুন, অ্যাকাউন্ট খুলুন বা অতিথি হিসেবে দেখুন।', 'Sign in to Abhijatri, create an account or explore as a guest.'],
+  [/^\/(privacy|terms|takedown)$/, 'অভিযাত্রীর গোপনীয়তা নীতি, ব্যবহারের শর্তাবলি ও কনটেন্ট সরানোর অনুরোধ।', 'Abhijatri\'s privacy policy, terms of use and content takedown requests.'],
+];
+
+const APP_DESCRIPTION: [string, string] = [
+  'বাংলায় বাংলাদেশের ভ্রমণ গাইড, খরচের হিসাব, অফলাইন প্যাক ও যাচাইকৃত ভ্রমণসঙ্গী।',
+  'A Bangla-first offline travel companion for Bangladesh: guides, cost estimates, offline packs and verified travel companions.',
+];
+
+/** The page's description in the reader's language; never empty. */
+export function routeDescription(pathname: string, t: Translate): string {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  for (const [pattern, bn, en] of ROUTE_DESCRIPTIONS) if (pattern.test(path)) return t(bn, en);
+  return t(...APP_DESCRIPTION);
+}
+
+/** Keeps `<meta name="description">` on the page's description (created if missing). */
+export function usePageDescription(description: string): void {
+  useEffect(() => {
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'description';
+      document.head.appendChild(meta);
+    }
+    meta.content = description;
+  }, [description]);
+}
+
 /** "সাজেক ভ্যালি | অভিযাত্রী". */
 export const fullTitle = (page: string, t: Translate): string => `${page} | ${t('অভিযাত্রী', 'Abhijatri')}`;
 

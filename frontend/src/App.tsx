@@ -1,7 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
-import { routeTitle, usePageTitle } from './utils/pageTitle';
+import { routeDescription, routeTitle, usePageDescription, usePageTitle } from './utils/pageTitle';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ThemeProvider } from './context/ThemeContext';
 import { SessionProvider } from './context/SessionContext';
@@ -117,6 +117,7 @@ const RouteTitle: React.FC = () => {
   const { pathname } = useLocation();
   const { t } = useLanguage();
   usePageTitle(routeTitle(pathname, t), t);
+  usePageDescription(routeDescription(pathname, t));
   return null;
 };
 

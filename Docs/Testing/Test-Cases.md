@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 25 Dec 2026 01:07 (Dhaka), run R0141.
+**Last updated:** 25 Dec 2026 01:47 (Dhaka), run R0142.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 115 | 910 | R0141, 25 Dec 2026 01:07 | PASSED: 916 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 116 | 913 | R0142, 25 Dec 2026 01:47 | PASSED: 919 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1821,6 +1821,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-UTILS-DESTINATION-SORT](#fe-utils-destination-sort) | `frontend/src/utils/destinationSort.test.ts` |  | 16 | 16 pass |
 | [FE-UTILS-FORMAT](#fe-utils-format) | `frontend/src/utils/format.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-NOTIFICATIONS](#fe-utils-notifications) | `frontend/src/utils/notifications.test.ts` |  | 3 | 3 pass |
+| [FE-UTILS-PAGE-DESCRIPTION](#fe-utils-page-description) | `frontend/src/utils/pageDescription.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-PAGE-TITLE](#fe-utils-page-title) | `frontend/src/utils/pageTitle.test.ts` |  | 66 | 66 pass |
 | [FE-UTILS-PHONE](#fe-utils-phone) | `frontend/src/utils/phone.test.ts` |  | 5 | 5 pass |
 | [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 49 | 49 pass |
@@ -3317,6 +3318,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-NOTIFICATIONS-001 | notification helpers > merges live items with a refetch, newest first and without duplicates | 2 Dec 2026 | pass |
 | FE-UTILS-NOTIFICATIONS-002 | notification helpers > takes the category from the kind when the server does not send one | 2 Dec 2026 | pass |
 | FE-UTILS-NOTIFICATIONS-003 | notification helpers > sends staff links to the staff dashboard and refuses anything that is not a route | 2 Dec 2026 | pass |
+
+#### FE-UTILS-PAGE-DESCRIPTION
+
+`frontend/src/utils/pageDescription.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-PAGE-DESCRIPTION-001 | routeDescription (#264) > gives every address a non-empty description in both languages | 25 Dec 2026 | pass |
+| FE-UTILS-PAGE-DESCRIPTION-002 | routeDescription (#264) > describes the page where there is one, and the app elsewhere | 25 Dec 2026 | pass |
+| FE-UTILS-PAGE-DESCRIPTION-003 | routeDescription (#264) > index.html has a bilingual description and the Open Graph tags link previews read | 25 Dec 2026 | pass |
 
 #### FE-UTILS-PAGE-TITLE
 

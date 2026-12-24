@@ -1936,6 +1936,28 @@ day, 3 days, 2 to 6 travellers: 2 (৳32,800, ৳16,400), 5 and 6 showed no note
 ৳14,720 = ৳44,160, ৳10 more"; 4 (৳47,450, ৳11,860) said "4 × ৳11,860 = ৳47,440, ৳10 less"; the summary beside the
 form showed the same note; the Bangla text for 3 travellers used Bangla digits.
 
+## 5z.47 Page descriptions and link previews (#264) (25 December 2026)
+
+- **Before:** no page had a `<meta name="description">` (Lighthouse SEO `meta-description` 0); search results and
+  shared links showed random page text or nothing.
+- **Now:** `index.html` has a bilingual description and Open Graph tags (`og:type`, `og:site_name`, `og:title`,
+  `og:description`, `og:image` with the 512 px icon at `https://abhijatri.vercel.app/icons/icon-512.png`, `og:locale`
+  `bn_BD` with `en_US`, `twitter:card`): link previews (WhatsApp, Facebook) read only this file. The app keeps the
+  description on the page's own in the reader's language (`routeDescription` and `usePageDescription` in
+  `utils/pageTitle.ts`, beside the page titles), by area: guides, a place, the planner, offline packs, saved trips,
+  trip costs, ledgers, communities, reviews, tours, verification, sign-in pages and legal pages; anything else gets
+  the app's description. A language switch changes it in place. The texts load with the app: shell +6 KiB, startup
+  script +1 KiB gzip.
+
+Files: `frontend/index.html`, `src/utils/pageTitle.ts`, `src/App.tsx`; tests `utils/pageDescription.test.ts`.
+
+Evidence (25 Dec 2026): Chromium, production build: one description tag on `/`, `/destinations`, `/planner`,
+`/ledgers`, `/tours` and an unknown address, each with its own Bangla text (the app's description on `/` and the
+unknown address); on `/planner` the language button changed it to "Estimate a trip's cost in taka from your dates,
+group size and choices, with the source and date of every price." with the title "Cost planner | Abhijatri". The
+built `dist/index.html` carries the description. Lighthouse itself was not run here (not installed); its
+`meta-description` audit checks for a non-empty description, which every page now has.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

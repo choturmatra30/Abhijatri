@@ -1000,3 +1000,9 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | Decision | Choice | Reason | Source |
 | --- | --- | --- | --- |
 | Rounding note (#290) | When travellers × the shown per-person amount differs from the shown total, a one-line note under the figures says each is rounded to ৳10 on its own and by how much they differ. Display only. | The shares not adding up looked like an error; the explanation was only under Assumptions. | Issue #290; Frontend-Implemented 5z.46 |
+
+## 2026-12-25 (Page descriptions and link previews, #264)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Descriptions (#264) | A bilingual description and Open Graph tags in `index.html` (the `og:image` URL names the Vercel address); per page, a description by area in the reader's language set beside the title. | Link-preview crawlers do not run the app, so they need the static tags; search engines that do run it get the page's own description. | Issue #264; Frontend-Implemented 5z.47 |

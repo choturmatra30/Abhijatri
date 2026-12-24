@@ -10684,6 +10684,44 @@
        "last": "passed"
       }
      }
+    },
+    "src/utils/pageDescription.test.ts": {
+     "code": "UTILS-PAGE-DESCRIPTION",
+     "about": "",
+     "added": "2026-12-25",
+     "removed": null,
+     "cases": {
+      "routeDescription (#264) > gives every address a non-empty description in both languages": {
+       "id": "FE-UTILS-PAGE-DESCRIPTION-001",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0142",
+       "title": "routeDescription (#264) > gives every address a non-empty description in both languages",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "routeDescription (#264) > describes the page where there is one, and the app elsewhere": {
+       "id": "FE-UTILS-PAGE-DESCRIPTION-002",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0142",
+       "title": "routeDescription (#264) > describes the page where there is one, and the app elsewhere",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "routeDescription (#264) > index.html has a bilingual description and the Open Graph tags link previews read": {
+       "id": "FE-UTILS-PAGE-DESCRIPTION-003",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0142",
+       "title": "routeDescription (#264) > index.html has a bilingual description and the Open Graph tags link previews read",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -27547,6 +27585,35 @@
    "duration": 5.332,
    "first_run": false,
    "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0142",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-25 01:47",
+   "branch": "abd",
+   "commit": "91f346f",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 919,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.011,
+   "first_run": false,
+   "new": [
+    "FE-UTILS-PAGE-DESCRIPTION-001",
+    "FE-UTILS-PAGE-DESCRIPTION-002",
+    "FE-UTILS-PAGE-DESCRIPTION-003"
+   ],
    "removed": [],
    "failures": [],
    "errors": []
