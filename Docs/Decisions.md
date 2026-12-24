@@ -927,3 +927,10 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | --- | --- | --- | --- |
 | Number fields | Text fields with the numeric keyboard (`NumberField`), not `type="number"`. Either digit set is accepted and stored as Western digits; shown in the page's language; ranges are checked by the form. | Chromium drops Bangla digits from `type="number"`, so a Bangla reader's numbers were lost. | Issue #285; Frontend-Implemented 5z.33 |
 | Destination selector (#284) | Options show only the destination's name; the selected one's district is a line under the control, which never wraps. | "Name — district" wrapped inside the 44 px control on phones and covered the labels around it. | Issue #284; Frontend-Implemented 5z.34 |
+
+## 2026-12-24 (Tours sign-in prompt for guests, #292)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Early session check | `boot.js` sends `GET /auth/session` from the page head; the first session check takes that answer once (`api/earlySession.ts`). | The check left only after the app's code and then competed with page code and fonts; on Slow 3G a guest waited about 8 s to learn they had to sign in. Still one request per load. | Issue #292; Frontend-Implemented 5z.35 |
+| Tours for guests | Once the server says "guest", the Tours routes show the sign-in prompt without loading the Tours code; while the session is unknown the page loads as before. | Members must not wait longer, and the server still decides access for every member. | Issue #292; Frontend-Implemented 5z.35 |

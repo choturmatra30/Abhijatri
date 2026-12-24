@@ -10146,6 +10146,110 @@
        "last": "passed"
       }
      }
+    },
+    "src/api/earlySession.test.ts": {
+     "code": "API-EARLY-SESSION",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "takeEarlySession (#292) > gives the answer once, then nothing": {
+       "id": "FE-API-EARLY-SESSION-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "takeEarlySession (#292) > gives the answer once, then nothing",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "takeEarlySession (#292) > refuses an old answer or an API on another address, and still clears it": {
+       "id": "FE-API-EARLY-SESSION-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "takeEarlySession (#292) > refuses an old answer or an API on another address, and still clears it",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/api/sessionEarly.test.ts": {
+     "code": "API-SESSION-EARLY",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "getSession and the early answer (#292) > the first check uses it instead of asking again": {
+       "id": "FE-API-SESSION-EARLY-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "getSession and the early answer (#292) > the first check uses it instead of asking again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "getSession and the early answer (#292) > a later check (refresh, after sign-in) never takes it and asks the server": {
+       "id": "FE-API-SESSION-EARLY-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "getSession and the early answer (#292) > a later check (refresh, after sign-in) never takes it and asks the server",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/common/MembersOnly.test.ts": {
+     "code": "COMPONENTS-COMMON-MEMBERS-ONLY",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "membersOnlyAccess (#292) > shows the sign-in prompt only once the server has answered \"guest\"": {
+       "id": "FE-COMPONENTS-COMMON-MEMBERS-ONLY-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "membersOnlyAccess (#292) > shows the sign-in prompt only once the server has answered \"guest\"",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "membersOnlyAccess (#292) > loads the page while the session is still being asked, so a member never waits for it": {
+       "id": "FE-COMPONENTS-COMMON-MEMBERS-ONLY-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "membersOnlyAccess (#292) > loads the page while the session is still being asked, so a member never waits for it",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "membersOnlyAccess (#292) > an unreachable server keeps the page and its own offline message": {
+       "id": "FE-COMPONENTS-COMMON-MEMBERS-ONLY-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "membersOnlyAccess (#292) > an unreachable server keeps the page and its own offline message",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "membersOnlyAccess (#292) > every signed-in member gets the page; its access check still decides verified, adult and feature on": {
+       "id": "FE-COMPONENTS-COMMON-MEMBERS-ONLY-004",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0128",
+       "title": "membersOnlyAccess (#292) > every signed-in member gets the page; its access check still decides verified, adult and feature on",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -26592,6 +26696,40 @@
    "duration": 4.476,
    "first_run": false,
    "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0128",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 19:36",
+   "branch": "abd",
+   "commit": "050709f",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 879,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.934,
+   "first_run": false,
+   "new": [
+    "FE-API-EARLY-SESSION-001",
+    "FE-API-EARLY-SESSION-002",
+    "FE-API-SESSION-EARLY-001",
+    "FE-API-SESSION-EARLY-002",
+    "FE-COMPONENTS-COMMON-MEMBERS-ONLY-001",
+    "FE-COMPONENTS-COMMON-MEMBERS-ONLY-002",
+    "FE-COMPONENTS-COMMON-MEMBERS-ONLY-003",
+    "FE-COMPONENTS-COMMON-MEMBERS-ONLY-004"
+   ],
    "removed": [],
    "failures": [],
    "errors": []

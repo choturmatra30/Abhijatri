@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 24 Dec 2026 19:22 (Dhaka), run R0127.
+**Last updated:** 24 Dec 2026 19:36 (Dhaka), run R0128.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 104 | 865 | R0127, 24 Dec 2026 19:22 | PASSED: 871 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 107 | 873 | R0128, 24 Dec 2026 19:36 | PASSED: 879 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1720,6 +1720,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-CLIENT](#fe-api-client) | `frontend/src/api/client.test.ts` |  | 12 | 12 pass |
 | [FE-API-COMMUNITY](#fe-api-community) | `frontend/src/api/community.test.ts` |  | 6 | 6 pass |
 | [FE-API-EARLY-GUIDE](#fe-api-early-guide) | `frontend/src/api/earlyGuide.test.ts` |  | 8 | 8 pass |
+| [FE-API-EARLY-SESSION](#fe-api-early-session) | `frontend/src/api/earlySession.test.ts` |  | 2 | 2 pass |
 | [FE-API-GUESTS](#fe-api-guests) | `frontend/src/api/guests.test.ts` |  | 18 | 18 pass |
 | [FE-API-HEALTH-WATCH](#fe-api-health-watch) | `frontend/src/api/healthWatch.test.ts` |  | 3 | 3 pass |
 | [FE-API-IDEMPOTENCY](#fe-api-idempotency) | `frontend/src/api/idempotency.test.ts` |  | 8 | 8 pass |
@@ -1729,12 +1730,14 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-REQUEST-BODIES](#fe-api-request-bodies) | `frontend/src/api/requestBodies.test.ts` |  | 9 | 9 pass |
 | [FE-API-REVIEW-AUTHOR](#fe-api-review-author) | `frontend/src/api/reviewAuthor.test.ts` |  | 12 | 12 pass |
 | [FE-API-REVIEWS](#fe-api-reviews) | `frontend/src/api/reviews.test.ts` |  | 20 | 20 pass |
+| [FE-API-SESSION-EARLY](#fe-api-session-early) | `frontend/src/api/sessionEarly.test.ts` |  | 2 | 2 pass |
 | [FE-API-STATUS-TEXT](#fe-api-status-text) | `frontend/src/api/statusText.test.ts` |  | 3 | 3 pass |
 | [FE-API-TOURS](#fe-api-tours) | `frontend/src/api/tours.test.ts` |  | 5 | 5 pass |
 | [FE-COMPONENTS-A11Y-LABELS](#fe-components-a11y-labels) | `frontend/src/components/a11yLabels.test.ts` |  | 3 | 3 pass |
 | [FE-COMPONENTS-AUTH-ACCOUNT-UI](#fe-components-auth-account-ui) | `frontend/src/components/auth/AccountUi.test.ts` |  | 1 | 1 pass |
 | [FE-COMPONENTS-COMMON-INSTITUTION-PICKER](#fe-components-common-institution-picker) | `frontend/src/components/common/InstitutionPicker.test.tsx` |  | 5 | 5 pass |
 | [FE-COMPONENTS-COMMON-LEGAL-DOCUMENT](#fe-components-common-legal-document) | `frontend/src/components/common/LegalDocument.test.ts` |  | 2 | 2 pass |
+| [FE-COMPONENTS-COMMON-MEMBERS-ONLY](#fe-components-common-members-only) | `frontend/src/components/common/MembersOnly.test.ts` |  | 4 | 4 pass |
 | [FE-COMPONENTS-COMMON-NUMBER-FIELD](#fe-components-common-number-field) | `frontend/src/components/common/NumberField.test.tsx` |  | 2 | 2 pass |
 | [FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY](#fe-components-common-route-error-boundary) | `frontend/src/components/common/RouteErrorBoundary.test.ts` |  | 9 | 9 pass |
 | [FE-COMPONENTS-COMMON-STAFF-ONLY](#fe-components-common-staff-only) | `frontend/src/components/common/StaffOnly.test.ts` |  | 5 | 5 pass |
@@ -1895,6 +1898,15 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-API-EARLY-GUIDE-007 | apiRequest with an early answer > stops waiting when the page goes away | 24 Dec 2026 | pass |
 | FE-API-EARLY-GUIDE-008 | apiRequest with an early answer > turns a failed fallback into the usual network error | 24 Dec 2026 | pass |
 
+#### FE-API-EARLY-SESSION
+
+`frontend/src/api/earlySession.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-EARLY-SESSION-001 | takeEarlySession (#292) > gives the answer once, then nothing | 24 Dec 2026 | pass |
+| FE-API-EARLY-SESSION-002 | takeEarlySession (#292) > refuses an old answer or an API on another address, and still clears it | 24 Dec 2026 | pass |
+
 #### FE-API-GUESTS
 
 `frontend/src/api/guests.test.ts`
@@ -2047,6 +2059,15 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-API-REVIEWS-019 | overallFromCategories (Review.md amendment A6: the overall rating is calculated) > stays between 1 and 5 | 2 Dec 2026 | pass |
 | FE-API-REVIEWS-020 | overallFromCategories (Review.md amendment A6: the overall rating is calculated) > does not count a value that is not a whole number from 1 to 5 | 2 Dec 2026 | pass |
 
+#### FE-API-SESSION-EARLY
+
+`frontend/src/api/sessionEarly.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-SESSION-EARLY-001 | getSession and the early answer (#292) > the first check uses it instead of asking again | 24 Dec 2026 | pass |
+| FE-API-SESSION-EARLY-002 | getSession and the early answer (#292) > a later check (refresh, after sign-in) never takes it and asks the server | 24 Dec 2026 | pass |
+
 #### FE-API-STATUS-TEXT
 
 `frontend/src/api/statusText.test.ts`
@@ -2107,6 +2128,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 |---|---|---|---|
 | FE-COMPONENTS-COMMON-LEGAL-DOCUMENT-001 | Legal pages (Privacy, Terms, Takedown) > uses an ISO calendar date for LEGAL_VERSION | 17 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-LEGAL-DOCUMENT-002 | Legal pages (Privacy, Terms, Takedown) > registers /privacy, /terms and /takedown in App.tsx and links them in Sidebar.tsx | 17 Dec 2026 | pass |
+
+#### FE-COMPONENTS-COMMON-MEMBERS-ONLY
+
+`frontend/src/components/common/MembersOnly.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-MEMBERS-ONLY-001 | membersOnlyAccess (#292) > shows the sign-in prompt only once the server has answered "guest" | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-MEMBERS-ONLY-002 | membersOnlyAccess (#292) > loads the page while the session is still being asked, so a member never waits for it | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-MEMBERS-ONLY-003 | membersOnlyAccess (#292) > an unreachable server keeps the page and its own offline message | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-MEMBERS-ONLY-004 | membersOnlyAccess (#292) > every signed-in member gets the page; its access check still decides verified, adult and feature on | 24 Dec 2026 | pass |
 
 #### FE-COMPONENTS-COMMON-NUMBER-FIELD
 

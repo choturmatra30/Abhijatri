@@ -24,6 +24,19 @@
     }
   } catch (e) {}
 
+  // #292: every page asks who is signed in once the app has started (GET /auth/session). Ask now instead, so the answer
+  // is not stuck behind the app's code and a page's own downloads on a slow link; the app takes it once
+  // (src/api/earlySession.ts). The site's own cookies go with it, as with the app's own request.
+  try {
+    if (window.fetch && navigator.onLine !== false) {
+      window.__abjEarlySession = {
+        at: Date.now(),
+        response: fetch('/api/v1/auth/session', { credentials: 'include', headers: { Accept: 'application/json', 'Accept-Language': lang } }),
+      };
+      window.__abjEarlySession.response.catch(function () {});
+    }
+  } catch (e) {}
+
   // #233: an address whose page loads on demand fetches that page's code now, beside the app's first file,
   // instead of after it. The build lists the files (vite.config.ts, routePreloads).
   try {

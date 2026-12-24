@@ -9,6 +9,7 @@ import { UpdatePrompt } from './components/common/UpdatePrompt';
 import { useReconnectPackCheck } from './hooks/useOfflinePacks';
 import { AppLayout } from './components/layout/AppLayout';
 import { StaffOnly } from './components/common/StaffOnly';
+import { ToursMembersOnly } from './components/common/MembersOnly';
 import { HandoffCurtain } from './components/common/HandoffCurtain';
 import { BootCurtain } from './components/common/BootCurtain';
 import { RouteErrorBoundary } from './components/common/RouteErrorBoundary';
@@ -182,17 +183,20 @@ export const App: React.FC = () => {
                 <Route path="verify" element={<VerificationPage />} />
                 <Route path="verify/status" element={<VerificationPage />} />
                 <Route path="account/verification" element={<Navigate to="/verify" replace />} />
-                <Route path="tours" element={<ToursPage />} />
-                <Route path="tours/find" element={<FindToursPage />} />
-                <Route path="tours/find/people" element={<FindPeoplePage />} />
-                <Route path="tours/new" element={<CreateTourPage />} />
-                <Route path="tours/preferences" element={<TourPreferencesPage />} />
-                <Route path="tours/requests" element={<TourRequestsPage />} />
-                <Route path="tours/invitations" element={<TourInvitationsPage />} />
-                <Route path="tours/:publicId/edit" element={<EditTourPage />} />
-                <Route path="tours/:publicId" element={<TourDetailPage />} />
-                <Route path="tours/:publicId/:tab" element={<TourDetailPage />} />
-                <Route path="t/:code" element={<TourCodePage />} />
+                {/* #292: a guest sees how to sign in as soon as the session is known, without the Tours code. */}
+                <Route element={<ToursMembersOnly />}>
+                  <Route path="tours" element={<ToursPage />} />
+                  <Route path="tours/find" element={<FindToursPage />} />
+                  <Route path="tours/find/people" element={<FindPeoplePage />} />
+                  <Route path="tours/new" element={<CreateTourPage />} />
+                  <Route path="tours/preferences" element={<TourPreferencesPage />} />
+                  <Route path="tours/requests" element={<TourRequestsPage />} />
+                  <Route path="tours/invitations" element={<TourInvitationsPage />} />
+                  <Route path="tours/:publicId/edit" element={<EditTourPage />} />
+                  <Route path="tours/:publicId" element={<TourDetailPage />} />
+                  <Route path="tours/:publicId/:tab" element={<TourDetailPage />} />
+                  <Route path="t/:code" element={<TourCodePage />} />
+                </Route>
                 <Route path="account" element={<Navigate to="/account/reviews" replace />} />
                 <Route path="account/reviews" element={<MyReviewsPage />} />
                 <Route path="account/reviews/:id" element={<ReviewDetailPage />} />

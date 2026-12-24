@@ -125,7 +125,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     // a failure is retried on the next load and never blocks the page.
     const started = generation.current;
     const current = () => active && generation.current === started;
-    getSession()
+    // #292: the first check takes the answer boot.js already asked for, so it is not stuck behind the app's code.
+    getSession({ early: true })
       .then((answer) => {
         if (!current()) return;
         if (answer.authenticated) setAccount(answer);

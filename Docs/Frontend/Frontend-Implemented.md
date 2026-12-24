@@ -1637,6 +1637,40 @@ Evidence (24 Dec 2026): Chromium, production build with the real API, Sajek Vall
 320, 360 and 390 px: the control stayed 44 px on one line, the name took 91 px (English) or 83 px (Bangla) of at
 least 207 px, both labels were clear of it, and the district line stayed inside the screen.
 
+## 5z.35 Tours: guests get the sign-in prompt without the Tours code (#292) (24 December 2026)
+
+- **Before:** a guest opening `/tours` waited for the session check, the whole Tours code (with the ledger view) and the
+  Tours access check, which answered 401, before the sign-in prompt showed: 8.9 s on the issue's 400 kbps, 400 ms
+  profile. The session check itself left only after the app's main code (4.7 s) and then shared the link with the
+  Tours code and the fonts, so it answered at 8.2 s.
+- **Now:**
+  - `public/boot.js` sends `GET /auth/session` from the page head on every page; the first session check of the load
+    takes that answer once (`api/earlySession.ts`, `getSession({ early: true })`), as #233 does for a guide. Same
+    request, cookies and headers; still one request per load; a later check (refresh, after sign-in) always asks again.
+    Unused when the app calls the API on another address, or when older than 30 s.
+  - The Tours routes (and `/t/:code`) sit under `ToursMembersOnly` (`components/common/MembersOnly.tsx`): once the
+    server has answered "guest", the prompt shows ("Tours is for verified adult members", Sign in, returning to the
+    page) without waiting for the Tours code or its access check. While the session is still being asked, or cannot be
+    asked, the page loads as before, so members never wait longer and offline keeps its own message. Members get the
+    page and the server's access check (verified, adult, feature on) unchanged.
+
+Files: `frontend/public/boot.js`, `src/api/earlySession.ts` (new), `src/api/auth.ts`, `src/context/SessionContext.tsx`,
+`src/components/common/MembersOnly.tsx` (new), `src/App.tsx`; tests `api/earlySession.test.ts`,
+`api/sessionEarly.test.ts`, `components/common/MembersOnly.test.ts` (new).
+
+Evidence (24 Dec 2026): Chromium, production builds of `050709f` (before) and this change (after), the real API with the
+test suite's fake sign-in and a local database, 390 × 844, 400 kbps and 400 ms latency, service workers off, five
+cold visits to `/tours` each:
+
+| Visit | Before (median, runs) | After (median, runs) |
+| --- | --- | --- |
+| Guest, until the Sign in link is visible and uncovered | 8.88 s (8.80–8.93) | 4.74 s (4.71–4.74) |
+| Signed-in member (not verified), until the page heading | 8.83 s (8.73–8.86) | 8.85 s (8.84–8.91) |
+
+In every run there was exactly one session request. After the change no guest run made the Tours access check before
+the prompt. The Tours code still starts downloading before the session answer is read (the page renders once while
+the session is still loading); the prompt does not wait for it.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
