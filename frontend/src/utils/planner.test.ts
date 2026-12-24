@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../api/client';
-import { addDays, buildEstimateRequest, chooseOption, dropUnpriced, emptyPlannerForm, lineQuantityText, plannerFormFromParams, plannerFormToParams, tripToPlannerForm, tripLinksDestination, revealTarget, budgetFit, budgetAmount, fitsTrip, dropMisfits, notIncludedGroups, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
+import { addDays, buildEstimateRequest, chooseOption, dropUnpriced, emptyPlannerForm, lineQuantityText, plannerFormFromParams, plannerFormToParams, tripToPlannerForm, tripLinksDestination, revealTarget, roundingGap, budgetFit, budgetAmount, fitsTrip, dropMisfits, notIncludedGroups, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
 import type { EstimateLine, EstimateTrip, PlannerOptionItem } from '../types/planner';
 
 const en = (_bn: string, english: string) => english;
@@ -365,5 +365,15 @@ describe('revealTarget (#289)', () => {
   it("shows the results' start (a 'not included' note too) when that and the summary fit, else the summary", () => {
     expect(revealTarget(869, 960, 1300, 900)).toBe('results'); // 431 px from the results' start to the total
     expect(revealTarget(869, 1500, 1800, 900)).toBe('summary'); // a tall note: 931 px would not fit
+  });
+});
+
+describe('roundingGap (#290)', () => {
+  it('is the total minus travellers × the shown per-person amount (the issue: ৳31,450 vs 2 × ৳15,720)', () => {
+    expect(roundingGap(15720, 2, 31450)).toBe(10);
+  });
+  it('is zero when they agree, and negative when the shares add up to more', () => {
+    expect(roundingGap(16400, 2, 32800)).toBe(0);
+    expect(roundingGap(10480, 3, 31430)).toBe(-10);
   });
 });

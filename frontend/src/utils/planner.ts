@@ -439,6 +439,15 @@ export function revealTarget(resultsTop: number, headingTop: number, totalBottom
   return totalBottom - resultsTop <= viewport - header - 16 ? 'results' : 'summary';
 }
 
+/**
+ * #290: how far the shown total is from party × the shown per-person amount. Both are rounded to the nearest ৳10 on
+ * their own from the exact sums (the engine rounds for display only), so they can differ by a few tens of taka.
+ * Positive when the total is more. Display only; nothing is recalculated.
+ */
+export function roundingGap(perPerson: number, party: number, total: number): number {
+  return total - perPerson * party;
+}
+
 export function budgetAmount(form: PlannerForm): number | null {
   const text = form.budget.trim();
   return isWhole(text) && num(text) > 0 ? num(text) : null;

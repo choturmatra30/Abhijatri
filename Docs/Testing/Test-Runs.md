@@ -6,11 +6,33 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0139](#r0139) | 25 Dec 2026 01:04 | `abd` @ `7039298` (with uncommitted changes) | full suite | **PASSED**: 911 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0141](#r0141) | 25 Dec 2026 01:07 | `abd` @ `d154e78` (with uncommitted changes) | full suite | **PASSED**: 916 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0121](#r0121) | 24 Dec 2026 12:22 | `backend-dev` @ `ce5beb1` (with uncommitted changes) | full suite | **PASSED**: 60 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0102](#r0102) | 23 Dec 2026 14:48 | `abd` @ `fe2a39b` (with uncommitted changes) | pytest tests/test_tourmate_backend.py tests/test_tours.py -q | **PASSED**: 34 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0141
+
+**Member app (Vitest)** · 25 Dec 2026 01:07 (Dhaka) · **PASSED**
+
+- **Result:** 916 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `d154e78` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+
+### R0140
+
+**Member app (Vitest)** · 25 Dec 2026 01:07 (Dhaka) · **FAILED**
+
+- **Result:** 914 passed · 2 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `d154e78` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-UTILS-PLANNER-048, FE-UTILS-PLANNER-049, FE-COMPONENTS-PLANNER-ROUNDING-NOTE-001, FE-COMPONENTS-PLANNER-ROUNDING-NOTE-002, FE-COMPONENTS-PLANNER-ROUNDING-NOTE-003
+
+| Failed | Test | Message |
+|---|---|---|
+| FE-COMPONENTS-PLANNER-PLAN-SUMMARY-003 | `src/components/planner/PlanSummary.test.tsx::PlanSummary (#291) > shows the total, per person, range and the verdict for a current estimate` | Cannot read properties of undefined (reading 'party') |
+| FE-COMPONENTS-PLANNER-PLAN-SUMMARY-004 | `src/components/planner/PlanSummary.test.tsx::PlanSummary (#291) > marks a previous estimate after an edit and drops the verdict` | Cannot read properties of undefined (reading 'party') |
 
 ### R0139
 

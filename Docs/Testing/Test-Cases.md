@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 25 Dec 2026 01:04 (Dhaka), run R0139.
+**Last updated:** 25 Dec 2026 01:07 (Dhaka), run R0141.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 114 | 905 | R0139, 25 Dec 2026 01:04 | PASSED: 911 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 115 | 910 | R0141, 25 Dec 2026 01:07 | PASSED: 916 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1755,6 +1755,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-COMPONENTS-PLACES-PLACES](#fe-components-places-places) | `frontend/src/components/places/places.test.tsx` |  | 11 | 11 pass |
 | [FE-COMPONENTS-PLANNER-BUDGET-VERDICT](#fe-components-planner-budget-verdict) | `frontend/src/components/planner/BudgetVerdict.test.tsx` |  | 3 | 3 pass |
 | [FE-COMPONENTS-PLANNER-PLAN-SUMMARY](#fe-components-planner-plan-summary) | `frontend/src/components/planner/PlanSummary.test.tsx` |  | 4 | 4 pass |
+| [FE-COMPONENTS-PLANNER-ROUNDING-NOTE](#fe-components-planner-rounding-note) | `frontend/src/components/planner/RoundingNote.test.tsx` |  | 3 | 3 pass |
 | [FE-COMPONENTS-PLANNER-ESTIMATE-OWNER](#fe-components-planner-estimate-owner) | `frontend/src/components/planner/estimateOwner.test.tsx` |  | 2 | 2 pass |
 | [FE-COMPONENTS-REVIEWS-PLACE-REVIEWS](#fe-components-reviews-place-reviews) | `frontend/src/components/reviews/placeReviews.test.tsx` |  | 12 | 12 pass |
 | [FE-COMPONENTS-REVIEWS-REVIEW-LABELS](#fe-components-reviews-review-labels) | `frontend/src/components/reviews/reviewLabels.test.ts` |  | 3 | 3 pass |
@@ -1822,7 +1823,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-UTILS-NOTIFICATIONS](#fe-utils-notifications) | `frontend/src/utils/notifications.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-PAGE-TITLE](#fe-utils-page-title) | `frontend/src/utils/pageTitle.test.ts` |  | 66 | 66 pass |
 | [FE-UTILS-PHONE](#fe-utils-phone) | `frontend/src/utils/phone.test.ts` |  | 5 | 5 pass |
-| [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 47 | 47 pass |
+| [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 49 | 49 pass |
 | [FE-UTILS-RETURN-TO](#fe-utils-return-to) | `frontend/src/utils/returnTo.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-REVIEW-AUTHOR](#fe-utils-review-author) | `frontend/src/utils/reviewAuthor.test.ts` |  | 19 | 19 pass |
 | [FE-UTILS-REVIEW-PHOTOS](#fe-utils-review-photos) | `frontend/src/utils/reviewPhotos.test.ts` |  | 8 | 8 pass |
@@ -2335,6 +2336,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-COMPONENTS-PLANNER-PLAN-SUMMARY-002 | PlanSummary (#291) > before the first estimate, says the total will stay here | 25 Dec 2026 | pass |
 | FE-COMPONENTS-PLANNER-PLAN-SUMMARY-003 | PlanSummary (#291) > shows the total, per person, range and the verdict for a current estimate | 25 Dec 2026 | pass |
 | FE-COMPONENTS-PLANNER-PLAN-SUMMARY-004 | PlanSummary (#291) > marks a previous estimate after an edit and drops the verdict | 25 Dec 2026 | pass |
+
+#### FE-COMPONENTS-PLANNER-ROUNDING-NOTE
+
+`frontend/src/components/planner/RoundingNote.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-PLANNER-ROUNDING-NOTE-001 | RoundingNote (#290) > explains the issue's case: 2 × ৳15,720 is ৳10 less than ৳31,450 | 25 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-ROUNDING-NOTE-002 | RoundingNote (#290) > says more when the shares add up to more, in Bangla too | 25 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-ROUNDING-NOTE-003 | RoundingNote (#290) > says nothing when they agree or for one traveller | 25 Dec 2026 | pass |
 
 #### FE-COMPONENTS-PLANNER-ESTIMATE-OWNER
 
@@ -3445,6 +3456,8 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-PLANNER-045 | revealTarget (#289) > scrolls when the result arrives below the fold (the issue: heading at 869 px of 900) | 24 Dec 2026 | pass |
 | FE-UTILS-PLANNER-046 | revealTarget (#289) > scrolls when the heading is hidden under the sticky header | 24 Dec 2026 | pass |
 | FE-UTILS-PLANNER-047 | revealTarget (#289) > shows the results' start (a 'not included' note too) when that and the summary fit, else the summary | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-048 | roundingGap (#290) > is the total minus travellers × the shown per-person amount (the issue: ৳31,450 vs 2 × ৳15,720) | 25 Dec 2026 | pass |
+| FE-UTILS-PLANNER-049 | roundingGap (#290) > is zero when they agree, and negative when the shares add up to more | 25 Dec 2026 | pass |
 
 #### FE-UTILS-RETURN-TO
 

@@ -4,6 +4,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { formatNumber, pick } from '../../utils/format';
 import { formatTaka } from '../../utils/planner';
 import type { Estimate } from '../../types/planner';
+import { RoundingNote } from './EstimateResult';
 import { Button } from '@/components/ui/button';
 
 const muted = 'text-on-surface-variant dark:text-on-dark-muted';
@@ -53,6 +54,7 @@ export const PlanSummary = forwardRef<HTMLHeadingElement, {
             <div>
               <p className={`text-xs font-bold ${muted}`}>{t('জনপ্রতি (প্রত্যাশিত)', 'Per person (expected)')}</p>
               <p className="text-lg font-bold font-title text-on-surface dark:text-on-dark">{taka(estimate.display_per_person.expected)}</p>
+              <RoundingNote estimate={estimate} className="mt-1" />
             </div>
           </div>
           {!outdated && verdict}

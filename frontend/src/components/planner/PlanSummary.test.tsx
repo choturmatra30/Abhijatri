@@ -7,6 +7,7 @@ import type { Estimate } from '../../types/planner';
 
 const estimate = {
   destination: { id: 'b', name: { bn: 'বান্দরবান', en: 'Bandarban' } },
+  trip: { party: 2 },
   display_total: { low: 30150, expected: 32800, high: 38750 },
   display_per_person: { low: 15075, expected: 16400, high: 19375 },
 } as unknown as Estimate;

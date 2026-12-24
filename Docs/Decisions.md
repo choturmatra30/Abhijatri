@@ -994,3 +994,9 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | Decision | Choice | Reason | Source |
 | --- | --- | --- | --- |
 | Wide-window summary (#291) | From 1280 px a sticky summary card beside the form (total, per person, range, verdict, link to the breakdown); Calculate focuses it without scrolling. Below 1280 px one column, unchanged. | The form left the right of a desktop window empty and the cost out of view while choices changed. Below 1280 px there is no room for a second column beside a usable form. | Issue #291; Frontend-Implemented 5z.45 |
+
+## 2026-12-25 (Rounding note beside the figures, #290)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Rounding note (#290) | When travellers × the shown per-person amount differs from the shown total, a one-line note under the figures says each is rounded to ৳10 on its own and by how much they differ. Display only. | The shares not adding up looked like an error; the explanation was only under Assumptions. | Issue #290; Frontend-Implemented 5z.46 |

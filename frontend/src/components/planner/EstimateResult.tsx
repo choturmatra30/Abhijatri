@@ -2,7 +2,7 @@ import React, { forwardRef } from 'react';
 import { AlertTriangle, ExternalLink, FlaskConical, Info, Users, User } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatCalendarDate, formatNumber, localDigits, pick, pickLang } from '../../utils/format';
-import { formatTaka, lineQuantityText, noticeLine } from '../../utils/planner';
+import { formatTaka, lineQuantityText, noticeLine, roundingGap } from '../../utils/planner';
 import type { BilingualText, Estimate, EstimateLine, EstimateTrip, MoneyRange } from '../../types/planner';
 
 const muted = 'text-on-surface-variant dark:text-on-dark-muted';
@@ -101,6 +101,28 @@ const LineRow: React.FC<{ line: EstimateLine; trip: EstimateTrip }> = ({ line, t
  * warnings and assumptions, the rule-set version and the "not a quotation" note (E08 acceptance).
  */
 /** `besideTotal`: shown right under the totals, inside the summary (#288: the budget verdict). */
+/**
+ * #290: when travellers × the per-person amount is not the total, say why, beside the figures (the full rounding rule
+ * is also under Assumptions). Each is rounded to ৳10 on its own from the exact sums.
+ */
+export const RoundingNote: React.FC<{ estimate: Estimate; className?: string }> = ({ estimate, className = '' }) => {
+  const { language, t } = useLanguage();
+  const { taka } = useMoney();
+  const party = estimate.trip.party;
+  const each = estimate.display_per_person.expected;
+  const gap = roundingGap(each, party, estimate.display_total.expected);
+  if (party < 2 || gap === 0) return null;
+  const sum = `${formatNumber(party, language)} × ${taka(each)} = ${taka(each * party)}`;
+  const diff = taka(Math.abs(gap));
+  return (
+    <p className={`text-xs ${muted} ${className}`}>
+      {gap > 0
+        ? t(`প্রতিটি অঙ্ক আলাদাভাবে নিকটতম ৳১০-এ রাউন্ড করা, তাই ${sum}, যা মোটের চেয়ে ${diff} কম। মোট খরচ সঠিক যোগফল থেকে একবার রাউন্ড করা।`, `Each amount is rounded to the nearest ৳10 on its own, so ${sum}, ${diff} less than the total. The total is the exact sum, rounded once.`)
+        : t(`প্রতিটি অঙ্ক আলাদাভাবে নিকটতম ৳১০-এ রাউন্ড করা, তাই ${sum}, যা মোটের চেয়ে ${diff} বেশি। মোট খরচ সঠিক যোগফল থেকে একবার রাউন্ড করা।`, `Each amount is rounded to the nearest ৳10 on its own, so ${sum}, ${diff} more than the total. The total is the exact sum, rounded once.`)}
+    </p>
+  );
+};
+
 export const EstimateResult = forwardRef<HTMLHeadingElement, { estimate: Estimate; outdated: boolean; besideTotal?: React.ReactNode }>(({ estimate, outdated, besideTotal }, headingRef) => {
   const { language, t } = useLanguage();
   const { taka, range } = useMoney();
@@ -149,6 +171,7 @@ export const EstimateResult = forwardRef<HTMLHeadingElement, { estimate: Estimat
             </p>
           </div>
         </div>
+        <RoundingNote estimate={estimate} />
         {besideTotal}
 
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">

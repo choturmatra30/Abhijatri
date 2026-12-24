@@ -1918,6 +1918,24 @@ budget, Calculate from the bottom of the form, then travellers changed to 3:
 After the edit the summary read "Previous estimate…"; "See the full breakdown" focused the result heading (174 px from
 the top at 1440). No sideways scrolling at any width.
 
+## 5z.46 Cost planner: a rounding note beside the figures (#290) (25 December 2026)
+
+- **Before:** the shown total and per-person amounts are each rounded to the nearest ৳10 from the exact sums (display
+  only), so travellers × per person could miss the total by a few tens of taka (৳31,450 against 2 × ৳15,720); the
+  reason was only under Assumptions, far below.
+- **Now:** when they differ, a short note sits under the two figures (`RoundingNote`; `roundingGap` in
+  `utils/planner.ts`): "Each amount is rounded to the nearest ৳10 on its own, so 3 × ৳14,720 = ৳44,160, ৳10 more than
+  the total. The total is the exact sum, rounded once." Nothing shows when they agree or for one traveller. The wide
+  summary (5z.45) shows it too. The calculation and the Assumptions note are unchanged.
+
+Files: `frontend/src/utils/planner.ts`, `components/planner/EstimateResult.tsx`, `PlanSummary.tsx`; tests
+`components/planner/RoundingNote.test.tsx`, `utils/planner.test.ts`.
+
+Evidence (25 Dec 2026): Chromium at 1440 × 900, production build with the real API; Bandarban, bus, hotel, a local
+day, 3 days, 2 to 6 travellers: 2 (৳32,800, ৳16,400), 5 and 6 showed no note; 3 (৳44,150, ৳14,720) said "3 ×
+৳14,720 = ৳44,160, ৳10 more"; 4 (৳47,450, ৳11,860) said "4 × ৳11,860 = ৳47,440, ৳10 less"; the summary beside the
+form showed the same note; the Bangla text for 3 travellers used Bangla digits.
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

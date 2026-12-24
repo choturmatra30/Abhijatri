@@ -4336,6 +4336,26 @@
        "title": "revealTarget (#289) > shows the results' start (a 'not included' note too) when that and the summary fit, else the summary",
        "kind": "unit",
        "last": "passed"
+      },
+      "roundingGap (#290) > is the total minus travellers × the shown per-person amount (the issue: ৳31,450 vs 2 × ৳15,720)": {
+       "id": "FE-UTILS-PLANNER-048",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0140",
+       "title": "roundingGap (#290) > is the total minus travellers × the shown per-person amount (the issue: ৳31,450 vs 2 × ৳15,720)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "roundingGap (#290) > is zero when they agree, and negative when the shares add up to more": {
+       "id": "FE-UTILS-PLANNER-049",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0140",
+       "title": "roundingGap (#290) > is zero when they agree, and negative when the shares add up to more",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -10610,7 +10630,7 @@
        "added": "2026-12-25",
        "removed": null,
        "params": 0,
-       "since": "R0139",
+       "since": "R0141",
        "title": "PlanSummary (#291) > shows the total, per person, range and the verdict for a current estimate",
        "kind": "unit",
        "last": "passed"
@@ -10620,8 +10640,46 @@
        "added": "2026-12-25",
        "removed": null,
        "params": 0,
-       "since": "R0139",
+       "since": "R0141",
        "title": "PlanSummary (#291) > marks a previous estimate after an edit and drops the verdict",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/planner/RoundingNote.test.tsx": {
+     "code": "COMPONENTS-PLANNER-ROUNDING-NOTE",
+     "about": "",
+     "added": "2026-12-25",
+     "removed": null,
+     "cases": {
+      "RoundingNote (#290) > explains the issue's case: 2 × ৳15,720 is ৳10 less than ৳31,450": {
+       "id": "FE-COMPONENTS-PLANNER-ROUNDING-NOTE-001",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0140",
+       "title": "RoundingNote (#290) > explains the issue's case: 2 × ৳15,720 is ৳10 less than ৳31,450",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "RoundingNote (#290) > says more when the shares add up to more, in Bangla too": {
+       "id": "FE-COMPONENTS-PLANNER-ROUNDING-NOTE-002",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0140",
+       "title": "RoundingNote (#290) > says more when the shares add up to more, in Bangla too",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "RoundingNote (#290) > says nothing when they agree or for one traveller": {
+       "id": "FE-COMPONENTS-PLANNER-ROUNDING-NOTE-003",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0140",
+       "title": "RoundingNote (#290) > says nothing when they agree or for one traveller",
        "kind": "unit",
        "last": "passed"
       }
@@ -27422,6 +27480,73 @@
     "FE-COMPONENTS-PLANNER-PLAN-SUMMARY-003",
     "FE-COMPONENTS-PLANNER-PLAN-SUMMARY-004"
    ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0140",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-25 01:07",
+   "branch": "abd",
+   "commit": "d154e78",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "FAILED",
+   "counts": {
+    "passed": 914,
+    "failed": 2,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.331,
+   "first_run": false,
+   "new": [
+    "FE-UTILS-PLANNER-048",
+    "FE-UTILS-PLANNER-049",
+    "FE-COMPONENTS-PLANNER-ROUNDING-NOTE-001",
+    "FE-COMPONENTS-PLANNER-ROUNDING-NOTE-002",
+    "FE-COMPONENTS-PLANNER-ROUNDING-NOTE-003"
+   ],
+   "removed": [],
+   "failures": [
+    {
+     "id": "FE-COMPONENTS-PLANNER-PLAN-SUMMARY-003",
+     "test": "src/components/planner/PlanSummary.test.tsx::PlanSummary (#291) > shows the total, per person, range and the verdict for a current estimate",
+     "message": "Cannot read properties of undefined (reading 'party')"
+    },
+    {
+     "id": "FE-COMPONENTS-PLANNER-PLAN-SUMMARY-004",
+     "test": "src/components/planner/PlanSummary.test.tsx::PlanSummary (#291) > marks a previous estimate after an edit and drops the verdict",
+     "message": "Cannot read properties of undefined (reading 'party')"
+    }
+   ],
+   "errors": []
+  },
+  {
+   "id": "R0141",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-25 01:07",
+   "branch": "abd",
+   "commit": "d154e78",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 916,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.332,
+   "first_run": false,
+   "new": [],
    "removed": [],
    "failures": [],
    "errors": []
