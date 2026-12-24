@@ -6,11 +6,19 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0128](#r0128) | 24 Dec 2026 19:36 | `abd` @ `050709f` (with uncommitted changes) | full suite | **PASSED**: 879 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0129](#r0129) | 24 Dec 2026 19:40 | `abd` @ `fce3d02` (with uncommitted changes) | full suite | **PASSED**: 879 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0121](#r0121) | 24 Dec 2026 12:22 | `backend-dev` @ `ce5beb1` (with uncommitted changes) | full suite | **PASSED**: 60 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0102](#r0102) | 23 Dec 2026 14:48 | `abd` @ `fe2a39b` (with uncommitted changes) | pytest tests/test_tourmate_backend.py tests/test_tours.py -q | **PASSED**: 34 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0129
+
+**Member app (Vitest)** · 24 Dec 2026 19:40 (Dhaka) · **PASSED**
+
+- **Result:** 879 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `fce3d02` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
 
 ### R0128
 

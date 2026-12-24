@@ -1611,7 +1611,11 @@ scrolled through, then a new tab (a restart) offline:
   Western digits, spaces and thousands commas dropped (`numberFieldText`; "২৫,০০০" → "25000"), and shown in the page's
   language. Anything else (such as "৪.৫") is kept, so the form's own check says it is not a whole number. The planner
   helpers also read either digit set (`westernDigits` in `utils/format.ts`, used by `isWhole`, `num` and links).
-- **Not changed here:** the Tours page's number fields (budget filters, group size) are still `type="number"`.
+- **Tours too (24 Dec 2026, after #285):** the Tours page's number fields use `NumberField` as well: the Find tours
+  budget filters, a tour's minimum and maximum group size (anything but digits is ignored there, since the form keeps
+  numbers), lowering the minimum, and the daily budgets in travel preferences. Checked in Chromium with a signed-in
+  session and the Tours answers stubbed: ২০০০ and ৫০০০ searched `budget_min=2000&budget_max=5000`; ৩ and ৬ showed as
+  the group size; ১৫০০ and ৪০০০ saved preferences of 1500 and 4000.
 
 Files: `frontend/src/components/common/NumberField.tsx` (new), `utils/format.ts`, `utils/planner.ts`,
 `pages/PlannerPage.tsx`; tests `components/common/NumberField.test.tsx` (new), `utils/planner.test.ts`,
