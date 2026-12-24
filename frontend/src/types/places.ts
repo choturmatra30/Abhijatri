@@ -1,4 +1,4 @@
-import type { Provenance } from './index';
+import type { Provenance, PublicMedia } from './index';
 
 /** Places inside a destination with their stays, food and activities (#266; Docs/api/API.md 5.28). */
 
@@ -90,6 +90,8 @@ export interface PlaceCard extends PlaceBase {
   stay_count: number;
   eat_count: number;
   do_count: number;
+  /** Published reviews of this place (#268); 0 when read from an offline pack. */
+  review_count: number;
   being_checked: boolean;
 }
 
@@ -106,6 +108,28 @@ export interface PlaceDetail extends PlaceCard {
   stays: Listing[];
   eats: Listing[];
   activities: Listing[];
+}
+
+export interface PlaceRating {
+  average: number | null;
+  score: number | null;
+  count: number;
+}
+
+/** The two audiences are never added together (Review.md 6). */
+export interface PlaceReviewSummary {
+  place_id: string;
+  review_count: number;
+  media_count: number;
+  /** Verified Members; average and score stay null below `min_reviews_for_score`. */
+  community_rating: PlaceRating;
+  guest_feedback: PlaceRating;
+  min_reviews_for_score: number;
+}
+
+export interface PlaceMediaPage {
+  items: (PublicMedia & { review_id: string; published_at: string })[];
+  next_cursor: string | null;
 }
 
 /** One place inside an offline pack, with all its listings. */

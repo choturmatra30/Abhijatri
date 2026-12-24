@@ -1,4 +1,4 @@
-import type { PlaceDetail, PlaceList } from '../types/places';
+import type { PlaceDetail, PlaceList, PlaceMediaPage, PlaceReviewSummary } from '../types/places';
 import { apiRequest } from './client';
 import { call } from './auth';
 
@@ -11,6 +11,17 @@ export const getPlaces = (destinationId: string, options: { signal?: AbortSignal
 
 export const getPlace = (destinationId: string, place: string, options: { signal?: AbortSignal; refuseSavedCopy?: boolean } = {}) =>
   apiRequest<PlaceDetail>(`${base(destinationId)}/${encodeURIComponent(place)}`, options);
+
+/** Counts and the two separate ratings of a place (#268). */
+export const getPlaceReviewSummary = (destinationId: string, place: string, signal?: AbortSignal) =>
+  apiRequest<PlaceReviewSummary>(`${base(destinationId)}/${encodeURIComponent(place)}/review-summary`, { signal });
+
+/** Approved photos and videos of a place, newest review first. The links work for about an hour. */
+export const getPlaceMedia = (destinationId: string, place: string, options: { after?: string | null; limit?: number; signal?: AbortSignal } = {}) =>
+  apiRequest<PlaceMediaPage>(`${base(destinationId)}/${encodeURIComponent(place)}/media`, {
+    params: { after: options.after, limit: options.limit },
+    signal: options.signal,
+  });
 
 export const INFO_REPORT_REASONS = [
   { value: 'closed', bn: 'বন্ধ হয়ে গেছে', en: 'Closed' },

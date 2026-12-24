@@ -9,6 +9,7 @@ import { currentDisplayMonth, formatNumber } from '../../utils/format';
 import { codePoints, diffEdit, hasChanges, type EditableValues } from '../../utils/reviewAuthor';
 import { describeError, SlowNetworkHint } from '../common/StatusViews';
 import { CategoryRatings } from './CategoryRatings';
+import { PlacePicker } from './PlacePicker';
 import { overallFromCategories } from '../../api/reviews';
 import { COMFORT_TIERS, FIELD_ERROR_LABEL, REVIEW_LANGUAGES, TRAVELLER_TYPES, serverOptions } from './reviewLabels';
 
@@ -16,7 +17,7 @@ const inputClass =
   'w-full px-3.5 min-h-[44px] rounded-xl bg-surface-sage/40 dark:bg-dark-surface-2 border border-surface-muted/50 dark:border-dark-surface-2 text-sm text-on-surface dark:text-on-dark aria-invalid:border-error-alert';
 const labelClass = 'text-xs font-bold text-on-surface-variant dark:text-on-dark-muted';
 
-type Field = 'title' | 'body' | 'overallRating' | 'visitMonth' | 'language' | 'travellerType' | 'comfortTier' | 'categoryRatings';
+type Field = 'title' | 'body' | 'overallRating' | 'visitMonth' | 'language' | 'travellerType' | 'comfortTier' | 'placeId' | 'categoryRatings';
 
 /**
  * Edit a review that is not published yet (API.md 5.5). One component, two callers:
@@ -28,6 +29,8 @@ type Field = 'title' | 'body' | 'overallRating' | 'visitMonth' | 'language' | 't
 export const ReviewEditForm: React.FC<{
   mode: 'member' | 'guest';
   original: EditableValues;
+  /** The review's destination, for the list of its places. A guest's receipt does not say it. */
+  destinationId?: string;
   onSave: (changes: ReviewEditChanges) => Promise<void>;
   onCancel: () => void;
   /**
@@ -38,7 +41,7 @@ export const ReviewEditForm: React.FC<{
   onReload?: () => void | Promise<boolean>;
   /** Shown above the form, for example the moderator's reason. */
   intro?: React.ReactNode;
-}> = ({ mode, original, onSave, onCancel, onReload, intro }) => {
+}> = ({ mode, original, destinationId, onSave, onCancel, onReload, intro }) => {
   const { language, t } = useLanguage();
   const guest = mode === 'guest';
   const maxMonth = currentDisplayMonth();
@@ -108,6 +111,7 @@ export const ReviewEditForm: React.FC<{
     if (touched.has('language')) only.language = values.language;
     if (touched.has('travellerType')) only.traveller_type = values.travellerType;
     if (touched.has('comfortTier')) only.comfort_tier = values.comfortTier;
+    if (values.placeId !== undefined) only.place_id = values.placeId;
     if (ratingsTouched) only.category_ratings = Object.fromEntries(Object.entries(values.categoryRatings).filter(([, v]) => Number.isInteger(v)));
     return only;
   }, [guest, original, values, touched, ratingsTouched, calculated]);
@@ -213,6 +217,19 @@ export const ReviewEditForm: React.FC<{
         </p>
         {errorFor('body')}
       </div>
+
+      {destinationId && (
+        <PlacePicker
+          id="edit-place"
+          destinationId={destinationId}
+          value={values.placeId}
+          onChange={(placeId) => set('placeId', placeId)}
+          allowKeep={guest}
+          error={fieldErrors.place_id}
+          labelClass={labelClass}
+          inputClass={inputClass}
+        />
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="flex flex-col gap-1.5">

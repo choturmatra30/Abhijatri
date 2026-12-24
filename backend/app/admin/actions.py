@@ -20,7 +20,7 @@ from app.admin.cases import close_takedowns_on_restore, ensure_not_restricted, o
 from app.auth.sessions import Principal
 from app.eligibility import SERIOUS_REPORT_REASONS
 from app.errors import ApiError
-from app.models import ModerationDecision, OutboxEvent, Report, Review, ReviewStatus
+from app.models import ModerationDecision, OutboxEvent, Report, Review, ReviewMedia, ReviewStatus
 from app.services import ReviewError, moderate_review, recheck_rating, set_review_conflict
 
 # state -> states it may move to (the authoritative table for reports, spec 7)
@@ -179,7 +179,29 @@ def _queue(session: Session, report: Report) -> None:
     )
 
 
-def create_report(session: Session, reporter: Principal, *, review_id: uuid.UUID, reason_code: str, details: str | None) -> Report:
+def _reported_media(session: Session, review_id: uuid.UUID, media_id: uuid.UUID | None) -> bool:
+    """True when the report names no media, or an approved photo or video of this review (#268)."""
+    if media_id is None:
+        return True
+    return (
+        session.scalar(
+            select(ReviewMedia.id).where(
+                ReviewMedia.id == media_id, ReviewMedia.review_id == review_id, ReviewMedia.state == "approved"
+            )
+        )
+        is not None
+    )
+
+
+def create_report(
+    session: Session,
+    reporter: Principal,
+    *,
+    review_id: uuid.UUID,
+    reason_code: str,
+    details: str | None,
+    media_id: uuid.UUID | None = None,
+) -> Report:
     reason = report_reasons.normalise(reason_code)
     if reason is None:
         raise ApiError("VALIDATION_FAILED", field_errors=[{"field": "reason_code", "code": "INVALID_VALUE"}])
@@ -189,8 +211,10 @@ def create_report(session: Session, reporter: Principal, *, review_id: uuid.UUID
         raise ApiError("NOT_FOUND")  # only published reviews can be reported; others are not disclosed
     if review.author_user_id == reporter.user.id:
         raise ApiError("FORBIDDEN")
+    if not _reported_media(session, review_id, media_id):
+        raise ApiError("NOT_FOUND")
     report = Report(
-        review_id=review_id, reporter_user_id=reporter.user.id, source="member", reason_code=reason, details=details,
+        review_id=review_id, media_id=media_id, reporter_user_id=reporter.user.id, source="member", reason_code=reason, details=details,
         severity=report_reasons.priority(reason),
     )
     try:
@@ -202,7 +226,7 @@ def create_report(session: Session, reporter: Principal, *, review_id: uuid.UUID
     _queue(session, report)
     audit.record(
         session, actor=reporter, action="report.create", target_type="report", target_id=report.id, reason=reason,
-        metadata={"review_id": str(review_id), "priority": report.severity},
+        metadata={"review_id": str(review_id), "priority": report.severity} | ({"media_id": str(media_id)} if media_id else {}),
     )
     if reason in SERIOUS_REPORT_REASONS:
         recheck_rating(session, review_id)  # a serious open report takes the review out of the rating (Review.md 6.1)
@@ -210,15 +234,16 @@ def create_report(session: Session, reporter: Principal, *, review_id: uuid.UUID
 
 
 def create_anonymous_report(
-    session: Session, *, review_id: uuid.UUID, reason: str, details: str | None, contact: str | None, scope: bytes
+    session: Session, *, review_id: uuid.UUID, reason: str, details: str | None, contact: str | None, scope: bytes,
+    media_id: uuid.UUID | None = None,
 ) -> bool:
     """A visitor's report. Returns whether a row was made; the caller answers the same either way, so the response
     never tells an attacker whether a review exists or a report was already filed."""
     review = session.get(Review, review_id)
-    if review is None or review.status != ReviewStatus.PUBLISHED:
+    if review is None or review.status != ReviewStatus.PUBLISHED or not _reported_media(session, review_id, media_id):
         return False
     report = Report(
-        review_id=review_id, reporter_user_id=None, source="anonymous", reporter_scope_hash=scope, contact=contact,
+        review_id=review_id, media_id=media_id, reporter_user_id=None, source="anonymous", reporter_scope_hash=scope, contact=contact,
         reason_code=reason, details=details, severity=report_reasons.priority(reason),
     )
     try:

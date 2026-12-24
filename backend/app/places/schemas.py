@@ -96,10 +96,38 @@ class ListingBase(BaseModel):
     provenance: Provenance
 
 
+class ReviewPlace(BaseModel):
+    """The place named on a review."""
+
+    id: uuid.UUID
+    slug: str
+    name_bn: str
+    name_en: str
+
+
+class PlaceRating(BaseModel):
+    average: float | None
+    score: float | None
+    count: int
+
+
+class PlaceReviewSummary(BaseModel):
+    """Counts and ratings of one place. The two audiences are never added together (Review.md 6)."""
+
+    place_id: uuid.UUID
+    review_count: int
+    media_count: int
+    # Verified Members; average and score stay null below ``min_reviews_for_score``.
+    community_rating: PlaceRating
+    guest_feedback: PlaceRating
+    min_reviews_for_score: int
+
+
 class PlaceCard(PlaceBase):
     stay_count: int
     eat_count: int
     do_count: int
+    review_count: int
     being_checked: bool
 
 

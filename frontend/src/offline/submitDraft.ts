@@ -84,6 +84,7 @@ export function draftRequest(draft: StoredDraft, interfaceLanguage: 'bn' | 'en',
   const f = draft.fields;
   const payload = buildGuestReviewPayload({
     destinationId: draft.destination_id,
+    placeId: f.place_id,
     clientDraftId: draft.client_draft_id,
     receipt: draft.receipt,
     guestScopeSecret: scopeSecret,

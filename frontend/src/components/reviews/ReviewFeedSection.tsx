@@ -1,27 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CloudOff, ImageOff, Loader2, MessageSquarePlus, Star } from 'lucide-react';
+import { CloudOff, Loader2, MessageSquarePlus } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { ApiError, SAVED_COPY } from '../../api/client';
-import { detectReviewLanguage, getReviewFeed } from '../../api/reviews';
+import { getReviewFeed } from '../../api/reviews';
 import type { PackMedia, PublicReview } from '../../types';
-import { formatNumber, formatTimestamp } from '../../utils/format';
+import { formatNumber, formatTimestamp, pick } from '../../utils/format';
 import { DEFAULT_FILTERS, applyReviewFilters, filtersActive, type ReviewFilters } from '../../utils/reviewAuthor';
 import { describeError, EmptyState, ErrorState, LoadingState, failureKind } from '../common/StatusViews';
 import { readPack } from '../../offline/packStore';
 import { packReviewToPublic } from '../../offline/packAdapter';
-import { CategoryChips } from '../destination/CategoryAverages';
-import { ReportReview } from './ReportReview';
-import { ReviewMediaGallery } from './ReviewMediaGallery';
-
-/**
- * The feed (API.md 5.8) does not return the review's declared language, so tag it by the script it
- * is written in. Mixed text inherits the page language. Replace with the API field once it exists.
- */
-function reviewLang(review: PublicReview): 'bn' | 'en' | undefined {
-  const detected = detectReviewLanguage(`${review.title} ${review.body}`);
-  return detected === 'BN' ? 'bn' : detected === 'EN' ? 'en' : undefined;
-}
+import { useApiResource } from '../../hooks/useApiResource';
+import { getPlaces } from '../../api/places';
+import { ReviewCard } from './ReviewCard';
 
 const PAGE_SIZE = 10;
 
@@ -36,6 +27,11 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
   const [moreError, setMoreError] = useState<unknown>(null);
   const [attempt, setAttempt] = useState(0);
   const [filters, setFilters] = useState<ReviewFilters>(DEFAULT_FILTERS);
+  /** '' = every review of the destination. The server applies it, so paging stays right (#268). */
+  const [placeId, setPlaceId] = useState('');
+  // The choices of the place filter: only places somebody has reviewed. Without them the filter is left out.
+  const { data: placeList } = useApiResource((signal) => getPlaces(destinationId, { signal }), [destinationId]);
+  const places = placeList?.destination_id === destinationId ? placeList.items.filter((place) => place.review_count > 0) : [];
   /** Offline with a downloaded pack: its review snapshot (RV 7.1; Offline-Frontend-Guideline 5.6). */
   const [snapshot, setSnapshot] = useState<{ generatedAt: string; media: Record<string, PackMedia[]> } | null>(null);
 
@@ -49,6 +45,7 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
     setItems([]);
     setCursor(null);
     setFilters(DEFAULT_FILTERS);
+    setPlaceId('');
     setMoreError(null);
     setLoadingMore(false);
   }, [destinationId]);
@@ -82,7 +79,7 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
       const stored = await readPack(destinationId);
       const hasPack = stored.ok && Boolean(stored.value);
       try {
-        const feed = await getReviewFeed(destinationId, { limit: PAGE_SIZE, signal: controller.signal, refuseSavedCopy: hasPack });
+        const feed = await getReviewFeed(destinationId, { limit: PAGE_SIZE, placeId, signal: controller.signal, refuseSavedCopy: hasPack });
         setItems(feed.items);
         setCursor(feed.next_cursor);
       } catch (err: unknown) {
@@ -98,7 +95,7 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
       if (!controller.signal.aborted) setLoading(false);
     });
     return () => controller.abort();
-  }, [destinationId, attempt]);
+  }, [destinationId, placeId, attempt]);
 
   const loadMore = async () => {
     if (!cursor) return;
@@ -108,7 +105,7 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
     setLoadingMore(true);
     setMoreError(null);
     try {
-      const feed = await getReviewFeed(destinationId, { after: cursor, limit: PAGE_SIZE, signal: controller.signal });
+      const feed = await getReviewFeed(destinationId, { after: cursor, limit: PAGE_SIZE, placeId, signal: controller.signal });
       if (controller.signal.aborted) return;
       setItems((prev) => [...prev, ...feed.items.filter((item) => !prev.some((p) => p.id === item.id))]);
       setCursor(feed.next_cursor);
@@ -122,7 +119,11 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
   // The offline copy has no filter form, so no filter applies to it (M1-21: filters picked online used
   // to keep hiding reviews offline, with no way to clear them).
   const shown = snapshot ? items : applyReviewFilters(items, filters);
-  const active = filtersActive(filters);
+  const active = filtersActive(filters) || placeId !== '';
+  const clearFilters = () => {
+    setFilters(DEFAULT_FILTERS);
+    setPlaceId('');
+  };
 
   return (
     <section aria-labelledby="reviews-heading" className="flex flex-col gap-4">
@@ -158,9 +159,22 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
         </Link>
       </div>
 
-      {!loading && !error && !snapshot && items.length > 0 && (
+      {!loading && !error && !snapshot && (items.length > 0 || placeId !== '') && (
         <form role="search" aria-label={t('রিভিউ ফিল্টার', 'Review filters')} className="flex flex-col gap-3 p-3 rounded-xl bg-surface-sage/40 dark:bg-dark-surface-2" onSubmit={(e) => e.preventDefault()}>
           <div className="flex flex-wrap items-end gap-3">
+            {places.length > 0 && (
+              <div className="flex flex-col gap-1">
+                <label htmlFor="feed-place" className="text-xs font-bold text-on-surface-variant dark:text-on-dark-muted">{t('জায়গা', 'Place')}</label>
+                <select id="feed-place" value={placeId} onChange={(e) => setPlaceId(e.target.value)} className="min-h-[44px] max-w-full px-3 rounded-xl bg-white dark:bg-dark-surface-1 text-sm">
+                  <option value="">{t('সব জায়গা', 'All places')}</option>
+                  {places.map((place) => (
+                    <option key={place.id} value={place.id}>
+                      {pick(language, place.name_bn, place.name_en)} ({formatNumber(place.review_count, language)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div className="flex flex-col gap-1">
               <label htmlFor="feed-rating" className="text-xs font-bold text-on-surface-variant dark:text-on-dark-muted">{t('রেটিং', 'Rating')}</label>
               <select id="feed-rating" value={filters.rating} onChange={(e) => setFilters({ ...filters, rating: Number(e.target.value) as ReviewFilters['rating'] })} className="min-h-[44px] px-3 rounded-xl bg-white dark:bg-dark-surface-1 text-sm">
@@ -189,7 +203,7 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
               {t('ছবি বা ভিডিওসহ', 'With photos or video')}
             </label>
             {active && (
-              <button type="button" onClick={() => setFilters(DEFAULT_FILTERS)} className="min-h-[44px] px-3 text-xs font-bold underline">{t('ফিল্টার মুছুন', 'Clear filters')}</button>
+              <button type="button" onClick={clearFilters} className="min-h-[44px] px-3 text-xs font-bold underline">{t('ফিল্টার মুছুন', 'Clear filters')}</button>
             )}
           </div>
           <p className="text-[11px] text-on-surface-variant dark:text-on-dark-muted" role="status" aria-live="polite">
@@ -214,60 +228,13 @@ export const ReviewFeedSection: React.FC<{ destinationId: string }> = ({ destina
       {!loading && !error && shown.length > 0 && (
         <ul className="flex flex-col gap-3">
           {shown.map((review) => (
-            <li key={review.id} className="tonal-card p-5 flex flex-col gap-2">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-on-surface-variant dark:text-on-dark-muted">
-                <span role="img" className="inline-flex items-center gap-0.5" aria-label={t(
-                    `৫-এর মধ্যে ${formatNumber(review.overall_rating, language)} তারকা`,
-                    `${review.overall_rating} out of 5 stars`,
-                  )}>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <Star
-                      key={n}
-                      size={14}
-                      aria-hidden="true"
-                      className={n <= review.overall_rating ? 'fill-foreground text-foreground' : 'text-surface-muted dark:text-on-dark-muted'}
-                    />
-                  ))}
-                </span>
-                {/* A guest's name is never shown: "Anonymous guest · TAG" (owner, 22 Oct 2026). */}
-                <span className="font-semibold text-on-surface dark:text-on-dark">
-                  {review.author_type === 'GUEST' ? t('বেনামী অতিথি', 'Anonymous guest') : review.author_display_name || t('সদস্য', 'Member')}
-                  {review.author_type === 'GUEST' && review.guest_tag && (
-                    <>
-                      {' · '}
-                      <code className="font-mono font-normal tracking-wide">{review.guest_tag}</code>
-                    </>
-                  )}
-                </span>
-                {/* What kind of review this is and where its stars count (H02). The feed does not say whether a
-                    member is a Verified Member, so a member review makes no claim about the Community Rating. */}
-                <span className="px-1.5 py-0.5 rounded bg-muted text-[11px] font-semibold text-muted-foreground">
-                  {review.author_type === 'GUEST'
-                    ? t('অতিথির রিভিউ · কমিউনিটি রেটিংয়ে নয়', 'Guest review · not in the Community Rating')
-                    : t('সদস্যের রিভিউ', 'Member review')}
-                </span>
-                <span className="ml-auto">
-                  {t('প্রকাশ', 'Published')} {formatTimestamp(review.published_at, language)}
-                </span>
-              </div>
-              {/* Plain text only: React escapes it, and user HTML is never rendered (Review.md 10). */}
-              {/* Each review keeps its own language, not the page's (UI-Architecture L6, U3). */}
-              <h3 lang={reviewLang(review)} className="text-base font-bold font-title text-on-surface dark:text-on-dark">{review.title}</h3>
-              <p lang={reviewLang(review)} className="text-sm font-body leading-relaxed text-on-surface dark:text-on-dark whitespace-pre-line">{review.body}</p>
-              <ReviewMediaGallery media={review.media} />
-              {snapshot && (snapshot.media[review.id]?.length ?? 0) > 0 && (
-                <p className="inline-flex items-center gap-1.5 text-xs text-on-surface-variant dark:text-on-dark-muted">
-                  <ImageOff size={13} aria-hidden="true" />
-                  {t(
-                    `${formatNumber(snapshot.media[review.id].length, language)}টি ছবি বা ভিডিও সংযোগ ফিরলে খোলা যাবে`,
-                    `${snapshot.media[review.id].length} photo or video item(s) open when you are online`,
-                  )}
-                </p>
-              )}
-              <CategoryChips ratings={review.category_ratings} />
-              {/* Reporting needs the server; it returns with the connection. */}
-              {!snapshot && <ReportReview reviewId={review.id} />}
-            </li>
+            <ReviewCard
+              key={review.id}
+              review={review}
+              destinationId={destinationId}
+              showPlace={!placeId}
+              offlineMedia={snapshot ? (snapshot.media[review.id] ?? []) : undefined}
+            />
           ))}
         </ul>
       )}

@@ -23,7 +23,7 @@ from app.models import (
     ReviewStatus,
     TravellerType,
 )
-from app.places.schemas import PackPlace
+from app.places.schemas import PackPlace, ReviewPlace
 from app.planner.schemas import PackCosts
 from app.provenance import Provenance
 
@@ -61,6 +61,8 @@ class ReviewContent(StrictRequestModel):
     """What every review carries, from a guest or a signed-in member (Review.md 3.1)."""
 
     destination_id: uuid.UUID
+    # The place inside the destination this review is about; left out for the whole destination (#268).
+    place_id: uuid.UUID | None = None
     client_draft_id: uuid.UUID
     receipt_secret: str = Field(min_length=1, max_length=100, repr=False)
     language: ReviewLanguage
@@ -165,6 +167,8 @@ class ReceiptStatusRequest(StrictRequestModel):
 
 class ReceiptStatus(BaseModel):
     review_id: uuid.UUID
+    # So the author's edit form can offer the places of this destination (#268).
+    destination_id: uuid.UUID
     status: ReviewStatus
     version: int
     published_at: datetime | None
@@ -190,6 +194,8 @@ class ReviewEdit(StrictRequestModel):
     expected_version: int = Field(ge=1)
     # A Guest proves ownership with the receipt; a signed-in member omits it and uses the session.
     receipt_secret: str | None = Field(default=None, min_length=1, max_length=100, repr=False)
+    # The one field null may be sent for: it makes the review about the whole destination again (#268).
+    place_id: uuid.UUID | None = None
     language: ReviewLanguage | None = None
     traveller_type: TravellerType | None = None
     comfort_tier: ComfortTier | None = None
@@ -215,7 +221,7 @@ class ReviewEdit(StrictRequestModel):
         content = self.model_dump(exclude={"expected_version", "receipt_secret"}, exclude_unset=True)
         if not content:
             raise ValueError("at least one field to change is required")
-        if any(value is None for key, value in content.items() if key != "category_ratings"):
+        if any(value is None for key, value in content.items() if key not in ("category_ratings", "place_id")):
             raise ValueError("a field cannot be set to null; omit it to keep its value")
         if "category_ratings" in content:
             ratings = content["category_ratings"] or {}
@@ -306,6 +312,7 @@ class ReviewDetail(BaseModel):
 
     id: uuid.UUID
     destination_id: uuid.UUID
+    place_id: uuid.UUID | None = None
     author_type: Literal["GUEST", "MEMBER"]
     status: ReviewStatus
     version: int
@@ -353,6 +360,8 @@ class PublicReview(BaseModel):
     # A member's public display name; null for guests (who stay anonymous).
     author_display_name: str | None = None
     media: list["PublicMedia"] = Field(default_factory=list)
+    # The place the review is about; null for the whole destination, or a place that is no longer shown (#268).
+    place: ReviewPlace | None = None
 
 
 class PublicMedia(BaseModel):
@@ -370,6 +379,16 @@ class PublicMedia(BaseModel):
 
 
 PublicReview.model_rebuild()
+
+
+class PlaceMediaItem(PublicMedia):
+    review_id: uuid.UUID
+    published_at: datetime
+
+
+class PlaceMediaPage(BaseModel):
+    items: list[PlaceMediaItem]
+    next_cursor: str | None
 
 
 class MediaIntentRequest(StrictRequestModel):

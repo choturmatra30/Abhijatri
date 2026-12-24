@@ -200,6 +200,15 @@ export interface PublicReview {
   author_display_name?: string | null;
   /** Approved photos and video only. `url` is a signed link that works for about an hour. */
   media?: PublicMedia[];
+  /** The place it is about (#268); null for the whole destination. Reviews in an offline pack do not carry it. */
+  place?: ReviewPlace | null;
+}
+
+export interface ReviewPlace {
+  id: string;
+  slug: string;
+  name_bn: string;
+  name_en: string;
 }
 
 export interface PublicMedia {
@@ -265,6 +274,8 @@ export interface ReviewParameters {
 /** `POST /guest-visits` (API.md 5.14). Nothing about the guest is sent or stored. */
 export interface GuestReviewCreate {
   destination_id: string;
+  /** The place inside the destination (#268); left out for the whole destination. */
+  place_id?: string;
   client_draft_id: string;
   guest_scope_secret: string;
   receipt_secret: string;
@@ -294,6 +305,8 @@ export type ReviewAppealState = 'received' | 'in_review' | 'upheld' | 'overturne
 
 export interface ReceiptStatus {
   review_id: string;
+  /** Older servers leave it out; the edit form then has no place question (#268). */
+  destination_id?: string;
   status: ReviewStatus;
   version: number;
   published_at: string | null;
@@ -344,6 +357,7 @@ export interface RevisionInfo {
 export interface ReviewDetail {
   id: string;
   destination_id: string;
+  place_id?: string | null;
   author_type: 'GUEST' | 'MEMBER';
   status: ReviewStatus;
   version: number;
@@ -372,6 +386,8 @@ export interface ReviewDetail {
 
 /** Changed fields only (API.md 5.5); omitted means "keep". `null` is never sent. */
 export interface ReviewEditChanges {
+  /** `null` makes the review about the whole destination again (#268). */
+  place_id?: string | null;
   language?: ReviewLanguage;
   traveller_type?: TravellerType;
   comfort_tier?: ComfortTier;

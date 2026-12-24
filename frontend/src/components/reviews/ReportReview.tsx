@@ -21,7 +21,11 @@ import { SlowNetworkHint } from '../common/StatusViews';
  * anonymously, with a challenge and an optional contact for a follow-up. A report never removes a review by itself:
  * a moderator decides. Either way the same short thanks is shown, so nothing about the review or earlier reports leaks.
  */
-export const ReportReview: React.FC<{ reviewId: string }> = ({ reviewId }) => {
+export const ReportReview: React.FC<{
+  reviewId: string;
+  /** Set to report one photo or video of the review (#268). */
+  media?: { id: string; kind: 'image' | 'video' };
+}> = ({ reviewId, media }) => {
   const { t, language } = useLanguage();
   const { session } = useSession();
   const [open, setOpen] = useState(false);
@@ -33,6 +37,7 @@ export const ReportReview: React.FC<{ reviewId: string }> = ({ reviewId }) => {
   const [status, setStatus] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const member = session.kind === 'member';
+  const fieldId = media?.id ?? reviewId;
 
   const failureText = (kind: ReportFailure): string => {
     switch (kind) {
@@ -67,8 +72,8 @@ export const ReportReview: React.FC<{ reviewId: string }> = ({ reviewId }) => {
     }
     setBusy(true);
     try {
-      if (member) await reportReview(reviewId, reason, details.trim());
-      else await reportReviewAnonymously({ reviewId, reasonCode: reason, details, contact, turnstileToken: token });
+      if (member) await reportReview(reviewId, reason, details.trim(), media?.id);
+      else await reportReviewAnonymously({ reviewId, mediaId: media?.id, reasonCode: reason, details, contact, turnstileToken: token });
       setStatus({ tone: 'ok', text: t('রিপোর্ট জমা হয়েছে। ধন্যবাদ।', 'Report sent. Thank you.') });
       setOpen(false);
       setDetails('');
@@ -99,15 +104,15 @@ export const ReportReview: React.FC<{ reviewId: string }> = ({ reviewId }) => {
           className="self-start inline-flex items-center gap-1.5 min-h-[36px] text-on-surface-variant dark:text-on-dark-muted hover:underline"
         >
           <Flag size={13} aria-hidden="true" />
-          {t('রিপোর্ট করুন', 'Report')}
+          {media?.kind === 'image' ? t('ছবিটি রিপোর্ট করুন', 'Report this photo') : media ? t('ভিডিওটি রিপোর্ট করুন', 'Report this video') : t('রিপোর্ট করুন', 'Report')}
         </button>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-2 p-3 rounded-xl bg-surface-sage/40 dark:bg-dark-surface-2">
-          <label htmlFor={`report-reason-${reviewId}`} className="font-bold">
+          <label htmlFor={`report-reason-${fieldId}`} className="font-bold">
             {t('কারণ', 'Reason')}
           </label>
           <select
-            id={`report-reason-${reviewId}`}
+            id={`report-reason-${fieldId}`}
             value={reason}
             onChange={(e) => setReason(e.target.value as ReportReason)}
             className="min-h-[40px] rounded-lg px-2 bg-white dark:bg-dark-surface-1"
@@ -118,11 +123,11 @@ export const ReportReview: React.FC<{ reviewId: string }> = ({ reviewId }) => {
               </option>
             ))}
           </select>
-          <label htmlFor={`report-details-${reviewId}`} className="font-bold">
+          <label htmlFor={`report-details-${fieldId}`} className="font-bold">
             {t('বিস্তারিত (ঐচ্ছিক)', 'Details (optional)')}
           </label>
           <textarea
-            id={`report-details-${reviewId}`}
+            id={`report-details-${fieldId}`}
             rows={2}
             maxLength={REPORT_DETAILS_MAX}
             value={details}
@@ -131,21 +136,21 @@ export const ReportReview: React.FC<{ reviewId: string }> = ({ reviewId }) => {
           />
           {!member && (
             <>
-              <label htmlFor={`report-contact-${reviewId}`} className="font-bold">
+              <label htmlFor={`report-contact-${fieldId}`} className="font-bold">
                 {t('যোগাযোগ (ঐচ্ছিক)', 'Contact (optional)')}
               </label>
               <input
-                id={`report-contact-${reviewId}`}
+                id={`report-contact-${fieldId}`}
                 type="text"
                 inputMode="email"
                 maxLength={CONTACT_MAX}
                 autoComplete="off"
                 value={contact}
                 onChange={(e) => setContact(e.target.value)}
-                aria-describedby={`report-contact-hint-${reviewId}`}
+                aria-describedby={`report-contact-hint-${fieldId}`}
                 className="min-h-[40px] rounded-lg px-2 bg-white dark:bg-dark-surface-1"
               />
-              <p id={`report-contact-hint-${reviewId}`} className="text-on-surface-variant dark:text-on-dark-muted">
+              <p id={`report-contact-hint-${fieldId}`} className="text-on-surface-variant dark:text-on-dark-muted">
                 {t('ইমেইল বা ফোন। শুধু কর্মীরা দেখবেন, ফলো-আপের জন্য; ৩০ দিন পরে মুছে ফেলা হয়।', 'An email or phone number. Only staff see it, for a follow-up; it is erased 30 days after the report closes.')}
               </p>
               {TURNSTILE_SITE_KEY && <TurnstileWidget key={challengeKey} action="guest-report" onToken={setToken} />}

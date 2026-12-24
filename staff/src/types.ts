@@ -61,6 +61,8 @@ export interface ReviewSubject {
   author: 'member' | 'guest';
   /** The place the review is about (#165). */
   destination?: SubjectDestination | null;
+  /** The place inside that destination, when the author named one (#268). */
+  place?: SubjectDestination | null;
   guest_display_name: string | null;
   guest_tag?: string | null;
   /** The category ratings the overall rating is calculated from (seven since 12 Nov 2026). */
@@ -102,6 +104,9 @@ export interface ReportSubject {
   review_title: string | null;
   review_author?: 'member' | 'guest' | null;
   destination?: SubjectDestination | null;
+  place?: SubjectDestination | null;
+  /** Set when one photo or video is reported, not the whole review (#268). */
+  media?: ReviewMedia | null;
   review_body: string | null;
   created_at: string;
 }

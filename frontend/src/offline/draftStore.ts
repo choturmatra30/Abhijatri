@@ -34,6 +34,8 @@ export interface DraftFields {
   language: ReviewLanguage | null;
   traveller_type: TravellerType;
   comfort_tier: ComfortTier;
+  /** The place it is about (#268); left out for the whole destination and in drafts saved before. */
+  place_id?: string;
   visit_month: string;
   overall_rating: number;
   category_ratings: CategoryRatings;

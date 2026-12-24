@@ -20,6 +20,7 @@ import { currentDisplayMonth, formatNumber, formatTimestamp, pick } from '../../
 import { photoMetadataComplete } from '../../utils/reviewPhotos';
 import { describeError, SlowNetworkHint } from '../common/StatusViews';
 import { CategoryRatings } from './CategoryRatings';
+import { PlacePicker } from './PlacePicker';
 import { ReviewPhotos, SERVER_MEDIA_TEXT, type ReviewPhoto } from './ReviewPhotos';
 import { TURNSTILE_SITE_KEY, TurnstileWidget } from './TurnstileWidget';
 import { useOnlineStatus } from '../../hooks/useNetworkState';
@@ -64,11 +65,13 @@ const labelClass = 'text-xs font-bold text-on-surface-variant dark:text-on-dark-
 export const GuestReviewForm: React.FC<{
   destinations: DestinationSummary[];
   initialDestinationId: string | null;
+  /** From a place page's "Write a review" link (#268). */
+  initialPlaceId?: string | null;
   onSubmitted: (review: SubmittedReview) => void;
   openRequest?: OpenDraftRequest | null;
   /** The draft open in this form, so the page's saved-drafts list can leave it out. */
   onActiveDraft?: (clientDraftId: string) => void;
-}> = ({ destinations, initialDestinationId, onSubmitted, openRequest, onActiveDraft }) => {
+}> = ({ destinations, initialDestinationId, initialPlaceId = null, onSubmitted, openRequest, onActiveDraft }) => {
   const { language, t } = useLanguage();
   const { session } = useSession();
   // A signed-in member posts under their account name, needs no security check and may add media.
@@ -89,6 +92,7 @@ export const GuestReviewForm: React.FC<{
   const [destinationId, setDestinationId] = useState(
     initialDestinationId && destinations.some((d) => d.id === initialDestinationId) ? initialDestinationId : '',
   );
+  const [placeId, setPlaceId] = useState<string | null>(destinationId ? initialPlaceId : null);
   // The name a guest gave on /guest pre-fills the public display name; it stays editable.
   const [displayName, setDisplayName] = useState(session.displayName ?? '');
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -120,6 +124,7 @@ export const GuestReviewForm: React.FC<{
     language: chosenLanguage,
     traveller_type: travellerType,
     comfort_tier: comfortTier,
+    ...(placeId ? { place_id: placeId } : {}),
     visit_month: visitMonth,
     overall_rating: rating,
     category_ratings: categoryRatings,
@@ -134,6 +139,7 @@ export const GuestReviewForm: React.FC<{
       setChosenLanguage(f.language);
       setTravellerType(f.traveller_type);
       setComfortTier(f.comfort_tier);
+      setPlaceId(f.place_id ?? null);
       setVisitMonth(f.visit_month);
       setCategoryRatings(f.category_ratings);
       setTitle(f.title);
@@ -166,6 +172,7 @@ export const GuestReviewForm: React.FC<{
   }, [openRequest]);
 
   function clearForm() {
+    setPlaceId(null);
     setTitle('');
     setBody('');
     setCategoryRatings({});
@@ -353,7 +360,10 @@ export const GuestReviewForm: React.FC<{
         <select
           id="review-destination"
           value={destinationId}
-          onChange={(e) => setDestinationId(e.target.value)}
+          onChange={(e) => {
+            setDestinationId(e.target.value);
+            setPlaceId(null); // a place belongs to one destination
+          }}
           aria-invalid={Boolean(fieldErrors.destination_id)}
           aria-describedby={describedBy('destination_id')}
           className={inputClass}
@@ -368,6 +378,17 @@ export const GuestReviewForm: React.FC<{
         {errorFor('destination_id')}
       </div>
 
+      {destinationId && (
+        <PlacePicker
+          id="review-place"
+          destinationId={destinationId}
+          value={placeId}
+          onChange={(next) => setPlaceId(next ?? null)}
+          error={fieldErrors.place_id}
+          labelClass={labelClass}
+          inputClass={inputClass}
+        />
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {isMember ? (

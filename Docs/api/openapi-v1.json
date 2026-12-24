@@ -697,6 +697,18 @@
             ],
             "title": "Details"
           },
+          "media_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Id"
+          },
           "reason_code": {
             "maxLength": 40,
             "minLength": 2,
@@ -4221,6 +4233,18 @@
             ],
             "title": "Overall Rating"
           },
+          "place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Id"
+          },
           "receipt_secret": {
             "maxLength": 100,
             "minLength": 1,
@@ -6165,6 +6189,18 @@
               }
             ],
             "title": "Overall Rating"
+          },
+          "place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Id"
           },
           "receipt_secret": {
             "maxLength": 100,
@@ -8372,6 +8408,10 @@
             "title": "Refresh Due On",
             "type": "string"
           },
+          "review_count": {
+            "title": "Review Count",
+            "type": "integer"
+          },
           "slug": {
             "title": "Slug",
             "type": "string"
@@ -8418,6 +8458,7 @@
           "stay_count",
           "eat_count",
           "do_count",
+          "review_count",
           "being_checked"
         ],
         "title": "PlaceCard",
@@ -8528,6 +8569,10 @@
             "title": "Refresh Due On",
             "type": "string"
           },
+          "review_count": {
+            "title": "Review Count",
+            "type": "integer"
+          },
           "slug": {
             "title": "Slug",
             "type": "string"
@@ -8581,6 +8626,7 @@
           "stay_count",
           "eat_count",
           "do_count",
+          "review_count",
           "being_checked",
           "destination_name_bn",
           "destination_name_en",
@@ -8620,6 +8666,128 @@
         "title": "PlaceList",
         "type": "object"
       },
+      "PlaceMediaItem": {
+        "properties": {
+          "alt_text": {
+            "title": "Alt Text",
+            "type": "string"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caption"
+          },
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "image",
+              "video"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "published_at": {
+            "format": "date-time",
+            "title": "Published At",
+            "type": "string"
+          },
+          "review_id": {
+            "format": "uuid",
+            "title": "Review Id",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "content_type",
+          "url",
+          "alt_text",
+          "review_id",
+          "published_at"
+        ],
+        "title": "PlaceMediaItem",
+        "type": "object"
+      },
+      "PlaceMediaPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceMediaItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "PlaceMediaPage",
+        "type": "object"
+      },
       "PlacePhoto": {
         "description": "A team or openly licensed photo that this site serves itself, always with its credit.",
         "properties": {
@@ -8657,6 +8825,43 @@
           "source_url"
         ],
         "title": "PlacePhoto",
+        "type": "object"
+      },
+      "PlaceRating": {
+        "properties": {
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
+          }
+        },
+        "required": [
+          "average",
+          "score",
+          "count"
+        ],
+        "title": "PlaceRating",
         "type": "object"
       },
       "PlaceReportTransitionBody": {
@@ -8709,6 +8914,44 @@
           "lease_token"
         ],
         "title": "PlaceReportTransitionBody",
+        "type": "object"
+      },
+      "PlaceReviewSummary": {
+        "description": "Counts and ratings of one place. The two audiences are never added together (Review.md 6).",
+        "properties": {
+          "community_rating": {
+            "$ref": "#/components/schemas/PlaceRating"
+          },
+          "guest_feedback": {
+            "$ref": "#/components/schemas/PlaceRating"
+          },
+          "media_count": {
+            "title": "Media Count",
+            "type": "integer"
+          },
+          "min_reviews_for_score": {
+            "title": "Min Reviews For Score",
+            "type": "integer"
+          },
+          "place_id": {
+            "format": "uuid",
+            "title": "Place Id",
+            "type": "string"
+          },
+          "review_count": {
+            "title": "Review Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "place_id",
+          "review_count",
+          "media_count",
+          "community_rating",
+          "guest_feedback",
+          "min_reviews_for_score"
+        ],
+        "title": "PlaceReviewSummary",
         "type": "object"
       },
       "PlaceholderIn": {
@@ -9614,6 +9857,16 @@
             "title": "Overall Rating",
             "type": "integer"
           },
+          "place": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewPlace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "published_at": {
             "format": "date-time",
             "title": "Published At",
@@ -9943,6 +10196,11 @@
               }
             ]
           },
+          "destination_id": {
+            "format": "uuid",
+            "title": "Destination Id",
+            "type": "string"
+          },
           "published_at": {
             "anyOf": [
               {
@@ -9970,6 +10228,7 @@
         },
         "required": [
           "review_id",
+          "destination_id",
           "status",
           "version",
           "published_at",
@@ -10862,6 +11121,18 @@
             ],
             "title": "Details"
           },
+          "media_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Id"
+          },
           "reason_code": {
             "maxLength": 40,
             "minLength": 2,
@@ -11270,6 +11541,18 @@
             "title": "Overall Rating",
             "type": "integer"
           },
+          "place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Id"
+          },
           "published_at": {
             "anyOf": [
               {
@@ -11438,6 +11721,18 @@
               }
             ],
             "title": "Overall Rating"
+          },
+          "place_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Id"
           },
           "receipt_secret": {
             "anyOf": [
@@ -11647,6 +11942,36 @@
           "rating_rules"
         ],
         "title": "ReviewParameters",
+        "type": "object"
+      },
+      "ReviewPlace": {
+        "description": "The place named on a review.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name_bn": {
+            "title": "Name Bn",
+            "type": "string"
+          },
+          "name_en": {
+            "title": "Name En",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name_bn",
+          "name_en"
+        ],
+        "title": "ReviewPlace",
         "type": "object"
       },
       "ReviewStatus": {
@@ -24061,6 +24386,139 @@
         ]
       }
     },
+    "/api/v1/destinations/{destination_id}/places/{place}/media": {
+      "get": {
+        "description": "Approved photos and videos of the place's published reviews, newest review first (#268).",
+        "operationId": "place_media_api_v1_destinations__destination_id__places__place__media_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "place",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Place",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceMediaPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Place Media"
+      }
+    },
+    "/api/v1/destinations/{destination_id}/places/{place}/review-summary": {
+      "get": {
+        "description": "Counts and the two separate ratings of one place (#268).",
+        "operationId": "place_reviews_summary_api_v1_destinations__destination_id__places__place__review_summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "destination_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Destination Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "place",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Place",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceReviewSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Place Reviews Summary"
+      }
+    },
     "/api/v1/destinations/{destination_id}/reviews": {
       "get": {
         "operationId": "public_reviews_api_v1_destinations__destination_id__reviews_get",
@@ -24102,6 +24560,25 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Only reviews of this place of the destination",
+            "in": "query",
+            "name": "place_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only reviews of this place of the destination",
+              "title": "Place Id"
             }
           }
         ],

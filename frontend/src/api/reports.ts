@@ -42,18 +42,19 @@ export function contactProblem(value: string, required: boolean): ContactProblem
 export const isReviewId = (value: string): boolean => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value.trim());
 
 /** A signed-in member reports a review. `409 DUPLICATE_OPEN_REPORT` when one of theirs is already open. */
-export const reportReview = (reviewId: string, reasonCode: ReportReason, details?: string) =>
+export const reportReview = (reviewId: string, reasonCode: ReportReason, details?: string, mediaId?: string) =>
   call<{ report_id: string; state: string }>(`/api/v1/reviews/${encodeURIComponent(reviewId)}/reports`, {
-    body: { reason_code: reasonCode, details: details || undefined },
+    body: { reason_code: reasonCode, details: details || undefined, media_id: mediaId },
     session: true,
   });
 
 /** A visitor reports a review. No cookie is sent; the Turnstile token proves a person is there. */
-export const reportReviewAnonymously = (input: { reviewId: string; reasonCode: ReportReason; details?: string; contact?: string; turnstileToken?: string | null }) =>
+export const reportReviewAnonymously = (input: { reviewId: string; mediaId?: string; reasonCode: ReportReason; details?: string; contact?: string; turnstileToken?: string | null }) =>
   apiRequest<{ received: boolean }>('/api/v1/public/review-reports', {
     method: 'POST',
     body: {
       review_id: input.reviewId.trim(),
+      media_id: input.mediaId,
       reason_code: input.reasonCode,
       details: input.details?.trim() || undefined,
       contact: input.contact?.trim() || undefined,

@@ -133,6 +133,7 @@ class RoleBody(_Body):
 
 
 class ReportBody(_Body):
+    media_id: uuid.UUID | None = None  # one photo or video of the review (#268)
     # Validated against app.report_reasons in actions.create_report ("offensive" is accepted and stored as "harassment").
     reason_code: str = Field(min_length=2, max_length=40)
     details: str | None = Field(default=None, max_length=1000)
@@ -275,6 +276,16 @@ def _destination_summary(session: Session, destination_id: uuid.UUID | None) -> 
     return {"id": str(destination.id), "name_bn": destination.name_bn, "name_en": destination.name_en}
 
 
+def _place_summary(session: Session, place_id: uuid.UUID | None) -> dict[str, str] | None:
+    """The place inside the destination a review names (#268); null for the whole destination."""
+    from app.places.models import DestinationPlace  # noqa: PLC0415 - only needed when a review names a place
+
+    place = session.get(DestinationPlace, place_id) if place_id else None
+    if place is None:
+        return None
+    return {"id": str(place.id), "name_bn": place.name_bn, "name_en": place.name_en}
+
+
 def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] | None:
     if task.task_type == "review_moderation":
         row = session.execute(
@@ -295,6 +306,7 @@ def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] |
             "body": revision.body,
             "author": "guest" if review.is_guest else "member",
             "destination": _destination_summary(session, review.destination_id),
+            "place": _place_summary(session, review.place_id),
             "guest_display_name": review.guest_display_name,
             "guest_tag": review.guest_tag,
             # The seven ratings the overall rating is calculated from (Review.md A6); older reviews may have fewer.
@@ -317,6 +329,7 @@ def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] |
             return None
         reported = session.get(Review, report.review_id)
         reported_revision = session.get(ReviewRevision, reported.current_revision_id) if reported else None
+        reported_media = session.get(ReviewMedia, report.media_id) if report.media_id else None
         return {
             "kind": "report",
             "report_id": str(report.id),
@@ -335,6 +348,8 @@ def _subject_summary(session: Session, task: ModerationTask) -> dict[str, Any] |
             "review_author": ("guest" if reported.is_guest else "member") if reported else None,
             "destination": _destination_summary(session, reported.destination_id) if reported else None,
             "review_body": reported_revision.body if reported_revision else None,
+            "place": _place_summary(session, reported.place_id) if reported else None,
+            "media": media.describe(reported_media) if reported_media else None,  # the one photo or video reported
             "created_at": report.created_at.isoformat(),
         }
     return _case_summary(session, task)
@@ -719,7 +734,7 @@ def report_review(
         abuse.member_report_checks(get_settings(), abuse.member_key(principal.user.id), abuse.member_key(principal.user.id, review_id)),
     )
     report = _run(session, principal, request, "report.create", "review", review_id,
-                  lambda: actions.create_report(session, principal, review_id=review_id, reason_code=body.reason_code, details=body.details))
+                  lambda: actions.create_report(session, principal, review_id=review_id, media_id=body.media_id, reason_code=body.reason_code, details=body.details))
     return {"report_id": str(report.id), "state": report.state, "version": report.version}
 
 

@@ -861,3 +861,15 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | "Being checked" | The state of an open report, shown on the page; the record is not touched. | R11. |
 | Reports without contact | A visitor's "wrong info" report asks for no contact. | Staff check the source, not the reporter; less personal data. |
 | Offline | The pack carries the places; `schema_version` stays 1. | Older apps ignore the field, as with `costs`. |
+
+## 2026-12-24 (reviews and photos of a place; #268)
+
+| Decision | Choice | Reason |
+| --- | --- | --- |
+| Where the place is kept | A nullable `place_id` on the review, not on its revision; older reviews keep none. | R5. A review is about one visit; staff see the place beside the text. |
+| One review a month | Unchanged: one member review per destination and month, whichever place it names. | "Same rating rules as today". |
+| Ratings of a place | Read live from published reviews. No average or score below 5 eligible member reviews; Guest Feedback always beside it, never added. | R2, R3. No second set of counters to keep right. |
+| Reporting a photo | The review report with an optional `media_id`; staff can reject only that photo. | Reuses the existing flow, limits and queue. |
+| "Most helpful" | Not offered. | There is no helpful vote on reviews yet. |
+| Offline | The place's reviews and photos need a connection; the screen says so. | The pack holds only the newest destination reviews, and user media is never cached. |
+| Google reviews | Not shown. | Outside this ticket; needs the owner's decision (GAP-30). |

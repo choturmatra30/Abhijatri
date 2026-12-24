@@ -106,9 +106,12 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  size = "default",
   ...props
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean
+  /** `full` uses the whole window, for photos and video. */
+  size?: "default" | "full"
 }) {
   const { open, setOpen, titleId, descriptionId, contentId } = useDialog("DialogContent")
   const { t } = useLanguage()
@@ -145,7 +148,8 @@ function DialogContent({
       onClick={(event) => {
         if (event.target === event.currentTarget) setOpen(false)
       }}
-      className="m-auto w-full max-w-[calc(100%-2rem)] sm:max-w-lg rounded-lg border bg-background p-0 text-foreground shadow-lg backdrop:bg-black/50 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 duration-200"
+      className={cn("m-auto w-full rounded-lg border bg-background p-0 text-foreground shadow-lg backdrop:bg-black/50 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 duration-200",
+        size === "full" ? "max-w-[calc(100%-1rem)] lg:max-w-5xl max-h-[calc(100dvh-1rem)]" : "max-w-[calc(100%-2rem)] sm:max-w-lg")}
     >
       <div className={cn("relative grid gap-4 p-6", className)} {...props}>
         {children}

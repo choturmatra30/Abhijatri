@@ -19,6 +19,7 @@ from app.destination_services import (
     today_in_display_tz,
 )
 from app.places.models import DestinationPlace, PlaceInfoReport, PlaceListing
+from app.places.reviews import review_counts
 from app.places.schemas import (
     Listing,
     ListingPrice,
@@ -162,10 +163,11 @@ def _cards(session: Session, rows: Sequence[DestinationPlace]) -> list[dict[str,
         ):
             counts[(place_id, kind)] = count
     checking = _being_checked(session, PlaceInfoReport.place_id, ids)
+    reviewed = review_counts(session, ids)
     return [
         _place_base(row)
         | {f"{kind}_count": counts.get((row.id, kind), 0) for kind in ("stay", "eat", "do")}
-        | {"being_checked": row.id in checking}
+        | {"review_count": reviewed.get(row.id, 0), "being_checked": row.id in checking}
         for row in rows
     ]
 

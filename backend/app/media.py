@@ -422,6 +422,19 @@ def describe(item: ReviewMedia, url: str | None = None) -> dict[str, Any]:
     }
 
 
+def signed_links(storage: StorageClient, rows: list[ReviewMedia]) -> dict[uuid.UUID, str]:
+    """One-hour links by media id; empty when Storage does not answer, so a public page still loads."""
+    keys = [row.processed_key for row in rows if row.processed_key]
+    if not keys:
+        return {}
+    try:
+        urls = storage.signed_download_urls(keys, MEDIA_BUCKET, PUBLIC_URL_SECONDS)
+    except StorageUnavailable:
+        logger.warning("review media links unavailable; the page is served without them")
+        return {}
+    return {row.id: urls[row.processed_key] for row in rows if row.processed_key and urls.get(row.processed_key)}
+
+
 def published_media(session: Session, storage: StorageClient, review_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[dict[str, Any]]]:
     """Approved media of the given reviews, each with a signed link valid for an hour.
 
@@ -437,16 +450,11 @@ def published_media(session: Session, storage: StorageClient, review_ids: list[u
     )
     if not rows:
         return {}
-    try:
-        urls = storage.signed_download_urls([r.processed_key for r in rows if r.processed_key], MEDIA_BUCKET, PUBLIC_URL_SECONDS)
-    except StorageUnavailable:
-        logger.warning("review media links unavailable; the feed is served without them")
-        return {}
+    links = signed_links(storage, rows)
     grouped: dict[uuid.UUID, list[dict[str, Any]]] = {}
     for row in rows:
-        url = urls.get(row.processed_key or "")
-        if url:
-            grouped.setdefault(row.review_id, []).append(describe(row, url))
+        if row.id in links:
+            grouped.setdefault(row.review_id, []).append(describe(row, links[row.id]))
     return grouped
 
 

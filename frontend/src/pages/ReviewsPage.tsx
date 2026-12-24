@@ -130,6 +130,7 @@ export const WriteReviewPage: React.FC = () => {
         <GuestReviewForm
           destinations={formDestinations}
           initialDestinationId={searchParams.get('destination')}
+          initialPlaceId={searchParams.get('place')}
           onSubmitted={setSubmitted}
           openRequest={openRequest}
           onActiveDraft={setActiveDraftId}

@@ -264,6 +264,7 @@ def test_status_requires_the_right_receipt(api: Any) -> None:
     assert ok.status_code == 200
     assert ok.json() == {
         "review_id": review_id,
+        "destination_id": str(destination.id),
         "status": "PENDING",
         "version": 1,
         "published_at": None,

@@ -267,10 +267,10 @@ export function reportReasonText(subject: ReportSubject, lang: Lang): string {
 function rowDetails(item: QueueItem, lang: Lang): string[] {
   const subject = item.subject;
   if (!subject || (subject.kind !== 'review' && subject.kind !== 'report')) return [];
-  const place = subject.destination ? (lang === 'bn' ? subject.destination.name_bn || subject.destination.name_en : subject.destination.name_en) : null;
+  const name = (at?: { name_bn: string; name_en: string } | null) => (at ? (lang === 'bn' ? at.name_bn || at.name_en : at.name_en) : null);
   const author = subject.kind === 'review' ? subject.author : subject.review_author;
   const who = author === 'guest' ? (lang === 'bn' ? 'অতিথি' : 'Guest') : author === 'member' ? (lang === 'bn' ? 'সদস্য' : 'Member') : null;
-  return [place, who].filter((value): value is string => Boolean(value));
+  return [name(subject.destination), name(subject.place), who].filter((value): value is string => Boolean(value));
 }
 
 function itemTitle(item: QueueItem, t: (bn: string, en: string) => string): string {
@@ -522,7 +522,7 @@ function MediaPreview({ reviewId, media, lang }: { reviewId: string; media: Revi
   );
 }
 
-function ReportBody({ subject, lang }: { subject: ReportSubject; lang: Lang }) {
+export function ReportBody({ subject, lang }: { subject: ReportSubject; lang: Lang }) {
   const t = makeT(lang);
   const reason = subject.reason_label ?? REPORT_REASONS[subject.reason_code];
   return (
@@ -551,6 +551,15 @@ function ReportBody({ subject, lang }: { subject: ReportSubject; lang: Lang }) {
         <strong>{subject.review_title}</strong>
         <p className="content-text">{subject.review_body}</p>
       </div>
+      {subject.media && (
+        <div className="content-box" data-testid="reported-media">
+          <strong>{subject.media.kind === 'image' ? t('রিপোর্ট করা ছবি', 'Reported photo') : t('রিপোর্ট করা ভিডিও', 'Reported video')}</strong>
+          <MediaPreview reviewId={subject.review_id} media={[subject.media]} lang={lang} />
+          <p className="small muted">
+            {t('শুধু এটি সরাতে "ছবি ও ভিডিও" স্ক্রিনে প্রত্যাখ্যান করুন; রিভিউ থেকে যাবে।', 'To remove only this one, reject it on the Media screen; the review stays.')}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

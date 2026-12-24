@@ -339,6 +339,10 @@ trimmed before their length is counted, so text of only spaces is refused; `cons
 server has published (today `2026-10-01`). Each refused value returns 422 naming its field (#151). Unknown fields
 return 422.
 
+**`place_id` (optional, #268, also on `POST /reviews/member`).** The place of the destination (5.28) the review is about.
+Left out or `null`, the review is about the whole destination. A place that is not published, or belongs to another
+destination, returns `422` with a field error on `place_id`.
+
 **Overall rating is calculated (12 Nov 2026, Review.md amendment A6, Decisions 2026-11-11 and 2026-11-12).**
 `category_ratings` is now **required with all seven keys**, each 1 to 5; "not applicable" no longer exists. The server
 sets `overall_rating` to the mean of the seven, rounded to the nearest whole number (`(2·sum + 7) // 14`; 5,5,5,5,4,4,4
@@ -396,6 +400,7 @@ Response `200`:
 ```json
 {
   "review_id": "d3a8f0a4-5d0e-4c43-9a0b-1f7e55c0a001",
+  "destination_id": "6f1c2c9e-0c0e-4a3b-9a55-2f4f7e1d2b10",
   "status": "REJECTED",
   "version": 2,
   "published_at": null,
@@ -445,7 +450,8 @@ Published reviews cannot be edited in the MVP; the author withdraws and submits 
 `overall_rating` alone returns 422. Every content field is optional (`language`, `traveller_type`, `comfort_tier`,
 `visit_month`, `title`, `body`, `overall_rating`, `category_ratings`, `consent_version`); at least one is required, and
 `null` is refused (omit a field to keep it). `category_ratings`, when sent, replaces the whole set and `{}` clears it.
-The destination cannot change. Unknown fields return 422.
+The destination cannot change. `place_id` may change (#268), and it is the one field `null` is accepted for: it makes the
+review about the whole destination again. Unknown fields return 422.
 
 Response `200`: `{ "review_id": "...", "status": "PENDING", "version": 3, "revision": 2 }`. The previous revision
 becomes `SUPERSEDED`, the review returns to the moderation queue and nothing is counted. A member owner sends no
@@ -527,7 +533,8 @@ session and CSRF instead.
 
 ### 5.8 `GET /destinations/{destination_id}/reviews`
 
-Query: `after` (optional cursor, at most 200 characters), `limit` (1 to 50, default 20). An unknown or unpublished
+Query: `after` (optional cursor, at most 200 characters), `limit` (1 to 50, default 20), `place_id` (optional, #268: only
+reviews of this place; a place that is not published here is `404`, and the guest figures are then the place's). An unknown or unpublished
 destination returns `404 NOT_FOUND`, as `GET /destinations/{destination_id}` does; a published one without reviews
 returns `200` with an empty list (#164).
 
@@ -561,7 +568,8 @@ guest review is shown only as "Anonymous guest · tag". Moderators still see `gu
 `GET /staff/moderation/reviews`. `guest_tag` is the guest's public pseudonym, computed by the server from the scope
 secret (Guest-Identity-and-Visits 3.1). Clients show it as "Anonymous guest · 1C669-J0TDY" (বেনামী অতিথি). It is `null`
 for member reviews and for guest reviews written before 22 Oct 2026. `category_ratings` is `{}` when the reviewer rated
-no category. `guest_category_averages` lists only categories with at least one counted rating, in the Section 8 order,
+no category. `place` is `{ id, slug, name_bn, name_en }` when the review names a published place, otherwise `null` (#268).
+`guest_category_averages` lists only categories with at least one counted rating, in the Section 8 order,
 each with its own count.
 
 Only `PUBLISHED` reviews appear. Guest ratings feed Guest Feedback only, never Community Rating (RV 6.2). The response
@@ -1083,6 +1091,11 @@ while the report is open; the review text stays public (Review.md 5.4, 6.1). Ano
 | `GET /admin/audit-events/export`                           | superadmin    | Same filters; CSV of at most 10,000 rows with headers `X-Row-Count` and `X-Truncated`. Cells starting with `= + - @` are neutralised. The export is audited as `audit.exported`.                                                                                                                                                                                                                                                                                                                                                                                       |
 | `POST /ops/jobs/retention`                                 | ops token     | Idempotent daily sweep: `{ evidence_files, cases, notifications, outbox_events, sanctions_expired, rejected_reviews, report_contacts, abandoned_media }`. Run by `.github/workflows/retention.yml`.                                                                                                                                                                                                                                                                                                                                                                    |
 
+**One photo or video (#268).** Both review-report routes take an optional `media_id`: an approved photo or video of that
+review. For a member, any other id is `404`; for a visitor the answer stays `202` and nothing is stored. The queue then
+shows that item (`subject.media`). To remove only it, staff reject it with `POST /admin/media/{media_id}/decision`; the
+review stays. One open report per reporter and review still applies.
+
 **Other changes in this release.** A posting restriction or suspension now blocks `POST /reviews/member`,
 `PATCH /reviews/{id}/pending` (member), the media routes and reporting with `403 ACCOUNT_RESTRICTED`; withdrawing,
 appeals and reading stay open. A sanction ends when its time passes, on the next request that meets it (audited
@@ -1566,6 +1579,19 @@ both languages. No rating is stored or returned for a listing, and nothing comes
 - `being_checked` is `true` while staff check a "wrong info" report. It is live state and not part of an offline pack.
 - The offline pack (5.23) has optional `places[]`, each with `listings[]`; `schema_version` stays `1`. A pack without the
   field was built before 24 December 2026.
+
+**Reviews and media of a place (#268).** A review may name one place (`place_id`, 5.2). All reads show only published
+reviews and approved media, live, so a hidden review or rejected photo is gone at the next read (at most the cache minute
+later).
+
+| Route | Answer |
+| --- | --- |
+| `GET /destinations/{destination_id}/reviews?place_id=` | The feed of 5.8 for one place, newest first, with cursor paging. |
+| `GET /destinations/{destination_id}/places/{place}/review-summary` | `{place_id, review_count, media_count, community_rating, guest_feedback, min_reviews_for_score}`. Each rating is `{average, score, count}`. The two audiences are never added together; `community_rating` has `average` and `score` `null` below 5 eligible Verified Member reviews. |
+| `GET /destinations/{destination_id}/places/{place}/media?after=&limit=` | `{items[], next_cursor}`: approved photos and videos, newest review first, each with `review_id` and a link valid for an hour. `limit` 1 to 50, default 12. |
+
+`GET /destinations/{destination_id}/places` also carries `review_count` for each place. A review whose place is no longer
+published stays on the destination with `place: null`.
 
 **"Report wrong info".** A report never changes the record; staff correct the content at its source.
 

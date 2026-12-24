@@ -23,7 +23,7 @@ const count = (place: PackPlace, kind: ListingKind) => place.listings.filter((it
 
 function toCard({ listings: _listings, ...place }: PackPlace, full: PackPlace): PlaceCard {
   void _listings;
-  return { ...place, stay_count: count(full, 'stay'), eat_count: count(full, 'eat'), do_count: count(full, 'do'), being_checked: false };
+  return { ...place, stay_count: count(full, 'stay'), eat_count: count(full, 'eat'), do_count: count(full, 'do'), review_count: 0, being_checked: false };
 }
 
 export function packToPlaces(stored: StoredPack, today: string): PlaceList {

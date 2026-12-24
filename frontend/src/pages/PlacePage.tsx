@@ -1,8 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { lazy, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronRight, Clock, ExternalLink, Ticket } from 'lucide-react';
 import { ApiError } from '../api/client';
 import { EmptyState, ErrorState } from '../components/common/StatusViews';
+import { WhenNear } from '../components/common/WhenNear';
 import { DestinationMap, type MapPoint } from '../components/destination/DestinationMap';
 import { FactNote } from '../components/places/FactNote';
 import { ListingCard } from '../components/places/ListingCard';
@@ -16,6 +17,8 @@ import { PLACES_NOT_IN_PACK, loadPlace } from '../offline/placesSource';
 import type { ListingKind, PlaceDetail } from '../types/places';
 import { formatNumber, pick, pickLang } from '../utils/format';
 import { usePageTitle } from '../utils/pageTitle';
+
+const PlaceReviews = lazy(() => import('../components/places/PlaceReviews').then((m) => ({ default: m.PlaceReviews })));
 
 const CARD = 'tonal-card [--card-radius:0.75rem] shadow-[0_6px_20px_rgb(0_0_0/0.08)] dark:shadow-[0_6px_20px_rgb(0_0_0/0.45)]';
 
@@ -71,14 +74,14 @@ export const PlacePage: React.FC = () => {
           {data?.source === 'pack' && (
             <p role="note" className="rounded-lg bg-muted p-3 text-xs text-foreground">{t('সংরক্ষিত অফলাইন প্যাক থেকে দেখানো হচ্ছে।', 'Shown from the saved offline pack.')}</p>
           )}
-          <PlaceView place={place} />
+          <PlaceView place={place} online={data?.source === 'network'} />
         </>
       )}
     </div>
   );
 };
 
-const PlaceView: React.FC<{ place: PlaceDetail }> = ({ place }) => {
+const PlaceView: React.FC<{ place: PlaceDetail; online: boolean }> = ({ place, online }) => {
   const { language, t } = useLanguage();
   const name = pick(language, place.name_bn, place.name_en);
   const today = place.as_of;
@@ -154,6 +157,16 @@ const PlaceView: React.FC<{ place: PlaceDetail }> = ({ place }) => {
           </div>
         </article>
         <ListingTabs place={place} />
+        {/* Below the first view: its code, its requests and every photo wait until the reader scrolls near it (#268 R4). */}
+        {online ? (
+          <WhenNear className="min-h-40">
+            <PlaceReviews destinationId={place.destination_id} placeId={place.id} className={CARD} />
+          </WhenNear>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            {t('এই জায়গার রিভিউ ও ছবি সংযোগ ফিরলে দেখা যাবে।', 'Reviews and photos of this place show when you are back online.')}
+          </p>
+        )}
       </div>
       <section aria-labelledby="place-map-heading" className={`${CARD} flex flex-col gap-3 p-5`}>
         <h2 id="place-map-heading" className="text-sm font-bold font-title text-foreground">{t('মানচিত্র', 'Map')}</h2>
