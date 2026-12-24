@@ -1761,7 +1761,7 @@ complete integration suite on R16, which the local run in 5.24.7 could not finis
 | Allowlist entries with a dated scan note                                                                                      | `.github/scripts/check_committed_secrets.py`                                         |
 | Secret scan always runs                                                                                                       | `.github/workflows/ci.yml`                                                           |
 | `npm audit --audit-level=moderate` in the frontend, staff and ops jobs                                                        | `ci.yml`                                                                             |
-| Dependabot watches npm in the three frontends                                                                                 | `.github/dependabot.yml`                                                             |
+| Dependabot version updates: turned off on 24 December 2026 (config file removed); `npm audit` in CI still checks npm packages | (removed)  |
 | Actions moved off Node 20: checkout v7, setup-node v7, setup-uv v10.3.3 (it publishes exact tags only, no `v10`), gitleaks v3 | `ci.yml`                                                                             |
 | `workbox-build` override to `glob@14`, clearing the `glob` and `minimatch` moderates                                          | `frontend/package.json`, lockfile                                                    |
 | Leaked-password check at sign-up and reset                                                                                    | `app/auth/breach.py`, `app/auth/routes.py`, `AccountUi.tsx`, `ResetPasswordPage.tsx` |
