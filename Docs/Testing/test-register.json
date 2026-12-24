@@ -4356,6 +4356,36 @@
        "title": "roundingGap (#290) > is zero when they agree, and negative when the shares add up to more",
        "kind": "unit",
        "last": "passed"
+      },
+      "vehicle days default (#251) > fills in one day when a vehicle is chosen, and sends it": {
+       "id": "FE-UTILS-PLANNER-050",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0145",
+       "title": "vehicle days default (#251) > fills in one day when a vehicle is chosen, and sends it",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "vehicle days default (#251) > keeps the number of days the traveller entered": {
+       "id": "FE-UTILS-PLANNER-051",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0145",
+       "title": "vehicle days default (#251) > keeps the number of days the traveller entered",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "vehicle days default (#251) > clears the days when no vehicle is needed": {
+       "id": "FE-UTILS-PLANNER-052",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0145",
+       "title": "vehicle days default (#251) > clears the days when no vehicle is needed",
+       "kind": "unit",
+       "last": "passed"
       }
      }
     },
@@ -10766,6 +10796,54 @@
        "params": 0,
        "since": "R0143",
        "title": "takeEarlyPlanner > does nothing when boot.js sent nothing",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/components/planner/EstimateResult.test.tsx": {
+     "code": "COMPONENTS-PLANNER-ESTIMATE-RESULT",
+     "about": "",
+     "added": "2026-12-25",
+     "removed": null,
+     "cases": {
+      "capped confidence (#250) > says why a high score is shown as Medium (en)": {
+       "id": "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-001",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0145",
+       "title": "capped confidence (#250) > says why a high score is shown as Medium (en)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "capped confidence (#250) > says why a high score is shown as Medium (bn)": {
+       "id": "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-002",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0145",
+       "title": "capped confidence (#250) > says why a high score is shown as Medium (bn)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "capped confidence (#250) > counts a score of exactly 80% as capped": {
+       "id": "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-003",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0145",
+       "title": "capped confidence (#250) > counts a score of exactly 80% as capped",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "capped confidence (#250) > adds no reason when nothing was capped": {
+       "id": "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-004",
+       "added": "2026-12-25",
+       "removed": null,
+       "params": 0,
+       "since": "R0145",
+       "title": "capped confidence (#250) > adds no reason when nothing was capped",
        "kind": "unit",
        "last": "passed"
       }
@@ -27717,6 +27795,39 @@
    "duration": 6.45,
    "first_run": false,
    "new": [],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0145",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-25 03:54",
+   "branch": "abd",
+   "commit": "50dc462",
+   "dirty": false,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 930,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 5.079,
+   "first_run": false,
+   "new": [
+    "FE-UTILS-PLANNER-050",
+    "FE-UTILS-PLANNER-051",
+    "FE-UTILS-PLANNER-052",
+    "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-001",
+    "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-002",
+    "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-003",
+    "FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-004"
+   ],
    "removed": [],
    "failures": [],
    "errors": []
