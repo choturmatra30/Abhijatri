@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 24 Dec 2026 18:48 (Dhaka), run R0124.
+**Last updated:** 24 Dec 2026 19:14 (Dhaka), run R0125.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 101 | 854 | R0124, 24 Dec 2026 18:48 | PASSED: 860 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 103 | 859 | R0125, 24 Dec 2026 19:14 | PASSED: 865 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1777,6 +1777,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-TOURS-SUMMARY](#fe-features-tours-summary) | `frontend/src/features/tours/summary.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-TABS](#fe-features-tours-tabs) | `frontend/src/features/tours/tabs.test.ts` |  | 6 | 6 pass |
 | [FE-FEATURES-TOURS-TEXT](#fe-features-tours-text) | `frontend/src/features/tours/text.test.ts` |  | 10 | 10 pass |
+| [FE-HOOKS-USE-BROKEN-IMAGE](#fe-hooks-use-broken-image) | `frontend/src/hooks/useBrokenImage.test.tsx` |  | 2 | 2 pass |
 | [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 8 | 8 pass |
 | [FE-LIB-LINK-CONTRAST](#fe-lib-link-contrast) | `frontend/src/lib/linkContrast.test.ts` |  | 3 | 3 pass |
 | [FE-LIB-PERFORMANCE-BUDGET](#fe-lib-performance-budget) | `frontend/src/lib/performanceBudget.test.ts` |  | 11 | 11 pass |
@@ -1791,6 +1792,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-OFFLINE-FRESHNESS](#fe-offline-freshness) | `frontend/src/offline/freshness.test.ts` |  | 14 | 14 pass |
 | [FE-OFFLINE-OFFLINE-IMAGES](#fe-offline-offline-images) | `frontend/src/offline/offlineImages.test.ts` |  | 4 | 4 pass |
 | [FE-OFFLINE-PACK-FORMAT](#fe-offline-pack-format) | `frontend/src/offline/packFormat.test.ts` |  | 4 | 4 pass |
+| [FE-OFFLINE-PACK-PHOTOS](#fe-offline-pack-photos) | `frontend/src/offline/packPhotos.test.ts` |  | 3 | 3 pass |
 | [FE-OFFLINE-PACKS](#fe-offline-packs) | `frontend/src/offline/packs.test.ts` |  | 14 | 14 pass |
 | [FE-OFFLINE-SERVER-REACHABILITY](#fe-offline-server-reachability) | `frontend/src/offline/serverReachability.test.ts` |  | 4 | 4 pass |
 | [FE-OFFLINE-SUBMIT-DRAFT](#fe-offline-submit-draft) | `frontend/src/offline/submitDraft.test.ts` |  | 34 | 34 pass |
@@ -2732,6 +2734,15 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-TEXT-009 | request blockers (#148) > REQUEST_COOLDOWN has a Bangla and an English sentence | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-TEXT-010 | request blockers (#148) > an unknown future code still shows a sentence, not the code | 22 Dec 2026 | pass |
 
+#### FE-HOOKS-USE-BROKEN-IMAGE
+
+`frontend/src/hooks/useBrokenImage.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-HOOKS-USE-BROKEN-IMAGE-001 | useBrokenImage (#299) > shows the photo until it fails | 24 Dec 2026 | pass |
+| FE-HOOKS-USE-BROKEN-IMAGE-002 | useBrokenImage (#299) > a missing photo is the fallback | 24 Dec 2026 | pass |
+
 #### FE-HOOKS-USE-DESTINATION-CATALOG
 
 `frontend/src/hooks/useDestinationCatalog.test.ts`
@@ -2930,6 +2941,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-PACK-FORMAT-002 | isReadablePack > refuses another format version, a missing part, a bad date or no pack at all | 20 Dec 2026 | pass |
 | FE-OFFLINE-PACK-FORMAT-003 | splitPacks > keeps readable packs for the readers and lists the rest with what can still be said about them | 20 Dec 2026 | pass |
 | FE-OFFLINE-PACK-FORMAT-004 | splitPacks > treats a pack stored under the wrong destination as needing an update | 20 Dec 2026 | pass |
+
+#### FE-OFFLINE-PACK-PHOTOS
+
+`frontend/src/offline/packPhotos.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-OFFLINE-PACK-PHOTOS-001 | pack photos (#299) > after the text is stored, the pack is "saving photos" until they are stored, then has no photo entry (Ready) | 24 Dec 2026 | pass |
+| FE-OFFLINE-PACK-PHOTOS-002 | pack photos (#299) > photos that could not be saved are counted, and Save photos fetches them again | 24 Dec 2026 | pass |
+| FE-OFFLINE-PACK-PHOTOS-003 | pack photos (#299) > reads missing photos from the cache on a fresh start, in the same update as the packs | 24 Dec 2026 | pass |
 
 #### FE-OFFLINE-PACKS
 

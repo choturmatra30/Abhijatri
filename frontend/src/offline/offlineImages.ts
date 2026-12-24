@@ -60,6 +60,22 @@ export async function saveImagesForOffline(urls: string[]): Promise<number> {
   return saved;
 }
 
+/**
+ * #299: which of these photos are not in the photo cache (never saved, a failed download, or evicted). Read from the
+ * cache itself, so it stays true after a restart. No cache storage: nothing can be saved, so nothing is reported.
+ */
+export async function missingImages(urls: string[]): Promise<string[]> {
+  const storage = cacheStorage();
+  if (!storage || urls.length === 0) return [];
+  try {
+    const cache = await storage.open(STATIC_IMAGE_CACHE);
+    const found = await Promise.all(urls.map(async (url) => Boolean(await cache.match(url))));
+    return urls.filter((_, index) => !found[index]);
+  } catch {
+    return [];
+  }
+}
+
 /** Frees the space of a removed pack's photos; they come back when viewed online again. */
 export async function forgetImages(urls: string[]): Promise<void> {
   const storage = cacheStorage();

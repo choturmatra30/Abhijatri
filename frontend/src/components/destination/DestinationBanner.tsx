@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { destinationImage } from '../../data/destinationImages';
+import { useBrokenImage } from '../../hooks/useBrokenImage';
 import { formatNumber, pick, pickLang } from '../../utils/format';
 import { isPlainClick, openDestination } from '../../utils/pageMorph';
 import { buttonVariants } from '@/components/ui/button';
@@ -44,6 +45,8 @@ export const DestinationBanner: React.FC<{
   const region = pick(language, d.region_bn, d.region_en);
   const summary = pick(language, d.summary_bn, d.summary_en);
   const image = destinationImage(d.name_en);
+  // #299: a heading photo not saved with an offline pack leaves the plain tinted area, not a broken image.
+  const { broken, imgProps } = useBrokenImage(image?.srcSmall);
   const Heading = listed ? 'h2' : 'h1';
   const to = `/destinations/${d.id}`;
 
@@ -54,19 +57,24 @@ export const DestinationBanner: React.FC<{
     >
       {image && (
         <>
-          <img
-            src={image.srcSmall}
-            srcSet={`${image.srcSmall} 480w, ${image.src} 1024w`}
-            sizes="(min-width: 640px) 40rem, 100vw"
-            width={image.width}
-            height={image.height}
-            alt={image.alt[language]}
-            loading={first ? 'eager' : 'lazy'}
-            // React 18 passes only the lowercase attribute through without a warning (as in EntryLayout).
-            {...{ fetchpriority: first ? 'high' : 'auto' }}
-            decoding={first ? 'sync' : 'async'}
-            className="absolute top-0 inset-x-0 h-44 w-full object-cover bg-muted sm:inset-y-0 sm:left-auto sm:h-full sm:w-[62%]"
-          />
+          {broken ? (
+            <div aria-hidden="true" className="absolute top-0 inset-x-0 h-44 bg-muted sm:inset-y-0 sm:left-auto sm:h-full sm:w-[62%]" />
+          ) : (
+            <img
+              {...imgProps}
+              src={image.srcSmall}
+              srcSet={`${image.srcSmall} 480w, ${image.src} 1024w`}
+              sizes="(min-width: 640px) 40rem, 100vw"
+              width={image.width}
+              height={image.height}
+              alt={image.alt[language]}
+              loading={first ? 'eager' : 'lazy'}
+              // React 18 passes only the lowercase attribute through without a warning (as in EntryLayout).
+              {...{ fetchpriority: first ? 'high' : 'auto' }}
+              decoding={first ? 'sync' : 'async'}
+              className="absolute top-0 inset-x-0 h-44 w-full object-cover bg-muted sm:inset-y-0 sm:left-auto sm:h-full sm:w-[62%]"
+            />
+          )}
           {/* The photo fades into the card: downwards on a phone, sideways from the text on wider screens. */}
           <div
             aria-hidden="true"

@@ -10012,6 +10012,72 @@
        "last": "passed"
       }
      }
+    },
+    "src/hooks/useBrokenImage.test.tsx": {
+     "code": "HOOKS-USE-BROKEN-IMAGE",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "useBrokenImage (#299) > shows the photo until it fails": {
+       "id": "FE-HOOKS-USE-BROKEN-IMAGE-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0125",
+       "title": "useBrokenImage (#299) > shows the photo until it fails",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "useBrokenImage (#299) > a missing photo is the fallback": {
+       "id": "FE-HOOKS-USE-BROKEN-IMAGE-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0125",
+       "title": "useBrokenImage (#299) > a missing photo is the fallback",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
+    },
+    "src/offline/packPhotos.test.ts": {
+     "code": "OFFLINE-PACK-PHOTOS",
+     "about": "",
+     "added": "2026-12-24",
+     "removed": null,
+     "cases": {
+      "pack photos (#299) > after the text is stored, the pack is \"saving photos\" until they are stored, then has no photo entry (Ready)": {
+       "id": "FE-OFFLINE-PACK-PHOTOS-001",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0125",
+       "title": "pack photos (#299) > after the text is stored, the pack is \"saving photos\" until they are stored, then has no photo entry (Ready)",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "pack photos (#299) > photos that could not be saved are counted, and Save photos fetches them again": {
+       "id": "FE-OFFLINE-PACK-PHOTOS-002",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0125",
+       "title": "pack photos (#299) > photos that could not be saved are counted, and Save photos fetches them again",
+       "kind": "unit",
+       "last": "passed"
+      },
+      "pack photos (#299) > reads missing photos from the cache on a fresh start, in the same update as the packs": {
+       "id": "FE-OFFLINE-PACK-PHOTOS-003",
+       "added": "2026-12-24",
+       "removed": null,
+       "params": 0,
+       "since": "R0125",
+       "title": "pack photos (#299) > reads missing photos from the cache on a fresh start, in the same update as the packs",
+       "kind": "unit",
+       "last": "passed"
+      }
+     }
     }
    }
   },
@@ -26369,6 +26435,37 @@
     "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-002",
     "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-003",
     "FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-004"
+   ],
+   "removed": [],
+   "failures": [],
+   "errors": []
+  },
+  {
+   "id": "R0125",
+   "suite": "frontend",
+   "kind": "automatic",
+   "at": "2026-12-24 19:14",
+   "branch": "abd",
+   "commit": "7a6eb1d",
+   "dirty": true,
+   "by": "abdullahsorwar",
+   "scope": "vitest run",
+   "full": true,
+   "status": "PASSED",
+   "counts": {
+    "passed": 865,
+    "failed": 0,
+    "skipped": 0,
+    "error": 0
+   },
+   "duration": 4.898,
+   "first_run": false,
+   "new": [
+    "FE-HOOKS-USE-BROKEN-IMAGE-001",
+    "FE-HOOKS-USE-BROKEN-IMAGE-002",
+    "FE-OFFLINE-PACK-PHOTOS-001",
+    "FE-OFFLINE-PACK-PHOTOS-002",
+    "FE-OFFLINE-PACK-PHOTOS-003"
    ],
    "removed": [],
    "failures": [],

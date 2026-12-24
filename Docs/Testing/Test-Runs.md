@@ -6,11 +6,20 @@
 
 | Suite | Run | When (Dhaka) | Branch and commit | Scope | Result |
 |---|---|---|---|---|---|
-| Member app (Vitest) | [R0124](#r0124) | 24 Dec 2026 18:48 | `abd` @ `0518ce2` (with uncommitted changes) | full suite | **PASSED**: 860 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | [R0125](#r0125) | 24 Dec 2026 19:14 | `abd` @ `7a6eb1d` (with uncommitted changes) | full suite | **PASSED**: 865 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | [R0121](#r0121) | 24 Dec 2026 12:22 | `backend-dev` @ `ce5beb1` (with uncommitted changes) | full suite | **PASSED**: 60 passed · 0 failed · 0 skipped · 0 errors |
 | Backend API (pytest) | [R0102](#r0102) | 23 Dec 2026 14:48 | `abd` @ `fe2a39b` (with uncommitted changes) | pytest tests/test_tourmate_backend.py tests/test_tours.py -q | **PASSED**: 34 passed · 0 failed · 0 skipped · 0 errors |
 
 ## Runs
+
+### R0125
+
+**Member app (Vitest)** · 24 Dec 2026 19:14 (Dhaka) · **PASSED**
+
+- **Result:** 865 passed · 0 failed · 0 skipped · 0 errors · 5 s
+- **Code:** `abd` @ `7a6eb1d` (with uncommitted changes) · run by abdullahsorwar
+- **Scope:** full suite (`vitest run`)
+- **New test cases (5):** FE-HOOKS-USE-BROKEN-IMAGE-001, FE-HOOKS-USE-BROKEN-IMAGE-002, FE-OFFLINE-PACK-PHOTOS-001, FE-OFFLINE-PACK-PHOTOS-002, FE-OFFLINE-PACK-PHOTOS-003
 
 ### R0124
 

@@ -1572,6 +1572,36 @@ Ready shows:
 | First install fails (a precached file refused) | Row "the app does not open offline yet", alert with Try again; Try again → Ready 0.15 s later; offline reload and the guide opened. |
 | Worker installed before saving | Ready at once, no note; offline reload and the guide opened. |
 
+## 5z.32 Offline packs: photos apart from the text (#299) (24 December 2026)
+
+- **Before:** after a download the row said Ready while the pack's photos were still being saved in the background
+  (`packManager.download` did not wait for them). Disconnecting at once left the saved guide with broken images.
+- **Now:** `packManager` keeps each pack's photos apart (`photos`: saving, or N of M missing; no entry = all stored).
+  The guide text is readable offline as soon as it is stored; the row says "সংরক্ষিত · ছবি সংরক্ষণ হচ্ছে…" (Saved ·
+  saving photos…) until the photos are stored, then Ready (after #303's app check). Missing photos are read from the
+  photo cache itself (`missingImages`) whenever the packs are read, so the count stays true after a restart, a failed
+  download or eviction; the row then says "Saved · N of M photos missing", the guide still opens, and **Save photos**
+  (online) fetches them again. The planner's saved-pack box says the same. The row's state line is announced.
+- **Fallback:** the guide's heading photo, Places to see slides, place cards and a place's own photo use
+  `hooks/useBrokenImage.ts`: a photo that fails (offline and not saved) draws the existing no-photo tile instead of a
+  broken image.
+
+Files: `frontend/src/offline/packManager.ts`, `offline/offlineImages.ts`, `hooks/useBrokenImage.ts` (new),
+`pages/OfflinePacksPage.tsx`, `components/offline/PackDownloadButton.tsx`, `components/offline/packText.ts`,
+`components/destination/DestinationBanner.tsx`, `components/destination/PlacesCard.tsx`,
+`components/places/PlacesSection.tsx`, `pages/PlacePage.tsx`; tests `offline/packPhotos.test.ts`,
+`hooks/useBrokenImage.test.tsx` (new).
+
+Evidence (24 Dec 2026): Chromium, a new profile each run, 390 × 844, production build with the real API and a local
+database, throttled link; Sylhet saved from `/offline-packs`, offline the moment the row settled, then the guide
+scrolled through, then a new tab (a restart) offline:
+
+| Run | Row | Guide offline | After restart |
+| --- | --- | --- | --- |
+| Photos reachable | saving photos → Ready | 14 of 14 photos decoded | 14 of 14 |
+| Place photos refused while saving | saving photos → "১০টির মধ্যে ৮টি ছবি নেই" (8 of 10 missing) | heading photo shown; the 8 missing drawn as tiles, 0 broken images | the same |
+| Then online, Save photos | → Ready | | |
+
 ## 6. Defects found, reported to their owners, not fixed here
 
 | #    | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Owner                                                                                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |

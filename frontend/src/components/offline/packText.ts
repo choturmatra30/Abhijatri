@@ -49,6 +49,27 @@ export const SHELL_TEXT = {
   ],
 } satisfies Record<string, Pair>;
 
+/** #299: a pack's photos, apart from its text (offline/packManager: PackPhotos). */
+export const PHOTO_TEXT = {
+  rowSaving: ['সংরক্ষিত · ছবি সংরক্ষণ হচ্ছে…', 'Saved · saving photos…'],
+  savePhotos: ['ছবি সংরক্ষণ করুন', 'Save photos'],
+} satisfies Record<string, Pair>;
+
+/** "Saved · 3 of 9 photos missing". */
+export function photosMissingText(missing: number, total: number): Pair {
+  return [
+    `সংরক্ষিত · ${formatNumber(total, 'bn')}টির মধ্যে ${formatNumber(missing, 'bn')}টি ছবি নেই`,
+    `Saved · ${missing} of ${total} photo${total === 1 ? '' : 's'} missing`,
+  ];
+}
+
+/** Under the row: the guide still opens; what happens to the missing photos. */
+export function photosMissingNote(online: boolean): Pair {
+  return online
+    ? ['গাইড ইন্টারনেট ছাড়াই খোলে, কিন্তু কিছু ছবি সংরক্ষিত হয়নি। ছবিগুলো আবার সংরক্ষণ করুন।', 'The guide opens without internet, but some photos were not saved. Save them again.']
+    : ['গাইড ইন্টারনেট ছাড়াই খোলে; যে ছবিগুলো সংরক্ষিত হয়নি সেগুলো সংযোগ ফিরলে দেখা যাবে।', 'The guide opens without internet; the photos that were not saved show when you are back online.'];
+}
+
 /** "12 KB" / "১২ কেবি"; never below 1. */
 export function formatSize(bytes: number, language: Language): string {
   const kb = Math.max(1, Math.round(bytes / 1024));

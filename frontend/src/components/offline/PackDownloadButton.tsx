@@ -5,11 +5,11 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useOfflinePacks } from '../../hooks/useOfflinePacks';
 import { useOnlineStatus } from '../../hooks/useNetworkState';
 import { getPackManifest } from '../../api/packs';
-import { cancelDownload, download } from '../../offline/packManager';
+import { cancelDownload, download, savePhotos } from '../../offline/packManager';
 import { isPackExpired } from '../../offline/packAdapter';
 import { formatTimestamp } from '../../utils/format';
 import { buttonVariants } from '@/components/ui/button';
-import { FAILURE_TEXT, formatSize } from './packText';
+import { FAILURE_TEXT, PHOTO_TEXT, formatSize, photosMissingNote, photosMissingText } from './packText';
 import { ShellReadyNotice } from './ShellReadyNotice';
 import { useAppShellReady } from '../../offline/appShellReady';
 
@@ -21,7 +21,7 @@ import { useAppShellReady } from '../../offline/appShellReady';
 export const PackDownloadButton: React.FC<{ destinationId: string }> = ({ destinationId }) => {
   const { language, t } = useLanguage();
   const online = useOnlineStatus();
-  const { packs, outdated, jobs, storage } = useOfflinePacks();
+  const { packs, outdated, jobs, photos: photoStates, storage } = useOfflinePacks();
   const stored = packs?.find((p) => p.destination_id === destinationId) ?? null;
   /** A pack saved by an older app version that this one cannot read (H03): needs downloading again. */
   const old = stored ? null : outdated.find((p) => p.destination_id === destinationId) ?? null;
@@ -76,6 +76,28 @@ export const PackDownloadButton: React.FC<{ destinationId: string }> = ({ destin
             </span>
           </span>
         </p>
+        {/* #299: the photos are saved after the text; say so until they are all stored. */}
+        {photoStates[destinationId]?.status === 'saving' && (
+          <p role="status" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />
+            {t(...PHOTO_TEXT.rowSaving)}
+          </p>
+        )}
+        {(() => {
+          const photos = photoStates[destinationId];
+          if (photos?.status !== 'missing') return null;
+          return (
+            <div className="flex flex-col items-start gap-2 text-xs text-muted-foreground">
+              <p>{t(...photosMissingText(photos.missing, photos.total))}. {t(...photosMissingNote(online))}</p>
+              {online && (
+                <button type="button" onClick={() => void savePhotos(destinationId)} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+                  <RefreshCw aria-hidden="true" />
+                  {t(...PHOTO_TEXT.savePhotos)}
+                </button>
+              )}
+            </div>
+          );
+        })()}
         {/* #303: saved is not yet offline while the app itself is still getting ready. */}
         <ShellReadyNotice shell={shell} className="text-xs" />
         {failed && <p role="alert" className="text-xs text-destructive">{t(...FAILURE_TEXT[failed])}</p>}
