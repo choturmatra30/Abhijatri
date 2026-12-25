@@ -1,4 +1,4 @@
-import React, { lazy } from 'react';
+import React from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, Calendar, ExternalLink, Map as MapIcon, MapPin, Phone } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
@@ -17,7 +17,6 @@ import { MAP_REPORT_URL, openStreetMapUrl } from '../lib/mapTiles';
 import { DestinationBanner } from '../components/destination/DestinationBanner';
 import { PhotoCredits } from '../components/destination/CardBits';
 import { WhenNear } from '../components/common/WhenNear';
-import { PlanCostCard } from '../components/planner/PlanCostCard';
 import { PackBanner } from '../components/offline/PackBanner';
 import { buttonVariants } from '@/components/ui/button';
 import { googleMapsPlaceUrl, googleMapsUrl } from '../utils/destinationSort';
@@ -26,10 +25,11 @@ import { formatCalendarDate, formatNumber, pick, pickLang } from '../utils/forma
 import { RatingExplainer } from '../components/destination/RatingExplainer';
 import { usePageTitle } from '../utils/pageTitle';
 
-// #233: below the fold; its code loads when it nears the screen, after the guide's name, summary and photo
-// (WhenNear). The service worker precaches it, so it still opens offline.
-const ReviewFeedSection = lazy(() => import('../components/reviews/ReviewFeedSection').then((m) => ({ default: m.ReviewFeedSection })));
-const PlacesSection = lazy(() => import('../components/places/PlacesSection').then((m) => ({ default: m.PlacesSection })));
+// #233: below the fold, so their code loads when they near the screen, after the guide's name, summary and
+// photo (WhenNear). The service worker precaches it, so they still open offline.
+const loadReviews = () => import('../components/reviews/ReviewFeedSection').then((m) => m.ReviewFeedSection);
+const loadPlaces = () => import('../components/places/PlacesSection').then((m) => m.PlacesSection);
+const loadCostCard = () => import('../components/planner/PlanCostCard').then((m) => m.PlanCostCard);
 
 /** One-touch links at the top of a guide: safety first (#150). */
 const SECTION_LINKS: [id: string, bn: string, en: string][] = [
@@ -259,14 +259,18 @@ export const DestinationDetailPage: React.FC = () => {
           <div className="flex flex-col gap-6 min-w-0 lg:col-start-1 lg:row-start-3 lg:row-span-2">
             <PlacesCard items={destination.guide_items} className={`${CARD} p-5 sm:p-6 min-w-0`} />
             {/* #266: each place opens its own page with stays, food and activities; loaded when it nears the screen. */}
-            <WhenNear className="min-h-40"><PlacesSection destinationId={destination.id} className={`${CARD} p-5 sm:p-6 min-w-0`} /></WhenNear>
+            <WhenNear className="min-h-40" load={loadPlaces} props={{ destinationId: destination.id, className: `${CARD} p-5 sm:p-6 min-w-0` }} />
             <div id="reviews" className={`${CARD} p-5 sm:p-6 scroll-mt-20`}>
-              <WhenNear className="min-h-40"><ReviewFeedSection destinationId={destination.id} /></WhenNear>
+              <WhenNear className="min-h-40" load={loadReviews} props={{ destinationId: destination.id }} />
             </div>
           </div>
 
           <aside className="flex flex-col gap-6 lg:col-start-2 lg:row-start-4">
-            <PlanCostCard destinationId={destination.id} packCosts={loaded?.stored?.pack.costs ?? null} className={`${CARD} p-5 flex flex-col gap-3`} />
+            <WhenNear
+              className={`${CARD} min-h-40`}
+              load={loadCostCard}
+              props={{ destinationId: destination.id, packCosts: loaded?.stored?.pack.costs ?? null, className: `${CARD} p-5 flex flex-col gap-3` }}
+            />
             <section id="map" aria-labelledby="map-heading" className={`${CARD} p-5 flex flex-col gap-3 scroll-mt-20`}>
               <h2 id="map-heading" className="flex items-center gap-2 text-sm font-bold font-title text-foreground">
                 <MapIcon size={16} className="text-primary" aria-hidden="true" />

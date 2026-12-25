@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { StorageFailure } from '../offline/db';
 import { claimPendingDrafts, DRAFTS_CHANGED_EVENT, isUnsent, listDrafts, maintainDraftsOnce, type StoredDraft } from '../offline/draftStore';
-import { useDraftViewer, viewerKeyOf } from './useReviewDraft';
+import { useDraftViewer, viewerKeyOf } from './useDraftViewer';
 
 export interface DraftsView {
   /** Drafts not yet acknowledged by the server, newest first. */

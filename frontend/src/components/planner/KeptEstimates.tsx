@@ -14,7 +14,9 @@ const muted = 'text-on-surface-variant dark:text-on-dark-muted';
 
 /** The session's owner key for kept estimates (guest tag or member id), or null while it is not known. */
 export function useEstimateOwner(): string | null {
-  const { session } = useSession();
+  const { session, status } = useSession();
+  // #293: not known while the sign-in check runs (the page is usable meanwhile), so no one's kept estimates show early.
+  if (status === 'loading') return null;
   return estimateOwner(session.kind === 'member' ? { kind: 'member', userId: session.userId } : { kind: 'guest', guestTag: session.guestTag });
 }
 

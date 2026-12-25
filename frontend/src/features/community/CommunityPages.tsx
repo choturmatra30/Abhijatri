@@ -4,6 +4,7 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFieldMessages, useMessage, type Translate, type Words } from '../../hooks/useMessages';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowUp, BadgeCheck, Inbox, Lock, Plus, RefreshCw, Shield, Settings } from 'lucide-react';
 import { ApiError } from '../../api/client';
@@ -162,16 +163,17 @@ const CreateCommunity: React.FC = () => {
   const keys = useIdempotencyKeys();
   const catalog = useDestinationCatalog();
   const [form, setForm] = useState({ name_bn: '', name_en: '', description_bn: '', description_en: '', destination_id: '' });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [error, setError] = useState<string | null>(null);
+  // #301: kept as how to say them, so they follow a language switch without another submit.
+  const [errors, setErrors] = useFieldMessages<string>();
+  const [error, setError] = useMessage();
   const [busy, setBusy] = useState(false);
   if (session.kind === 'member' && !session.verifiedMember) return <div className="max-w-xl"><VerifiedNotice /></div>;
   const check = () => {
-    const found: Record<string, string> = {};
-    if (!form.name_bn.trim() && !form.name_en.trim()) found.name_en = t('অন্তত একটি নাম দিন।', 'Give at least one name.');
+    const found: Record<string, Words> = {};
+    if (!form.name_bn.trim() && !form.name_en.trim()) found.name_en = (say) => say('অন্তত একটি নাম দিন।', 'Give at least one name.');
     for (const [key, limits] of [['name_bn', LIMITS.name], ['name_en', LIMITS.name], ['description_bn', LIMITS.description], ['description_en', LIMITS.description]] as const) {
       const problem = lengthProblem(form[key], limits, false);
-      if (problem) found[key] = fieldProblem(t, problem);
+      if (problem) found[key] = (say) => fieldProblem(say, problem);
     }
     return found;
   };
@@ -192,8 +194,8 @@ const CreateCommunity: React.FC = () => {
       cacheDrop('list:');
       navigate(`/communities/${made.slug}/manage`, { state: { created: true } });
     } catch (problem) {
-      setError(communityError(t, problem));
-      if (problem instanceof ApiError) setErrors(Object.fromEntries(problem.fieldErrors.map((f) => [f.field, fieldProblem(t, f.code)])));
+      setError((say) => communityError(say, problem));
+      if (problem instanceof ApiError) setErrors(Object.fromEntries(problem.fieldErrors.map((f) => [f.field, (say: Translate) => fieldProblem(say, f.code)])));
     } finally {
       setBusy(false);
     }

@@ -7,9 +7,15 @@
 
 import type { CompareResult, Estimate, EstimateRequest, PlannerDestination, PlannerOptions } from '../types/planner';
 import { ApiError, apiRequest, httpFailureMessage } from './client';
+import { takeEarlyPlanner } from './earlyPlanner';
 
 export async function listPlannerDestinations(signal?: AbortSignal): Promise<PlannerDestination[]> {
-  const result = await apiRequest<{ items: PlannerDestination[] }>('/api/v1/planner/destinations', { signal, cache: 'no-cache' });
+  const result = await apiRequest<{ items: PlannerDestination[] }>('/api/v1/planner/destinations', {
+    signal,
+    cache: 'no-cache',
+    // The planner opened directly: boot.js already asked while the app's code downloaded (#262).
+    prefetched: takeEarlyPlanner(),
+  });
   return result.items;
 }
 

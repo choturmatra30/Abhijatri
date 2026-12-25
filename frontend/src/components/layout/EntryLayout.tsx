@@ -124,7 +124,7 @@ type PhoneView = 'hero' | 'start';
  */
 export const EntryLayout: React.FC = () => {
   const { language, t } = useLanguage();
-  const { session } = useSession();
+  const { session, status } = useSession();
   const { theme } = useTheme();
   const { pathname } = useLocation();
   const outlet = useOutlet();
@@ -344,6 +344,8 @@ export const EntryLayout: React.FC = () => {
           <section
             id="entry-choice"
             tabIndex={-1}
+            // #293: the choice differs for a signed-in member, so the boot screen waits for the sign-in check here.
+            aria-busy={status === 'loading' || undefined}
             aria-label={t('কীভাবে শুরু করবেন', 'How to start')}
             {...away('choice')}
             className={`w-1/3 lg:w-[26.582%] h-full shrink-0 min-w-0 overflow-y-auto flex flex-col gap-6 px-5 pt-6 pb-24 sm:px-9 sm:pt-8 lg:px-[clamp(1.5rem,3vw,3rem)] lg:py-[clamp(1rem,3vh,2.5rem)] lg:gap-[clamp(0.75rem,2.6vh,2rem)] ${hide('choice')}`}

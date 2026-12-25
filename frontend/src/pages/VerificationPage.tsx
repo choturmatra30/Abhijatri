@@ -27,7 +27,7 @@ import { buttonVariants } from '../components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { InstitutionPicker } from '../components/common/InstitutionPicker';
 import { PhoneField } from '../components/common/PhoneField';
-import { SignInLink } from '../components/common/SignInLink';
+import { SignInRequired } from '../components/common/SignInRequired';
 import { TURNSTILE_SITE_KEY, TurnstileWidget } from '../components/reviews/TurnstileWidget';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
@@ -470,7 +470,7 @@ export const VerificationPage: React.FC = () => {
 
   if (status === 'loading') return <LoadingState />;
   if (status === 'unreachable') return <AccountNeedsConnection onRetry={() => void refresh()} />;
-  if (session.kind !== 'member') return <div className="max-w-xl mx-auto p-8"><Notice tone="info">{t('আবেদনের জন্য আগে সাইন ইন করুন।', 'Sign in before applying.')} <SignInLink className={linkClass}>{t('সাইন ইন', 'Sign in')}</SignInLink></Notice></div>;
+  if (session.kind !== 'member') return <SignInRequired icon={BadgeCheck} title={['যাচাইকৃত সদস্য হোন', 'Become a Verified Member']} message={['আবেদনের জন্য আগে সাইন ইন করুন।', 'Sign in before applying.']} />;
 
   if (data?.verified_member && (!current || !OPEN.has(current.state))) return (
     <div className="max-w-2xl flex flex-col gap-5 pb-12">

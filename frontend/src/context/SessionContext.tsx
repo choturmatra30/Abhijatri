@@ -5,9 +5,7 @@ import type { AuthSession, StaffRole } from '../types';
 import { ApiError, NETWORK_ERROR, TIMEOUT_ERROR } from '../api/client';
 import { claimBriefs, clearBriefs } from '../offline/briefStore';
 import { clearMemberEstimates } from '../offline/estimateStore';
-import { claimLedgers, clearLedgerStores } from '../features/ledgers/offlineStore';
 import { clearCommunityCache } from '../features/community/logic';
-import { claimChat, clearChatStores } from '../offline/tourChat';
 import {
   loadGuestName,
   loadGuestTag,
@@ -76,6 +74,13 @@ const SessionContext = createContext<SessionContextValue>({
 });
 
 /** True when the server gave no answer: offline, timed out, or a gateway error. */
+/**
+ * The ledger and tour chat stores are needed only when a member is known or signs out, so they load then instead of
+ * with the app's first file (#262). Both are in the stored app shell, so this works offline too.
+ */
+const ledgerStore = () => import('../features/ledgers/offlineStore');
+const chatStore = () => import('../offline/tourChat');
+
 function isUnreachable(error: unknown): boolean {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
   if (!(error instanceof ApiError)) return false;
@@ -125,7 +130,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     // a failure is retried on the next load and never blocks the page.
     const started = generation.current;
     const current = () => active && generation.current === started;
-    getSession()
+    // #292: the first check takes the answer boot.js already asked for, so it is not stuck behind the app's code.
+    getSession({ early: true })
       .then((answer) => {
         if (!current()) return;
         if (answer.authenticated) setAccount(answer);
@@ -212,9 +218,9 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         // A member's estimates kept for offline reading leave too; a guest's stay (#181).
         await clearMemberEstimates();
         // So do ledger copies and the ledger queue (Cost Splitter 15.2 rule 1; the user was warned).
-        await clearLedgerStores();
+        await ledgerStore().then((m) => m.clearLedgerStores());
         // Tour conversations are private: messages and waiting messages leave with the member (#147).
-        await clearChatStores();
+        await chatStore().then((m) => m.clearChatStores());
         // Community content is kept in memory only, and leaves with the member too (CM 7).
         clearCommunityCache();
         generation.current += 1;
@@ -233,8 +239,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => {
     if (memberId) {
       void claimBriefs(memberId);
-      void claimLedgers(memberId);
-      void claimChat(memberId);
+      void ledgerStore().then((m) => m.claimLedgers(memberId));
+      void chatStore().then((m) => m.claimChat(memberId));
     }
   }, [memberId]);
 

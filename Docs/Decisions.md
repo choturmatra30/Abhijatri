@@ -903,3 +903,130 @@ Owner (Shahriar) left the traveller-type choice to the team on 24 Dec ("take the
 | ----- | -------- | ------ |
 | Meal prices (#247) | Added with sources: Sylhet standard and premium, Bandarban economy and standard, Sajek premium (`Docs/Planner-Price-Sources.md`). Bandarban premium stays without a price and the estimate says so. | Every estimate at the standard tier now includes food. No figure was invented. |
 | "Your question got an answer" (#213) | Approved by Shahriar on 24 December 2026 as the one exception to CD-4: one notice per question, for the first reply by somebody other than the asker; in-app only, no email, no reply text. All other replies and all new posts stay without notices. It is sent only while `FEATURE_FLAGS` lists `community_answer_notice`. | An asker who leaves the page would otherwise never learn that an answer came. |
+
+## 2026-12-24 (Guide on Slow 3G, #233)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| What the first download holds | The app frame and the destination guide. The landing, guest entry, overview and Destinations list pages load when first opened (`App.tsx`). **Replaces** the 5i rule that kept them in the first download. | A guide opened from a shared link on a slow phone waits for every byte of the first download. Moving the four pages out took 6 KiB (gzip) off it. | Issue #233 |
+| Their code starts with the page | On those pages' own addresses, `public/boot.js` starts their files at once (`<link rel="modulepreload">`), beside the first download; the build writes the file names into `index.html` (`vite.config.ts`, `routePreloads`). | Without it, opening the landing directly was 0.46 s slower on Slow 3G (the page's code was found only after the first file ran). With it, every page is as fast or faster than before. | Issue #233 |
+| Guide parts below the fold | The map, the reviews and the cost card load their code when they come within 300 px of the screen (`WhenNear`). If it cannot load, only that part says so, with Try again. | Their downloads competed with the guide's first photo and text. | Issue #233 |
+| Early guide request | On a `/destinations/<id>` address, `boot.js` starts the guide's public GET while the app's code downloads; the guide page takes that answer once (`api/earlyGuide.ts`), for the same guide, within 30 s, only when the API is on the app's own address. | The request used to wait until the code had arrived and the page had mounted: about 0.5 s on Slow 3G, plus the server's own time. | Issue #233 |
+| App shell budget 1,032 KiB (**replaced** by the 2026-12-25 row "App shell budget 1,280 KiB", #298) | `check-performance.mjs` fails on a stored shell over 1,032 KiB (was 1,024). It also fails if the first download imports any code meant to load later (`DEFERRED_CHUNKS`). | Each page or part moved out of the first download costs a fixed half to one KiB of import lines in the stored shell; with the early request and the preload list that came to 1,031 KiB. Nothing is duplicated (the bundle was checked file by file, and the cost card's and the pages' shared code is grouped into one file each). In return the first download fell from 163 to 141 KiB (gzip). PF 19.3 allows more than 1 MiB when justified here. | PF 19.3, issue #233 |
+
+## 2026-12-24 (Offline packs Ready, #303, #299)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| When a saved pack says Ready | Only when the pack is stored **and** the app's service worker has finished activating (`offline/appShellReady.ts`). Until then: "Saved · finishing offline setup…" and a note to stay connected; a failed install offers Try again. Followed through the worker's events, never a fixed delay. | On a first visit the pack can be stored before the app shell is; Ready then promised an offline reload that failed. | Issue #303; Frontend-Implemented 5z.31 |
+| A pack's photos (#299) | Tracked apart from its text: the text is readable at once, the row says "saving photos" and then Ready; photos missing from the cache are counted (read from the cache, so true after a restart) with **Save photos** to fetch them again; a photo that fails offline draws the no-photo tile. | Ready used to come before the photos were stored, and a quick disconnect left broken images. | Issue #299; Frontend-Implemented 5z.32 |
+
+## 2026-12-24 (Cost planner on phones, #285, #284)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Number fields | Text fields with the numeric keyboard (`NumberField`), not `type="number"`. Either digit set is accepted and stored as Western digits; shown in the page's language; ranges are checked by the form. | Chromium drops Bangla digits from `type="number"`, so a Bangla reader's numbers were lost. | Issue #285; Frontend-Implemented 5z.33 |
+| Destination selector (#284) | Options show only the destination's name; the selected one's district is a line under the control, which never wraps. | "Name — district" wrapped inside the 44 px control on phones and covered the labels around it. | Issue #284; Frontend-Implemented 5z.34 |
+
+## 2026-12-24 (Tours sign-in prompt for guests, #292)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Early session check | `boot.js` sends `GET /auth/session` from the page head; the first session check takes that answer once (`api/earlySession.ts`). | The check left only after the app's code and then competed with page code and fonts; on Slow 3G a guest waited about 8 s to learn they had to sign in. Still one request per load. | Issue #292; Frontend-Implemented 5z.35 |
+| Tours for guests | Once the server says "guest", the Tours routes show the sign-in prompt without loading the Tours code; while the session is unknown the page loads as before. | Members must not wait longer, and the server still decides access for every member. | Issue #292; Frontend-Implemented 5z.35 |
+
+## 2026-12-24 (Errors and a language switch, #286)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Errors and a language switch (#286) | A form keeps its error messages in both languages (or as a function of the language) and puts them into words when shown, never as finished text. | Text translated at check time stayed in the old language after a switch. #301 applies the same rule to the account and community forms. | Issue #286; Frontend-Implemented 5z.36 |
+
+## 2026-12-24 (Account and community form errors, #301)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Form messages (#301) | Forms keep messages as a function of the language through `useMessage` / `useFieldMessages` (`hooks/useMessages.ts`) and put them into words when shown. | One shared rule for all forms, so no form shows finished text in the old language after a switch (the #286 rule, beyond the planner). | Issue #301; Frontend-Implemented 5z.37 |
+
+## 2026-12-24 (Planner trip links after a change, #287)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Trip links after a change (#287) | Once the trip has changed, the guide and review links follow the destination chosen now; hidden while none is chosen. Save stays blocked until the next Calculate. | The links are about the place, not the cost, so the chosen destination's links stay useful; the old destination's links led to the wrong trip. | Issue #287; Frontend-Implemented 5z.38 |
+
+## 2026-12-24 (Guest sign-in states on members-only pages, #300)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Guest sign-in state (#300) | Every members-only page shows a guest the same view (`SignInRequired`): a page heading, a reason and the sign-in button, after the session check. | The boot screen waits for a page heading; a headingless sign-in box held the link for 2.5 s. One view keeps every page's guest state the same and never shows account content early. | Issue #300; Frontend-Implemented 5z.39 |
+
+## 2026-12-24 (Ledger list on reload, #295)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Early ledger list (#295) | On `/ledgers`, `boot.js` asks for the open ledgers once its early session answer says a member is signed in; the list uses it only for the same user id, within 30 s, else asks again. | The list waited about 0.9 s after the session was known for the app's code to start it. Guests send nothing, and a list asked for one account can never be shown to another. | Issue #295; Frontend-Implemented 5z.40 |
+
+## 2026-12-24 (Boot screen and the sign-in check, #293)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Boot screen and the sign-in check (#293; owner, 24 Dec 2026; replaces the 1 Dec 2026 rule) | The boot screen no longer waits for the sign-in check. Parts that depend on the session wait instead (`aria-busy` loading views); the header's account parts are neutral, same-size placeholders until the check answers. | Public pages such as the planner were covered 0.5–0.8 s after they were ready. Neutral placeholders keep the 1 Dec aim: the header never shows the wrong person. | Issue #293; Frontend-Implemented 5z.41 |
+
+## 2026-12-24 (Planner loading shape, #296)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Planner loading shape (#296) | While the planner's code and then its price list load, one skeleton in the page's shape: the heading's place and a form card with one status line where the form will be. Lives with the app's status views, so it is there before the planner's code (about 2 KiB of the shell). | Two loading cards in two places looked like a second page load. The boot screen's own rules (5z.41) are unchanged. | Issue #296; Frontend-Implemented 5z.42 |
+
+## 2026-12-24 (Planner result into view, #289)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Result into view (#289) | After Calculate, focus the result heading without scrolling, then scroll only when the heading and total are not both on screen: to the results' start (keeping a "not included" note in view) when it fits, else to the result. Total read with the heading. | Focus alone left the heading at the window's bottom edge and the total out of sight on a desktop. | Issue #289; Frontend-Implemented 5z.43 |
+
+## 2026-12-25 (Budget verdict beside the total, #288)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Budget verdict placement (#288) | A one-line verdict with the amount left or over sits under the totals in the result summary; the detailed budget box stays below the breakdown. | The verdict was over two screens below the total on a phone, so budget edits changed something out of sight. | Issue #288; Frontend-Implemented 5z.44 |
+
+## 2026-12-25 (Planner summary on wide windows, #291)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Wide-window summary (#291) | From 1280 px a sticky summary card beside the form (total, per person, range, verdict, link to the breakdown); Calculate focuses it without scrolling. Below 1280 px one column, unchanged. | The form left the right of a desktop window empty and the cost out of view while choices changed. Below 1280 px there is no room for a second column beside a usable form. | Issue #291; Frontend-Implemented 5z.45 |
+
+## 2026-12-25 (Rounding note beside the figures, #290)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Rounding note (#290) | When travellers × the shown per-person amount differs from the shown total, a one-line note under the figures says each is rounded to ৳10 on its own and by how much they differ. Display only. | The shares not adding up looked like an error; the explanation was only under Assumptions. | Issue #290; Frontend-Implemented 5z.46 |
+
+## 2026-12-25 (Page descriptions and link previews, #264)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Descriptions (#264) | A bilingual description and Open Graph tags in `index.html` (the `og:image` URL names the Vercel address); per page, a description by area in the reader's language set beside the title. | Link-preview crawlers do not run the app, so they need the static tags; search engines that do run it get the page's own description. | Issue #264; Frontend-Implemented 5z.47 |
+
+## 2026-12-25 (Lighter start on slow phones, #262)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| Fonts after the boot screen (**updates** the 2026-12-22 row "Fonts after the first content") | `main.tsx` starts `fonts.css` once the boot screen is gone, when the browser is idle. | Started at idle before, the 190 KB of fonts often began before the page's first full paint and shared the slow link with it. | Issue #262; Frontend-Implemented 5z.48 |
+| One first file | Everything the first download imports goes into the first file (`AppStart`, `tags: ['$initial']`). It replaces #233's `GuideCore` and `StatusViews` groups. `check-performance.mjs` fails if a deferred file is not built. | Fourteen requests on a slow phone became two, and first-load JavaScript fell from 148 to 134 KB (gzip). | Issue #262 |
+| Planner starts early | On `/planner`, `boot.js` preloads the planner's files and asks for its destination list. The planner takes that answer once, and only when it is younger than 30 s and the API is on the app's own address. | On 400 kbps / 400 ms the selector was usable at 6.6 s; now 5.1 s. | Issue #262 |
+| Guide stays in the first download | #233's rule is kept. | Moving it out made `/planner` usable 0.26 s sooner on that profile, but Lighthouse scored it slightly worse, and shared guide links matter most. | Owner, 25 Dec 2026 |
+
+## 2026-12-25 (App shell budget, #298)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| App shell budget 1,280 KiB (**replaces** the 1,032 KiB row, #233) | `check-performance.mjs` fails on a stored shell over 1,280 KiB (1.25 MiB). The other checks are unchanged: first JavaScript 200 KiB and CSS 50 KiB (gzip), no deferred code in the first download. | The offline pages alone left 5 KiB of room under 1,024 KiB, so every new screen broke CI. The shell is stored once, in the background, after the first visit; what a slow phone waits for is the first download, which keeps its own budget. Now 1,068 KiB, about 212 KiB of room. PF 19.3 allows more than 1 MiB when justified here. | Owner, 24 Dec 2026 (issue #298) |
+
+## 2026-12-26 (Names, the outside group link and the verification reminder; #312, #316, #322)
+
+| Decision | Choice | Reason | Source |
+| --- | --- | --- | --- |
+| One short name everywhere (#312) | `app/names.py`: leading honorifics (Md., Mohammad, Sk., Dr., Mst., Mrs. and the Bangla forms) are skipped, then the first word. Inside one tour or ledger a clash gets the next initial ("Abdullah S."), and "(2)" only if they still look alike. The full name is on Tourmates and behind the sender's name in the Discussion. **Updates** the #184 row on shared first names. | "Md." told nobody apart, and one person had three names on three tabs. | Issue #312 |
+| A name that is an email address (#312) | Other people see "Member". The owner is asked on every page to choose a name (`PUT /auth/display-name`); nothing is blocked, and no other name can be changed there. Older chat lines with such a name read "Member". | Sign-up already refuses "@"; only older accounts have it. | Issue #312 |
+| Outside group link (**closes** TM-D7, #316) | One https link to WhatsApp, Telegram or Messenger on a confirmed tour, by its organisers, for active members only. Removed on cancel and on suspension, and a restored tour does not get it back. Staff see which app and can remove it, but not the address. The address is never logged or written in the chat. | Optional, with the phone-number warning before saving and before the first open. The app's own discussion stays the channel for safety. | Issue #316 |
+| Verification reminder (**replaces** the 23 December 2026 rule of 7 days and three closes, #197) | On Overview at every visit until verified; a close lasts until the member leaves the page. New cards for a rejection (reason, date, appeal) and a renewal. Signing in to another page shows the card there once. | The owner's rule of 25 December 2026. | Issue #322 |

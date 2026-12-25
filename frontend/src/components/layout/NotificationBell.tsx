@@ -18,7 +18,7 @@ export const STAFF_BASE_URL: string = (import.meta.env.VITE_STAFF_BASE_URL || 'h
  */
 export const NotificationBell: React.FC = () => {
   const { t, language } = useLanguage();
-  const { session, refresh } = useSession();
+  const { session, refresh, status } = useSession();
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unread, setUnread] = useState(0);
   const [open, setOpen] = useState(false);
@@ -86,6 +86,8 @@ export const NotificationBell: React.FC = () => {
     }
   }, []);
 
+  // #293: while the sign-in check runs, hold the bell's place so the header does not move when a member's bell appears.
+  if (status === 'loading') return <span aria-hidden="true" className="min-w-11 min-h-11" />;
   if (!member) return null;
   const lang = language === 'bn' ? 'bn' : 'en';
 

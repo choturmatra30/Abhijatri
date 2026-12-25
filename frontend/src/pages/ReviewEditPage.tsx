@@ -17,7 +17,7 @@ import type { OwnerMedia, ReviewDetail, ReviewEditChanges } from '../types';
 import { canEdit, valuesFromDetail } from '../utils/reviewAuthor';
 import { mediaStateLabel } from '../components/reviews/reviewLabels';
 import { countExistingMedia, photoMetadataComplete } from '../utils/reviewPhotos';
-import { SignInLink } from '../components/common/SignInLink';
+import { SignInRequired } from '../components/common/SignInRequired';
 
 /**
  * Edit one of the signed-in author's unpublished reviews (PENDING or CHANGES_REQUESTED). Keyed by the
@@ -179,11 +179,7 @@ const ReviewEditor: React.FC<{ id: string }> = ({ id }) => {
   if (sessionStatus === 'loading') return <LoadingState />;
   if (status === 'unreachable') return <AccountNeedsConnection onRetry={() => void refresh()} />;
   if (session.kind !== 'member') {
-    return (
-      <div className="max-w-xl py-6">
-        <Notice tone="info">{t('সম্পাদনা করতে সাইন ইন করুন।', 'Sign in to edit a review.')} <SignInLink className={linkClass}>{t('সাইন ইন', 'Sign in')}</SignInLink></Notice>
-      </div>
-    );
+    return <SignInRequired title={['রিভিউ সম্পাদনা', 'Edit review']} message={['সম্পাদনা করতে সাইন ইন করুন।', 'Sign in to edit a review.']} />;
   }
   if (loading) return <LoadingState />;
   if (error instanceof ApiError && error.status === 404) {

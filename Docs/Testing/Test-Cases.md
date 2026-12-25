@@ -2,7 +2,7 @@
 
 > **Generated file, do not edit by hand.** Every local test run updates it (`tools/test-records/`). To change a description, change the test: the first line of its docstring, otherwise its name. The run-by-run history is in [Test-Runs.md](Test-Runs.md).
 
-**Last updated:** 24 Dec 2026 12:23 (Dhaka), run R0122.
+**Last updated:** 25 Dec 2026 03:54 (Dhaka), run R0145.
 
 **How to read it.** Each automated test case has a stable ID: suite (`BE` backend, `FE` member app, `ST` staff app), test file, number. IDs are never reused; a deleted test moves to section 4 with its removal date. *Last result* is from the most recent run that included the test. `× n` means a parametrised test that runs n cases. *Type* `integration` needs PostgreSQL (`TEST_DATABASE_URL`); without it those tests are skipped.
 
@@ -11,7 +11,7 @@
 | Suite | Command | Test files | Test cases | Last run | Result |
 |---|---|---|---|---|---|
 | Backend API (pytest) | `cd backend && uv run pytest` | 82 | 1,030 | R0102, 23 Dec 2026 14:48 | PASSED: 34 passed · 0 failed · 0 skipped · 0 errors |
-| Member app (Vitest) | `cd frontend && npm test` | 97 | 833 | R0122, 24 Dec 2026 12:23 | PASSED: 839 passed · 0 failed · 0 skipped · 0 errors |
+| Member app (Vitest) | `cd frontend && npm test` | 118 | 924 | R0145, 25 Dec 2026 03:54 | PASSED: 930 passed · 0 failed · 0 skipped · 0 errors |
 | Staff app (Vitest) | `cd staff && npm test` | 6 | 60 | R0121, 24 Dec 2026 12:22 | PASSED: 60 passed · 0 failed · 0 skipped · 0 errors |
 
 ## 2. Automated test suites
@@ -1719,6 +1719,10 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-AUTH](#fe-api-auth) | `frontend/src/api/auth.test.ts` |  | 11 | 11 pass |
 | [FE-API-CLIENT](#fe-api-client) | `frontend/src/api/client.test.ts` |  | 12 | 12 pass |
 | [FE-API-COMMUNITY](#fe-api-community) | `frontend/src/api/community.test.ts` |  | 6 | 6 pass |
+| [FE-API-EARLY-GUIDE](#fe-api-early-guide) | `frontend/src/api/earlyGuide.test.ts` |  | 8 | 8 pass |
+| [FE-API-EARLY-LEDGERS](#fe-api-early-ledgers) | `frontend/src/api/earlyLedgers.test.ts` |  | 5 | 5 pass |
+| [FE-API-EARLY-PLANNER](#fe-api-early-planner) | `frontend/src/api/earlyPlanner.test.ts` |  | 3 | 3 pass |
+| [FE-API-EARLY-SESSION](#fe-api-early-session) | `frontend/src/api/earlySession.test.ts` |  | 2 | 2 pass |
 | [FE-API-GUESTS](#fe-api-guests) | `frontend/src/api/guests.test.ts` |  | 18 | 18 pass |
 | [FE-API-HEALTH-WATCH](#fe-api-health-watch) | `frontend/src/api/healthWatch.test.ts` |  | 3 | 3 pass |
 | [FE-API-IDEMPOTENCY](#fe-api-idempotency) | `frontend/src/api/idempotency.test.ts` |  | 8 | 8 pass |
@@ -1728,21 +1732,33 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-API-REQUEST-BODIES](#fe-api-request-bodies) | `frontend/src/api/requestBodies.test.ts` |  | 9 | 9 pass |
 | [FE-API-REVIEW-AUTHOR](#fe-api-review-author) | `frontend/src/api/reviewAuthor.test.ts` |  | 12 | 12 pass |
 | [FE-API-REVIEWS](#fe-api-reviews) | `frontend/src/api/reviews.test.ts` |  | 20 | 20 pass |
+| [FE-API-SESSION-EARLY](#fe-api-session-early) | `frontend/src/api/sessionEarly.test.ts` |  | 2 | 2 pass |
 | [FE-API-STATUS-TEXT](#fe-api-status-text) | `frontend/src/api/statusText.test.ts` |  | 3 | 3 pass |
 | [FE-API-TOURS](#fe-api-tours) | `frontend/src/api/tours.test.ts` |  | 5 | 5 pass |
 | [FE-COMPONENTS-A11Y-LABELS](#fe-components-a11y-labels) | `frontend/src/components/a11yLabels.test.ts` |  | 3 | 3 pass |
 | [FE-COMPONENTS-AUTH-ACCOUNT-UI](#fe-components-auth-account-ui) | `frontend/src/components/auth/AccountUi.test.ts` |  | 1 | 1 pass |
 | [FE-COMPONENTS-COMMON-INSTITUTION-PICKER](#fe-components-common-institution-picker) | `frontend/src/components/common/InstitutionPicker.test.tsx` |  | 5 | 5 pass |
 | [FE-COMPONENTS-COMMON-LEGAL-DOCUMENT](#fe-components-common-legal-document) | `frontend/src/components/common/LegalDocument.test.ts` |  | 2 | 2 pass |
+| [FE-COMPONENTS-COMMON-MEMBERS-ONLY](#fe-components-common-members-only) | `frontend/src/components/common/MembersOnly.test.ts` |  | 4 | 4 pass |
+| [FE-COMPONENTS-COMMON-NUMBER-FIELD](#fe-components-common-number-field) | `frontend/src/components/common/NumberField.test.tsx` |  | 2 | 2 pass |
+| [FE-COMPONENTS-COMMON-PLANNER-SKELETON](#fe-components-common-planner-skeleton) | `frontend/src/components/common/PlannerSkeleton.test.tsx` |  | 3 | 3 pass |
 | [FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY](#fe-components-common-route-error-boundary) | `frontend/src/components/common/RouteErrorBoundary.test.ts` |  | 9 | 9 pass |
+| [FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED](#fe-components-common-sign-in-required) | `frontend/src/components/common/SignInRequired.test.tsx` |  | 3 | 3 pass |
 | [FE-COMPONENTS-COMMON-STAFF-ONLY](#fe-components-common-staff-only) | `frontend/src/components/common/StaffOnly.test.ts` |  | 5 | 5 pass |
 | [FE-COMPONENTS-COMMON-UPDATE-PROMPT](#fe-components-common-update-prompt) | `frontend/src/components/common/UpdatePrompt.test.tsx` |  | 3 | 3 pass |
 | [FE-COMPONENTS-COMMON-VERIFY-INVITE](#fe-components-common-verify-invite) | `frontend/src/components/common/VerifyInvite.test.ts` |  | 6 | 6 pass |
+| [FE-COMPONENTS-COMMON-WHEN-NEAR](#fe-components-common-when-near) | `frontend/src/components/common/WhenNear.test.tsx` |  | 1 | 1 pass |
 | [FE-COMPONENTS-DESTINATION-DESTINATION-BANNER](#fe-components-destination-destination-banner) | `frontend/src/components/destination/DestinationBanner.test.tsx` |  | 3 | 3 pass |
 | [FE-COMPONENTS-DESTINATION-RATING-SUMMARY](#fe-components-destination-rating-summary) | `frontend/src/components/destination/RatingSummary.test.ts` |  | 4 | 4 pass |
 | [FE-COMPONENTS-DESTINATION-MAP-ZOOM](#fe-components-destination-map-zoom) | `frontend/src/components/destination/mapZoom.test.ts` |  | 2 | 2 pass |
 | [FE-COMPONENTS-LAYOUT-SKIP-LINK](#fe-components-layout-skip-link) | `frontend/src/components/layout/skipLink.test.ts` |  | 2 | 2 pass |
+| [FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE](#fe-components-offline-shell-ready-notice) | `frontend/src/components/offline/ShellReadyNotice.test.tsx` |  | 4 | 4 pass |
 | [FE-COMPONENTS-PLACES-PLACES](#fe-components-places-places) | `frontend/src/components/places/places.test.tsx` |  | 11 | 11 pass |
+| [FE-COMPONENTS-PLANNER-BUDGET-VERDICT](#fe-components-planner-budget-verdict) | `frontend/src/components/planner/BudgetVerdict.test.tsx` |  | 3 | 3 pass |
+| [FE-COMPONENTS-PLANNER-ESTIMATE-RESULT](#fe-components-planner-estimate-result) | `frontend/src/components/planner/EstimateResult.test.tsx` |  | 4 | 4 pass |
+| [FE-COMPONENTS-PLANNER-PLAN-SUMMARY](#fe-components-planner-plan-summary) | `frontend/src/components/planner/PlanSummary.test.tsx` |  | 4 | 4 pass |
+| [FE-COMPONENTS-PLANNER-ROUNDING-NOTE](#fe-components-planner-rounding-note) | `frontend/src/components/planner/RoundingNote.test.tsx` |  | 3 | 3 pass |
+| [FE-COMPONENTS-PLANNER-ESTIMATE-OWNER](#fe-components-planner-estimate-owner) | `frontend/src/components/planner/estimateOwner.test.tsx` |  | 2 | 2 pass |
 | [FE-COMPONENTS-REVIEWS-PLACE-REVIEWS](#fe-components-reviews-place-reviews) | `frontend/src/components/reviews/placeReviews.test.tsx` |  | 12 | 12 pass |
 | [FE-COMPONENTS-REVIEWS-REVIEW-LABELS](#fe-components-reviews-review-labels) | `frontend/src/components/reviews/reviewLabels.test.ts` |  | 3 | 3 pass |
 | [FE-DATA-PLACE-IMAGES](#fe-data-place-images) | `frontend/src/data/placeImages.test.ts` |  | 4 | 4 pass |
@@ -1774,11 +1790,14 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-FEATURES-TOURS-SUMMARY](#fe-features-tours-summary) | `frontend/src/features/tours/summary.test.ts` |  | 4 | 4 pass |
 | [FE-FEATURES-TOURS-TABS](#fe-features-tours-tabs) | `frontend/src/features/tours/tabs.test.ts` |  | 6 | 6 pass |
 | [FE-FEATURES-TOURS-TEXT](#fe-features-tours-text) | `frontend/src/features/tours/text.test.ts` |  | 10 | 10 pass |
+| [FE-HOOKS-USE-BROKEN-IMAGE](#fe-hooks-use-broken-image) | `frontend/src/hooks/useBrokenImage.test.tsx` |  | 2 | 2 pass |
 | [FE-HOOKS-USE-DESTINATION-CATALOG](#fe-hooks-use-destination-catalog) | `frontend/src/hooks/useDestinationCatalog.test.ts` |  | 8 | 8 pass |
+| [FE-HOOKS-USE-MESSAGES](#fe-hooks-use-messages) | `frontend/src/hooks/useMessages.test.tsx` |  | 2 | 2 pass |
 | [FE-LIB-LINK-CONTRAST](#fe-lib-link-contrast) | `frontend/src/lib/linkContrast.test.ts` |  | 3 | 3 pass |
-| [FE-LIB-PERFORMANCE-BUDGET](#fe-lib-performance-budget) | `frontend/src/lib/performanceBudget.test.ts` |  | 9 | 9 pass |
+| [FE-LIB-PERFORMANCE-BUDGET](#fe-lib-performance-budget) | `frontend/src/lib/performanceBudget.test.ts` |  | 12 | 12 pass |
 | [FE-LIB-THEME-CONTRAST](#fe-lib-theme-contrast) | `frontend/src/lib/themeContrast.test.ts` |  | 2 | 2 pass |
 | [FE-OFFLINE-ADVISORY-STATE](#fe-offline-advisory-state) | `frontend/src/offline/advisoryState.test.ts` |  | 12 | 12 pass |
+| [FE-OFFLINE-APP-SHELL-READY](#fe-offline-app-shell-ready) | `frontend/src/offline/appShellReady.test.ts` |  | 6 | 6 pass |
 | [FE-OFFLINE-BRIEF-STORE](#fe-offline-brief-store) | `frontend/src/offline/briefStore.test.ts` |  | 6 | 6 pass |
 | [FE-OFFLINE-DB](#fe-offline-db) | `frontend/src/offline/db.test.ts` |  | 7 | 7 pass |
 | [FE-OFFLINE-DESTINATION-SOURCE](#fe-offline-destination-source) | `frontend/src/offline/destinationSource.test.ts` |  | 6 | 6 pass |
@@ -1787,6 +1806,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-OFFLINE-FRESHNESS](#fe-offline-freshness) | `frontend/src/offline/freshness.test.ts` |  | 14 | 14 pass |
 | [FE-OFFLINE-OFFLINE-IMAGES](#fe-offline-offline-images) | `frontend/src/offline/offlineImages.test.ts` |  | 4 | 4 pass |
 | [FE-OFFLINE-PACK-FORMAT](#fe-offline-pack-format) | `frontend/src/offline/packFormat.test.ts` |  | 4 | 4 pass |
+| [FE-OFFLINE-PACK-PHOTOS](#fe-offline-pack-photos) | `frontend/src/offline/packPhotos.test.ts` |  | 3 | 3 pass |
 | [FE-OFFLINE-PACKS](#fe-offline-packs) | `frontend/src/offline/packs.test.ts` |  | 14 | 14 pass |
 | [FE-OFFLINE-SERVER-REACHABILITY](#fe-offline-server-reachability) | `frontend/src/offline/serverReachability.test.ts` |  | 4 | 4 pass |
 | [FE-OFFLINE-SUBMIT-DRAFT](#fe-offline-submit-draft) | `frontend/src/offline/submitDraft.test.ts` |  | 34 | 34 pass |
@@ -1801,11 +1821,12 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | [FE-UTILS-AUTH-VALIDATION](#fe-utils-auth-validation) | `frontend/src/utils/authValidation.test.ts` |  | 6 | 6 pass |
 | [FE-UTILS-BANGLA-TYPOGRAPHY](#fe-utils-bangla-typography) | `frontend/src/utils/banglaTypography.test.ts` |  | 2 | 2 pass |
 | [FE-UTILS-DESTINATION-SORT](#fe-utils-destination-sort) | `frontend/src/utils/destinationSort.test.ts` |  | 16 | 16 pass |
-| [FE-UTILS-FORMAT](#fe-utils-format) | `frontend/src/utils/format.test.ts` |  | 3 | 3 pass |
+| [FE-UTILS-FORMAT](#fe-utils-format) | `frontend/src/utils/format.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-NOTIFICATIONS](#fe-utils-notifications) | `frontend/src/utils/notifications.test.ts` |  | 3 | 3 pass |
+| [FE-UTILS-PAGE-DESCRIPTION](#fe-utils-page-description) | `frontend/src/utils/pageDescription.test.ts` |  | 3 | 3 pass |
 | [FE-UTILS-PAGE-TITLE](#fe-utils-page-title) | `frontend/src/utils/pageTitle.test.ts` |  | 66 | 66 pass |
 | [FE-UTILS-PHONE](#fe-utils-phone) | `frontend/src/utils/phone.test.ts` |  | 5 | 5 pass |
-| [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 34 | 34 pass |
+| [FE-UTILS-PLANNER](#fe-utils-planner) | `frontend/src/utils/planner.test.ts` |  | 52 | 52 pass |
 | [FE-UTILS-RETURN-TO](#fe-utils-return-to) | `frontend/src/utils/returnTo.test.ts` |  | 4 | 4 pass |
 | [FE-UTILS-REVIEW-AUTHOR](#fe-utils-review-author) | `frontend/src/utils/reviewAuthor.test.ts` |  | 19 | 19 pass |
 | [FE-UTILS-REVIEW-PHOTOS](#fe-utils-review-photos) | `frontend/src/utils/reviewPhotos.test.ts` |  | 8 | 8 pass |
@@ -1872,6 +1893,52 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-API-COMMUNITY-004 | writes > send the share token in the body only, never in a URL | 20 Dec 2026 | pass |
 | FE-API-COMMUNITY-005 | writes > surface server refusals as ApiError with the code | 20 Dec 2026 | pass |
 | FE-API-COMMUNITY-006 | deleting an account > confirms the password first and sends the typed confirmation | 20 Dec 2026 | pass |
+
+#### FE-API-EARLY-GUIDE
+
+`frontend/src/api/earlyGuide.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-EARLY-GUIDE-001 | takeEarlyGuide > gives the answer for the same guide once, then nothing | 24 Dec 2026 | pass |
+| FE-API-EARLY-GUIDE-002 | takeEarlyGuide > refuses another guide, an old answer, or an API on another address, and still clears it | 24 Dec 2026 | pass |
+| FE-API-EARLY-GUIDE-003 | takeEarlyGuide > does nothing when boot.js sent nothing | 24 Dec 2026 | pass |
+| FE-API-EARLY-GUIDE-004 | apiRequest with an early answer > uses it instead of sending the request again | 24 Dec 2026 | pass |
+| FE-API-EARLY-GUIDE-005 | apiRequest with an early answer > sends the request itself when the early one never reached the server | 24 Dec 2026 | pass |
+| FE-API-EARLY-GUIDE-006 | apiRequest with an early answer > reports a server error in the early answer like any other (no second request) | 24 Dec 2026 | pass |
+| FE-API-EARLY-GUIDE-007 | apiRequest with an early answer > stops waiting when the page goes away | 24 Dec 2026 | pass |
+| FE-API-EARLY-GUIDE-008 | apiRequest with an early answer > turns a failed fallback into the usual network error | 24 Dec 2026 | pass |
+
+#### FE-API-EARLY-LEDGERS
+
+`frontend/src/api/earlyLedgers.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-EARLY-LEDGERS-001 | takeEarlyLedgers (#295) > gives the answer to the member it was asked for, once | 24 Dec 2026 | pass |
+| FE-API-EARLY-LEDGERS-002 | takeEarlyLedgers (#295) > never gives another member's list: it rejects, so the list is asked for again | 24 Dec 2026 | pass |
+| FE-API-EARLY-LEDGERS-003 | takeEarlyLedgers (#295) > rejects when the early session was not a member (nothing was asked for) | 24 Dec 2026 | pass |
+| FE-API-EARLY-LEDGERS-004 | takeEarlyLedgers (#295) > refuses an old answer or an API on another address, and still clears it | 24 Dec 2026 | pass |
+| FE-API-EARLY-LEDGERS-005 | takeEarlyLedgers (#295) > gives nothing when boot.js asked for nothing (another page, or no fetch) | 24 Dec 2026 | pass |
+
+#### FE-API-EARLY-PLANNER
+
+`frontend/src/api/earlyPlanner.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-EARLY-PLANNER-001 | takeEarlyPlanner > gives the answer once, then nothing | 25 Dec 2026 | pass |
+| FE-API-EARLY-PLANNER-002 | takeEarlyPlanner > refuses an old answer or an API on another address, and still clears it | 25 Dec 2026 | pass |
+| FE-API-EARLY-PLANNER-003 | takeEarlyPlanner > does nothing when boot.js sent nothing | 25 Dec 2026 | pass |
+
+#### FE-API-EARLY-SESSION
+
+`frontend/src/api/earlySession.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-EARLY-SESSION-001 | takeEarlySession (#292) > gives the answer once, then nothing | 24 Dec 2026 | pass |
+| FE-API-EARLY-SESSION-002 | takeEarlySession (#292) > refuses an old answer or an API on another address, and still clears it | 24 Dec 2026 | pass |
 
 #### FE-API-GUESTS
 
@@ -2025,6 +2092,15 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-API-REVIEWS-019 | overallFromCategories (Review.md amendment A6: the overall rating is calculated) > stays between 1 and 5 | 2 Dec 2026 | pass |
 | FE-API-REVIEWS-020 | overallFromCategories (Review.md amendment A6: the overall rating is calculated) > does not count a value that is not a whole number from 1 to 5 | 2 Dec 2026 | pass |
 
+#### FE-API-SESSION-EARLY
+
+`frontend/src/api/sessionEarly.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-API-SESSION-EARLY-001 | getSession and the early answer (#292) > the first check uses it instead of asking again | 24 Dec 2026 | pass |
+| FE-API-SESSION-EARLY-002 | getSession and the early answer (#292) > a later check (refresh, after sign-in) never takes it and asks the server | 24 Dec 2026 | pass |
+
 #### FE-API-STATUS-TEXT
 
 `frontend/src/api/statusText.test.ts`
@@ -2086,6 +2162,36 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-COMPONENTS-COMMON-LEGAL-DOCUMENT-001 | Legal pages (Privacy, Terms, Takedown) > uses an ISO calendar date for LEGAL_VERSION | 17 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-LEGAL-DOCUMENT-002 | Legal pages (Privacy, Terms, Takedown) > registers /privacy, /terms and /takedown in App.tsx and links them in Sidebar.tsx | 17 Dec 2026 | pass |
 
+#### FE-COMPONENTS-COMMON-MEMBERS-ONLY
+
+`frontend/src/components/common/MembersOnly.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-MEMBERS-ONLY-001 | membersOnlyAccess (#292) > shows the sign-in prompt only once the server has answered "guest" | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-MEMBERS-ONLY-002 | membersOnlyAccess (#292) > loads the page while the session is still being asked, so a member never waits for it | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-MEMBERS-ONLY-003 | membersOnlyAccess (#292) > an unreachable server keeps the page and its own offline message | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-MEMBERS-ONLY-004 | membersOnlyAccess (#292) > every signed-in member gets the page; its access check still decides verified, adult and feature on | 24 Dec 2026 | pass |
+
+#### FE-COMPONENTS-COMMON-NUMBER-FIELD
+
+`frontend/src/components/common/NumberField.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-NUMBER-FIELD-001 | NumberField (#285) > stores Western digits for either digit set, without spaces or thousands commas | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-NUMBER-FIELD-002 | NumberField (#285) > is a text field with the numeric keyboard, showing the number in Bangla on a Bangla page | 24 Dec 2026 | pass |
+
+#### FE-COMPONENTS-COMMON-PLANNER-SKELETON
+
+`frontend/src/components/common/PlannerSkeleton.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-PLANNER-SKELETON-001 | PlannerSkeleton (#296) > has one busy live region with the same words in both waits | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-PLANNER-SKELETON-002 | PlannerSkeleton (#296) > holds the heading's place only while the page's code loads (the page draws its own heading) | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-PLANNER-SKELETON-003 | PlannerSkeleton (#296) > turns the spinner only when motion is allowed | 24 Dec 2026 | pass |
+
 #### FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY
 
 `frontend/src/components/common/RouteErrorBoundary.test.ts`
@@ -2101,6 +2207,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-007 | classifyRouteError > returns stale-chunk when a chunk fails while online | 17 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-008 | classifyRouteError > returns unexpected for non-chunk errors regardless of connection state | 17 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-ROUTE-ERROR-BOUNDARY-009 | BoundaryCore > captures a thrown error in getDerivedStateFromError | 17 Dec 2026 | pass |
+
+#### FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED
+
+`frontend/src/components/common/SignInRequired.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-001 | SignInRequired (#300) > draws a page heading (what the boot screen waits for), the reason and a sign-in link | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-002 | SignInRequired (#300) > in Bangla too | 24 Dec 2026 | pass |
+| FE-COMPONENTS-COMMON-SIGN-IN-REQUIRED-003 | SignInRequired (#300) > shows nothing that is still loading, so the boot screen does not keep waiting | 24 Dec 2026 | pass |
 
 #### FE-COMPONENTS-COMMON-STAFF-ONLY
 
@@ -2136,6 +2252,14 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-COMPONENTS-COMMON-VERIFY-INVITE-004 | snooze > a close hides it for 7 days, then it returns | 23 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-VERIFY-INVITE-005 | snooze > after the third close it stays hidden | 23 Dec 2026 | pass |
 | FE-COMPONENTS-COMMON-VERIFY-INVITE-006 | snooze > ignores broken stored values | 23 Dec 2026 | pass |
+
+#### FE-COMPONENTS-COMMON-WHEN-NEAR
+
+`frontend/src/components/common/WhenNear.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-COMMON-WHEN-NEAR-001 | WhenNear (#233) > renders only its placeholder at first and does not start loading the code | 24 Dec 2026 | pass |
 
 #### FE-COMPONENTS-DESTINATION-DESTINATION-BANNER
 
@@ -2176,6 +2300,17 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-COMPONENTS-LAYOUT-SKIP-LINK-001 | skip to content (#166) > is the first link, before the sidebar and the navbar | 22 Dec 2026 | pass |
 | FE-COMPONENTS-LAYOUT-SKIP-LINK-002 | skip to content (#166) > lands on a main region that can take focus | 22 Dec 2026 | pass |
 
+#### FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE
+
+`frontend/src/components/offline/ShellReadyNotice.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-001 | ShellReadyNotice (#303) > while installing, asks the traveller to stay connected until packs say Ready | 24 Dec 2026 | pass |
+| FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-002 | ShellReadyNotice (#303) > a failed install is an alert with Try again | 24 Dec 2026 | pass |
+| FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-003 | ShellReadyNotice (#303) > says when this browser cannot reopen the app offline at all | 24 Dec 2026 | pass |
+| FE-COMPONENTS-OFFLINE-SHELL-READY-NOTICE-004 | ShellReadyNotice (#303) > when the app was ready from the start, shows nothing but keeps the status region for later announcements | 24 Dec 2026 | pass |
+
 #### FE-COMPONENTS-PLACES-PLACES
 
 `frontend/src/components/places/places.test.tsx`
@@ -2193,6 +2328,57 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-COMPONENTS-PLACES-PLACES-009 | places in an offline pack > gives the same cards and tabs as the live answer | 24 Dec 2026 | pass |
 | FE-COMPONENTS-PLACES-PLACES-010 | places in an offline pack > says so when the pack was built before places, and 404 for an unknown place | 24 Dec 2026 | pass |
 | FE-COMPONENTS-PLACES-PLACES-011 | the place page names itself | 24 Dec 2026 | pass |
+
+#### FE-COMPONENTS-PLANNER-BUDGET-VERDICT
+
+`frontend/src/components/planner/BudgetVerdict.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-PLANNER-BUDGET-VERDICT-001 | BudgetVerdict (#288) > says over and by how much | 25 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-BUDGET-VERDICT-002 | BudgetVerdict (#288) > says how much is left when the expected cost fits, and follows a budget edit | 25 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-BUDGET-VERDICT-003 | BudgetVerdict (#288) > compares a per-person budget with the per-person cost, in Bangla too | 25 Dec 2026 | pass |
+
+#### FE-COMPONENTS-PLANNER-ESTIMATE-RESULT
+
+`frontend/src/components/planner/EstimateResult.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-001 | capped confidence (#250) > says why a high score is shown as Medium (en) | 25 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-002 | capped confidence (#250) > says why a high score is shown as Medium (bn) | 25 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-003 | capped confidence (#250) > counts a score of exactly 80% as capped | 25 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-ESTIMATE-RESULT-004 | capped confidence (#250) > adds no reason when nothing was capped | 25 Dec 2026 | pass |
+
+#### FE-COMPONENTS-PLANNER-PLAN-SUMMARY
+
+`frontend/src/components/planner/PlanSummary.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-PLANNER-PLAN-SUMMARY-001 | PlanSummary (#291) > shows only on a wide window; narrower windows keep one column | 25 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-PLAN-SUMMARY-002 | PlanSummary (#291) > before the first estimate, says the total will stay here | 25 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-PLAN-SUMMARY-003 | PlanSummary (#291) > shows the total, per person, range and the verdict for a current estimate | 25 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-PLAN-SUMMARY-004 | PlanSummary (#291) > marks a previous estimate after an edit and drops the verdict | 25 Dec 2026 | pass |
+
+#### FE-COMPONENTS-PLANNER-ROUNDING-NOTE
+
+`frontend/src/components/planner/RoundingNote.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-PLANNER-ROUNDING-NOTE-001 | RoundingNote (#290) > explains the issue's case: 2 × ৳15,720 is ৳10 less than ৳31,450 | 25 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-ROUNDING-NOTE-002 | RoundingNote (#290) > says more when the shares add up to more, in Bangla too | 25 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-ROUNDING-NOTE-003 | RoundingNote (#290) > says nothing when they agree or for one traveller | 25 Dec 2026 | pass |
+
+#### FE-COMPONENTS-PLANNER-ESTIMATE-OWNER
+
+`frontend/src/components/planner/estimateOwner.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-COMPONENTS-PLANNER-ESTIMATE-OWNER-001 | useEstimateOwner during the sign-in check (#293) > is nobody while the check runs, even with a guest tag on the device | 24 Dec 2026 | pass |
+| FE-COMPONENTS-PLANNER-ESTIMATE-OWNER-002 | useEstimateOwner during the sign-in check (#293) > is the member once the check answers, and the guest's tag for a guest | 24 Dec 2026 | pass |
 
 #### FE-COMPONENTS-REVIEWS-PLACE-REVIEWS
 
@@ -2694,6 +2880,15 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-FEATURES-TOURS-TEXT-009 | request blockers (#148) > REQUEST_COOLDOWN has a Bangla and an English sentence | 22 Dec 2026 | pass |
 | FE-FEATURES-TOURS-TEXT-010 | request blockers (#148) > an unknown future code still shows a sentence, not the code | 22 Dec 2026 | pass |
 
+#### FE-HOOKS-USE-BROKEN-IMAGE
+
+`frontend/src/hooks/useBrokenImage.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-HOOKS-USE-BROKEN-IMAGE-001 | useBrokenImage (#299) > shows the photo until it fails | 24 Dec 2026 | pass |
+| FE-HOOKS-USE-BROKEN-IMAGE-002 | useBrokenImage (#299) > a missing photo is the fallback | 24 Dec 2026 | pass |
+
 #### FE-HOOKS-USE-DESTINATION-CATALOG
 
 `frontend/src/hooks/useDestinationCatalog.test.ts`
@@ -2708,6 +2903,15 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-HOOKS-USE-DESTINATION-CATALOG-006 | server unreachable while online (#157) > shows the error view with Try again when nothing is saved and the device is online | 22 Dec 2026 | pass |
 | FE-HOOKS-USE-DESTINATION-CATALOG-007 | server unreachable while online (#157) > shows saved guides when there are some, online or not | 22 Dec 2026 | pass |
 | FE-HOOKS-USE-DESTINATION-CATALOG-008 | server unreachable while online (#157) > tells an offline device how to save guides | 22 Dec 2026 | pass |
+
+#### FE-HOOKS-USE-MESSAGES
+
+`frontend/src/hooks/useMessages.test.tsx`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-HOOKS-USE-MESSAGES-001 | useMessage and useFieldMessages (#301) > the same stored messages read in Bangla on a Bangla page | 24 Dec 2026 | pass |
+| FE-HOOKS-USE-MESSAGES-002 | useMessage and useFieldMessages (#301) > and in English on an English page | 24 Dec 2026 | pass |
 
 #### FE-LIB-LINK-CONTRAST
 
@@ -2734,6 +2938,9 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-LIB-PERFORMANCE-BUDGET-007 | performance budget (#156) > finds static imports, not dynamic ones | 22 Dec 2026 | pass |
 | FE-LIB-PERFORMANCE-BUDGET-008 | performance budget (#156) > never leaves the core offline pages out of the shell | 22 Dec 2026 | pass |
 | FE-LIB-PERFORMANCE-BUDGET-009 | prerendered guide (#156) > shows one loading line, not the plain boot screen's as well | 22 Dec 2026 | pass |
+| FE-LIB-PERFORMANCE-BUDGET-010 | deferred code stays out of the first download (#233) > follows static imports only | 24 Dec 2026 | pass |
+| FE-LIB-PERFORMANCE-BUDGET-011 | deferred code stays out of the first download (#233) > flags a deferred file that the first download imports | 24 Dec 2026 | pass |
+| FE-LIB-PERFORMANCE-BUDGET-012 | deferred code stays out of the first download (#233) > flags a deferred file the build no longer writes (#262: it went into the first file) | 25 Dec 2026 | pass |
 
 #### FE-LIB-THEME-CONTRAST
 
@@ -2762,6 +2969,19 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-ADVISORY-STATE-010 | packAdapter > builds a list summary with the recomputed advisory count | 2 Dec 2026 | pass |
 | FE-OFFLINE-ADVISORY-STATE-011 | packAdapter > turns pack reviews into published reviews without media links | 2 Dec 2026 | pass |
 | FE-OFFLINE-ADVISORY-STATE-012 | packAdapter > marks a pack out of date after expires_at | 2 Dec 2026 | pass |
+
+#### FE-OFFLINE-APP-SHELL-READY
+
+`frontend/src/offline/appShellReady.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-OFFLINE-APP-SHELL-READY-001 | appShellReady (#303) > stays installing while the first worker downloads the app, and is ready only once it has activated | 24 Dec 2026 | pass |
+| FE-OFFLINE-APP-SHELL-READY-002 | appShellReady (#303) > is failed when the install is thrown away, and Try again registers the worker anew | 24 Dec 2026 | pass |
+| FE-OFFLINE-APP-SHELL-READY-003 | appShellReady (#303) > counts an active worker as ready even if this page is not controlled (a hard reload) | 24 Dec 2026 | pass |
+| FE-OFFLINE-APP-SHELL-READY-004 | appShellReady (#303) > a later update does not take Ready away | 24 Dec 2026 | pass |
+| FE-OFFLINE-APP-SHELL-READY-005 | appShellReady (#303) > a registration error is failed only while the app cannot reopen offline | 24 Dec 2026 | pass |
+| FE-OFFLINE-APP-SHELL-READY-006 | appShellReady (#303) > tells subscribers when it changes | 24 Dec 2026 | pass |
 
 #### FE-OFFLINE-BRIEF-STORE
 
@@ -2877,6 +3097,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-OFFLINE-PACK-FORMAT-002 | isReadablePack > refuses another format version, a missing part, a bad date or no pack at all | 20 Dec 2026 | pass |
 | FE-OFFLINE-PACK-FORMAT-003 | splitPacks > keeps readable packs for the readers and lists the rest with what can still be said about them | 20 Dec 2026 | pass |
 | FE-OFFLINE-PACK-FORMAT-004 | splitPacks > treats a pack stored under the wrong destination as needing an update | 20 Dec 2026 | pass |
+
+#### FE-OFFLINE-PACK-PHOTOS
+
+`frontend/src/offline/packPhotos.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-OFFLINE-PACK-PHOTOS-001 | pack photos (#299) > after the text is stored, the pack is "saving photos" until they are stored, then has no photo entry (Ready) | 24 Dec 2026 | pass |
+| FE-OFFLINE-PACK-PHOTOS-002 | pack photos (#299) > photos that could not be saved are counted, and Save photos fetches them again | 24 Dec 2026 | pass |
+| FE-OFFLINE-PACK-PHOTOS-003 | pack photos (#299) > reads missing photos from the cache on a fresh start, in the same update as the packs | 24 Dec 2026 | pass |
 
 #### FE-OFFLINE-PACKS
 
@@ -3101,6 +3331,7 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-FORMAT-001 | numbers in the page language (M1-26) > formats counts with Bangla numerals in Bangla | 17 Dec 2026 | pass |
 | FE-UTILS-FORMAT-002 | numbers in the page language (M1-26) > converts the digits of fixed-form strings only in Bangla | 17 Dec 2026 | pass |
 | FE-UTILS-FORMAT-003 | fallback text keeps its own language (M1-27) > names the fallback language only when the other one is shown | 17 Dec 2026 | pass |
+| FE-UTILS-FORMAT-004 | westernDigits (#285) > turns every Bangla digit into its Western one and leaves the rest | 24 Dec 2026 | pass |
 
 #### FE-UTILS-NOTIFICATIONS
 
@@ -3111,6 +3342,16 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-NOTIFICATIONS-001 | notification helpers > merges live items with a refetch, newest first and without duplicates | 2 Dec 2026 | pass |
 | FE-UTILS-NOTIFICATIONS-002 | notification helpers > takes the category from the kind when the server does not send one | 2 Dec 2026 | pass |
 | FE-UTILS-NOTIFICATIONS-003 | notification helpers > sends staff links to the staff dashboard and refuses anything that is not a route | 2 Dec 2026 | pass |
+
+#### FE-UTILS-PAGE-DESCRIPTION
+
+`frontend/src/utils/pageDescription.test.ts`
+
+| ID | Test case | Added | Last result |
+|---|---|---|---|
+| FE-UTILS-PAGE-DESCRIPTION-001 | routeDescription (#264) > gives every address a non-empty description in both languages | 25 Dec 2026 | pass |
+| FE-UTILS-PAGE-DESCRIPTION-002 | routeDescription (#264) > describes the page where there is one, and the app elsewhere | 25 Dec 2026 | pass |
+| FE-UTILS-PAGE-DESCRIPTION-003 | routeDescription (#264) > index.html has a bilingual description and the Open Graph tags link previews read | 25 Dec 2026 | pass |
 
 #### FE-UTILS-PAGE-TITLE
 
@@ -3237,6 +3478,24 @@ Run with `cd frontend && npm test` (folder `frontend/`).
 | FE-UTILS-PLANNER-032 | budgetFit (#252) > reads only whole positive amounts | 24 Dec 2026 | pass |
 | FE-UTILS-PLANNER-033 | fixed-length packages (#249) > fits only a trip of the same days and nights, with nights defaulting to days - 1 | 24 Dec 2026 | pass |
 | FE-UTILS-PLANNER-034 | fixed-length packages (#249) > clears a chosen package when the trip length changes | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-035 | Bangla digits in the planner (#285) > validates ৪ travellers, ৩ days and ২ nights as it does 4, 3 and 2 | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-036 | Bangla digits in the planner (#285) > sends the same estimate request and reads the same budget | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-037 | Bangla digits in the planner (#285) > a link with Bangla digits fills the form with Western ones | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-038 | errors kept in both languages (#286) > validation can return each message as its Bangla and English text, to be put into words when shown | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-039 | errors kept in both languages (#286) > the same check in one language gives the same words | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-040 | range messages in Bangla use Bangla digits (#286) > "১ থেকে ৩০", not "1 থেকে 30" | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-041 | tripLinksDestination (#287) > links the estimated destination while the estimate is current | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-042 | tripLinksDestination (#287) > links the destination chosen now once the trip has changed | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-043 | tripLinksDestination (#287) > shows no links while no destination is chosen | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-044 | revealTarget (#289) > leaves the page alone when the heading and total are already on screen below the header | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-045 | revealTarget (#289) > scrolls when the result arrives below the fold (the issue: heading at 869 px of 900) | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-046 | revealTarget (#289) > scrolls when the heading is hidden under the sticky header | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-047 | revealTarget (#289) > shows the results' start (a 'not included' note too) when that and the summary fit, else the summary | 24 Dec 2026 | pass |
+| FE-UTILS-PLANNER-048 | roundingGap (#290) > is the total minus travellers × the shown per-person amount (the issue: ৳31,450 vs 2 × ৳15,720) | 25 Dec 2026 | pass |
+| FE-UTILS-PLANNER-049 | roundingGap (#290) > is zero when they agree, and negative when the shares add up to more | 25 Dec 2026 | pass |
+| FE-UTILS-PLANNER-050 | vehicle days default (#251) > fills in one day when a vehicle is chosen, and sends it | 25 Dec 2026 | pass |
+| FE-UTILS-PLANNER-051 | vehicle days default (#251) > keeps the number of days the traveller entered | 25 Dec 2026 | pass |
+| FE-UTILS-PLANNER-052 | vehicle days default (#251) > clears the days when no vehicle is needed | 25 Dec 2026 | pass |
 
 #### FE-UTILS-RETURN-TO
 

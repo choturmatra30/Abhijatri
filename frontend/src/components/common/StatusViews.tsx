@@ -79,6 +79,56 @@ export const LoadingState: React.FC<{ label?: string }> = ({ label }) => {
   );
 };
 
+/**
+ * The cost planner while its code or its price list is on the way (#296). On a slow link the app used to show a
+ * generic loading card while the planner's code downloaded, then the planner's heading with a second, lower card
+ * while the price list loaded, then the form: it looked like a second page load. Both waits now show this one shape:
+ * the heading's place (only while the code downloads; the planner draws its real heading itself) and a form card
+ * with one unchanging status line where the form will be. Nothing moves or pulses, so reduced motion needs nothing
+ * more; the spinner turns only when motion is allowed. One live region with the same words in both waits.
+ */
+export const PlannerSkeleton: React.FC<{ heading?: boolean }> = ({ heading = true }) => {
+  const { t, language } = useLanguage();
+  const block = 'block rounded bg-surface-container dark:bg-dark-surface-2';
+  const field = (key: number) => (
+    <span key={key} className="flex flex-col gap-1.5">
+      <span className={`${block} h-3.5 w-24`} />
+      <span className={`${block} h-11 w-full`} />
+    </span>
+  );
+  const card = (
+    <div role="status" aria-live="polite" aria-busy="true" className="tonal-card p-6 flex flex-col gap-6">
+      <span className="flex items-center gap-2 text-sm font-title text-on-surface-variant dark:text-on-dark-muted">
+        <Loader2 size={18} className="motion-safe:animate-spin text-forest-primary dark:text-neon-lime shrink-0" aria-hidden="true" />
+        {t('খরচ পরিকল্পনা লোড হচ্ছে…', 'Loading the cost planner…')}
+      </span>
+      <span aria-hidden="true" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {[0, 1, 2, 3].map(field)}
+      </span>
+      <SlowNetworkHint active />
+    </div>
+  );
+  if (!heading) return card;
+  return (
+    <div className="flex flex-col gap-6 pb-12 max-w-3xl">
+      {/* The heading's exact height, so the card does not move when the real heading arrives: the eyebrow, the title
+          (32 px, 36 px from 640 px), and the summary's 20 px lines: 2 from 640 px; on a phone 4 in English, 3 in Bangla. */}
+      <div aria-hidden="true" className="flex flex-col">
+        <span className="h-4 mb-1 flex items-center"><span className={`${block} h-3 w-28`} /></span>
+        <span className="h-8 sm:h-9 flex items-center"><span className={`${block} h-6 w-3/4`} /></span>
+        <span className="mt-1 flex flex-col">
+          {[0, 1, 2, 3].filter((i) => i < 3 || language === 'en').map((i) => (
+            <span key={i} className={`h-5 flex items-center${i >= 2 ? ' sm:hidden' : ''}`}>
+              <span className={`${block} h-3 ${i === (language === 'en' ? 3 : 2) ? 'w-2/3' : 'w-full'}`} />
+            </span>
+          ))}
+        </span>
+      </div>
+      {card}
+    </div>
+  );
+};
+
 const KIND_LOOK: Record<FailureKind, { icon: LucideIcon; title: [string, string] }> = {
   offline: { icon: WifiOff, title: ['ইন্টারনেট সংযোগ নেই', 'No connection'] },
   timeout: { icon: Clock, title: ['সংযোগ খুব ধীর', 'The connection is too slow'] },

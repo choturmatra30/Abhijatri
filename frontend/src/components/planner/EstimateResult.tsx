@@ -2,7 +2,7 @@ import React, { forwardRef } from 'react';
 import { AlertTriangle, ExternalLink, FlaskConical, Info, Users, User } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatCalendarDate, formatNumber, localDigits, pick, pickLang } from '../../utils/format';
-import { formatTaka, lineQuantityText, noticeLine } from '../../utils/planner';
+import { formatTaka, lineQuantityText, noticeLine, roundingGap } from '../../utils/planner';
 import type { BilingualText, Estimate, EstimateLine, EstimateTrip, MoneyRange } from '../../types/planner';
 
 const muted = 'text-on-surface-variant dark:text-on-dark-muted';
@@ -100,7 +100,30 @@ const LineRow: React.FC<{ line: EstimateLine; trip: EstimateTrip }> = ({ line, t
  * One estimate (API.md 5.24.2): totals, the itemised lines with source, date and confidence, the
  * warnings and assumptions, the rule-set version and the "not a quotation" note (E08 acceptance).
  */
-export const EstimateResult = forwardRef<HTMLHeadingElement, { estimate: Estimate; outdated: boolean }>(({ estimate, outdated }, headingRef) => {
+/** `besideTotal`: shown right under the totals, inside the summary (#288: the budget verdict). */
+/**
+ * #290: when travellers × the per-person amount is not the total, say why, beside the figures (the full rounding rule
+ * is also under Assumptions). Each is rounded to ৳10 on its own from the exact sums.
+ */
+export const RoundingNote: React.FC<{ estimate: Estimate; className?: string }> = ({ estimate, className = '' }) => {
+  const { language, t } = useLanguage();
+  const { taka } = useMoney();
+  const party = estimate.trip.party;
+  const each = estimate.display_per_person.expected;
+  const gap = roundingGap(each, party, estimate.display_total.expected);
+  if (party < 2 || gap === 0) return null;
+  const sum = `${formatNumber(party, language)} × ${taka(each)} = ${taka(each * party)}`;
+  const diff = taka(Math.abs(gap));
+  return (
+    <p className={`text-xs ${muted} ${className}`}>
+      {gap > 0
+        ? t(`প্রতিটি অঙ্ক আলাদাভাবে নিকটতম ৳১০-এ রাউন্ড করা, তাই ${sum}, যা মোটের চেয়ে ${diff} কম। মোট খরচ সঠিক যোগফল থেকে একবার রাউন্ড করা।`, `Each amount is rounded to the nearest ৳10 on its own, so ${sum}, ${diff} less than the total. The total is the exact sum, rounded once.`)
+        : t(`প্রতিটি অঙ্ক আলাদাভাবে নিকটতম ৳১০-এ রাউন্ড করা, তাই ${sum}, যা মোটের চেয়ে ${diff} বেশি। মোট খরচ সঠিক যোগফল থেকে একবার রাউন্ড করা।`, `Each amount is rounded to the nearest ৳10 on its own, so ${sum}, ${diff} more than the total. The total is the exact sum, rounded once.`)}
+    </p>
+  );
+};
+
+export const EstimateResult = forwardRef<HTMLHeadingElement, { estimate: Estimate; outdated: boolean; besideTotal?: React.ReactNode }>(({ estimate, outdated, besideTotal }, headingRef) => {
   const { language, t } = useLanguage();
   const { taka, range } = useMoney();
   const trip = estimate.trip;
@@ -108,10 +131,11 @@ export const EstimateResult = forwardRef<HTMLHeadingElement, { estimate: Estimat
   const warnings = estimate.warnings;
 
   return (
-    <section aria-labelledby="estimate-heading" className={`flex flex-col gap-4 transition-opacity${outdated ? ' opacity-60' : ''}`}>
+    <section aria-labelledby="estimate-heading" className={`flex flex-col gap-4 scroll-mt-20 transition-opacity${outdated ? ' opacity-60' : ''}`}>
       <div className="tonal-card p-6 flex flex-col gap-5">
         <div className="flex flex-col gap-1">
-          <h2 id="estimate-heading" ref={headingRef} tabIndex={-1} className="text-xl font-bold font-title text-on-surface dark:text-on-dark outline-none">
+          {/* #289: focus lands here after Calculate; the total (and #288's budget verdict, when there is one) is read with it. */}
+          <h2 id="estimate-heading" ref={headingRef} tabIndex={-1} aria-describedby={besideTotal ? 'estimate-total planner-budget-verdict' : 'estimate-total'} className="text-xl font-bold font-title text-on-surface dark:text-on-dark outline-none">
             {t('আনুমানিক খরচ', 'Estimated cost')}: <Text value={estimate.destination.name} />
           </h2>
           <p className={`text-sm ${muted}`}>
@@ -132,7 +156,7 @@ export const EstimateResult = forwardRef<HTMLHeadingElement, { estimate: Estimat
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-border p-4">
+          <div id="estimate-total" className="rounded-xl border border-border p-4">
             <p className={`text-xs font-bold ${muted}`}>{t('মোট (প্রত্যাশিত)', 'Total (expected)')}</p>
             <p className="text-3xl font-bold font-title text-on-surface dark:text-on-dark">{taka(estimate.display_total.expected)}</p>
             <p className={`text-xs ${muted}`}>
@@ -147,6 +171,8 @@ export const EstimateResult = forwardRef<HTMLHeadingElement, { estimate: Estimat
             </p>
           </div>
         </div>
+        <RoundingNote estimate={estimate} />
+        {besideTotal}
 
         <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
           <p className="inline-flex items-center gap-2">

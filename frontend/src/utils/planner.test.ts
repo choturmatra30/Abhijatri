@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../api/client';
-import { addDays, buildEstimateRequest, chooseOption, dropUnpriced, emptyPlannerForm, lineQuantityText, plannerFormFromParams, plannerFormToParams, tripToPlannerForm, budgetFit, budgetAmount, fitsTrip, dropMisfits, notIncludedGroups, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
+import { addDays, buildEstimateRequest, chooseOption, dropUnpriced, emptyPlannerForm, lineQuantityText, plannerFormFromParams, plannerFormToParams, tripToPlannerForm, tripLinksDestination, revealTarget, roundingGap, budgetFit, budgetAmount, fitsTrip, dropMisfits, notIncludedGroups, noticeLine, optionTier, plannerFieldErrors, validatePlannerForm, type PlannerForm } from './planner';
 import type { EstimateLine, EstimateTrip, PlannerOptionItem } from '../types/planner';
 
 const en = (_bn: string, english: string) => english;
@@ -292,5 +292,88 @@ describe('fixed-length packages (#249)', () => {
     const form = filled({ days: '6', choices: { intercity_transport: '', accommodation: 'boat', local_transport: null } });
     expect(dropMisfits(form, items).accommodation).toBeNull();
     expect(dropMisfits({ ...form, days: '3' }, items).accommodation).toBe('boat');
+  });
+});
+
+describe('Bangla digits in the planner (#285)', () => {
+  const bangla = filled({ party: '৪', days: '৩', nights: '২', budget: '২৫০০০', travellers: { adults: '৩', students: '১', children: '' } });
+  const western = filled({ party: '4', days: '3', nights: '2', budget: '25000', travellers: { adults: '3', students: '1', children: '' } });
+
+  it('validates ৪ travellers, ৩ days and ২ nights as it does 4, 3 and 2', () => {
+    expect(validatePlannerForm(bangla, TODAY, en)).toEqual({});
+    expect(validatePlannerForm(bangla, TODAY, en)).toEqual(validatePlannerForm(western, TODAY, en));
+  });
+
+  it('sends the same estimate request and reads the same budget', () => {
+    expect(buildEstimateRequest(bangla)).toEqual(buildEstimateRequest(western));
+    expect(budgetAmount(bangla)).toBe(25000);
+    expect(budgetAmount(bangla)).toBe(budgetAmount(western));
+  });
+
+  it('a link with Bangla digits fills the form with Western ones', () => {
+    const form = plannerFormFromParams(new URLSearchParams('destination=d9&party=৪&days=৩&budget=২৫০০০'));
+    expect([form.party, form.days, form.budget]).toEqual(['4', '3', '25000']);
+  });
+});
+
+describe('errors kept in both languages (#286)', () => {
+  const pair = (bn: string, en: string): [string, string] => [bn, en];
+
+  it('validation can return each message as its Bangla and English text, to be put into words when shown', () => {
+    const errors = validatePlannerForm(filled({ party: '' }), TODAY, pair, ['accommodation']);
+    expect(errors.accommodation).toEqual(['একটি বিকল্প বা "লাগবে না" বেছে নিন।', 'Choose an option, or "Not needed".']);
+    expect(errors.party?.[1]).toBe('Enter the number of travellers from 1 to 30.');
+  });
+
+  it('the same check in one language gives the same words', () => {
+    const errors = validatePlannerForm(filled({ party: '' }), TODAY, en, ['accommodation']);
+    expect(errors.accommodation).toBe('Choose an option, or "Not needed".');
+  });
+});
+
+describe('range messages in Bangla use Bangla digits (#286)', () => {
+  it('"১ থেকে ৩০", not "1 থেকে 30"', () => {
+    const errors = validatePlannerForm(filled({ party: '' }), TODAY, (bn: string) => bn);
+    expect(errors.party).toBe('যাত্রীর সংখ্যা ১ থেকে ৩০ এর মধ্যে দিন।');
+  });
+});
+
+describe('tripLinksDestination (#287)', () => {
+  const cox = { id: 'cox', name: { bn: 'কক্সবাজার', en: "Cox's Bazar" } };
+  const sajek = { id: 'sajek', name: { bn: 'সাজেক ভ্যালি', en: 'Sajek Valley' } };
+  it('links the estimated destination while the estimate is current', () => {
+    expect(tripLinksDestination(cox, cox, false)).toBe(cox);
+  });
+  it('links the destination chosen now once the trip has changed', () => {
+    expect(tripLinksDestination(cox, sajek, true)).toBe(sajek);
+  });
+  it('shows no links while no destination is chosen', () => {
+    expect(tripLinksDestination(cox, null, true)).toBeNull();
+  });
+});
+
+describe('revealTarget (#289)', () => {
+  it('leaves the page alone when the heading and total are already on screen below the header', () => {
+    expect(revealTarget(300, 320, 640, 900)).toBe('none');
+  });
+  it('scrolls when the result arrives below the fold (the issue: heading at 869 px of 900)', () => {
+    expect(revealTarget(869, 869, 1100, 900)).not.toBe('none');
+  });
+  it('scrolls when the heading is hidden under the sticky header', () => {
+    expect(revealTarget(10, 40, 400, 900)).not.toBe('none');
+  });
+  it("shows the results' start (a 'not included' note too) when that and the summary fit, else the summary", () => {
+    expect(revealTarget(869, 960, 1300, 900)).toBe('results'); // 431 px from the results' start to the total
+    expect(revealTarget(869, 1500, 1800, 900)).toBe('summary'); // a tall note: 931 px would not fit
+  });
+});
+
+describe('roundingGap (#290)', () => {
+  it('is the total minus travellers × the shown per-person amount (the issue: ৳31,450 vs 2 × ৳15,720)', () => {
+    expect(roundingGap(15720, 2, 31450)).toBe(10);
+  });
+  it('is zero when they agree, and negative when the shares add up to more', () => {
+    expect(roundingGap(16400, 2, 32800)).toBe(0);
+    expect(roundingGap(10480, 3, 31430)).toBe(-10);
   });
 });

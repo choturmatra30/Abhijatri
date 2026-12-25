@@ -6,7 +6,7 @@ import { useOfflinePacks } from '../hooks/useOfflinePacks';
 import { useOnlineStatus } from '../hooks/useNetworkState';
 import { useDestinationCatalog } from '../hooks/useDestinationCatalog';
 import { getPackManifest } from '../api/packs';
-import { cancelDownload, download, removePack } from '../offline/packManager';
+import { cancelDownload, download, removePack, savePhotos } from '../offline/packManager';
 import type { DestinationSummary } from '../types';
 import { isPackExpired } from '../offline/packAdapter';
 import { readStorageStatus, type StorageStatus } from '../offline/storageStatus';
@@ -15,7 +15,9 @@ import type { OutdatedPack } from '../offline/packStore';
 import { ErrorState, LoadingState } from '../components/common/StatusViews';
 import { useEstimateOwner } from '../components/planner/KeptEstimates';
 import { readEstimates } from '../offline/estimateStore';
-import { FAILURE_TEXT, formatSize } from '../components/offline/packText';
+import { FAILURE_TEXT, PHOTO_TEXT, SHELL_TEXT, formatSize, photosMissingNote, photosMissingText } from '../components/offline/packText';
+import { ShellReadyNotice } from '../components/offline/ShellReadyNotice';
+import { useAppShellReady, type ShellState } from '../offline/appShellReady';
 import { formatNumber, formatTimestamp, pick, pickLang } from '../utils/format';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -103,11 +105,12 @@ const DeletePackButton: React.FC<{ destinationId: string; name: string; busy: bo
   );
 };
 
-const PackRow: React.FC<{ stored: StoredPack; estimated: boolean }> = ({ stored, estimated }) => {
+const PackRow: React.FC<{ stored: StoredPack; estimated: boolean; shell: ShellState }> = ({ stored, estimated, shell }) => {
   const { language, t } = useLanguage();
   const online = useOnlineStatus();
-  const { jobs } = useOfflinePacks();
+  const { jobs, photos: photoStates } = useOfflinePacks();
   const job = jobs[stored.destination_id];
+  const photos = photoStates[stored.destination_id] ?? null;
   const { pack } = stored;
   const name = pick(language, pack.destination.name_bn, pack.destination.name_en);
   const expired = isPackExpired(stored);
@@ -119,7 +122,17 @@ const PackRow: React.FC<{ stored: StoredPack; estimated: boolean }> = ({ stored,
       ? { icon: AlertTriangle, spin: false, tone: 'text-red-700 dark:text-red-300', text: t('পুরনো: সংযোগ ফিরলে হালনাগাদ করুন', 'Out of date: update when online') }
       : stored.update_available
         ? { icon: RefreshCw, spin: false, tone: 'text-amber-700 dark:text-amber-300', text: t('নতুন তথ্য আছে', 'Update available') }
-        : { icon: CheckCircle2, spin: false, tone: 'text-primary', text: t('প্রস্তুত', 'Ready') };
+        // #299: the text is readable offline at once; Ready waits for the photos too.
+        : photos?.status === 'saving'
+          ? { icon: Loader2, spin: true, tone: 'text-primary', text: t(...PHOTO_TEXT.rowSaving) }
+        : photos?.status === 'missing'
+          ? { icon: AlertTriangle, spin: false, tone: 'text-amber-700 dark:text-amber-300', text: t(...photosMissingText(photos.missing, photos.total)) }
+        // #303: Ready only once the app itself reopens without internet, not just when the pack is stored.
+        : shell === 'ready'
+          ? { icon: CheckCircle2, spin: false, tone: 'text-primary', text: t('প্রস্তুত', 'Ready') }
+          : shell === 'installing'
+            ? { icon: Loader2, spin: true, tone: 'text-primary', text: t(...SHELL_TEXT.rowInstalling) }
+            : { icon: AlertTriangle, spin: false, tone: 'text-amber-700 dark:text-amber-300', text: t(...SHELL_TEXT.rowNotOffline) };
   const StateIcon = state.icon;
 
   return (
@@ -137,12 +150,14 @@ const PackRow: React.FC<{ stored: StoredPack; estimated: boolean }> = ({ stored,
             {t('মেয়াদ', 'Valid until')}: {formatTimestamp(pack.expires_at, language)}
           </p>
         </div>
-        <p className={`inline-flex items-center gap-1.5 text-xs font-semibold ${state.tone}`}>
+        {/* #299, #303: saving photos → Ready happens while the reader waits, so it is announced. */}
+        <p aria-live="polite" className={`inline-flex items-center gap-1.5 text-xs font-semibold ${state.tone}`}>
           <StateIcon size={14} className={state.spin ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
           {state.text}
         </p>
       </div>
       {job?.status === 'failed' && <p role="alert" className="text-xs text-destructive">{t(...FAILURE_TEXT[job.reason])}</p>}
+      {photos?.status === 'missing' && !busy && <p className="text-xs text-muted-foreground">{t(...photosMissingNote(online))}</p>}
       <div className="flex flex-wrap gap-2">
         <Link to={`/destinations/${stored.destination_id}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
           {t('খুলুন', 'Open')}
@@ -152,6 +167,12 @@ const PackRow: React.FC<{ stored: StoredPack; estimated: boolean }> = ({ stored,
             <Calculator aria-hidden="true" />
             {t('রাখা খরচের হিসাব', 'Kept cost estimate')}<span className="sr-only"> {name}</span>
           </Link>
+        )}
+        {online && photos?.status === 'missing' && !busy && (
+          <Button type="button" size="sm" onClick={() => void savePhotos(stored.destination_id)}>
+            <RefreshCw aria-hidden="true" />
+            {t(...PHOTO_TEXT.savePhotos)}<span className="sr-only"> {name}</span>
+          </Button>
         )}
         {online && (
           <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => void download(stored.destination_id)}>
@@ -341,6 +362,7 @@ export const OfflinePacksPage: React.FC = () => {
   const { t } = useLanguage();
   const online = useOnlineStatus();
   const { packs, outdated, storage } = useOfflinePacks();
+  const shell = useAppShellReady();
   const storageStatus = useStorageStatus(packs?.length ?? null);
   // #232: the page body waits for both, so nothing below the packs is pushed down when the storage card arrives.
   const ready = packs !== null && storageStatus !== null;
@@ -388,12 +410,14 @@ export const OfflinePacksPage: React.FC = () => {
         </ul>
       )}
 
+      {ready && packs.length > 0 && <ShellReadyNotice shell={shell} className="tonal-card p-5" />}
+
       {ready && packs.length > 0 && (
         <ul className="flex flex-col gap-3">
           {[...packs]
             .sort((a, b) => a.pack.destination.name_en.localeCompare(b.pack.destination.name_en))
             .map((stored) => (
-              <PackRow key={stored.destination_id} stored={stored} estimated={estimated.has(stored.destination_id)} />
+              <PackRow key={stored.destination_id} stored={stored} estimated={estimated.has(stored.destination_id)} shell={shell} />
             ))}
         </ul>
       )}

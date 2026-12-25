@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
-import { LoadingState } from '../common/StatusViews';
+import { LoadingState, PlannerSkeleton } from '../common/StatusViews';
 import { RouteErrorBoundary } from '../common/RouteErrorBoundary';
 import { useLocation, useOutlet } from 'react-router-dom';
 import { Navbar } from './Navbar';
@@ -85,7 +85,8 @@ export const AppLayout: React.FC = () => {
             className={fadingOut ? 'opacity-0 transition-opacity duration-150' : morphing ? '' : 'motion-safe:animate-in motion-safe:fade-in duration-200'}
           >
             <RouteErrorBoundary resetKey={pathname} showDestinationsLink>
-              <Suspense fallback={<LoadingState />}>{fadingOut ? held.current : outlet}</Suspense>
+              {/* #296: the planner's code downloads behind the same shape the planner shows while its price list loads. */}
+              <Suspense fallback={pathname.replace(/\/+$/, '') === '/planner' ? <PlannerSkeleton /> : <LoadingState />}>{fadingOut ? held.current : outlet}</Suspense>
             </RouteErrorBoundary>
           </div>
         </main>

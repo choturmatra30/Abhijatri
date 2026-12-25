@@ -17,7 +17,7 @@ import { useSession } from '../context/SessionContext';
 import type { AppNotification, NotificationPreferences } from '../types';
 import { formatNumber, formatTimestamp } from '../utils/format';
 import { CATEGORY_LABEL, announceNotificationsChanged, categoryOf, linkTarget } from '../utils/notifications';
-import { SignInLink } from '../components/common/SignInLink';
+import { SignInRequired } from '../components/common/SignInRequired';
 
 type View = 'all' | 'unread' | 'archived';
 
@@ -82,16 +82,7 @@ export const NotificationsPage: React.FC = () => {
 
   if (status === 'unreachable') return <AccountNeedsConnection onRetry={() => void refresh()} />;
   if (session.kind !== 'member') {
-    return (
-      <div className="max-w-xl py-6">
-        <Notice tone="info">
-          {t('বিজ্ঞপ্তি দেখতে সাইন ইন করুন।', 'Sign in to see your notifications.')}{' '}
-          <SignInLink className={linkClass}>
-            {t('সাইন ইন', 'Sign in')}
-          </SignInLink>
-        </Notice>
-      </div>
-    );
+    return <SignInRequired title={['বিজ্ঞপ্তি', 'Notifications']} message={['বিজ্ঞপ্তি দেখতে সাইন ইন করুন।', 'Sign in to see your notifications.']} />;
   }
 
   const more = async () => {

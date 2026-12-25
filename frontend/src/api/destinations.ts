@@ -4,6 +4,7 @@
  * so a language switch never needs a refetch.
  */
 
+import { takeEarlyGuide } from './earlyGuide';
 import type { DestinationList, DestinationProfile, DestinationSummary } from '../types';
 import { apiRequest } from './client';
 
@@ -39,5 +40,7 @@ export function getDestination(
     params: { include_expired: options.includeExpired || undefined },
     signal: options.signal,
     refuseSavedCopy: options.refuseSavedCopy,
+    // A guide opened directly: boot.js already asked for it while the app's code downloaded (#233).
+    prefetched: options.includeExpired ? undefined : takeEarlyGuide(id),
   });
 }
