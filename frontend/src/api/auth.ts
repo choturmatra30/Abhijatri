@@ -106,6 +106,9 @@ export async function login(email: string, password: string): Promise<AuthSessio
   return session;
 }
 
+/** For an account whose name is an email address (#312); the server refuses it for any other. */
+export const chooseDisplayName = (name: string) => call<{ display_name: string }>('/display-name', { method: 'PUT', body: { display_name: name }, session: true });
+
 /** Signs out this device; `everywhere` ends the member's sessions on every device (#170). */
 export async function logout(everywhere = false): Promise<void> {
   try {

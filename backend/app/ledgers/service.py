@@ -49,6 +49,7 @@ from app.ledgers.models import (
     utcnow,
 )
 from app.models import User
+from app.names import name_key, short_name
 from app.notify import events as notify
 from app.planner import rules as planner_rules
 from app.planner import texts as planner_texts
@@ -466,9 +467,9 @@ def create_ledger(session: Session, user: User, body: Any) -> dict[str, Any]:
     ledger = Ledger(kind="STANDALONE", title=title, start_date=body.start_date, end_date=body.end_date, state="OPEN")
     session.add(ledger)
     session.flush()
-    owner = _new_participant(session, ledger, kind="MEMBER", user_id=user.id, role="OWNER", label=(user.display_name or "").strip().split(" ")[0][:60] or "Traveller")
+    owner = _new_participant(session, ledger, kind="MEMBER", user_id=user.id, role="OWNER", label=short_name(user.display_name))
     ledger.owner_participant_id = owner.id
-    repeat = names.first_repeat([label or "" for label in labels], {names.name_key(owner.label)})
+    repeat = names.first_repeat([label or "" for label in labels], {name_key(owner.label)})
     if repeat is not None:
         raise names.duplicate_name(f"placeholders[{repeat}].label")  # two "Rafi"s cannot be told apart (#184)
     feed.bump(session, ledger, "ledger.created", actor=owner.id, subject=ledger.id)

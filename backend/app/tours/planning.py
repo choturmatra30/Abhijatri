@@ -536,8 +536,8 @@ def _booking_view(row: TripBooking, names: dict[uuid.UUID, str]) -> dict[str, An
 
 
 def _member_names(session: Session, tour: Tour) -> dict[uuid.UUID, str]:
-    rows = session.execute(select(TourMember.id, User.display_name).join(User, User.id == TourMember.user_id).where(TourMember.tour_id == tour.id))
-    return {member_id: policy.first_name(name) for member_id, name in rows}
+    names = policy.tour_names(session, tour.id)
+    return {member_id: names[user_id] for member_id, user_id in session.execute(select(TourMember.id, TourMember.user_id).where(TourMember.tour_id == tour.id))}
 
 
 def list_bookings(session: Session, viewer: Viewer, tour: Tour) -> dict[str, Any]:

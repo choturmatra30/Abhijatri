@@ -17,7 +17,7 @@ from typing import Any
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from app import idempotency
+from app import idempotency, names
 from app.accounts.models import AccountDeletion
 from app.admin import audit, cases, tasks
 from app.auth.sessions import Principal, active_role
@@ -179,7 +179,7 @@ def _erase(session: Session, user: User, moment: datetime, *, deleted_at: dateti
     """Everything that makes up the deletion, apart from the checks before it and the audit after it."""
     user_id, files = user.id, list[dict[str, Any]]()
     _appeals(session, user_id)
-    _tours(session, user_id, tour_policy.first_name(user.display_name), moment)
+    _tours(session, user_id, names.stored_forms(user.display_name), moment)
     _ledgers(session, user_id, moment)
     _reviews(session, user_id, moment, files)
     _community(session, user_id, moment)
@@ -212,7 +212,7 @@ def _appeals(session: Session, user_id: uuid.UUID) -> None:
         appeal.reason = REMOVED_TEXT
 
 
-def _tours(session: Session, user_id: uuid.UUID, first_name: str, moment: datetime) -> None:
+def _tours(session: Session, user_id: uuid.UUID, called: set[str], moment: datetime) -> None:
     viewer = tour_policy.viewer_for(session, user_id)
     for draft in session.scalars(select(Tour).where(Tour.creator_id == user_id, Tour.lifecycle == "DRAFT")).all():
         session.delete(draft)
@@ -242,7 +242,7 @@ def _tours(session: Session, user_id: uuid.UUID, first_name: str, moment: dateti
     for code in system_text.NAMED:  # the tour's own messages name people; their wording is fixed
         session.execute(
             update(ChatMessage)
-            .where(ChatMessage.tour_id.in_([m.tour_id for m in members]), ChatMessage.sender_id.is_(None), ChatMessage.body == system_text.sentence(code, name=first_name))
+            .where(ChatMessage.tour_id.in_([m.tour_id for m in members]), ChatMessage.sender_id.is_(None), ChatMessage.body.in_([system_text.sentence(code, name=name) for name in called]))
             .values(body=system_text.sentence(code, name=DELETED_MEMBER))
         )
 

@@ -323,6 +323,7 @@ AUDITED: dict[str, tuple[str, ...] | str] = {
     "POST /api/v1/admin/tours/{public_id}/restore": ("tour.restored",),
     "POST /api/v1/admin/tours/{public_id}/cancel": ("tour.staff_cancel_requested", "tour.staff_cancelled"),
     "POST /api/v1/admin/tours/{public_id}/members/{member_id}/remove": ("tour.member_removed",),
+    "POST /api/v1/admin/tours/{public_id}/external-group/remove": ("tour.group_link_removed",),
     "POST /api/v1/admin/tours/{public_id}/messages/{message_id}/hide": ("tour.message_hidden",),
     "POST /api/v1/admin/tours/users/{user_id}/restrict": ("tour.user_restricted",),
     "POST /api/v1/admin/tours/{public_id}/breakglass": ("tour.breakglass_granted",),

@@ -136,9 +136,10 @@ def view(session: Session, viewer: Viewer, tour: Tour) -> dict[str, Any]:
     members: list[dict[str, Any]] = []
     rows = session.execute(select(TourMember, User).join(User, User.id == TourMember.user_id).where(TourMember.tour_id == tour.id, TourMember.state == "ACTIVE")).all()
     revealed = 0
-    for other, user in rows:
+    names = policy.tour_names(session, tour.id)
+    for other, _ in rows:
         profile = session.get(SafetyProfile, other.id)
-        entry: dict[str, Any] = {"member_id": str(other.id), "name": user.display_name, "role": other.role, "has_contact": bool(profile and profile.contact_sealed)}
+        entry: dict[str, Any] = {"member_id": str(other.id), "name": names[other.user_id], "role": other.role, "has_contact": bool(profile and profile.contact_sealed)}
         if reveal and other.user_id != viewer.user_id and profile is not None:
             entry["contact"] = _open(profile.contact_sealed, _aad(other.id, "contact"))
             entry["medical_notes"] = _open(profile.medical_sealed, _aad(other.id, "medical"))
@@ -153,7 +154,7 @@ def view(session: Session, viewer: Viewer, tour: Tour) -> dict[str, Any]:
         checkins.append({
             "id": str(checkin.id), "message": checkin.message, "created_at": checkin.created_at.isoformat(), "you_answered": viewer.user_id in answered,
             "answered": len(answered), "total": len(rows),
-            "not_answered": [user.display_name for other, user in rows if other.user_id not in answered] if organiser and overdue else [],
+            "not_answered": [names[other.user_id] for other, _ in rows if other.user_id not in answered] if organiser and overdue else [],
         })
     return {
         "lifecycle": tour.lifecycle,
@@ -251,8 +252,7 @@ def raise_sos(session: Session, viewer: Viewer, tour: Tour, message: str | None)
     session.add(report)
     session.flush()
     tasks.ensure_task(session, "tour_safety", report.id, priority=10)
-    user = session.get(User, viewer.user_id)
-    service.system_message(session, tour, "SOS_RAISED", name=policy.first_name(user.display_name if user else None))
+    service.system_message(session, tour, "SOS_RAISED", name=policy.tour_names(session, tour.id).get(viewer.user_id, "Traveller"))
     service._emit(session, "tour.sos", tour, {"member_ids": service.member_ids(session, tour.id)})  # noqa: SLF001
     events_staff(session, tour)
     audit.record(session, actor=None, action="tour.sos_raised", target_type="tour", target_id=tour.id, metadata={"by": str(viewer.user_id)})

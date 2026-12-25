@@ -81,6 +81,7 @@ def itinerary(session: Session, viewer: Viewer, tour: Tour) -> dict[str, Any]:
     suggestions = session.execute(
         select(ItinerarySuggestion, User).join(User, User.id == ItinerarySuggestion.author_id).where(ItinerarySuggestion.tour_id == tour.id, ItinerarySuggestion.state == "PENDING")
     ).all()
+    names = policy.tour_names(session, tour.id)
     return {
         "days": (tour.end_date - tour.start_date).days + 1,
         "start_date": tour.start_date.isoformat(),
@@ -90,7 +91,7 @@ def itinerary(session: Session, viewer: Viewer, tour: Tour) -> dict[str, Any]:
              "starts_at": i.starts_at.isoformat(timespec="minutes") if i.starts_at else None, "notes": i.notes}
             for i in items
         ],
-        "suggestions": [{"id": str(s.id), "by": policy.first_name(u.display_name), "proposal": s.proposal, "created_at": s.created_at.isoformat()} for s, u in suggestions],
+        "suggestions": [{"id": str(s.id), "by": names.get(u.id) or policy.first_name(u.display_name), "proposal": s.proposal, "created_at": s.created_at.isoformat()} for s, u in suggestions],
     }
 
 

@@ -27,6 +27,7 @@ from app.ledgers import names as names_module
 from app.ledgers.models import Ledger, LedgerInvitation, LedgerParticipant, utcnow
 from app.ledgers.service import Actor, _new_participant, _writable, invalid, names_for, summary
 from app.models import User
+from app.names import short_name
 
 INVITATIONS_PER_DAY = 20
 
@@ -155,7 +156,7 @@ def accept(session: Session, user: User, token: str) -> dict[str, Any]:
     existing = session.scalars(select(LedgerParticipant).where(LedgerParticipant.ledger_id == ledger.id, LedgerParticipant.user_id == user.id).with_for_update()).first()
     if existing is not None and existing.left_at is None:
         raise ApiError("ALREADY_PARTICIPANT")
-    first_name = ((user.display_name or "").strip().split(" ")[0] or "Traveller")[:60]
+    first_name = short_name(user.display_name)
     claimed = False
     if row.kind == "PERSONAL":
         if existing is not None:

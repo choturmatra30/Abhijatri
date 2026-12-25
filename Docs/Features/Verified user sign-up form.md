@@ -102,7 +102,7 @@ All fields must match the identity document. The form says so above the fields.
 | Occupation                | Choice: Student, Employed, Self-employed, Not working, Other | Required; "Student" opens Step 5                       | Plain                                                                |
 
 The display name from Stage A stays the public name. The legal name is never shown to other users. Tour members see the
-first word of the display name.
+given name (honorifics such as "Md." are skipped) and, on the Tourmates tab, the full display name (#312).
 
 ### Step 3. Phone number
 

@@ -73,6 +73,11 @@ def cancel(public_id: str, body: S.StaffReasonIn, principal: Staff, session: DbS
     return _commit(session, lambda: tour_ops.cancel_by_staff(session, principal, public_id, body.reason_code or "safety", body.note))
 
 
+@router.post("/{public_id}/external-group/remove")
+def remove_external_group(public_id: str, body: S.StaffReasonIn, principal: Staff, session: DbSession) -> dict[str, Any]:
+    return _commit(session, lambda: tour_ops.remove_external_group(session, principal, public_id, body.reason_code or "safety"))
+
+
 @router.post("/{public_id}/members/{member_id}/remove")
 def remove_member(public_id: str, member_id: uuid.UUID, body: S.StaffReasonIn, principal: Staff, session: DbSession) -> dict[str, Any]:
     return _commit(session, lambda: service.card(session, tour_ops.remove_member(session, principal, public_id, member_id, body.reason_code or "safety")))

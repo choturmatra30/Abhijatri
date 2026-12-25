@@ -9,14 +9,14 @@ been in the ledger counts, former participants included, because their balances 
   with ``409 DUPLICATE_NAME`` naming the field.
 - A member who joins (invitation, claimed placeholder, tour membership) cannot be refused for their own name, so
   they get the first free "Name (2)", "Name (3)" ... instead. The label stays at most 60 characters.
-- Members are shown by their account's current first name, which can change after they join. ``display_names``
+- Members are shown by their account's current short name (``app/names.py``, #312: no honorific, an initial when two
+  clash, never an email address), which can change after they join. ``display_names``
   therefore makes every name shown in one ledger distinct: the earlier participant (by position) keeps the name and
   a later one is shown as "Name (2)". Balances, transfers, the payer picker, settlements and the CSV all use it.
 """
 
 from __future__ import annotations
 
-import unicodedata
 import uuid
 from collections.abc import Iterable
 
@@ -26,36 +26,29 @@ from sqlalchemy.orm import Session
 from app.errors import ApiError
 from app.ledgers.models import LedgerParticipant
 from app.models import User
-
-MAX_LABEL = 60
-
-
-def name_key(label: str) -> str:
-    """The form two names are compared in: NFC, trimmed, inner whitespace collapsed, case-folded."""
-    return " ".join(unicodedata.normalize("NFC", label).split()).casefold()
+from app.names import distinct_label, name_key, short_labels
 
 
 def display_names(session: Session, participants: list[LedgerParticipant]) -> dict[uuid.UUID, str]:
     """The name each participant is shown by, distinct within the ledger.
 
-    Members: the first word of their account's display name as it is now; placeholders, companions and anyone whose
+    Members: the short name of their account as it is now, as on every tab of a tour (#312); placeholders, companions and anyone whose
     account is gone: the stored label ("Former participant", CS-A7). Clashes are resolved by position.
     """
     user_ids = [p.user_id for p in participants if p.user_id]
     current = {uid: name for uid, name in session.execute(select(User.id, User.display_name).where(User.id.in_(user_ids)))} if user_ids else {}
+    ordered = sorted(participants, key=lambda row: (row.position, str(row.id)))
+    short = short_labels((p.id, current[p.user_id]) for p in ordered if p.user_id and current.get(p.user_id))
     out: dict[uuid.UUID, str] = {}
     seen: set[str] = set()
-    for p in sorted(participants, key=lambda row: (row.position, str(row.id))):
+    for p in ordered:
         if p.kind == "MEMBER" and p.user_id is None:
             # A deleted account is anonymised as "Former participant" (CS-A7); every such row keeps exactly that
             # label, so no suffix hints at which person it was. The name stays taken for everyone else.
             out[p.id] = p.label
             seen.add(name_key(p.label))
             continue
-        base = p.label
-        if p.user_id and current.get(p.user_id):
-            base = (current[p.user_id].strip().split(" ")[0] or p.label)[:MAX_LABEL]
-        shown = distinct_label(base, seen)
+        shown = distinct_label(short.get(p.id, p.label), seen)
         seen.add(name_key(shown))
         out[p.id] = shown
     return out
@@ -85,19 +78,6 @@ def first_repeat(labels: Iterable[str], taken: set[str]) -> int | None:
             return index
         seen.add(key)
     return None
-
-
-def distinct_label(label: str, taken: set[str]) -> str:
-    """``label`` if nobody has it yet, otherwise the first free ``label (n)``, n from 2, within 60 characters."""
-    if name_key(label) not in taken:
-        return label
-    n = 2
-    while True:
-        suffix = f" ({n})"
-        candidate = label[: MAX_LABEL - len(suffix)].rstrip() + suffix
-        if name_key(candidate) not in taken:
-            return candidate
-        n += 1
 
 
 def member_label(session: Session, ledger_id: uuid.UUID, label: str, *, except_id: uuid.UUID | None = None) -> str:

@@ -619,11 +619,14 @@ Members can send photos (up to 10 MB) and short videos (up to 60 seconds, 50 MB)
 connection. Media is checked and resized before others can see it; other members see a placeholder until it is ready. In
 low-data mode, media loads only when tapped.
 
-### 14.4 WhatsApp or Messenger link (optional)
+### 14.4 WhatsApp, Telegram or Messenger link (optional)
 
-An organiser may add an external group link in the Overview after confirmation. The interface warns: "Members will see
-each other's phone numbers in WhatsApp. Abhijatri can't moderate or protect messages there." The link is visible to
-members only and can be removed. Native chat stays the official channel for safety and reports.
+An organiser may add an external group link in the Overview after confirmation. The interface warns, before saving and
+before a member opens it for the first time: "Members will see each other's phone numbers there. Abhijatri can't
+moderate or protect messages outside the app. Keep safety reports and decisions here." The link is visible to active
+members only, can be removed by the organisers or by staff, and is removed when the tour is cancelled or suspended.
+Only https links to WhatsApp, Telegram or Messenger are accepted. Native chat stays the official channel for safety and
+reports. **Built 26 Dec 2026 (#316).**
 
 ---
 

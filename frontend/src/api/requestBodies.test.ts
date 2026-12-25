@@ -36,6 +36,7 @@ const pairs: [string, string][] = [
   ['DateRangeInput', 'DateRangeIn'],
   ['ContactInput', 'ContactIn'],
   ['SafetyInput', 'SafetyIn'],
+  ['ExternalGroupInput', 'ExternalGroupIn'],
 ];
 
 describe('typed request bodies (FE-10)', () => {

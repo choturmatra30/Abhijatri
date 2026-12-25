@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from app import abuse, visits
+from app.admin import audit
 from app.auth import breach, csrf, mail, validation
 from app.auth.gotrue import GoTrueClient, GoTrueError, GoTrueUnavailable, TokenPair, get_gotrue
 from app.auth.sessions import (
@@ -69,6 +70,10 @@ class RegisterRequest(_Body):
     password: str = Field(max_length=validation.MAX_PASSWORD)
     display_name: str = Field(max_length=200)
     turnstile_token: str | None = Field(default=None, max_length=2048)
+
+
+class DisplayNameRequest(_Body):
+    display_name: str = Field(max_length=200)
 
 
 class VerifyEmailRequest(_Body):
@@ -397,6 +402,20 @@ def current_session(
     except (GoTrueError, GoTrueUnavailable):
         factors = []
     return _session_payload(principal, factors, session)
+
+
+@router.put("/display-name")
+def choose_display_name(payload: DisplayNameRequest, principal: Annotated[Principal, Depends(require_csrf)], session: DbSession) -> dict[str, str]:
+    """An older account whose name is an email address chooses a real one (#312). No other name can be changed here."""
+    name = validation.normalize_display_name(payload.display_name)
+    validation.validate_display_name(name)
+    user = session.get_one(User, principal.user.id, with_for_update=True, populate_existing=True)
+    if "@" not in user.display_name:
+        raise ApiError("TRANSITION_NOT_ALLOWED")
+    user.display_name = name
+    audit.record(session, actor=principal, action="account.name_chosen", target_type="user", target_id=user.id)
+    session.commit()
+    return {"display_name": name}
 
 
 @router.post("/mfa/enroll")

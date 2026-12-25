@@ -333,6 +333,8 @@ enabled and no Data API grants.
 
 TourMate completion (migration `0030_tourmate_completion`, Docs/Backend/Tourmate-Backend.md) adds:
 
+- **Outside group link on `tours`** (migration `0038`, #316). `external_group_url`, `external_group_set_by` (`SET NULL`)
+  and `external_group_set_at`, all nullable; cleared when the tour is cancelled or suspended.
 - **New columns on `tours`.** `mode` (`OPEN_TOUR` or `PRIVATE_TRIP`; a private trip must be `INVITE_ONLY`) and
   `budget_basis` (`PER_PERSON_PER_DAY`, `PER_PERSON_TRIP`, `GROUP_TRIP`).
 - **Due-only partial indexes** for the scheduler: deadline, start, end, archive and safety purge. `ix_tours_newest` on

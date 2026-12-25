@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   StaffError, cancelStaffTour, getStaffTour, getTourPrivateView, grantTourBreakglass,
-  removeStaffTourMember, restoreStaffTour, restrictTourUser, searchStaffTours, suspendStaffTour,
+  removeStaffTourGroup, removeStaffTourMember, restoreStaffTour, restrictTourUser, searchStaffTours, suspendStaffTour,
 } from '../api';
 import type { Lang, Role, StaffTourCard, StaffTourDetail } from '../types';
 import { Notice, makeT } from '../ui';
@@ -15,7 +15,7 @@ const errorText = (error: unknown) => error instanceof StaffError ? error.code :
 
 /** One staff action waiting for its reason (and note, days or break-glass justification) in the inline panel. */
 type Pending =
-  | { kind: 'suspend' | 'restore' | 'cancel' }
+  | { kind: 'suspend' | 'restore' | 'cancel' | 'group' }
   | { kind: 'remove'; memberId: string; name: string }
   | { kind: 'restrict'; userId: string; name: string }
   | { kind: 'breakglass'; scope: 'chat' | 'safety' | 'expenses' };
@@ -24,6 +24,7 @@ const REASONS: Record<Pending['kind'], string[]> = {
   suspend: ['safety', 'fraud', 'harassment', 'policy_violation', 'legal'],
   restore: ['resolved', 'reported_in_error', 'appeal_upheld'],
   cancel: ['safety', 'fraud', 'legal', 'organiser_unreachable'],
+  group: ['safety', 'harassment', 'fraud', 'policy_violation'],
   remove: ['safety', 'harassment', 'fraud', 'policy_violation'],
   restrict: ['tourmate-safety', 'harassment', 'fraud', 'spam'],
   breakglass: [],
@@ -75,6 +76,7 @@ export function Tours({ lang, role }: { lang: Lang; role: Role }) {
         await cancelStaffTour(id, code, note.trim() || undefined);
         done = role === 'superadmin' && selected.lifecycle === 'CONFIRMED' ? t('অনুরোধ/অনুমোদন রেকর্ড হয়েছে।', 'Request/approval recorded.') : t('ট্যুর বাতিল হয়েছে।', 'Tour cancelled.');
       }
+      if (pending.kind === 'group') { await removeStaffTourGroup(id, code); done = t('গ্রুপের লিংক সরানো হয়েছে।', 'Group link removed.'); }
       if (pending.kind === 'remove') { await removeStaffTourMember(id, pending.memberId, code); done = t('সদস্য সরানো হয়েছে।', 'Member removed.'); }
       if (pending.kind === 'restrict') { await restrictTourUser(pending.userId, code, days); done = t('ট্যুরমেট সীমাবদ্ধতা প্রয়োগ হয়েছে।', 'TourMate restriction applied.'); }
       setPending(null);
@@ -89,6 +91,7 @@ export function Tours({ lang, role }: { lang: Lang; role: Role }) {
       case 'suspend': return t('ট্যুর স্থগিত করুন', 'Suspend this tour');
       case 'restore': return t('ট্যুর পুনরুদ্ধার করুন', 'Restore this tour');
       case 'cancel': return t('ট্যুর বাতিল করুন (সদস্যদের জানানো হবে)', 'Cancel this tour (members are told)');
+      case 'group': return t('অ্যাপের বাইরের গ্রুপের লিংক সরান', 'Remove the outside group link');
       case 'remove': return `${t('সদস্য সরান', 'Remove member')}: ${p.name}`;
       case 'restrict': return `${t('ট্যুর থেকে সীমিত করুন', 'Restrict from Tours')}: ${p.name}`;
       case 'breakglass': return `${t('ব্রেক-গ্লাস', 'Break-glass')}: ${p.scope}`;
@@ -117,6 +120,7 @@ export function Tours({ lang, role }: { lang: Lang; role: Role }) {
           ? <button type="button" className="danger" onClick={() => ask({ kind: 'suspend' })}>{t('স্থগিত করুন', 'Suspend')}</button>
           : <button type="button" onClick={() => ask({ kind: 'restore' })}>{t('পুনরুদ্ধার', 'Restore')}</button>}
         <button type="button" className="danger" onClick={() => ask({ kind: 'cancel' })}>{t('স্টাফ বাতিল', 'Staff cancel')}</button>
+        {selected.external_group && <button type="button" className="danger" onClick={() => ask({ kind: 'group' })}>{t('গ্রুপের লিংক সরান', 'Remove group link')} ({selected.external_group})</button>}
         <button type="button" onClick={() => ask({ kind: 'breakglass', scope: 'chat' })}>{t('চ্যাট দেখুন (ব্রেক-গ্লাস)', 'View chat (break-glass)')}</button>
         <button type="button" onClick={() => ask({ kind: 'breakglass', scope: 'safety' })}>{t('সেফটি দেখুন (ব্রেক-গ্লাস)', 'View safety (break-glass)')}</button>
         <button type="button" onClick={() => ask({ kind: 'breakglass', scope: 'expenses' })}>{t('খরচ দেখুন (ব্রেক-গ্লাস)', 'View expenses (break-glass)')}</button>

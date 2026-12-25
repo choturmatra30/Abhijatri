@@ -375,6 +375,8 @@ export interface StaffTourMember {
 
 export interface StaffTourDetail extends Omit<StaffTourCard, 'members'> {
   members: StaffTourMember[];
+  /** Which app the tour's outside group is on; staff do not get the link (#316). */
+  external_group: 'WHATSAPP' | 'TELEGRAM' | 'MESSENGER' | null;
   reports: { id: string; subject_kind: string; reason_code: string; state: string; created_at: string }[];
   changes: { kind: string; key_change: boolean; before: Record<string, unknown>; after: Record<string, unknown>; at: string }[];
 }

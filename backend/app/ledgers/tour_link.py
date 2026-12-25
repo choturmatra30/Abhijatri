@@ -93,7 +93,7 @@ def tour_snapshot(session: Session, tour_id: uuid.UUID) -> dict[str, Any] | None
 
 
 def _first_name(display_name: str | None) -> str:
-    return tour_policy.first_name(display_name)[:60]
+    return tour_policy.first_name(display_name)
 
 
 def _plan_from_tour(ledger: Ledger, tour: Tour) -> None:

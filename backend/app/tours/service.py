@@ -22,8 +22,9 @@ from app.admin import audit
 from app.config import get_settings
 from app.errors import ApiError
 from app.models import Destination, DestinationAdvisory, DestinationStatus, User
+from app.names import public_name
 from app.notify import events
-from app.tours import policy, system_text
+from app.tours import external_group, policy, system_text
 from app.tours.models import (
     ACTIVITIES,
     BUDGET_BASES,
@@ -649,8 +650,7 @@ def _join(session: Session, tour: Tour, user_id: uuid.UUID, *, seats: int, compa
         from app.tours import safety
 
         safety.copy_default_contact(session, member)
-    user = session.get(User, user_id)
-    system_message(session, tour, "MEMBER_JOINED", name=policy.first_name(user.display_name if user else None))
+    system_message(session, tour, "MEMBER_JOINED", name=policy.tour_names(session, tour.id)[user_id])
     return member
 
 
@@ -785,9 +785,8 @@ def leave(session: Session, viewer: Viewer, tour_id: uuid.UUID, *, safe_checkout
     in_window = tour.change_window_until is not None and now() < tour.change_window_until
     reason = "PLAN_CHANGED" if in_window else ("SAFE_CHECKOUT" if tour.lifecycle == "ONGOING" else "LEFT")
     _end_membership(session, tour, member, "LEFT", reason)
-    user = session.get(User, viewer.user_id)
     if tour.confirmed_at is not None:
-        system_message(session, tour, "MEMBER_LEFT", name=policy.first_name(user.display_name if user else None))
+        system_message(session, tour, "MEMBER_LEFT", name=policy.tour_names(session, tour.id)[viewer.user_id])
     _emit(session, "tour.member_left", tour, {"organiser_ids": organiser_ids(session, tour.id)})
     return tour
 
@@ -892,6 +891,7 @@ def cancel(session: Session, tour: Tour, *, by: str, reason: str, actor_id: uuid
     tour.lifecycle, tour.cancelled_at, tour.cancelled_reason, tour.cancelled_by = "CANCELLED", now(), reason, by
     tour.recruitment = "CLOSED"
     tour.version += 1
+    external_group.clear(tour)
     pending = session.execute(
         update(TourJoinRequest).where(TourJoinRequest.tour_id == tour.id, TourJoinRequest.state == "PENDING").values(state="EXPIRED", decided_at=now()).returning(TourJoinRequest.user_id)
     ).scalars().all()
@@ -1106,12 +1106,13 @@ def member_list(session: Session, tour: Tour, *, full_names: bool, viewer_id: uu
     rows = session.execute(
         select(TourMember, User).join(User, User.id == TourMember.user_id).where(TourMember.tour_id == tour.id, TourMember.state.in_(("ACTIVE", "INACTIVE"))).order_by(TourMember.joined_at)
     ).all()
+    names = policy.tour_names(session, tour.id)
     out = []
     for member, user in rows:
         out.append({
             "member_id": str(member.id) if full_names else None,
-            "name": user.display_name if full_names else policy.first_name(user.display_name),
-            "first_name": policy.first_name(user.display_name),
+            "name": public_name(user.display_name) if full_names else names[member.user_id],
+            "first_name": names[member.user_id],  # what every tab calls them (#312)
             "role": member.role,
             "state": member.state,
             "verified": True,
@@ -1189,6 +1190,7 @@ def workspace_view(session: Session, tour: Tour, viewer: Viewer) -> dict[str, An
         "seats_needed": max(tour.min_members - tour.seats_taken, 0),
         "pinned": [{"seq": m.seq, "body": m.body, "pinned_at": m.pinned_at.isoformat() if m.pinned_at else None} for m in pinned],
         "changes": [{"kind": c.kind, "key_change": c.key_change, "before": c.before, "after": c.after, "at": c.created_at.isoformat()} for c in changes],
+        "external_group": external_group.view(tour, member),
         "permissions": sorted(action for action in policy.PERMISSIONS if member.state == "ACTIVE" and policy.can(member.role, action)),
     }
     if organiser:

@@ -17,6 +17,7 @@ from app.community.policy import Actor
 from app.community.schemas import iso
 from app.errors import ApiError
 from app.models import User
+from app.names import public_name
 from app.tours.models import UserBlock
 
 
@@ -68,4 +69,4 @@ def listing(session: Session, actor: Actor) -> dict[str, Any]:
     rows = session.execute(
         select(UserBlock, User.display_name).join(User, User.id == UserBlock.blocked_id).where(UserBlock.blocker_id == actor.user_id).order_by(UserBlock.created_at.desc(), UserBlock.blocked_id)
     )
-    return {"items": [{"user_id": str(row.blocked_id), "display_name": name or DELETED_MEMBER, "created_at": iso(row.created_at)} for row, name in rows]}
+    return {"items": [{"user_id": str(row.blocked_id), "display_name": public_name(name, DELETED_MEMBER), "created_at": iso(row.created_at)} for row, name in rows]}

@@ -399,6 +399,8 @@ export const restoreStaffTour = (publicId: string, reasonCode: string) =>
   write<StaffTourCard>(`/api/v1/admin/tours/${publicId}/restore`, { body: { reason_code: reasonCode } });
 export const cancelStaffTour = (publicId: string, reasonCode: string, note?: string) =>
   write<{ state: string; action_id?: string; public_id?: string }>(`/api/v1/admin/tours/${publicId}/cancel`, { body: { reason_code: reasonCode, note } });
+export const removeStaffTourGroup = (publicId: string, reasonCode: string) =>
+  write<{ external_group: null }>(`/api/v1/admin/tours/${publicId}/external-group/remove`, { body: { reason_code: reasonCode } });
 export const removeStaffTourMember = (publicId: string, memberId: string, reasonCode: string) =>
   write<StaffTourCard>(`/api/v1/admin/tours/${publicId}/members/${memberId}/remove`, { body: { reason_code: reasonCode } });
 export const restrictTourUser = (userId: string, reasonCode: string, days: number) =>
