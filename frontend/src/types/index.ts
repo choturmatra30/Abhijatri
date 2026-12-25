@@ -518,13 +518,15 @@ export type VerificationEvidenceKind = 'DOC_FRONT' | 'DOC_BACK' | 'SELFIE' | 'ST
 
 export interface VerificationMine {
   verified_member: boolean;
-  verification: { state: 'active' | 'renewal_due' | 'lapsed' | 'revoked'; decided_at: string | null; renewal_due_at: string | null } | null;
+  verification: { state: 'active' | 'renewal_due' | 'lapsed' | 'revoked' | 'incomplete'; decided_at: string | null; renewal_due_at: string | null } | null;
   attributes: { gender: string; birth_year: number; is_student: boolean; student_until: string | null; home_district: string } | null;
   emergency_contact: { name: string; relationship: string; phone: string } | null;
   email_verified: boolean;
   cooldown_until: string | null;
   banned_until: string | null;
   case: VerificationCaseView | null;
+  /** Beside a rejected latest case: until when it can be appealed, and whether it still can (#322). */
+  appeal?: { deadline_at: string; open: boolean; state: string | null } | null;
 }
 
 export interface AppealView {
