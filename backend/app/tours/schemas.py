@@ -67,6 +67,12 @@ class TourFields(_Lenient):
     itinerary_outline: str | None = Field(default=None, max_length=4000)
 
 
+class ExternalGroupIn(_Strict):
+    """``PUT /tours/{id}/external-group`` (#316). The host is checked by the service."""
+
+    url: str = Field(min_length=1, max_length=1000)
+
+
 class TourPatch(TourFields):
     """``PATCH /tours/{id}``: ``expected_version`` in the body, or ``If-Match`` for one release (TM-D14)."""
 

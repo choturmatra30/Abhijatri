@@ -2939,6 +2939,21 @@
         "title": "DiscoveryIn",
         "type": "object"
       },
+      "DisplayNameRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "maxLength": 200,
+            "title": "Display Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "display_name"
+        ],
+        "title": "DisplayNameRequest",
+        "type": "object"
+      },
       "DisplayRange": {
         "properties": {
           "expected": {
@@ -3831,6 +3846,23 @@
           "expected_version"
         ],
         "title": "ExpenseEdit",
+        "type": "object"
+      },
+      "ExternalGroupIn": {
+        "additionalProperties": false,
+        "description": "``PUT /tours/{id}/external-group`` (#316). The host is checked by the service.",
+        "properties": {
+          "url": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "ExternalGroupIn",
         "type": "object"
       },
       "FeedbackIn": {
@@ -20283,6 +20315,60 @@
         ]
       }
     },
+    "/api/v1/admin/tours/{public_id}/external-group/remove": {
+      "post": {
+        "operationId": "remove_external_group_api_v1_admin_tours__public_id__external_group_remove_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffReasonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Remove External Group Api V1 Admin Tours  Public Id  External Group Remove Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Remove External Group",
+        "tags": [
+          "tour-operations"
+        ]
+      }
+    },
     "/api/v1/admin/tours/{public_id}/members/{member_id}/remove": {
       "post": {
         "operationId": "remove_member_api_v1_admin_tours__public_id__members__member_id__remove_post",
@@ -21111,6 +21197,52 @@
           }
         },
         "summary": "Csrf Token",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/display-name": {
+      "put": {
+        "description": "An older account whose name is an email address chooses a real one (#312). No other name can be changed here.",
+        "operationId": "choose_display_name_api_v1_auth_display_name_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisplayNameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Choose Display Name Api V1 Auth Display Name Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Choose Display Name",
         "tags": [
           "auth"
         ]
@@ -32103,6 +32235,118 @@
           }
         },
         "summary": "Edit Expense",
+        "tags": [
+          "tours"
+        ]
+      }
+    },
+    "/api/v1/tours/{public_id}/external-group": {
+      "delete": {
+        "operationId": "delete_external_group_api_v1_tours__public_id__external_group_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Delete External Group Api V1 Tours  Public Id  External Group Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete External Group",
+        "tags": [
+          "tours"
+        ]
+      },
+      "put": {
+        "operationId": "put_external_group_api_v1_tours__public_id__external_group_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional UUID. A retry with the same key and body returns the stored response (API.md 3).",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExternalGroupIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Put External Group Api V1 Tours  Public Id  External Group Put"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put External Group",
         "tags": [
           "tours"
         ]

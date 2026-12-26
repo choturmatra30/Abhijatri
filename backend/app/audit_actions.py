@@ -7,7 +7,7 @@ that is not here, and the test suite turns that into a failure, so a new write c
 # Names written as literals.
 FIXED = frozenset(
     {
-        "account.deleted", "account.deletion_finished", "account.deletion_reapplied",
+        "account.name_chosen", "account.deleted", "account.deletion_finished", "account.deletion_reapplied",
         "appeal.received", "appeal.withdrawn",
         "audit.exported",
         "enforcement.opened",
@@ -38,7 +38,7 @@ FIXED = frozenset(
         "tour.report_created", "tour.sos_raised", "tour.safety_revealed", "tour.safety_purged",
         "tour.suspended", "tour.restored", "tour.staff_cancel_requested", "tour.staff_cancelled",
         "tour.message_hidden", "tour.user_restricted", "tour.breakglass_granted", "tour.breakglass_viewed", "tour.report_resolved",
-        "tour.converted",
+        "tour.converted", "tour.group_link_set", "tour.group_link_removed",
         # Community (Docs/Backend/Community-Backend.md 6.11)
         "community.created", "community.archived", "community.joined", "community.left",
         "community.moderators_changed", "community.owner_transferred", "community.share_link_rotated",

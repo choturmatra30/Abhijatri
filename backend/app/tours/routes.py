@@ -33,6 +33,7 @@ from app.storage import StorageClient, StorageUnavailable, get_storage
 from app.tours import (
     chat,
     chat_extras,
+    external_group,
     invitations,
     planning,
     policy,
@@ -427,6 +428,18 @@ def regenerate_code(public_id: str, principal: Writer, session: DbSession, idemp
 def lower_minimum(public_id: str, body: S.MinimumIn, principal: Writer, session: DbSession, idempotency_key: idem.KeyHeader = None) -> Any:
     viewer, tour = _open(session, principal, public_id)
     return _idempotent(session, principal, idempotency_key, idem.Endpoint.TOUR_EDIT, {"public_id": public_id, "do": "minimum"}, body, lambda: service.card(session, service.lower_minimum(session, viewer, tour.id, body.min_members)))
+
+
+@router.put("/tours/{public_id}/external-group")
+def put_external_group(public_id: str, body: S.ExternalGroupIn, principal: Writer, session: DbSession, idempotency_key: idem.KeyHeader = None) -> Any:
+    viewer, tour = _open(session, principal, public_id)
+    return _idempotent(session, principal, idempotency_key, idem.Endpoint.TOUR_EDIT, {"public_id": public_id, "do": "external-group"}, body, lambda: external_group.set_link(session, viewer, tour.id, body.url))
+
+
+@router.delete("/tours/{public_id}/external-group")
+def delete_external_group(public_id: str, principal: Writer, session: DbSession) -> dict[str, Any]:
+    viewer, tour = _open(session, principal, public_id)
+    return _commit(session, lambda: external_group.remove(session, viewer, tour.id))
 
 
 @router.post("/tours/{public_id}/cancel")

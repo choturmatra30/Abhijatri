@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { LoadingState, PlannerSkeleton } from '../common/StatusViews';
 import { RouteErrorBoundary } from '../common/RouteErrorBoundary';
 import { useLocation, useOutlet } from 'react-router-dom';
@@ -9,7 +9,13 @@ import { PackNotices } from '../offline/PackNotices';
 import { PendingDraftsBanner } from '../offline/PendingDraftsBanner';
 import { useDrafts } from '../../hooks/useDrafts';
 import { useLanguage } from '../../context/LanguageContext';
+import { useSession } from '../../context/SessionContext';
 import { pageKey } from '../../features/tours/tabs';
+import { takeLanding } from '../../utils/signInLanding';
+
+// Few members ever see these, so they are not in the app's first file (#298).
+const ChooseName = lazy(() => import('../common/ChooseName').then((m) => ({ default: m.ChooseName })));
+const VerifyInvite = lazy(() => import('../common/VerifyInvite').then((m) => ({ default: m.VerifyInvite })));
 
 /** How long the old page takes to fade out before the new one fades in (owner, 1 Dec 2026). */
 const FADE_OUT_MS = 150;
@@ -42,6 +48,10 @@ export const AppLayout: React.FC = () => {
   // Unsent review drafts on this device (R15): the sidebar count and the reconnect banner.
   const { unsent } = useDrafts();
   const { t } = useLanguage();
+  const { session } = useSession();
+  // #322: signing in can land on any page; the verification card is shown there once, until the member moves on.
+  const [landing, setLanding] = useState<string | null>(null);
+  useEffect(() => { setLanding((shown) => takeLanding(pathname) ?? (shown === pathname ? shown : null)); }, [pathname]);
 
   // Cards inside the app use a tighter corner than the account pages (owner's UI checks, 30 Nov 2026).
   return (
@@ -80,6 +90,8 @@ export const AppLayout: React.FC = () => {
           <PendingDraftsBanner count={unsent.length} />
         </div>
         <main id="content" tabIndex={-1} className="flex-1 p-4 sm:p-6 lg:p-8 print:p-0 max-w-7xl w-full mx-auto focus:outline-none">
+          {session.kind === 'member' && session.displayName.includes('@') && <Suspense fallback={null}><ChooseName /></Suspense>}
+          {landing === pathname && <Suspense fallback={null}><VerifyInvite className="mb-6" /></Suspense>}
           <div
             key={shownPath}
             className={fadingOut ? 'opacity-0 transition-opacity duration-150' : morphing ? '' : 'motion-safe:animate-in motion-safe:fade-in duration-200'}

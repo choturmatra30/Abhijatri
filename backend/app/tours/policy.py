@@ -23,6 +23,7 @@ from datetime import UTC, date, datetime, time, timedelta
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app import names
 from app.auth.sessions import Principal
 from app.config import get_settings
 from app.errors import ApiError
@@ -116,7 +117,16 @@ class Viewer:
 
 
 def first_name(display_name: str | None) -> str:
-    return (display_name or "").strip().split(" ")[0] or "Traveller"
+    """The given name, never an email address or a bare "Md." (#312). Inside one tour use ``tour_names``."""
+    return names.short_name(display_name)
+
+
+def tour_names(session: Session, tour_id: uuid.UUID) -> dict[uuid.UUID, str]:
+    """What everyone who has been in the tour is called, by user id: the same on every tab, no two alike (#312)."""
+    rows = session.execute(
+        select(TourMember.user_id, User.display_name).join(User, User.id == TourMember.user_id).where(TourMember.tour_id == tour_id).order_by(TourMember.joined_at, TourMember.id)
+    )
+    return names.distinct_labels((user_id, name) for user_id, name in rows)
 
 
 def tourmate_restricted(session: Session, user_id: uuid.UUID) -> bool:
@@ -264,6 +274,7 @@ PERMISSIONS: dict[str, frozenset[str]] = {
     "tour.recruitment": frozenset({"CREATOR", "CO_ORGANIZER"}),
     "tour.regenerate_code": frozenset({"CREATOR", "CO_ORGANIZER"}),
     "tour.cancel": frozenset({"CREATOR"}),
+    "tour.external_group": frozenset({"CREATOR", "CO_ORGANIZER"}),
     "chat.pin": frozenset({"CREATOR", "CO_ORGANIZER"}),
     "chat.delete_any": frozenset({"CREATOR", "CO_ORGANIZER"}),
     "chat.post": frozenset({"CREATOR", "CO_ORGANIZER", "TOURMATE"}),

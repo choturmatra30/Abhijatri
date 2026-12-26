@@ -24,12 +24,15 @@ export interface JoinRequestView {
   answer: string | null; message: string | null; seats: number; companions: { first_name: string; age_band: string; relationship: string }[];
   completed_tours: number; created_at: string; match: MatchScore; can_be_approved: boolean; problem: string | null; public_id?: string; title?: string;
 }
+export interface ExternalGroupView { url: string; app: 'WHATSAPP' | 'TELEGRAM' | 'MESSENGER'; set_at: string | null }
 export interface TourWorkspace extends TourCard {
   open_to_you: boolean; description: string | null; rules: string[]; custom_rules: string[]; join_question: string | null;
   transport: string | null; budget_includes: string[]; meeting_area: string | null; members_list: TourMemberView[];
   is_member: boolean; your_role: string | null; your_member_id: string; your_state: string; your_request: { id: string; state: string } | null;
   can_request: boolean; request_blocker: string | null; version: number; code: string | null; private_link: string | null;
   confirmed_at: string | null; modules: Record<'overview' | 'tourmates' | 'itinerary' | 'discussion' | 'budget' | 'safety', boolean>;
+  /** The optional group outside the app: only for active members, never while suspended (#316). */
+  external_group?: ExternalGroupView | null;
   permissions: string[]; pending_requests?: JoinRequestView[]; pending_invitations?: { id: string; name: string; expires_at: string }[];
   /** Until when members may leave without a mark after a key change (spec 7.6); null when no window is open. */
   /** Published advisories for the tour's destinations that are in effect today (#221). */
@@ -125,6 +128,8 @@ export const preferencesInput = (saved: TravelPreferencesInput): TravelPreferenc
 });
 /** `GET /me/travel-preferences`: the saved fields plus discovery settings and the completion score. */
 export interface TravelPreferencesView extends Required<TravelPreferencesInput> { discoverable: boolean; audience: string; completion: number; divisions: string[] }
+/** `ExternalGroupIn` (#316). */
+export interface ExternalGroupInput { url: string }
 /** `ContactIn` and `SafetyIn`. */
 export interface ContactInput { name: string; relationship: string; phone: string }
 export interface SafetyInput { contact?: ContactInput | null; medical_notes?: string | null }
@@ -138,6 +143,8 @@ export const getTourSummary = (id: string) => call<TourSummary>(`/api/v1/tours/$
 export const getTourWorkspace = (id: string) => call<TourWorkspace>(`/api/v1/tours/${encodeURIComponent(id)}`, { method: 'GET' });
 export const createTour = (body: TourFieldsInput) => write<TourWorkspace>('/api/v1/tours', body);
 export const editTour = (id: string, version: number, body: TourFieldsInput) => call<TourWorkspace>(`/api/v1/tours/${id}`, { method: 'PATCH', body, session: true, headers: { 'If-Match': String(version) } });
+export const setExternalGroup = (id: string, body: ExternalGroupInput) => write<{ external_group: ExternalGroupView; version: number }>(`/api/v1/tours/${id}/external-group`, body, 'PUT');
+export const removeExternalGroup = (id: string) => call(`/api/v1/tours/${id}/external-group`, { method: 'DELETE', session: true });
 export const publishTour = (id: string, acceptRules: boolean) => write<TourWorkspace>(`/api/v1/tours/${id}/publish`, { accept_rules: acceptRules });
 export const requestToJoin = (id: string, body: JoinRequestInput) => write<{ id: string; state: string }>(`/api/v1/tours/${id}/requests`, body);
 export const withdrawJoinRequest = (id: string) => call(`/api/v1/me/requests/${id}`, { method: 'DELETE', session: true });

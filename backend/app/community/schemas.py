@@ -38,6 +38,7 @@ from app.config import get_settings
 from app.errors import ApiError
 from app.ledgers.service import clean_text
 from app.models import Destination, Review, ReviewStatus, User, Verification
+from app.names import public_name
 from app.services import appeal_deadline
 from app.tours.policy import dhaka_today, now
 
@@ -297,7 +298,7 @@ class People:
     reviewed: frozenset[tuple[uuid.UUID, uuid.UUID]]  # (destination, member)
 
     def name(self, user_id: uuid.UUID | None) -> str:
-        return self.names.get(user_id, DELETED_MEMBER) if user_id is not None else DELETED_MEMBER
+        return public_name(self.names.get(user_id, DELETED_MEMBER)) if user_id is not None else DELETED_MEMBER
 
 
 def load_people(session: Session, user_ids: Iterable[uuid.UUID | None], destination_ids: Iterable[uuid.UUID | None] = ()) -> People:

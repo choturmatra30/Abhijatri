@@ -8,6 +8,7 @@ import { ApiError } from '../api/client';
 import { resendVerification } from '../api/auth';
 import { Field, Notice, PasswordInput, accountErrorMessage, inputClass, linkClass, primaryButtonClass, problemMessage } from '../components/auth/AccountUi';
 import { carriedState, returnTarget } from '../utils/returnTo';
+import { markSignedIn } from '../utils/signInLanding';
 import { useLanguage } from '../context/LanguageContext';
 import { useSession } from '../context/SessionContext';
 import { emailProblem, normalizeEmail } from '../utils/authValidation';
@@ -53,6 +54,7 @@ export const SignInPage: React.FC = () => {
     try {
       await signIn(normalizeEmail(email), password);
       setLeaving(true);
+      markSignedIn();
       // Fade out, "Loading… hang tight" while the dashboard's destination list loads, then fade in.
       void playHandoff(() => navigate(target, { replace: true }), sharedDestinationList());
     } catch (error) {

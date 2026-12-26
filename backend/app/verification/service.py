@@ -1094,6 +1094,15 @@ def own_view(session: Session, case: VerificationCase) -> dict[str, Any]:
     }
 
 
+def _appeal_state(session: Session, case: VerificationCase) -> dict[str, Any]:
+    """Until when a rejection can be appealed, and whether it still can (#322): the rules of ``/appeals/mine``."""
+    from app.services import appeal_deadline
+
+    deadline = appeal_deadline(case.decided_at or case.updated_at)
+    made = session.scalar(select(Appeal.state).where(Appeal.verification_case_id == case.id, Appeal.state != "withdrawn"))
+    return {"deadline_at": deadline.isoformat(), "open": made is None and deadline > _now(), "state": made}
+
+
 def mine(session: Session, principal: Principal) -> dict[str, Any]:
     user_id = principal.user.id
     latest = session.scalar(select(VerificationCase).where(VerificationCase.applicant_user_id == user_id).order_by(VerificationCase.created_at.desc()).limit(1))
@@ -1139,4 +1148,5 @@ def mine(session: Session, principal: Principal) -> dict[str, Any]:
         "cooldown_until": (cooldown_until(session, user_id) or None) and cooldown_until(session, user_id).isoformat(),  # type: ignore[union-attr]
         "banned_until": (ban.until.isoformat() if ban.until else "permanent") if ban else None,
         "case": own_view(session, latest) if latest else None,
+        "appeal": _appeal_state(session, latest) if latest is not None and latest.state == "rejected" else None,
     }

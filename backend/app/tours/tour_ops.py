@@ -12,7 +12,7 @@ from app.auth.sessions import Principal
 from app.errors import ApiError
 from app.models import EnforcementCase, Sanction, User
 from app.notify import events
-from app.tours import chat, policy, realtime, safety, service
+from app.tours import chat, external_group, policy, realtime, safety, service
 from app.tours.models import (
     BreakglassGrant,
     ChatMessage,
@@ -62,6 +62,7 @@ def detail(session: Session, public_id: str) -> dict[str, Any]:
         member["user_id"] = user_ids.get(member["member_id"])
     return service.card(session, tour) | {
         "members": members,
+        "external_group": external_group.app_of(tour.external_group_url),  # which app; the link stays with the members
         "reports": [{"id": str(item.id), "subject_kind": item.subject_kind, "reason_code": item.reason_code, "state": item.state, "created_at": item.created_at.isoformat()} for item in reports],
         "changes": service.workspace_view(session, tour, policy.viewer_for(session, tour.creator_id))["changes"],
     }
@@ -74,6 +75,7 @@ def suspend(session: Session, principal: Principal, public_id: str, reason_code:
     case = EnforcementCase(kind="tour", tour_id=tour.id, state="open", opened_by=principal.user.id, reason_code=reason_code, note=(note or "")[:500] or None)
     session.add(case)
     tour.suspended_at = now()
+    external_group.clear(tour)
     tour.version += 1
     realtime.revoke_all(session, tour.id)
     audit.record(session, actor=principal, action="tour.suspended", target_type="tour", target_id=tour.id, reason=reason_code, metadata={"case_id": str(case.id)})
@@ -130,6 +132,15 @@ def remove_member(session: Session, principal: Principal, public_id: str, member
     session.add(case)
     audit.record(session, actor=principal, action="tour.member_removed", target_type="tour_member", target_id=member.id, reason=reason_code)
     return tour
+
+
+def remove_external_group(session: Session, principal: Principal, public_id: str, reason_code: str) -> dict[str, Any]:
+    tour = _tour(session, public_id, lock=True)
+    if tour.external_group_url is None:
+        raise ApiError("TRANSITION_NOT_ALLOWED")
+    external_group.take_down(session, tour)
+    audit.record(session, actor=principal, action="tour.group_link_removed", target_type="tour", target_id=tour.id, reason=reason_code)
+    return {"external_group": None}
 
 
 def hide_message(session: Session, principal: Principal, public_id: str, message_id: uuid.UUID, report_id: uuid.UUID, reason_code: str) -> dict[str, Any]:

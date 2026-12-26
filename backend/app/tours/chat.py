@@ -20,7 +20,6 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.errors import ApiError
-from app.models import User
 from app.tours import policy, system_text
 from app.tours.models import (
     ChatChannel,
@@ -112,8 +111,7 @@ def _one(session: Session, message: ChatMessage, viewer_id: uuid.UUID, tour_id: 
 
 
 def _names(session: Session, tour_id: uuid.UUID) -> dict[uuid.UUID, str]:
-    rows = session.execute(select(TourMember.user_id, User.display_name).join(User, User.id == TourMember.user_id).where(TourMember.tour_id == tour_id))
-    return {user_id: policy.first_name(name) for user_id, name in rows}
+    return policy.tour_names(session, tour_id)
 
 
 def _blocked(session: Session, user_id: uuid.UUID) -> set[uuid.UUID]:

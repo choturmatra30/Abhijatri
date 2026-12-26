@@ -9,6 +9,7 @@ import re
 from collections.abc import Iterable
 
 from app.auth.validation import DELETED_MEMBER
+from app.names import MEMBER, is_only_honorific
 
 # code: (Bangla, English). An English sentence is never edited once live: stored lines are recognised by it. To reword
 # one, add a new code and keep the old sentence here for reading.
@@ -25,6 +26,11 @@ LINES: dict[str, tuple[str, str]] = {
     "CONFIRMED": ("ট্যুর নিশ্চিত হয়েছে। আলোচনা, বাজেট ও নিরাপত্তা এখন খোলা।", "The tour is confirmed. Discussion, budget and safety are open."),
     "CANCELLED": ("ট্যুরটি বাতিল হয়েছে।", "The tour was cancelled."),
     "CANCELLED_BY_STAFF": ("ট্যুরটি বাতিল হয়েছে। অভিযাত্রী এটি বাতিল করেছে।", "The tour was cancelled. Cancelled by Abhijatri."),
+    # #316: which app, never the address; the link itself is on the tour's own card.
+    "GROUP_LINK_WHATSAPP": ("আয়োজক একটি হোয়াটসঅ্যাপ গ্রুপের লিংক যোগ করেছেন।", "The organiser added a WhatsApp group."),
+    "GROUP_LINK_TELEGRAM": ("আয়োজক একটি টেলিগ্রাম গ্রুপের লিংক যোগ করেছেন।", "The organiser added a Telegram group."),
+    "GROUP_LINK_MESSENGER": ("আয়োজক একটি মেসেঞ্জার গ্রুপের লিংক যোগ করেছেন।", "The organiser added a Messenger group."),
+    "GROUP_LINK_REMOVED": ("অ্যাপের বাইরের গ্রুপের লিংকটি সরানো হয়েছে।", "The outside group link was removed."),
     "STARTED": ("ট্যুর শুরু হয়েছে। যাত্রা নিরাপদ হোক!", "The tour has started. Have a safe trip!"),
     "COMPLETED": ("ট্যুর শেষ হয়েছে। আলোচনা আরও ৯০ দিন পড়া যাবে।", "The tour is complete. The discussion stays readable for 90 days."),
 }
@@ -41,7 +47,7 @@ FIELDS: dict[str, tuple[str, str]] = {
     "start_date": ("শুরুর তারিখ", "start date"),
 }
 _FIELD_BY_WORD = {word: pair for code, pair in FIELDS.items() for word in (code, pair[1])}
-_NAMES = {DELETED_MEMBER: "মুছে ফেলা সদস্য", "Traveller": "একজন ভ্রমণকারী"}  # stand-ins for a name, not names
+_NAMES = {DELETED_MEMBER: "মুছে ফেলা সদস্য", "Traveller": "একজন ভ্রমণকারী", MEMBER: "একজন সদস্য"}  # stand-ins for a name, not names
 
 
 def _pattern(english: str) -> re.Pattern[str]:
@@ -65,6 +71,8 @@ def both(body: str | None) -> tuple[str, str] | None:
             continue
         found = match.groupdict()
         name = found.get("name", "")
+        if "@" in name or is_only_honorific(name):  # lines stored before #312: an email address, or just "Md."
+            name = MEMBER
         words = [_FIELD_BY_WORD.get(word, (word, word)) for word in found["fields"].split(", ")] if "fields" in found else []
         bangla, english = LINES[code]
         return (

@@ -75,16 +75,27 @@ def password_problem(password: str) -> str | None:
     return None
 
 
+def display_name_problem(display_name: str) -> str | None:
+    if not 1 <= len(display_name) <= DISPLAY_NAME_MAX:
+        return "TOO_SHORT" if not display_name else "TOO_LONG"
+    return "INVALID_VALUE" if "@" in display_name else None  # an email address would be shown to other people
+
+
+def validate_display_name(display_name: str) -> None:
+    if (issue := display_name_problem(display_name)) is not None:
+        raise ApiError("VALIDATION_FAILED", field_errors=[{"field": "display_name", "code": issue}])
+    if is_reserved(display_name):
+        raise ApiError("RESERVED_DISPLAY_NAME")
+
+
 def validate_registration(email: str, password: str, display_name: str) -> None:
     errors: list[dict[str, str]] = []
     if not EMAIL.fullmatch(email):
         errors.append({"field": "email", "code": "INVALID_VALUE"})
     if (problem := password_problem(password)) is not None:
         errors.append({"field": "password", "code": problem})
-    if not 1 <= len(display_name) <= DISPLAY_NAME_MAX:
-        errors.append({"field": "display_name", "code": "TOO_SHORT" if not display_name else "TOO_LONG"})
-    elif "@" in display_name:  # a name that is an email address would be published beside the review
-        errors.append({"field": "display_name", "code": "INVALID_VALUE"})
+    if (issue := display_name_problem(display_name)) is not None:
+        errors.append({"field": "display_name", "code": issue})
     if errors:
         raise ApiError("VALIDATION_FAILED", field_errors=errors)
     if is_reserved(display_name):

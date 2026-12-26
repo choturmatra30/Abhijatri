@@ -1772,14 +1772,13 @@ and new registry rules, in-app only, email off:
 | `community.invitation_received`     | invitee             | `/communities/invitations`           |
 | `community.join_request_decided`    | requester           | `/communities/{slug}` if approved, else `/communities` |
 | `community.content_decided` (`REJECT`, `HIDE`, `DELETE`, `PUBLISH` of a pending post) | author | `/communities/posts/{post_id}` |
-
-Never notify about new posts or replies (CD-4).
-
-**#213, built but off:** `community.question_answered` tells the asker, once per question, that the first reply by somebody
-else arrived (route `/communities/posts/{post_id}`, in-app, no email, no post text). It is sent only while `FEATURE_FLAGS`
-lists `community_answer_notice`, which no environment does by default, because CD-4 allows no reply notices. Turning it on
-is the owner's decision and changes CD-4. Questions answered while it was off send nothing later.
 | `community.removed`                 | removed member      | `/communities`                       |
+| `community.question_answered` (#213) | asker, once per question | `/communities/posts/{post_id}`  |
+
+Never notify about new posts or replies (CD-4), with one exception the owner approved on 24 December 2026 (#213):
+`community.question_answered` tells the asker that the first reply by somebody else arrived. In-app only, no email, no post
+or reply text; later replies send nothing. It is sent only while `FEATURE_FLAGS` lists `community_answer_notice`. Questions
+first answered while the flag was off send nothing later.
 
 Notification text never includes post titles, bodies or private-community names (names come from the route on open,
 after an access check). A decision against the author gives its reason in words. `GET /notifications` adds `about` to a

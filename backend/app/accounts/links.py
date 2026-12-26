@@ -43,7 +43,7 @@ KEPT = frozenset(
         "chat_messages.sender_id", "chat_reads.user_id", "checkin_answers.user_id", "checkins.requested_by", "itinerary_items.updated_by",
         "itinerary_suggestions.author_id", "itinerary_suggestions.decided_by", "meeting_points.created_by", "sos_events.raised_by",
         "tour_changes.actor_id", "tour_invitations.invitee_id", "tour_invitations.inviter_id", "tour_join_requests.decided_by",
-        "tour_join_requests.user_id", "tour_members.approved_by", "tour_members.user_id", "tours.creator_id",
+        "tour_join_requests.user_id", "tour_members.approved_by", "tour_members.user_id", "tours.creator_id", "tours.external_group_set_by",
         # TourMate planning (0030): shared trip work stays; a member's own checklist items are deleted with the account
         "trip_bookings.created_by", "trip_checklist_items.created_by", "trip_checklist_items.done_by", "trip_estimates.calculated_by",
         "trip_invite_links.created_by", "trip_poll_votes.user_id", "trip_polls.created_by",
